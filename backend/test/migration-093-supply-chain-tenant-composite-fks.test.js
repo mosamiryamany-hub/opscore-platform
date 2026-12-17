@@ -162,7 +162,7 @@ test('093 rejects pre-existing cross-tenant rows, rolls back intact, and succeed
 
   const retried = openDb(file);
   try {
-    assert.equal(retried.prepare('PRAGMA user_version').get().user_version, 37);
+    assert.equal(retried.prepare('PRAGMA user_version').get().user_version, 39);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 1);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_stock_reservations').get().n, 1);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_inventory_ledger').get().n, 1);

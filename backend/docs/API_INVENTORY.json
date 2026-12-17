@@ -1,5 +1,5 @@
 {
-  "routeCount": 399,
+  "routeCount": 421,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -7,21 +7,21 @@
       "route": "/api/health",
       "auth": "public",
       "scope": null,
-      "sourceLine": 1526
+      "sourceLine": 1621
     },
     {
       "method": "GET",
       "route": "/api/openapi.json",
       "auth": "public",
       "scope": null,
-      "sourceLine": 1566
+      "sourceLine": 1661
     },
     {
       "method": "DELETE",
       "route": "/api/v1/{param}/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3277,
+      "sourceLine": 3454,
       "patternVariable": "del"
     },
     {
@@ -29,7 +29,7 @@
       "route": "/api/v1/{param}/{id}/restore",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3297,
+      "sourceLine": 3474,
       "patternVariable": "rest"
     },
     {
@@ -37,70 +37,182 @@
       "route": "/api/v1/activity",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3748
+      "sourceLine": 3925
     },
     {
       "method": "GET",
       "route": "/api/v1/admin/migration-preflight",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3786
+      "sourceLine": 3963
     },
     {
       "method": "POST",
       "route": "/api/v1/admin/password-reset",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2808
+      "sourceLine": 2903
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/sectors/assignments",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3358
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/assignments",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3386
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/assignments/{sectorCode}/disable",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3378,
+      "patternVariable": "disableSector"
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/sectors/decisions",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3368
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/sectors/grants",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3364
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/grants",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3408
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/grants/{grantId}/revoke",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3411,
+      "patternVariable": "revokeSectorGrant"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/items/{itemId}/map",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3392,
+      "patternVariable": "itemMapping"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/purchase-orders/{purchaseOrderId}/map",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3400,
+      "patternVariable": "purchaseOrderMapping"
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/sectors/sites",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3361
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/sites",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3389
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/sites/{sectorCode}/{siteId}/disable",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3382,
+      "patternVariable": "disableSectorSite"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/suppliers/{supplierId}/map",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3396,
+      "patternVariable": "supplierMapping"
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/admin/sectors/unassigned-resources",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3372
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/admin/sectors/warehouses/{warehouseId}/map",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3404,
+      "patternVariable": "warehouseMapping"
     },
     {
       "method": "GET",
       "route": "/api/v1/agent-memory",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2953
+      "sourceLine": 3048
     },
     {
       "method": "POST",
       "route": "/api/v1/agent-memory",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2952
+      "sourceLine": 3047
     },
     {
       "method": "POST",
       "route": "/api/v1/ai/agent/run",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 1688
+      "sourceLine": 1783
     },
     {
       "method": "POST",
       "route": "/api/v1/ai/knowledge/index",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 1691
+      "sourceLine": 1786
     },
     {
       "method": "POST",
       "route": "/api/v1/ai/knowledge/search",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 1696
+      "sourceLine": 1791
     },
     {
       "method": "GET",
       "route": "/api/v1/ai/status",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2898
+      "sourceLine": 2993
     },
     {
       "method": "POST",
       "route": "/api/v1/ai/work-orders/{id}/summary",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2901,
+      "sourceLine": 2996,
       "patternVariable": "aiw"
     },
     {
@@ -108,21 +220,21 @@
       "route": "/api/v1/api-keys",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2732
+      "sourceLine": 2827
     },
     {
       "method": "POST",
       "route": "/api/v1/api-keys",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2734
+      "sourceLine": 2829
     },
     {
       "method": "DELETE",
       "route": "/api/v1/api-keys/{id}",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2742,
+      "sourceLine": 2837,
       "patternVariable": "kr"
     },
     {
@@ -130,21 +242,21 @@
       "route": "/api/v1/appointments",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3059
+      "sourceLine": 3154
     },
     {
       "method": "POST",
       "route": "/api/v1/appointments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3065
+      "sourceLine": 3160
     },
     {
       "method": "GET",
       "route": "/api/v1/appointments/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3091,
+      "sourceLine": 3186,
       "patternVariable": "apt"
     },
     {
@@ -152,7 +264,7 @@
       "route": "/api/v1/appointments/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3091,
+      "sourceLine": 3186,
       "patternVariable": "apt"
     },
     {
@@ -160,7 +272,7 @@
       "route": "/api/v1/appointments/{id}/on-my-way",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3073,
+      "sourceLine": 3168,
       "patternVariable": "aw"
     },
     {
@@ -168,7 +280,7 @@
       "route": "/api/v1/appointments/{id}/reschedule",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2598,
+      "sourceLine": 2693,
       "patternVariable": "apptReschedule"
     },
     {
@@ -176,7 +288,7 @@
       "route": "/api/v1/appointments/{id}/unreachable",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3082,
+      "sourceLine": 3177,
       "patternVariable": "aun"
     },
     {
@@ -184,21 +296,21 @@
       "route": "/api/v1/approvals",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3760
+      "sourceLine": 3937
     },
     {
       "method": "POST",
       "route": "/api/v1/approvals",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3752
+      "sourceLine": 3929
     },
     {
       "method": "POST",
       "route": "/api/v1/approvals/{id}/decide",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3762,
+      "sourceLine": 3939,
       "patternVariable": "apr"
     },
     {
@@ -206,21 +318,21 @@
       "route": "/api/v1/assets",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3692
+      "sourceLine": 3869
     },
     {
       "method": "POST",
       "route": "/api/v1/assets",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3730
+      "sourceLine": 3907
     },
     {
       "method": "PATCH",
       "route": "/api/v1/assets/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4073,
+      "sourceLine": 4250,
       "patternVariable": "asr"
     },
     {
@@ -228,7 +340,7 @@
       "route": "/api/v1/assets/{id}/events",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3720,
+      "sourceLine": 3897,
       "patternVariable": "ae"
     },
     {
@@ -236,7 +348,7 @@
       "route": "/api/v1/assets/{id}/health",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3729,
+      "sourceLine": 3906,
       "patternVariable": "ah"
     },
     {
@@ -244,7 +356,7 @@
       "route": "/api/v1/assets/{id}/intelligence",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3717,
+      "sourceLine": 3894,
       "patternVariable": "ai"
     },
     {
@@ -252,7 +364,7 @@
       "route": "/api/v1/assets/{id}/predictive-maintenance",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3699,
+      "sourceLine": 3876,
       "patternVariable": "pm"
     },
     {
@@ -260,7 +372,7 @@
       "route": "/api/v1/attachments/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 4081,
+      "sourceLine": 4258,
       "patternVariable": "ar"
     },
     {
@@ -268,175 +380,175 @@
       "route": "/api/v1/audit",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3794
+      "sourceLine": 3971
     },
     {
       "method": "GET",
       "route": "/api/v1/audit/verify",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3750
+      "sourceLine": 3927
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/bootstrap",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1699
+      "sourceLine": 1794
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/invitations/accept",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1969
+      "sourceLine": 2064
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/logout",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1963
+      "sourceLine": 2058
     },
     {
       "method": "GET",
       "route": "/api/v1/auth/oidc/callback",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1844
+      "sourceLine": 1939
     },
     {
       "method": "GET",
       "route": "/api/v1/auth/oidc/config",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1897
+      "sourceLine": 1992
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/oidc/exchange",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1908
+      "sourceLine": 2003
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/oidc/mobile-exchange",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1752
+      "sourceLine": 1847
     },
     {
       "method": "GET",
       "route": "/api/v1/auth/oidc/mobile-start",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1720
+      "sourceLine": 1815
     },
     {
       "method": "GET",
       "route": "/api/v1/auth/oidc/start",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1799
+      "sourceLine": 1894
     },
     {
       "method": "POST",
       "route": "/api/v1/auth/password-reset",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1967
+      "sourceLine": 2062
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/decision-memory",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2999
+      "sourceLine": 3094
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/decision-memory/build",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2998
+      "sourceLine": 3093
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/evidence-center",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3005
+      "sourceLine": 3100
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/evidence-graph",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3023
+      "sourceLine": 3118
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/evidence-integrity",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3011
+      "sourceLine": 3106
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/guardrails",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3028
+      "sourceLine": 3123
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/guardrails",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3032
+      "sourceLine": 3127
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/incidents/replay",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2997
+      "sourceLine": 3092
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/incidents/replay",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2996
+      "sourceLine": 3091
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/learning",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3037
+      "sourceLine": 3132
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/outcomes",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3041
+      "sourceLine": 3136
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/proposals",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3001
+      "sourceLine": 3096
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/proposals/{id}/{param}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3002,
+      "sourceLine": 3097,
       "patternVariable": "ap"
     },
     {
@@ -444,147 +556,147 @@
       "route": "/api/v1/autopilot/proposals/generate",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3000
+      "sourceLine": 3095
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/replay-package",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3008
+      "sourceLine": 3103
     },
     {
       "method": "GET",
       "route": "/api/v1/autopilot/safety-contract",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3014
+      "sourceLine": 3109
     },
     {
       "method": "POST",
       "route": "/api/v1/autopilot/simulations",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3017
+      "sourceLine": 3112
     },
     {
       "method": "GET",
       "route": "/api/v1/billing/providers",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3891
+      "sourceLine": 4068
     },
     {
       "method": "POST",
       "route": "/api/v1/billing/providers",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3892
+      "sourceLine": 4069
     },
     {
       "method": "POST",
       "route": "/api/v1/billing/reconcile-provider",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3893
+      "sourceLine": 4070
     },
     {
       "method": "GET",
       "route": "/api/v1/billing/stripe",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2751
+      "sourceLine": 2846
     },
     {
       "method": "POST",
       "route": "/api/v1/billing/stripe/link",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2756
+      "sourceLine": 2851
     },
     {
       "method": "POST",
       "route": "/api/v1/billing/stripe/webhook",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2044
+      "sourceLine": 2139
     },
     {
       "method": "GET",
       "route": "/api/v1/business-calendars",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2846
+      "sourceLine": 2941
     },
     {
       "method": "POST",
       "route": "/api/v1/business-calendars",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2848
+      "sourceLine": 2943
     },
     {
       "method": "POST",
       "route": "/api/v1/business-calendars/exceptions",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2856
+      "sourceLine": 2951
     },
     {
       "method": "POST",
       "route": "/api/v1/business-due-at",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2864
+      "sourceLine": 2959
     },
     {
       "method": "GET",
       "route": "/api/v1/circuits",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3492
+      "sourceLine": 3669
     },
     {
       "method": "GET",
       "route": "/api/v1/client-contract",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3325
+      "sourceLine": 3502
     },
     {
       "method": "GET",
       "route": "/api/v1/commands",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2951
+      "sourceLine": 3046
     },
     {
       "method": "POST",
       "route": "/api/v1/commands/execute",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2950
+      "sourceLine": 3045
     },
     {
       "method": "GET",
       "route": "/api/v1/completion-policies",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2557
+      "sourceLine": 2652
     },
     {
       "method": "POST",
       "route": "/api/v1/completion-policies",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2559
+      "sourceLine": 2654
     },
     {
       "method": "GET",
       "route": "/api/v1/completion-policies/{id}/versions",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2567,
+      "sourceLine": 2662,
       "patternVariable": "cpv"
     },
     {
@@ -592,42 +704,42 @@
       "route": "/api/v1/compliance/export",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2341
+      "sourceLine": 2436
     },
     {
       "method": "GET",
       "route": "/api/v1/configs",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2321
+      "sourceLine": 2416
     },
     {
       "method": "POST",
       "route": "/api/v1/configs",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2323
+      "sourceLine": 2418
     },
     {
       "method": "POST",
       "route": "/api/v1/configs/activate",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2333
+      "sourceLine": 2428
     },
     {
       "method": "GET",
       "route": "/api/v1/configuration-changes",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2331
+      "sourceLine": 2426
     },
     {
       "method": "GET",
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2212,
+      "sourceLine": 2307,
       "patternVariable": "ccConversation"
     },
     {
@@ -635,7 +747,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-link",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2231,
+      "sourceLine": 2326,
       "patternVariable": "ccCustomerLink"
     },
     {
@@ -643,7 +755,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-profile",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2227,
+      "sourceLine": 2322,
       "patternVariable": "ccCustomerProfile"
     },
     {
@@ -651,7 +763,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/erase",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2251,
+      "sourceLine": 2346,
       "patternVariable": "ccErase"
     },
     {
@@ -659,7 +771,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/handoff",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2271,
+      "sourceLine": 2366,
       "patternVariable": "ccHumanRequest"
     },
     {
@@ -667,7 +779,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/human-reply",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2267,
+      "sourceLine": 2362,
       "patternVariable": "ccHumanReply"
     },
     {
@@ -675,7 +787,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/messages",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2259,
+      "sourceLine": 2354,
       "patternVariable": "ccMessage"
     },
     {
@@ -683,7 +795,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/realtime-session",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2278,
+      "sourceLine": 2373,
       "patternVariable": "ccRealtime"
     },
     {
@@ -691,7 +803,7 @@
       "route": "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/transcript",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2263,
+      "sourceLine": 2358,
       "patternVariable": "ccTranscript"
     },
     {
@@ -699,7 +811,7 @@
       "route": "/api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/claim",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2282,
+      "sourceLine": 2377,
       "patternVariable": "ccClaim"
     },
     {
@@ -707,7 +819,7 @@
       "route": "/api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2235,
+      "sourceLine": 2330,
       "patternVariable": "ccReassign"
     },
     {
@@ -715,7 +827,7 @@
       "route": "/api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2235,
+      "sourceLine": 2330,
       "patternVariable": "ccReassign"
     },
     {
@@ -723,7 +835,7 @@
       "route": "/api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/resolve",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2286,
+      "sourceLine": 2381,
       "patternVariable": "ccResolve"
     },
     {
@@ -731,98 +843,98 @@
       "route": "/api/v1/contracts",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2493
+      "sourceLine": 2588
     },
     {
       "method": "POST",
       "route": "/api/v1/contracts",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2495
+      "sourceLine": 2590
     },
     {
       "method": "GET",
       "route": "/api/v1/control-plane",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2923
+      "sourceLine": 3018
     },
     {
       "method": "GET",
       "route": "/api/v1/control-plane/feature-flags",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2926
+      "sourceLine": 3021
     },
     {
       "method": "POST",
       "route": "/api/v1/control-plane/feature-flags",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2929
+      "sourceLine": 3024
     },
     {
       "method": "GET",
       "route": "/api/v1/control-plane/recovery-bundle",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2940
+      "sourceLine": 3035
     },
     {
       "method": "POST",
       "route": "/api/v1/control-plane/recovery-bundle/verify",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2943
+      "sourceLine": 3038
     },
     {
       "method": "GET",
       "route": "/api/v1/control-plane/safe-mode",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2933
+      "sourceLine": 3028
     },
     {
       "method": "POST",
       "route": "/api/v1/control-plane/safe-mode",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2936
+      "sourceLine": 3031
     },
     {
       "method": "GET",
       "route": "/api/v1/control-tower",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2356
+      "sourceLine": 2451
     },
     {
       "method": "POST",
       "route": "/api/v1/control-tower/actions",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2360
+      "sourceLine": 2455
     },
     {
       "method": "GET",
       "route": "/api/v1/custom-domains",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2963
+      "sourceLine": 3058
     },
     {
       "method": "POST",
       "route": "/api/v1/custom-domains",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2964
+      "sourceLine": 3059
     },
     {
       "method": "POST",
       "route": "/api/v1/custom-domains/{id}/activate",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2966,
+      "sourceLine": 3061,
       "patternVariable": "da"
     },
     {
@@ -830,7 +942,7 @@
       "route": "/api/v1/custom-domains/{id}/verify",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2965,
+      "sourceLine": 3060,
       "patternVariable": "dv"
     },
     {
@@ -838,42 +950,42 @@
       "route": "/api/v1/custom-domains/resolve",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2954
+      "sourceLine": 3049
     },
     {
       "method": "GET",
       "route": "/api/v1/custom-fields",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2788
+      "sourceLine": 2883
     },
     {
       "method": "POST",
       "route": "/api/v1/custom-fields",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2790
+      "sourceLine": 2885
     },
     {
       "method": "GET",
       "route": "/api/v1/customers",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3375
+      "sourceLine": 3552
     },
     {
       "method": "POST",
       "route": "/api/v1/customers",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3377
+      "sourceLine": 3554
     },
     {
       "method": "PATCH",
       "route": "/api/v1/customers/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4057,
+      "sourceLine": 4234,
       "patternVariable": "cur"
     },
     {
@@ -881,7 +993,7 @@
       "route": "/api/v1/customers/{id}/service-line",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3808,
+      "sourceLine": 3985,
       "patternVariable": "csl"
     },
     {
@@ -889,7 +1001,7 @@
       "route": "/api/v1/customers/{id}/service-line",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3808,
+      "sourceLine": 3985,
       "patternVariable": "csl"
     },
     {
@@ -897,84 +1009,84 @@
       "route": "/api/v1/daily-planning-board",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2886
+      "sourceLine": 2981
     },
     {
       "method": "GET",
       "route": "/api/v1/decision-engine",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2358
+      "sourceLine": 2453
     },
     {
       "method": "GET",
       "route": "/api/v1/deleted",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3317
+      "sourceLine": 3494
     },
     {
       "method": "POST",
       "route": "/api/v1/demo/closeout-path",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2877
+      "sourceLine": 2972
     },
     {
       "method": "GET",
       "route": "/api/v1/dispatch-board",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2874
+      "sourceLine": 2969
     },
     {
       "method": "GET",
       "route": "/api/v1/dispatcher-map",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2882
+      "sourceLine": 2977
     },
     {
       "method": "GET",
       "route": "/api/v1/dispatcher-map/v2",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2889
+      "sourceLine": 2984
     },
     {
       "method": "GET",
       "route": "/api/v1/entitlements",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2768
+      "sourceLine": 2863
     },
     {
       "method": "PUT",
       "route": "/api/v1/entitlements",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2770
+      "sourceLine": 2865
     },
     {
       "method": "POST",
       "route": "/api/v1/escalation-rules",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2674
+      "sourceLine": 2769
     },
     {
       "method": "GET",
       "route": "/api/v1/escalations",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2659
+      "sourceLine": 2754
     },
     {
       "method": "POST",
       "route": "/api/v1/escalations/{id}/{param}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2682,
+      "sourceLine": 2777,
       "patternVariable": "esc"
     },
     {
@@ -982,28 +1094,28 @@
       "route": "/api/v1/escalations/evaluate",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2661
+      "sourceLine": 2756
     },
     {
       "method": "GET",
       "route": "/api/v1/estimates",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2370
+      "sourceLine": 2465
     },
     {
       "method": "POST",
       "route": "/api/v1/estimates",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2372
+      "sourceLine": 2467
     },
     {
       "method": "GET",
       "route": "/api/v1/estimates/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2380,
+      "sourceLine": 2475,
       "patternVariable": "eg"
     },
     {
@@ -1011,7 +1123,7 @@
       "route": "/api/v1/estimates/{id}/convert-to-work-order",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2392,
+      "sourceLine": 2487,
       "patternVariable": "ew"
     },
     {
@@ -1019,7 +1131,7 @@
       "route": "/api/v1/estimates/{id}/pdf",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2433,
+      "sourceLine": 2528,
       "patternVariable": "epdf"
     },
     {
@@ -1027,7 +1139,7 @@
       "route": "/api/v1/estimates/{id}/status",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2383,
+      "sourceLine": 2478,
       "patternVariable": "es"
     },
     {
@@ -1035,7 +1147,7 @@
       "route": "/api/v1/evidence-uploads/{id}/chunks/(\\d+)",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3633,
+      "sourceLine": 3810,
       "patternVariable": "ec"
     },
     {
@@ -1043,7 +1155,7 @@
       "route": "/api/v1/evidence-uploads/{id}/complete",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3646,
+      "sourceLine": 3823,
       "patternVariable": "ex"
     },
     {
@@ -1051,35 +1163,35 @@
       "route": "/api/v1/export/customers.csv",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4119
+      "sourceLine": 4296
     },
     {
       "method": "GET",
       "route": "/api/v1/export/organization.json",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4101
+      "sourceLine": 4278
     },
     {
       "method": "GET",
       "route": "/api/v1/export/work-orders.csv",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4132
+      "sourceLine": 4309
     },
     {
       "method": "POST",
       "route": "/api/v1/faults",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3399
+      "sourceLine": 3576
     },
     {
       "method": "POST",
       "route": "/api/v1/faults/{id}/transition",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3407,
+      "sourceLine": 3584,
       "patternVariable": "ftrans"
     },
     {
@@ -1087,7 +1199,7 @@
       "route": "/api/v1/faults/{id}/unreachable",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3416,
+      "sourceLine": 3593,
       "patternVariable": "funr"
     },
     {
@@ -1095,63 +1207,63 @@
       "route": "/api/v1/faults/classify",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3395
+      "sourceLine": 3572
     },
     {
       "method": "POST",
       "route": "/api/v1/faults/offline-sync",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3425
+      "sourceLine": 3602
     },
     {
       "method": "GET",
       "route": "/api/v1/field/live-snapshot",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3881
+      "sourceLine": 4058
     },
     {
       "method": "GET",
       "route": "/api/v1/field/today",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2872
+      "sourceLine": 2967
     },
     {
       "method": "GET",
       "route": "/api/v1/financial-settings",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2368
+      "sourceLine": 2463
     },
     {
       "method": "PUT",
       "route": "/api/v1/financial-settings",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2476
+      "sourceLine": 2571
     },
     {
       "method": "GET",
       "route": "/api/v1/geofences",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3858
+      "sourceLine": 4035
     },
     {
       "method": "POST",
       "route": "/api/v1/geofences",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3832
+      "sourceLine": 4009
     },
     {
       "method": "POST",
       "route": "/api/v1/geofences/{id}/technicians",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3840,
+      "sourceLine": 4017,
       "patternVariable": "gta"
     },
     {
@@ -1159,190 +1271,190 @@
       "route": "/api/v1/geofences/assert-access",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3484
+      "sourceLine": 3661
     },
     {
       "method": "POST",
       "route": "/api/v1/geofences/dynamic-evaluate",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3872
+      "sourceLine": 4049
     },
     {
       "method": "POST",
       "route": "/api/v1/geofences/dynamic-events",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3864
+      "sourceLine": 4041
     },
     {
       "method": "POST",
       "route": "/api/v1/geofences/evaluate",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3882
+      "sourceLine": 4059
     },
     {
       "method": "GET",
       "route": "/api/v1/geofences/role-polygons",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3488
+      "sourceLine": 3665
     },
     {
       "method": "GET",
       "route": "/api/v1/governance/audit-chain",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3462
+      "sourceLine": 3639
     },
     {
       "method": "POST",
       "route": "/api/v1/governance/domain-assert",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3475
+      "sourceLine": 3652
     },
     {
       "method": "GET",
       "route": "/api/v1/governance/domain-isolation",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3469
+      "sourceLine": 3646
     },
     {
       "method": "GET",
       "route": "/api/v1/hierarchy",
       "auth": "required",
       "scope": null,
-      "sourceLine": 4014
+      "sourceLine": 4191
     },
     {
       "method": "POST",
       "route": "/api/v1/hierarchy/memberships",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4024
+      "sourceLine": 4201
     },
     {
       "method": "POST",
       "route": "/api/v1/hierarchy/units",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4016
+      "sourceLine": 4193
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4090
+      "sourceLine": 4267
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers.json",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4049
+      "sourceLine": 4226
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers/dry-run",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4041
+      "sourceLine": 4218
     },
     {
       "method": "GET",
       "route": "/api/v1/infrastructure/postgres/status",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 1685
+      "sourceLine": 1780
     },
     {
       "method": "GET",
       "route": "/api/v1/intelligence/status",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2895
+      "sourceLine": 2990
     },
     {
       "method": "POST",
       "route": "/api/v1/intelligence/work-orders/{id}/predict",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2896,
+      "sourceLine": 2991,
       "patternVariable": "ipred"
     },
     {
       "method": "GET",
       "route": "/api/v1/inventory",
       "auth": "required",
-      "scope": null,
-      "sourceLine": 3170
+      "scope": "read",
+      "sourceLine": 3297
     },
     {
       "method": "GET",
       "route": "/api/v1/inventory/ledger",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3172
+      "sourceLine": 3301
     },
     {
       "method": "POST",
       "route": "/api/v1/inventory/ledger/adjust",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3184
+      "sourceLine": 3310
     },
     {
       "method": "POST",
       "route": "/api/v1/inventory/locations",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3195
+      "sourceLine": 3314
     },
     {
       "method": "POST",
       "route": "/api/v1/inventory/parts",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3203
+      "sourceLine": 3318
     },
     {
       "method": "POST",
       "route": "/api/v1/inventory/receive",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3211
+      "sourceLine": 3322
     },
     {
       "method": "POST",
       "route": "/api/v1/invitations",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3367
+      "sourceLine": 3544
     },
     {
       "method": "GET",
       "route": "/api/v1/invoices",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2401
+      "sourceLine": 2496
     },
     {
       "method": "POST",
       "route": "/api/v1/invoices",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2403
+      "sourceLine": 2498
     },
     {
       "method": "GET",
       "route": "/api/v1/invoices/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2411,
+      "sourceLine": 2506,
       "patternVariable": "ig"
     },
     {
@@ -1350,7 +1462,7 @@
       "route": "/api/v1/invoices/{id}/payments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2423,
+      "sourceLine": 2518,
       "patternVariable": "ip"
     },
     {
@@ -1358,7 +1470,7 @@
       "route": "/api/v1/invoices/{id}/pdf",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2447,
+      "sourceLine": 2542,
       "patternVariable": "ipdf"
     },
     {
@@ -1366,7 +1478,7 @@
       "route": "/api/v1/invoices/{id}/status",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2414,
+      "sourceLine": 2509,
       "patternVariable": "is"
     },
     {
@@ -1374,77 +1486,77 @@
       "route": "/api/v1/invoices/stripe/payment-intent",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3120
+      "sourceLine": 3215
     },
     {
       "method": "GET",
       "route": "/api/v1/locations",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3738
+      "sourceLine": 3915
     },
     {
       "method": "POST",
       "route": "/api/v1/locations",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3740
+      "sourceLine": 3917
     },
     {
       "method": "GET",
       "route": "/api/v1/maintenance-plans",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2513
+      "sourceLine": 2608
     },
     {
       "method": "POST",
       "route": "/api/v1/maintenance-plans",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2515
+      "sourceLine": 2610
     },
     {
       "method": "POST",
       "route": "/api/v1/maintenance/evaluate",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2523
+      "sourceLine": 2618
     },
     {
       "method": "GET",
       "route": "/api/v1/map/viewport",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3500
+      "sourceLine": 3677
     },
     {
       "method": "GET",
       "route": "/api/v1/marketplace/catalog",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3160
+      "sourceLine": 3281
     },
     {
       "method": "GET",
       "route": "/api/v1/marketplace/orders",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3161
+      "sourceLine": 3282
     },
     {
       "method": "POST",
       "route": "/api/v1/marketplace/orders",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3166
+      "sourceLine": 3287
     },
     {
       "method": "GET",
       "route": "/api/v1/marketplace/orders/{id}",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3162,
+      "sourceLine": 3283,
       "patternVariable": "marketplaceOrder"
     },
     {
@@ -1452,7 +1564,7 @@
       "route": "/api/v1/marketplace/orders/{id}/transition",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3164,
+      "sourceLine": 3285,
       "patternVariable": "marketplaceTransition"
     },
     {
@@ -1460,21 +1572,21 @@
       "route": "/api/v1/me",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2296
+      "sourceLine": 2391
     },
     {
       "method": "GET",
       "route": "/api/v1/members",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3365
+      "sourceLine": 3542
     },
     {
       "method": "DELETE",
       "route": "/api/v1/memberships/{id}",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4032,
+      "sourceLine": 4209,
       "patternVariable": "mr"
     },
     {
@@ -1482,7 +1594,7 @@
       "route": "/api/v1/memberships/{id}",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4032,
+      "sourceLine": 4209,
       "patternVariable": "mr"
     },
     {
@@ -1490,28 +1602,28 @@
       "route": "/api/v1/metrics",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3341
+      "sourceLine": 3518
     },
     {
       "method": "GET",
       "route": "/api/v1/notification-providers",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2967
+      "sourceLine": 3062
     },
     {
       "method": "GET",
       "route": "/api/v1/notifications",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3896
+      "sourceLine": 4073
     },
     {
       "method": "POST",
       "route": "/api/v1/notifications/{id}/deliver",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2970,
+      "sourceLine": 3065,
       "patternVariable": "ndel"
     },
     {
@@ -1519,7 +1631,7 @@
       "route": "/api/v1/notifications/{id}/read",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3900,
+      "sourceLine": 4077,
       "patternVariable": "nr"
     },
     {
@@ -1527,21 +1639,21 @@
       "route": "/api/v1/observability",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3343
+      "sourceLine": 3520
     },
     {
       "method": "GET",
       "route": "/api/v1/observability/performance",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2342
+      "sourceLine": 2437
     },
     {
       "method": "GET",
       "route": "/api/v1/operation-envelopes/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2317,
+      "sourceLine": 2412,
       "patternVariable": "opEnv"
     },
     {
@@ -1549,35 +1661,35 @@
       "route": "/api/v1/operational-codes",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3680
+      "sourceLine": 3857
     },
     {
       "method": "GET",
       "route": "/api/v1/operational-intelligence",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2309
+      "sourceLine": 2404
     },
     {
       "method": "GET",
       "route": "/api/v1/operational-jobs",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3803
+      "sourceLine": 3980
     },
     {
       "method": "POST",
       "route": "/api/v1/operational-jobs",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3804
+      "sourceLine": 3981
     },
     {
       "method": "GET",
       "route": "/api/v1/operational-jobs/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3805,
+      "sourceLine": 3982,
       "patternVariable": "oj"
     },
     {
@@ -1585,105 +1697,105 @@
       "route": "/api/v1/operations-health",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2920
+      "sourceLine": 3015
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/closure-sheets/chunked-preview",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3831
+      "sourceLine": 4008
     },
     {
       "method": "POST",
       "route": "/api/v1/operations/closure-sheets/compile",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3822
+      "sourceLine": 3999
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/closure-sheets/latest",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3824
+      "sourceLine": 4001
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/closure-sheets/verify",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3823
+      "sourceLine": 4000
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/cockpit",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2346
+      "sourceLine": 2441
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/daily-brief",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2344
+      "sourceLine": 2439
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/deadlocks",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3826
+      "sourceLine": 4003
     },
     {
       "method": "POST",
       "route": "/api/v1/operations/deadlocks/resolve",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3827
+      "sourceLine": 4004
     },
     {
       "method": "POST",
       "route": "/api/v1/operations/dependencies",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3825
+      "sourceLine": 4002
     },
     {
       "method": "GET",
       "route": "/api/v1/operations/doctor",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3774
+      "sourceLine": 3951
     },
     {
       "method": "GET",
       "route": "/api/v1/organization/governance",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2290
+      "sourceLine": 2385
     },
     {
       "method": "POST",
       "route": "/api/v1/organization/status",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2292
+      "sourceLine": 2387
     },
     {
       "method": "GET",
       "route": "/api/v1/outbox",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3345
+      "sourceLine": 3522
     },
     {
       "method": "POST",
       "route": "/api/v1/outbox/{id}/claim",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3347,
+      "sourceLine": 3524,
       "patternVariable": "ob"
     },
     {
@@ -1691,7 +1803,7 @@
       "route": "/api/v1/outbox/{id}/complete",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3356,
+      "sourceLine": 3533,
       "patternVariable": "oc"
     },
     {
@@ -1699,28 +1811,28 @@
       "route": "/api/v1/outbox/event-catalog",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2947
+      "sourceLine": 3042
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/capacity",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2991
+      "sourceLine": 3086
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/decisions",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2988
+      "sourceLine": 3083
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/decisions/{id}/replay",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2989,
+      "sourceLine": 3084,
       "patternVariable": "dr"
     },
     {
@@ -1728,70 +1840,70 @@
       "route": "/api/v1/platform/recommendations",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2987
+      "sourceLine": 3082
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/scenarios",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2990
+      "sourceLine": 3085
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/skills/certifications",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2992
+      "sourceLine": 3087
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/skills/certifications",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2993
+      "sourceLine": 3088
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/skills/match",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2994
+      "sourceLine": 3089
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/twin",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2986
+      "sourceLine": 3081
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/twin/integrity",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2982
+      "sourceLine": 3077
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/twin/snapshots",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2983
+      "sourceLine": 3078
     },
     {
       "method": "POST",
       "route": "/api/v1/platform/twin/snapshots",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2984
+      "sourceLine": 3079
     },
     {
       "method": "GET",
       "route": "/api/v1/platform/twin/snapshots/{id}/verify",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2985,
+      "sourceLine": 3080,
       "patternVariable": "twinVerify"
     },
     {
@@ -1799,21 +1911,21 @@
       "route": "/api/v1/pm-templates",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2892
+      "sourceLine": 2987
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/access",
       "auth": "required",
-      "scope": "write",
-      "sourceLine": 3243
+      "scope": "admin",
+      "sourceLine": 3420
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/appointments/{id}",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2031,
+      "sourceLine": 2126,
       "patternVariable": "portalAppt"
     },
     {
@@ -1821,7 +1933,7 @@
       "route": "/api/v1/portal/appointments/{id}",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2031,
+      "sourceLine": 2126,
       "patternVariable": "portalAppt"
     },
     {
@@ -1829,35 +1941,35 @@
       "route": "/api/v1/portal/catalog",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2013
+      "sourceLine": 2108
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/exchange",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1980
+      "sourceLine": 2075
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/orders",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2017
+      "sourceLine": 2112
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/orders",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2020
+      "sourceLine": 2115
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/orders/{id}",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2023,
+      "sourceLine": 2118,
       "patternVariable": "portalOrder"
     },
     {
@@ -1865,14 +1977,14 @@
       "route": "/api/v1/portal/overview",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2005
+      "sourceLine": 2100
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/self-scheduling/{id}/book",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1994,
+      "sourceLine": 2089,
       "patternVariable": "psb"
     },
     {
@@ -1880,7 +1992,7 @@
       "route": "/api/v1/portal/self-scheduling/{id}/candidates",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 1993,
+      "sourceLine": 2088,
       "patternVariable": "psc"
     },
     {
@@ -1888,7 +2000,7 @@
       "route": "/api/v1/portal/work-orders/{id}",
       "auth": "public/scoped",
       "scope": null,
-      "sourceLine": 2028,
+      "sourceLine": 2123,
       "patternVariable": "portalWo"
     },
     {
@@ -1896,14 +2008,14 @@
       "route": "/api/v1/procedure-runs",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2701
+      "sourceLine": 2796
     },
     {
       "method": "POST",
       "route": "/api/v1/procedure-runs/{id}/steps",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2709,
+      "sourceLine": 2804,
       "patternVariable": "pr"
     },
     {
@@ -1911,189 +2023,189 @@
       "route": "/api/v1/procedures",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2691
+      "sourceLine": 2786
     },
     {
       "method": "POST",
       "route": "/api/v1/procedures",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2693
+      "sourceLine": 2788
     },
     {
       "method": "GET",
       "route": "/api/v1/reconciliation/latest",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3894
+      "sourceLine": 4071
     },
     {
       "method": "POST",
       "route": "/api/v1/reconciliation/run",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3895
+      "sourceLine": 4072
     },
     {
       "method": "POST",
       "route": "/api/v1/route-plan",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3126
+      "sourceLine": 3221
     },
     {
       "method": "POST",
       "route": "/api/v1/routes/osrm",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3115
+      "sourceLine": 3210
     },
     {
       "method": "POST",
       "route": "/api/v1/safety-acknowledgements",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2546
+      "sourceLine": 2641
     },
     {
       "method": "GET",
       "route": "/api/v1/safety-checklists",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2536
+      "sourceLine": 2631
     },
     {
       "method": "POST",
       "route": "/api/v1/safety-checklists",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2538
+      "sourceLine": 2633
     },
     {
       "method": "GET",
       "route": "/api/v1/saved-views",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2798
+      "sourceLine": 2893
     },
     {
       "method": "POST",
       "route": "/api/v1/saved-views",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2800
+      "sourceLine": 2895
     },
     {
       "method": "POST",
       "route": "/api/v1/scheduling/conflicts/analyze",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3105
+      "sourceLine": 3200
     },
     {
       "method": "POST",
       "route": "/api/v1/scheduling/conflicts/candidates",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3110
+      "sourceLine": 3205
     },
     {
       "method": "GET",
       "route": "/api/v1/search",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2917
+      "sourceLine": 3012
     },
     {
       "method": "GET",
       "route": "/api/v1/security-center",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2307
+      "sourceLine": 2402
     },
     {
       "method": "GET",
       "route": "/api/v1/security/authorization-decisions",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2311
+      "sourceLine": 2406
     },
     {
       "method": "GET",
       "route": "/api/v1/security/gateway-circuit",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3887
+      "sourceLine": 4064
     },
     {
       "method": "GET",
       "route": "/api/v1/security/integrity-graph",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2314
+      "sourceLine": 2409
     },
     {
       "method": "POST",
       "route": "/api/v1/security/privacy-purge",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3888
+      "sourceLine": 4065
     },
     {
       "method": "POST",
       "route": "/api/v1/security/signature-chain",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3889
+      "sourceLine": 4066
     },
     {
       "method": "GET",
       "route": "/api/v1/security/signature-chain/levels",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3886
+      "sourceLine": 4063
     },
     {
       "method": "POST",
       "route": "/api/v1/security/signature-chain/seal",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3856
+      "sourceLine": 4033
     },
     {
       "method": "POST",
       "route": "/api/v1/security/signature-chain/verify",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3890
+      "sourceLine": 4067
     },
     {
       "method": "POST",
       "route": "/api/v1/security/tenant-field/protect",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3829
+      "sourceLine": 4006
     },
     {
       "method": "POST",
       "route": "/api/v1/security/tenant-field/reveal",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3830
+      "sourceLine": 4007
     },
     {
       "method": "POST",
       "route": "/api/v1/self-scheduling/links",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 1974
+      "sourceLine": 2069
     },
     {
       "method": "POST",
       "route": "/api/v1/self-scheduling/links/{id}/revoke",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 1975,
+      "sourceLine": 2070,
       "patternVariable": "ssl"
     },
     {
@@ -2101,7 +2213,7 @@
       "route": "/api/v1/service-history/{param}/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2718,
+      "sourceLine": 2813,
       "patternVariable": "hist"
     },
     {
@@ -2109,7 +2221,7 @@
       "route": "/api/v1/service-line-migrations/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3819,
+      "sourceLine": 3996,
       "patternVariable": "lm"
     },
     {
@@ -2117,7 +2229,7 @@
       "route": "/api/v1/service-line-migrations/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3819,
+      "sourceLine": 3996,
       "patternVariable": "lm"
     },
     {
@@ -2125,7 +2237,7 @@
       "route": "/api/v1/service-line-migrations/{id}/rollback",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3820,
+      "sourceLine": 3997,
       "patternVariable": "lmr"
     },
     {
@@ -2133,7 +2245,7 @@
       "route": "/api/v1/service-line-migrations/{id}/unreachable",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3821,
+      "sourceLine": 3998,
       "patternVariable": "lmu"
     },
     {
@@ -2141,35 +2253,35 @@
       "route": "/api/v1/service-line-migrations/preflight",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3818
+      "sourceLine": 3995
     },
     {
       "method": "GET",
       "route": "/api/v1/service-lines",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3806
+      "sourceLine": 3983
     },
     {
       "method": "POST",
       "route": "/api/v1/service-lines",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3807
+      "sourceLine": 3984
     },
     {
       "method": "GET",
       "route": "/api/v1/sessions",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2721
+      "sourceLine": 2816
     },
     {
       "method": "DELETE",
       "route": "/api/v1/sessions/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2723,
+      "sourceLine": 2818,
       "patternVariable": "sr"
     },
     {
@@ -2177,21 +2289,21 @@
       "route": "/api/v1/sites",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3385
+      "sourceLine": 3562
     },
     {
       "method": "POST",
       "route": "/api/v1/sites",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3387
+      "sourceLine": 3564
     },
     {
       "method": "PATCH",
       "route": "/api/v1/sites/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4065,
+      "sourceLine": 4242,
       "patternVariable": "sir"
     },
     {
@@ -2199,70 +2311,107 @@
       "route": "/api/v1/sla-policies",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2834
+      "sourceLine": 2929
     },
     {
       "method": "POST",
       "route": "/api/v1/sla-policies",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2836
+      "sourceLine": 2931
     },
     {
       "method": "GET",
       "route": "/api/v1/sla-risks",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2844
+      "sourceLine": 2939
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/bins",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3140
+      "sourceLine": 3261
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/bins",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3141
+      "sourceLine": 3262
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/items",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3142
+      "sourceLine": 3263
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/items",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3143
+      "sourceLine": 3264
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/supply/legacy-parts/item-mappings",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3241
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/supply/legacy-parts/item-mappings/{id}/revoke",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3249,
+      "patternVariable": "legacyPartMappingRevoke"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/supply/legacy-parts/location-mappings",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3245
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/supply/legacy-parts/location-mappings/{id}/revoke",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3254,
+      "patternVariable": "legacyLocationMappingRevoke"
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/supply/legacy-parts/reconciliation",
+      "auth": "required",
+      "scope": "read",
+      "sourceLine": 3234
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/purchase-orders",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3152
+      "sourceLine": 3273
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/purchase-orders",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3155
+      "sourceLine": 3276
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/purchase-orders/{id}",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3153,
+      "sourceLine": 3274,
       "patternVariable": "poDetails"
     },
     {
@@ -2270,7 +2419,7 @@
       "route": "/api/v1/supply/purchase-orders/{id}/approve",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3156,
+      "sourceLine": 3277,
       "patternVariable": "approve"
     },
     {
@@ -2278,7 +2427,7 @@
       "route": "/api/v1/supply/purchase-orders/{id}/receive",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3158,
+      "sourceLine": 3279,
       "patternVariable": "receive"
     },
     {
@@ -2286,91 +2435,91 @@
       "route": "/api/v1/supply/stock",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3144
+      "sourceLine": 3265
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/stock/adjust",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3147
+      "sourceLine": 3268
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/stock/ledger",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3145
+      "sourceLine": 3266
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/stock/reservations",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3146
+      "sourceLine": 3267
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/stock/transfer",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3148
+      "sourceLine": 3269
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/supplier-offers",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3151
+      "sourceLine": 3272
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/suppliers",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3149
+      "sourceLine": 3270
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/suppliers",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3150
+      "sourceLine": 3271
     },
     {
       "method": "GET",
       "route": "/api/v1/supply/warehouses",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3138
+      "sourceLine": 3259
     },
     {
       "method": "POST",
       "route": "/api/v1/supply/warehouses",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3139
+      "sourceLine": 3260
     },
     {
       "method": "POST",
       "route": "/api/v1/sync",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3265
+      "sourceLine": 3442
     },
     {
       "method": "GET",
       "route": "/api/v1/sync/conflicts",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2907
+      "sourceLine": 3002
     },
     {
       "method": "POST",
       "route": "/api/v1/sync/conflicts/{id}/resolve",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2908,
+      "sourceLine": 3003,
       "patternVariable": "sc"
     },
     {
@@ -2378,28 +2527,28 @@
       "route": "/api/v1/system/parity-heartbeat",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3828
+      "sourceLine": 4005
     },
     {
       "method": "GET",
       "route": "/api/v1/technicians",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2816
+      "sourceLine": 2911
     },
     {
       "method": "POST",
       "route": "/api/v1/technicians",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2818
+      "sourceLine": 2913
     },
     {
       "method": "GET",
       "route": "/api/v1/technicians/{id}/geofences",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3850,
+      "sourceLine": 4027,
       "patternVariable": "gtl"
     },
     {
@@ -2407,56 +2556,56 @@
       "route": "/api/v1/technicians/availability",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3047
+      "sourceLine": 3142
     },
     {
       "method": "GET",
       "route": "/api/v1/technicians/skills",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2832
+      "sourceLine": 2927
     },
     {
       "method": "POST",
       "route": "/api/v1/technicians/skills",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2825
+      "sourceLine": 2920
     },
     {
       "method": "GET",
       "route": "/api/v1/technicians/trail",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3441
+      "sourceLine": 3618
     },
     {
       "method": "POST",
       "route": "/api/v1/technicians/trail",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3433
+      "sourceLine": 3610
     },
     {
       "method": "GET",
       "route": "/api/v1/technicians/trail.geojson",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3451
+      "sourceLine": 3628
     },
     {
       "method": "GET",
       "route": "/api/v1/time-entries",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2910
+      "sourceLine": 3005
     },
     {
       "method": "POST",
       "route": "/api/v1/time-entries/{id}/stop",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2912,
+      "sourceLine": 3007,
       "patternVariable": "stopTime"
     },
     {
@@ -2464,56 +2613,56 @@
       "route": "/api/v1/time-entries/start",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2911
+      "sourceLine": 3006
     },
     {
       "method": "GET",
       "route": "/api/v1/usage",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2778
+      "sourceLine": 2873
     },
     {
       "method": "POST",
       "route": "/api/v1/usage",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2780
+      "sourceLine": 2875
     },
     {
       "method": "GET",
       "route": "/api/v1/value-intelligence",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2348
+      "sourceLine": 2443
     },
     {
       "method": "GET",
       "route": "/api/v1/warranties",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2503
+      "sourceLine": 2598
     },
     {
       "method": "POST",
       "route": "/api/v1/warranties",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2505
+      "sourceLine": 2600
     },
     {
       "method": "GET",
       "route": "/api/v1/webhook-deliveries",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3919
+      "sourceLine": 4096
     },
     {
       "method": "POST",
       "route": "/api/v1/webhook-deliveries/{deliveryId}/replay",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3964,
+      "sourceLine": 4141,
       "patternVariable": "webhookReplay"
     },
     {
@@ -2521,71 +2670,81 @@
       "route": "/api/v1/webhook-deliveries/deliver",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4006
+      "sourceLine": 4183
     },
     {
       "method": "GET",
       "route": "/api/v1/webhook-deliveries/health",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3921
+      "sourceLine": 4098
     },
     {
       "method": "GET",
       "route": "/api/v1/webhooks",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3909
+      "sourceLine": 4086
     },
     {
       "method": "POST",
       "route": "/api/v1/webhooks",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3911
+      "sourceLine": 4088
     },
     {
       "method": "POST",
       "route": "/api/v1/work-order-parts/{id}/consume",
       "auth": "required",
-      "scope": "write",
-      "sourceLine": 3230,
-      "patternVariable": "wpart"
+      "scope": "write"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/work-order-parts/{id}/release",
+      "auth": "required",
+      "scope": "write"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/work-order-parts/{id}/return",
+      "auth": "required",
+      "scope": "write"
     },
     {
       "method": "POST",
       "route": "/api/v1/work-order-parts/reserve",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3219
+      "sourceLine": 3326
     },
     {
       "method": "POST",
       "route": "/api/v1/work-order-signoffs",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3251
+      "sourceLine": 3428
     },
     {
       "method": "GET",
       "route": "/api/v1/work-orders",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3524
+      "sourceLine": 3701
     },
     {
       "method": "POST",
       "route": "/api/v1/work-orders",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3547
+      "sourceLine": 3724
     },
     {
       "method": "GET",
       "route": "/api/v1/work-orders/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3571,
+      "sourceLine": 3748,
       "patternVariable": "wm"
     },
     {
@@ -2593,7 +2752,7 @@
       "route": "/api/v1/work-orders/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3571,
+      "sourceLine": 3748,
       "patternVariable": "wm"
     },
     {
@@ -2601,7 +2760,7 @@
       "route": "/api/v1/work-orders/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3571,
+      "sourceLine": 3748,
       "patternVariable": "wm"
     },
     {
@@ -2609,7 +2768,7 @@
       "route": "/api/v1/work-orders/{id}/attachments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3657,
+      "sourceLine": 3834,
       "patternVariable": "am"
     },
     {
@@ -2617,7 +2776,7 @@
       "route": "/api/v1/work-orders/{id}/attachments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3657,
+      "sourceLine": 3834,
       "patternVariable": "am"
     },
     {
@@ -2625,7 +2784,7 @@
       "route": "/api/v1/work-orders/{id}/changelog",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2586,
+      "sourceLine": 2681,
       "patternVariable": "wo_changelog"
     },
     {
@@ -2633,7 +2792,7 @@
       "route": "/api/v1/work-orders/{id}/comments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3596,
+      "sourceLine": 3773,
       "patternVariable": "cm"
     },
     {
@@ -2641,7 +2800,7 @@
       "route": "/api/v1/work-orders/{id}/comments",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3596,
+      "sourceLine": 3773,
       "patternVariable": "cm"
     },
     {
@@ -2649,7 +2808,7 @@
       "route": "/api/v1/work-orders/{id}/completion-assurance",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2617,
+      "sourceLine": 2712,
       "patternVariable": "ca"
     },
     {
@@ -2657,7 +2816,7 @@
       "route": "/api/v1/work-orders/{id}/completion-assurance/preview",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2570,
+      "sourceLine": 2665,
       "patternVariable": "cpp"
     },
     {
@@ -2665,7 +2824,7 @@
       "route": "/api/v1/work-orders/{id}/completion-package",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3559,
+      "sourceLine": 3736,
       "patternVariable": "wcp"
     },
     {
@@ -2673,7 +2832,7 @@
       "route": "/api/v1/work-orders/{id}/completion.pdf",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2461,
+      "sourceLine": 2556,
       "patternVariable": "cpdf"
     },
     {
@@ -2681,7 +2840,7 @@
       "route": "/api/v1/work-orders/{id}/dispatch-candidates",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3102,
+      "sourceLine": 3197,
       "patternVariable": "cand"
     },
     {
@@ -2689,7 +2848,7 @@
       "route": "/api/v1/work-orders/{id}/dispatch-eligibility",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3771,
+      "sourceLine": 3948,
       "patternVariable": "de"
     },
     {
@@ -2697,7 +2856,7 @@
       "route": "/api/v1/work-orders/{id}/evidence-package",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3562,
+      "sourceLine": 3739,
       "patternVariable": "ep"
     },
     {
@@ -2705,7 +2864,7 @@
       "route": "/api/v1/work-orders/{id}/evidence-uploads",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3614,
+      "sourceLine": 3791,
       "patternVariable": "eu"
     },
     {
@@ -2713,7 +2872,7 @@
       "route": "/api/v1/work-orders/{id}/field-duration-forecast",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 3862,
+      "sourceLine": 4039,
       "patternVariable": "fdf"
     },
     {
@@ -2721,7 +2880,7 @@
       "route": "/api/v1/work-orders/{id}/field-invoice",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3879,
+      "sourceLine": 4056,
       "patternVariable": "fb"
     },
     {
@@ -2729,7 +2888,7 @@
       "route": "/api/v1/work-orders/{id}/financials",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2484,
+      "sourceLine": 2579,
       "patternVariable": "wfin"
     },
     {
@@ -2737,7 +2896,7 @@
       "route": "/api/v1/work-orders/{id}/first-time-right",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4098,
+      "sourceLine": 4275,
       "patternVariable": "ftr"
     },
     {
@@ -2745,7 +2904,7 @@
       "route": "/api/v1/work-orders/{id}/first-time-right",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4098,
+      "sourceLine": 4275,
       "patternVariable": "ftr"
     },
     {
@@ -2753,7 +2912,7 @@
       "route": "/api/v1/work-orders/{id}/handoff",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3568,
+      "sourceLine": 3745,
       "patternVariable": "wh"
     },
     {
@@ -2761,23 +2920,21 @@
       "route": "/api/v1/work-orders/{id}/operational-risk",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3593,
+      "sourceLine": 3770,
       "patternVariable": "wr"
     },
     {
       "method": "GET",
       "route": "/api/v1/work-orders/{id}/parts",
       "auth": "required",
-      "scope": null,
-      "sourceLine": 3240,
-      "patternVariable": "wparts"
+      "scope": "read"
     },
     {
       "method": "POST",
       "route": "/api/v1/work-orders/{id}/signoff-assurance",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3877,
+      "sourceLine": 4054,
       "patternVariable": "fsig"
     },
     {
@@ -2785,7 +2942,7 @@
       "route": "/api/v1/work-orders/{id}/signoff-assurance/challenge",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3873,
+      "sourceLine": 4050,
       "patternVariable": "fsc"
     },
     {
@@ -2793,7 +2950,7 @@
       "route": "/api/v1/work-orders/{id}/signoff-assurance/complete",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3875,
+      "sourceLine": 4052,
       "patternVariable": "fscDone"
     },
     {
@@ -2801,7 +2958,7 @@
       "route": "/api/v1/work-orders/{id}/signoffs",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3262,
+      "sourceLine": 3439,
       "patternVariable": "sign"
     },
     {
@@ -2809,7 +2966,7 @@
       "route": "/api/v1/work-orders/{id}/time-summary",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 2914,
+      "sourceLine": 3009,
       "patternVariable": "wtime"
     },
     {
@@ -2817,7 +2974,7 @@
       "route": "/api/v1/work-orders/{id}/timeline",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3565,
+      "sourceLine": 3742,
       "patternVariable": "wt"
     },
     {
@@ -2825,7 +2982,7 @@
       "route": "/api/v1/work-orders/{id}/transition",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2642,
+      "sourceLine": 2737,
       "patternVariable": "wtrans"
     },
     {
@@ -2833,7 +2990,7 @@
       "route": "/api/v1/work-orders/{id}/verified-job-record",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2592,
+      "sourceLine": 2687,
       "patternVariable": "wo_verified_job_record"
     },
     {
@@ -2841,7 +2998,7 @@
       "route": "/api/v1/work-orders/{id}/why-blocked",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2580,
+      "sourceLine": 2675,
       "patternVariable": "wo_why_blocked"
     },
     {
@@ -2849,7 +3006,7 @@
       "route": "/api/v1/work-orders/{id}/work-pack",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2612,
+      "sourceLine": 2707,
       "patternVariable": "woPack"
     },
     {
@@ -2857,7 +3014,7 @@
       "route": "/api/v1/work-orders/{id}/workflow-transition-preview",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 2625,
+      "sourceLine": 2720,
       "patternVariable": "wfp"
     },
     {
@@ -2865,28 +3022,28 @@
       "route": "/api/v1/work-orders/bulk",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3534
+      "sourceLine": 3711
     },
     {
       "method": "GET",
       "route": "/api/v1/workflows",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2620
+      "sourceLine": 2715
     },
     {
       "method": "POST",
       "route": "/api/v1/workflows",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 2634
+      "sourceLine": 2729
     },
     {
       "method": "GET",
       "route": "/api/v1/workflows/{id}/versions",
       "auth": "required",
       "scope": null,
-      "sourceLine": 2622,
+      "sourceLine": 2717,
       "patternVariable": "wfv"
     },
     {
@@ -2894,28 +3051,28 @@
       "route": "/api/verify/database",
       "auth": "public",
       "scope": null,
-      "sourceLine": 1626
+      "sourceLine": 1721
     },
     {
       "method": "GET",
       "route": "/api/verify/database-security",
       "auth": "public",
       "scope": null,
-      "sourceLine": 1595
+      "sourceLine": 1690
     },
     {
       "method": "GET",
       "route": "/api/verify/deployment",
       "auth": "public",
       "scope": null,
-      "sourceLine": 1568
+      "sourceLine": 1663
     },
     {
       "method": "GET",
       "route": "/metrics",
       "auth": "required",
       "scope": null,
-      "sourceLine": 1555
+      "sourceLine": 1650
     }
   ]
 }

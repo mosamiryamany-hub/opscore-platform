@@ -82,7 +82,17 @@ test('same WMS warehouse cannot silently combine conflicting sector/site mapping
     {organizationId:'org-a',legacyLocationId:'loc-b',sectorCode:'industrial',siteId:'site-b',
       warehouseId:'wh-a',binId:'bin-a',status:'active'}
   ];
-  const r=buildLegacyInventoryReconciliation(fixture({legacyStock:stock,locations:[...fixture().locations,{organizationId:'org-a',id:'loc-b',name:'Legacy location B'}],locationMappings}));
+  // Keep loc-a ledger/on-hand aligned so the non-conflicting scope can still match.
+  const r=buildLegacyInventoryReconciliation(fixture({
+    legacyStock:stock,
+    locations:[...fixture().locations,{organizationId:'org-a',id:'loc-b',name:'Legacy location B'}],
+    locationMappings,
+    legacyLedger:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',balance_after:6,created_at:'2026-01-01T00:00:00.000Z',id:'ledger-a'}],
+    wmsBalances:[{organizationId:'org-a',itemId:'item-a',warehouseId:'wh-a',binId:'bin-a',on_hand:6}],
+    wmsLedger:[
+      {organizationId:'org-a',itemId:'item-a',warehouseId:'wh-a',binId:'bin-a',entry_type:'receipt',quantity_delta:6}
+    ]
+  }));
   assert.equal(r.quarantinedRows,1);
   assert.equal(r.quarantine[0].reason,'WMS_SCOPE_MAPPING_CONFLICT');
   assert.equal(r.matchedScopes,1);
