@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const { openDb } = require('../src/db');
 const { CURRENT_SCHEMA_VERSION } = require('../src/schema-version');
 
-test('schema 37 persists tenant sector grants and explicit WMS sector/site bindings', t => {
+test('schema 37 authorization persists on current schema 39 with tenant grants and explicit WMS bindings', t => {
   const db = openDb(':memory:');
   t.after(() => db.close());
 
-  assert.equal(CURRENT_SCHEMA_VERSION, 37);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 37);
+  assert.equal(CURRENT_SCHEMA_VERSION, 39);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 39);
   for (const table of [
     'organization_sector_assignments',
     'organization_sector_site_assignments',
