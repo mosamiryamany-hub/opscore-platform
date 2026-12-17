@@ -40,6 +40,10 @@ CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_target
   ON public.legacy_part_wms_item_mappings(organization_id,wms_item_id);
 CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_sector
   ON public.legacy_part_wms_item_mappings(organization_id,sector_code);
+CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_created_by
+  ON public.legacy_part_wms_item_mappings(created_by);
+CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_revoked_by
+  ON public.legacy_part_wms_item_mappings(revoked_by);
 
 CREATE TABLE IF NOT EXISTS public.legacy_location_wms_warehouse_mappings (
   id text PRIMARY KEY,
@@ -76,6 +80,12 @@ CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_site
   ON public.legacy_location_wms_warehouse_mappings(organization_id,sector_code,site_id);
 CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_target
   ON public.legacy_location_wms_warehouse_mappings(organization_id,warehouse_id,bin_id);
+CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_bin
+  ON public.legacy_location_wms_warehouse_mappings(organization_id,bin_id);
+CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_created_by
+  ON public.legacy_location_wms_warehouse_mappings(created_by);
+CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_revoked_by
+  ON public.legacy_location_wms_warehouse_mappings(revoked_by);
 
 CREATE TABLE IF NOT EXISTS public.work_order_part_wms_reservation_refs (
   id text PRIMARY KEY,
@@ -119,6 +129,8 @@ CREATE TABLE IF NOT EXISTS public.legacy_inventory_quarantine (
 );
 CREATE INDEX IF NOT EXISTS idx_legacy_inventory_quarantine_queue
   ON public.legacy_inventory_quarantine(organization_id,status,entity_type,created_at);
+CREATE INDEX IF NOT EXISTS idx_legacy_inventory_quarantine_reviewed_by
+  ON public.legacy_inventory_quarantine(reviewed_by);
 
 CREATE OR REPLACE FUNCTION public.opscore_validate_legacy_part_wms_item_mapping()
 RETURNS trigger
