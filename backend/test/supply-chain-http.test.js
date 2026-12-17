@@ -117,6 +117,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     try {
       legacySeedDb.prepare('INSERT INTO parts (id,organization_id,sku,name,unit,active,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?)')
         .run(legacyPartId,site.organization_id,'SPARE-PUMP-SEAL-E2E','Pump Seal Spare Part','unit',legacyNow,legacyNow);
+      legacySeedDb.prepare('INSERT INTO parts (id,organization_id,sku,name,unit,active,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?)')
+        .run('legacy_part_unmapped_e2e',site.organization_id,'LEGACY-ONLY-NOT-MAPPED','Unmapped Legacy Part','unit',legacyNow,legacyNow);
       legacySeedDb.prepare('INSERT INTO inventory_locations (id,organization_id,name,created_at) VALUES (?,?,?,?)')
         .run(legacyLocationId,site.organization_id,'Legacy Central Parts Location',legacyNow);
       legacySeedDb.prepare(`INSERT INTO work_orders (id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,team_name,due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'open','normal',?,?,NULL,NULL,NULL,?,?,?)`)
@@ -195,6 +197,14 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(Number(x.data.part.total_quantity),13,'scanner quantity must be WMS on-hand less reservations');
     assert.ok(x.data.part.stock_by_location.some(row=>row.location_name.includes('Central Warehouse')&&Number(row.quantity)===13),
       'scanner stock must be restricted to the operator exact-site grant and WMS warehouse');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent(legacyPartId),{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'matched');
+    assert.equal(x.data.part.id,sparePartItem.id,'an explicitly mapped legacy part code must resolve to the canonical WMS item');
+    assert.equal(Number(x.data.part.total_quantity),13,'legacy barcode resolution must still read WMS stock, not legacy inventory');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('legacy_part_unmapped_e2e'),{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.status,'not_found','unmapped legacy material must remain quarantined from operational scanning');
     x=await call('/api/v1/operational-codes?code='+encodeURIComponent('https://untrusted.example/ASSET-1'),{cookie:staffCookie});
     assert.equal(x.response.status,422,'operational scanner must reject arbitrary URLs');
     x=await call('/api/v1/operational-codes?code='+encodeURIComponent('LEGACY-ONLY-NOT-MAPPED'),{cookie:staffCookie});
@@ -326,6 +336,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const storeApiKey=x.data;
     x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+storeApiKey.secret}});
     assert.equal(x.response.status,401,'a valid read-scoped Store API key must not authenticate as a WMS employee session');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('SPARE-PUMP-SEAL-E2E'),{headers:{authorization:'Bearer '+storeApiKey.secret}});
+    assert.equal(x.response.status,401,'a read-scoped Store API key must not access the employee operational scanner');
 
     x=await call('/api/v1/portal/catalog');
     assert.equal(x.response.status,401,'customer catalog is not anonymously accessible');
@@ -498,6 +510,9 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       }});
       assert.equal(x.response.status,200,JSON.stringify(x.data));
       assert.deepEqual(x.data.map(w=>w.id),[tenantWarehouse.id],'Tenant B principal must see only its own warehouse despite forged Tenant A headers');
+      x=await call('/api/v1/operational-codes?code='+encodeURIComponent(legacyPartId),{headers:{authorization:'Bearer '+tenantSession.token}});
+      assert.equal(x.response.status,200);
+      assert.equal(x.data.status,'not_found','an exact legacy mapping in Tenant A must not resolve for Tenant B');
 
       x=await call('/api/v1/supply/purchase-orders/'+encodeURIComponent(purchaseOrder.id),{headers:{
         authorization:'Bearer '+tenantSession.token,
