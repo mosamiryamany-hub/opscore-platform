@@ -2076,9 +2076,11 @@ function route(req, res) {
     return body(req).then(b => {
       const out = store.exchangePortalAccess(b.token);
       const maxAge = Math.max(0, Math.floor((new Date(out.expiresAt).getTime() - Date.now()) / 1000));
+      const nativePortalClient = String(req.headers['x-opscore-native-client'] || '') === '1';
       return json(res, 200, {
         ok: true,
-        expiresAt: out.expiresAt
+        expiresAt: out.expiresAt,
+        ...(nativePortalClient ? { accessToken: out.token } : {})
       }, {
         'set-cookie': `__opscore_portal=${ encodeURIComponent(out.token) }; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
         'cache-control': 'no-store'
