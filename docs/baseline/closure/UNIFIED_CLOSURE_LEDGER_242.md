@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-17 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-17T16:52:26.428Z
+**Generated (UTC):** 2026-12-17T20:30:00.000Z
 **Main pointer after closure-ledger rebind:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
 **Current-main pointer:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -59,13 +59,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 232 |
-| PARTIAL | 2 |
+| CLOSED | 233 |
+| PARTIAL | 1 |
 | OPEN | 0 |
 | BLOCKED | 8 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 232/242
+**Closure progress (CLOSED only):** 233/242
 
 ## Section summary
 
@@ -73,7 +73,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
-| 3 | 14 | 12 | 2 | 0 | 0 |
+| 3 | 14 | 13 | 1 | 0 | 0 |
 | 4 | 32 | 32 | 0 | 0 | 0 |
 | 5 | 19 | 19 | 0 | 0 | 0 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
