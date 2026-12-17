@@ -8,18 +8,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const api = fs.readFileSync(path.join(root, 'src', 'api.js'), 'utf8');
 const server = fs.readFileSync(path.resolve(root, '..', 'backend', 'src', 'server.js'), 'utf8');
 
-test('native customer portal exchange is explicitly opted in and returns a scoped token', () => {
-  assert.match(api, /x-opscore-native-client': '1'/);
-  assert.match(server, /nativePortalClient[\s\S]*accessToken: out\.token/);
+test('customer portal exchange keeps bearer inside HttpOnly cookie and never returns it to JavaScript', () => {
+  assert.doesNotMatch(api, /x-opscore-native-client/);
+  assert.doesNotMatch(server, /accessToken:\\s*out\\.token/);
+  assert.match(api, /portalSession \\? \\{ credentials: 'include' \\}/);
+  assert.match(api, /portalExchange: token => request/);
   assert.match(server, /__opscore_portal/);
+  assert.match(server, /portal\\/logout/);
 });
 
-test('portal API requests use a separate secure-store bearer and never fall back to employee auth', () => {
-  assert.match(api, /PORTAL_TOKEN_KEY/);
-  assert.match(api, /hasOwnProperty\.call\(options, 'portalToken'\)/);
-  assert.match(api, /if \(portalToken !== null\)[\s\S]*delete headers\.authorization[\s\S]*if \(portalToken\) headers\.authorization/);
-  assert.match(api, /r\.status === 401 && portalToken === null/);
-  assert.match(api, /portalLogout: async/);
+test('portal API requests use cookie credentials and never attach employee authorization', () => {
+  assert.match(api, /portalSession: true/);
+  assert.match(api, /if \\(portalSession\\) delete headers\\.authorization/);
+  assert.match(api, /if \\(r\\.status === 401 && !portalSession\\)/);
+  assert.match(api, /portalLogout: \\(\\) => request/);
+  assert.doesNotMatch(api, /PORTAL_TOKEN_KEY|portalToken/);
 });
 
 test('native commerce and warehouse clients expose the same tenant-scoped API routes as web', () => {
