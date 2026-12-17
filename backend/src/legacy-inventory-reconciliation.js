@@ -8,7 +8,7 @@ function requiredText(value, field) {
 }
 function quantity(value, field) {
   const parsed = Number(value);
-  if (!Number.isFinite(parsed)) throw new Error(field + '_INVALID');
+  if (!Number.isFinite(parsed) || parsed < 0) throw new Error(field + '_INVALID');
   return parsed;
 }
 function stableHash(value) {
@@ -60,6 +60,10 @@ function buildLegacyInventoryReconciliation(input = {}) {
       organizationId,wmsItemId:pm.wmsItemId,sectorCode:lm.sectorCode,siteId:lm.siteId,
       warehouseId:lm.warehouseId,binId:lm.binId || null,legacyQuantity:0,legacyRows:0
     };
+    if (candidate.sectorCode !== lm.sectorCode || candidate.siteId !== lm.siteId) {
+      quarantine.push({organizationId,partId,locationId,reason:'WMS_SCOPE_MAPPING_CONFLICT'});
+      continue;
+    }
     candidate.legacyQuantity += legacyQuantity;
     candidate.legacyRows += 1;
     candidates.set(scopeKey,candidate);
