@@ -1,0 +1,48 @@
+# M-01 — initial web-to-mobile parity matrix
+
+**Status:** INCOMPLETE / WORKING MATRIX — NOT A CERTIFICATE  
+**Mobile codebase:** one Expo React Native application shared by Android and iOS.  
+**Source baseline for this matrix:** current main web entry points and existing cross-platform capability inventory.  
+**Rule:** a shared API client, native navigation item or page shell does not establish parity. Each row remains OPEN until the mobile flow and negative authorization tests pass on both platforms.
+
+| Web page / surface | Android current surface | iOS current surface | Status | Remaining acceptance |
+|---|---|---|---|---|
+| `backend/web/index.html` | Command dashboard + enterprise navigation | Same shared source | PARTIAL | Home information architecture, every web surface link and role-dependent content mapped and tested. |
+| `control-plane.html` | Control Plane snapshot, anomaly/flag view, Safe Mode gate | Same shared source | PARTIAL | Full control panels, admin actions, audit and owner/admin device tests. |
+| `control-rooms.html` | Operations read-only workspace | Same shared source | PARTIAL | All nine room cards, data sources, workflows and role boundaries mapped individually. |
+| `digital-twin-room.html` | Digital Twin snapshots/integrity | Same shared source | PARTIAL | Live data freshness, scenario modelling, compare/replay, geospatial layers and device acceptance. |
+| `contact-center.html` | Not yet equivalent to customer chat surface | Same shared source | OPEN | Customer chat start, messages, language/consent, AI response, human handoff and provider state. |
+| `contact-center-room.html` | Handoff queue, claim, transcript, assigned reply and resolve | Same shared source | PARTIAL | Supervisor analytics, reassignment, CRM profile/linking, audit events, complete failure paths and omnichannel devices. |
+| `supply-chain.html` | WMS stock/warehouse/PO screens | Same shared source | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, supplier lifecycle, offline operation and barcode scanning. |
+| `store.html` | Customer-scoped catalogue, cart and order submission | Same shared source | PARTIAL | Categories/promotions, payment, cancellation/refund, shipment events, checkout retries and provider webhooks. |
+| `portal.html` | Separate customer sign-in, overview and order history | Same shared source | PARTIAL | Cases, conversations, appointments, service evidence, documents/invoices, shipment/returns and notification preferences. |
+| `customer-admin.html` | No equivalent native admin workflow | No equivalent native admin workflow | OPEN | Invite/revoke/customer-access administration with owner/admin authorization and audit. |
+| `dispatcher-map.html` | Existing native MapLibre map is a related surface | Same shared source | PARTIAL | Exact dispatcher layers, assignments, geofences, route contracts, location permission and offline map behavior. |
+| `verify/release.html` | No native release verification surface | No native release verification surface | OPEN | Signed release identity, SBOM/provenance and evidence navigation. |
+| `verify/database.html` | No native database verification surface | No native database verification surface | OPEN | Read-only database health and evidence drill-down with strict admin scope. |
+| `verify/deployment.html` | No native deployment verification surface | No native deployment verification surface | OPEN | Deployment/source SHA and health evidence. |
+| `pricing.html` | No native pricing/plan management surface | No native pricing/plan management surface | OPEN | Current plans, currency/tax disclosures, subscriptions and provider acceptance. |
+| `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | No native legal/help center parity | No native legal/help center parity | OPEN | Approved content, versioning, locale review, consent and links. |
+
+## Native surfaces already present before M-01
+
+- CommandDashboard, MissionRoom, NativeMapScreen, NotificationsCenter, SyncCenter, LoginGate and BiometricUnlock are pre-existing shared React Native/Expo surfaces. This task reuses them; it does not count their original existence as new delivery.
+- The existing cross-platform matrix also records field operations, GIS, offline queue, evidence capture, identity, tenant isolation, external providers, finance, workflows, AI and observability. Their native source presence remains unqualified unless the specific web-to-native workflow and negative tests are attached to a release SHA.
+
+## M-01 increment delivered on branch
+
+- Commerce Store and Customer Portal use a separate customer HttpOnly cookie session; no bearer token is returned to JavaScript.
+- Warehouse UI reads authoritative WMS data and includes stock adjustment, transfer, purchase-order approval and goods receipt workflows.
+- Contact Center handoff operations, Control Plane snapshot/Safe Mode, read-only operations/finance/workflow/decision views, Digital Twin snapshot/integrity and governed AI proposal review are added.
+- Mobile source-contract and HTTP portal-session tests were added to `npm run verify`.
+
+## Evidence required to change a row to CERTIFIED
+
+1. Exact web route/page and each visible control mapped to native screen/action.
+2. Exact API handler, method, authorization scope, tenant/sector/site binding and data contract.
+3. Positive and negative API tests on isolated PostgreSQL, including tenant substitution and role denial.
+4. Android and iOS workflow tests on the exact same source SHA; device-only permissions/camera/GPS/network tests recorded separately.
+5. Screenshots/video or structured UI evidence tied to the run ID and SHA, plus failure-path proof.
+6. External payment, messaging, map, identity and push providers classified as sandbox/live accepted or external dependency — never inferred from configuration presence.
+
+**Current verdict: OPEN — initial parity surfaces added; full web parity is not established.**
