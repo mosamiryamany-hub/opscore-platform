@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 401;
+const EXPECTED_ROUTE_COUNT = 402;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -107,6 +107,13 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
     body: null,
     statusCodes: [401],
     responseCodes: ['PORTAL_TOKEN_INVALID'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/logout': Object.freeze({
+    id: 'portal-logout-without-token-noop',
+    body: null,
+    statusCodes: [200],
+    responseCodes: [],
     bodyAssertion: null
   }),
   'POST /api/v1/portal/exchange': Object.freeze({
@@ -343,7 +350,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 23) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 24) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;

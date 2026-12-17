@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const workspace=fs.readFileSync(path.join(root,'src','components','EnterpriseWorkspace.js'),'utf8');
+const app=fs.readFileSync(path.join(root,'App.js'),'utf8');
+const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
+const server=fs.readFileSync(path.resolve(root,'..','backend','src','server.js'),'utf8');
+
+test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
+  for(const id of ["['store','Commerce Store']","['warehouse','Warehouse']","['customer','Customer Portal']"]) assert.ok(workspace.includes(id), 'missing workspace '+id);
+  assert.ok(app.includes("screen==='enterprise'"));
+  assert.match(app, /\[portalMode,setPortalMode\]=useState\(false\)/, 'customer portal entry state must be declared');
+  assert.ok(app.includes('Customer Portal Sign In'));
+  assert.ok(app.includes("initialTab=\"customer\""));
+  assert.ok(workspace.includes("standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs"));
+});
+
+test('Store checkout is customer-scoped and backed by the server catalogue and order routes',()=>{
+  for(const name of ['portalExchange','portalOverview','portalCatalog','portalOrders','portalCreateOrder','portalLogout']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes('api.portalCatalog({q:query})'));
+  assert.ok(workspace.includes('api.portalCreateOrder({lines})'));
+  assert.ok(workspace.includes('Customer-scoped session'));
+});
+
+test('Customer Portal exposes customer work orders, appointments and reschedule through portal session',()=>{
+  assert.ok(workspace.includes('overview?.workOrders'));
+  assert.ok(workspace.includes('overview?.appointments'));
+  assert.ok(workspace.includes('api.portalReschedule(selectedAppointmentId'));
+  assert.ok(api.includes('portalReschedule: (id,payload)'));
+});
+
+test('Warehouse workspace uses authoritative WMS reads and ledger-backed write operations',()=>{
+  for(const name of ['supplyStock','supplyItems','supplyWarehouses','supplyBins','supplyStockLedger','supplyReservations','supplySuppliers','supplyPurchaseOrders','supplyAdjustStock','supplyTransferStock','supplyApprovePurchaseOrder','supplyReceivePurchaseOrder']) assert.ok(api.includes(name), 'missing '+name);
+  for(const name of ['api.supplyAdjustStock','api.supplyTransferStock','api.supplyApprovePurchaseOrder','api.supplyReceivePurchaseOrder']) assert.ok(workspace.includes(name), 'missing workflow '+name);
+  assert.ok(workspace.includes('WMS ledger remains authoritative'));
+});
+
+test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment-gated',()=>{
+  for(const name of ['contactCenterStatus','contactCenterHandoffs','contactCenterConversation','contactCenterClaimHandoff','contactCenterHumanReply','contactCenterResolveHandoff']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['contact','Contact Center']"));
+  assert.ok(workspace.includes('selected.assignedTo===String(me.user.id)'));
+  assert.ok(workspace.includes('api.contactCenterHumanReply'));
+  assert.ok(workspace.includes('api.contactCenterResolveHandoff'));
+});
+
+test('mobile retryable enterprise mutations are idempotently enforced by the HTTP server',()=>{
+  for (const route of [
+    "'/api/v1/ai/agent/run'",
+    "'/api/v1/control-plane/safe-mode'"
+  ]) assert.ok(server.includes(route), 'missing server route '+route);
+  assert.match(server, /ai_agent_run[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /control_plane_safe_mode[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_claim[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_resolve[\s\S]{0,260}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_customer_link[\s\S]{0,260}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_reassign[\s\S]{0,260}idempotencyKey\(req\)/);
+});
+
+test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassignment workflows',()=>{
+  for (const name of ['contactCenterSupervisorAgents','contactCenterSupervisorActivity','contactCenterCrmCustomers','contactCenterCustomerProfile','contactCenterLinkCustomer','contactCenterReassignHandoff']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes('Supervisor controls'));
+  assert.ok(workspace.includes('CRM customer profile'));
+  assert.ok(workspace.includes('Reassign handoff'));
+  assert.ok(workspace.includes("['owner','admin','manager'].includes(me.role)"));
+});
+
+test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode mutation',()=>{
+  assert.ok(api.includes('controlPlaneSnapshot'));
+  assert.ok(api.includes('controlPlaneSetSafeMode'));
+  assert.ok(workspace.includes("['control','Control Plane']"));
+  assert.ok(workspace.includes("['owner','admin'].includes(me?.role)"));
+  assert.ok(workspace.includes('api.controlPlaneSetSafeMode'));
+});
+
+test('Operations workspace uses existing workflow, decision, finance and observability APIs',()=>{
+  for(const name of ['operationsDailyBrief','operationsCockpit','controlTower','decisionEngine','workflows','workflowVersions','observabilityPerformance','valueIntelligence','financialSettings','estimates']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['operations','Operations']"));
+  assert.ok(workspace.includes('No simulated metrics or automatic actuation'));
+});
+
+test('Digital Twin mobile surface reads persisted snapshots and verifies integrity before claims',()=>{
+  for(const name of ['platformTwinSnapshots','platformTwinIntegrity','platformTwinCreateSnapshot']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['twin','Digital Twin']"));
+  assert.ok(workspace.includes('Create Digital Twin snapshot'));
+  assert.ok(workspace.includes("'Not verified'"));
+});
+
+test('AI copilot is proposal-only and requires human approval before execution',()=>{
+  for(const name of ['runAiAgent','autopilotProposals','approveAutopilotProposal','rejectAutopilotProposal']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['agent','AI & Autopilot']"));
+  assert.ok(workspace.includes('Automatic execution:'));
+  assert.ok(workspace.includes('Approval records authorization but does not execute'));
+  assert.doesNotMatch(workspace,/executeAutopilotProposal/);
+});
+
+test('retryable enterprise mutations carry server idempotency keys',()=>{
+  for (const name of ['contactCenterClaimHandoff','contactCenterResolveHandoff','controlPlaneSetSafeMode','runAiAgent']) {
+    const start=api.indexOf(name+':');
+    assert.ok(start>=0, 'missing '+name);
+    const end=api.indexOf('}),',start);
+    const body=api.slice(start,end<0?start+500:end);
+    assert.match(body, /Idempotency-Key/ , name+' must send an idempotency key');
+  }
+});
+
+test('workspace actions are labelled and do not seed demo records',()=>{
+  assert.match(workspace,/accessibilityRole="button"/);
+  assert.match(workspace,/accessibilityLabel={label}/);
+  assert.doesNotMatch(workspace,/Math\.random|mockData|fakeData|DEMO_PRODUCTS/);
+});
+
+
+test('native Workflow & Decision Studio maps workflow registry, no-write preview and rollback simulation',()=>{
+  assert.ok(workspace.includes("['workflow','Workflow & Simulation']"));
+  assert.ok(workspace.includes('function WorkflowSimulationWorkspace()'));
+  assert.ok(workspace.includes('No-write work-order transition preview'));
+  assert.ok(workspace.includes('Run rollback simulation'));
+  assert.ok(api.includes('workflowTransitionPreview'));
+  assert.ok(api.includes('operationalSimulation'));
+  assert.match(api,/rollback:true/);
+});
+
+
+test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
+  for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
+  assert.match(api,/\/api\/v1\/work-orders\/.*\/parts/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/consume/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/release/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/return/);
+  assert.ok(workspace.includes('Work-order material lifecycle'));
+  assert.ok(workspace.includes('Reason required for release / return'));
+});
+
+
+test('warehouse barcode scanner resolves only against authorized item master',()=>{
+  assert.ok(workspace.includes("from 'expo-camera'"));
+  assert.ok(workspace.includes('useCameraPermissions'));
+  assert.ok(workspace.includes('Scan item barcode'));
+  assert.ok(workspace.includes('authorized item master'));
+  assert.ok(workspace.includes('No stock operation was submitted'));
+});
