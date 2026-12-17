@@ -8,6 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const workspace=fs.readFileSync(path.join(root,'src','components','EnterpriseWorkspace.js'),'utf8');
 const app=fs.readFileSync(path.join(root,'App.js'),'utf8');
 const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
+const server=fs.readFileSync(path.resolve(root,'..','backend','src','server.js'),'utf8');
 
 test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
   for(const id of ["['store','Commerce Store']","['warehouse','Warehouse']","['customer','Customer Portal']"]) assert.ok(workspace.includes(id), 'missing workspace '+id);
@@ -44,6 +45,19 @@ test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment
   assert.ok(workspace.includes('selected.assignedTo===String(me.user.id)'));
   assert.ok(workspace.includes('api.contactCenterHumanReply'));
   assert.ok(workspace.includes('api.contactCenterResolveHandoff'));
+});
+
+test('mobile retryable enterprise mutations are idempotently enforced by the HTTP server',()=>{
+  for (const route of [
+    "'/api/v1/ai/agent/run'",
+    "'/api/v1/control-plane/safe-mode'"
+  ]) assert.ok(server.includes(route), 'missing server route '+route);
+  assert.match(server, /ai_agent_run[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
+  assert.match(server, /control_plane_safe_mode[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
+  assert.match(server, /contact_center_handoff_claim[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
+  assert.match(server, /contact_center_handoff_resolve[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
+  assert.match(server, /contact_center_customer_link[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
+  assert.match(server, /contact_center_handoff_reassign[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
 });
 
 test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassignment workflows',()=>{
