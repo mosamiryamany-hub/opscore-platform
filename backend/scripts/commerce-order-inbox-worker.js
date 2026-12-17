@@ -3,17 +3,17 @@
 // Operator entry point: drains integration_outbox events of type
 // commerce.order.submitted.v1 through the idempotent inbox consumer.
 //   node scripts/commerce-order-inbox-worker.js --once --organization=<id>
+//
+// Engines:
+//   DATABASE_ENGINE=sqlite   → node:sqlite via openDb
+//   DATABASE_ENGINE=postgres → pg-database-sync bridge via openDatabase
+// Never claim PostgreSQL success from a SQLite run.
 const path = require('node:path');
 const config = require('../src/config');
-const { openDb } = require('../src/db');
+const { openDatabase } = require('../src/db-open');
+const { runWithRequest } = require('../src/pg-database-sync');
 const { Store } = require('../src/store');
 const { CommerceOrderInboxConsumer } = require('../src/commerce-order-inbox-consumer');
-const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
-
-if (String(config.databaseEngine || 'sqlite').trim().toLowerCase() === 'postgres') {
-  process.stderr.write('OPSC_POSTGRES_INBOX_WORKER_NOT_IMPLEMENTED\n');
-  process.exit(1);
-}
 
 const args = process.argv.slice(2);
 const once = args.includes('--once');
@@ -21,38 +21,111 @@ const orgArg = (args.find(a => a.startsWith('--organization=')) || '').split('='
 const limit = Number((args.find(a => a.startsWith('--limit=')) || '').split('=')[1] || 25);
 const interval = Math.max(250, Number(process.env.OPSC_INBOX_POLL_MS || 2000));
 
-const db = openDb();
+const opened = openDatabase(config);
+const db = opened.db;
 const store = new Store(db, config);
+store.databaseEngineResolved = opened.engine;
+store.postgresRuntimeWired = opened.postgresRuntimeWired === true;
 const consumer = new CommerceOrderInboxConsumer(store);
+const isPostgres = opened.engine === 'postgres';
 
 function systemContext(organizationId) {
-  return { organizationId, userId: null, role: 'admin', sessionId: 'inbox-worker', source: 'worker', scopes: ['*'], worker: true };
+  return {
+    organizationId,
+    userId: null,
+    role: 'admin',
+    sessionId: 'inbox-worker',
+    source: 'worker',
+    scopes: ['*'],
+    worker: true
+  };
+}
+
+function withTenantScope(organizationId, fn) {
+  if (!isPostgres) return fn();
+  return runWithRequest(() => {
+    // System access mode for the worker; RLS still keys off tenantId.
+    db.setSession({
+      tenantId: String(organizationId || ''),
+      userId: 'system-inbox-worker',
+      sessionId: 'inbox-worker:' + String(organizationId || 'global'),
+      accessMode: 'system'
+    });
+    return fn();
+  });
 }
 
 function organizationsWithPendingEvents() {
-  return db.prepare("SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')").all().map(r => r.organization_id);
+  if (orgArg) return [orgArg];
+  if (isPostgres) {
+    // Cross-tenant enumeration for the worker requires a system session.
+    return runWithRequest(() => {
+      db.setSession({
+        tenantId: '',
+        userId: 'system-inbox-worker',
+        sessionId: 'inbox-worker:enumerator',
+        accessMode: 'system'
+      });
+      return db.prepare(
+        "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
+      ).all().map(r => r.organization_id);
+    });
+  }
+  return db.prepare(
+    "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
+  ).all().map(r => r.organization_id);
 }
 
 function drain() {
-  const organizations = orgArg ? [orgArg] : organizationsWithPendingEvents();
+  const organizations = organizationsWithPendingEvents();
   const report = [];
   for (const organizationId of organizations) {
-    const ctx = systemContext(organizationId);
-    const outcomes = consumer.consumeBatch(ctx, { limit });
-    report.push({ organizationId, outcomes });
+    const outcomes = withTenantScope(organizationId, () => {
+      const ctx = systemContext(organizationId);
+      return consumer.consumeBatch(ctx, { limit });
+    });
+    report.push({ organizationId, outcomes, engine: opened.engine });
   }
   return report;
 }
 
+function shutdown() {
+  try {
+    if (db && typeof db.close === 'function') db.close();
+  } catch (error) {
+    process.stderr.write('OPSC_INBOX_WORKER_CLOSE_FAILED ' + String(error && error.message || error) + '\n');
+  }
+}
+
 if (once) {
-  const report = drain();
-  process.stdout.write(JSON.stringify({ mode: 'once', report }, null, 2) + '\n');
-  process.exit(0);
+  try {
+    const report = drain();
+    process.stdout.write(JSON.stringify({
+      mode: 'once',
+      engine: opened.engine,
+      postgresRuntimeWired: opened.postgresRuntimeWired === true,
+      report
+    }, null, 2) + '\n');
+    shutdown();
+    process.exit(0);
+  } catch (error) {
+    process.stderr.write('OPSC_INBOX_WORKER_ONCE_FAILED ' + String(error && error.message || error) + '\n');
+    shutdown();
+    process.exit(1);
+  }
 }
 
 function tick() {
-  try { drain(); } catch (error) { process.stderr.write('OPSC_INBOX_WORKER_TICK_FAILED ' + String(error && error.message || error) + '\n'); }
+  try { drain(); }
+  catch (error) { process.stderr.write('OPSC_INBOX_WORKER_TICK_FAILED ' + String(error && error.message || error) + '\n'); }
   setTimeout(tick, interval);
 }
-process.stdout.write('OPSC_INBOX_WORKER_STARTED\n');
+
+process.on('SIGINT', () => { shutdown(); process.exit(0); });
+process.on('SIGTERM', () => { shutdown(); process.exit(0); });
+process.stdout.write(JSON.stringify({
+  event: 'OPSC_INBOX_WORKER_STARTED',
+  engine: opened.engine,
+  postgresRuntimeWired: opened.postgresRuntimeWired === true
+}) + '\n');
 tick();
