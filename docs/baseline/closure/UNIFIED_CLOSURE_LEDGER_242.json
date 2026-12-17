@@ -4516,5 +4516,6 @@
     "staleTextFound": "232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED",
     "statusesChanged": 1
   },
-  "latestPointerRebindPR": 1122
+  "latestPointerRebindPR": 1122,
+  "warning": "Historical reconciliation note: the embedded earlier snapshot at main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260 reported 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED before the protected Production migration completion. It is superseded by the current canonical item statuses and counts field: 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED across 242 items. The historical snapshot and its evidence remain retained for audit; no additional item status promotion is made by this wording correction."
 }
