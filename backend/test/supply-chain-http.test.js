@@ -344,9 +344,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     // The fulfilment above legitimately consumes the reserved quantity, so the
     // isolation assertion must compare against this live baseline, not a stale
     // pre-fulfilment literal.
-    const tenantAOnHandBeforeCrossTenantProbes = Number(db.prepare(
-      'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
-    ).get(site.organization_id,item.id,central.id)?.on_hand);
+    const inventoryProbeDb = new DatabaseSync(db);
+    let tenantAOnHandBeforeCrossTenantProbes;
+    try {
+      tenantAOnHandBeforeCrossTenantProbes = Number(inventoryProbeDb.prepare(
+        'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
+      ).get(site.organization_id,item.id,central.id)?.on_hand);
+    } finally {
+      inventoryProbeDb.close();
+    }
     assert.ok(Number.isFinite(tenantAOnHandBeforeCrossTenantProbes));
 
     // A second persisted tenant exercises the HTTP boundary with a real
