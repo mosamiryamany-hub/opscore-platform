@@ -28,13 +28,27 @@ function uniqueActiveMapping(rows, predicate, kind) {
 }
 function key(parts) { return parts.map(value => String(value ?? '')).join('|'); }
 
+function latestLegacyLedgerBalance(entries, organizationId, partId, locationId) {
+  const matches=(entries||[]).filter(entry =>
+    entry && entry.organizationId===organizationId &&
+    entry.partId===partId && entry.locationId===locationId
+  );
+  matches.sort((a,b)=>{
+    const date=String(b.created_at||b.createdAt||'').localeCompare(String(a.created_at||a.createdAt||''));
+    if(date) return date;
+    return String(b.id||'').localeCompare(String(a.id||''));
+  });
+  if(!matches.length) return null;
+  return nonnegativeQuantity(matches[0].balance_after ?? matches[0].balanceAfter,'LEGACY_LEDGER_BALANCE');
+}
+
 /**
  * Deterministic, read-only planner. It never writes either inventory ledger.
  * Mapping is sector-specific because one tenant's legacy SKU may legitimately
  * map to different WMS item masters in different sectors.
  */
 function buildLegacyInventoryReconciliation(input = {}) {
-  const names = ['parts','locations','partMappings','locationMappings','wmsItems','legacyStock','wmsBalances','wmsLedger'];
+  const names = ['parts','locations','partMappings','locationMappings','wmsItems','legacyStock','legacyLedger','wmsBalances','wmsLedger'];
   for (const name of names) {
     if (input[name] != null && !Array.isArray(input[name])) throw new Error(name.toUpperCase() + '_MUST_BE_ARRAY');
   }
@@ -105,12 +119,18 @@ function buildLegacyInventoryReconciliation(input = {}) {
     const scopeKey = key([organizationId,pm.wmsItemId,lm.warehouseId,lm.binId || '']);
     const candidate = candidates.get(scopeKey) || {
       organizationId,wmsItemId:pm.wmsItemId,sectorCode:lm.sectorCode,siteId:lm.siteId,
-      warehouseId:lm.warehouseId,binId:lm.binId || null,legacyQuantity:0,legacyRows:0
+      warehouseId:lm.warehouseId,binId:lm.binId || null,legacyQuantity:0,legacyRows:0,
+      legacyLedgerMissingRows:0,legacyLedgerMismatchRows:0
     };
     if (candidate.sectorCode !== lm.sectorCode || candidate.siteId !== lm.siteId) {
       quarantine.push({organizationId,partId,locationId,reason:'WMS_SCOPE_MAPPING_CONFLICT'});
       continue;
     }
+
+    const legacyLedgerBalance=latestLegacyLedgerBalance(input.legacyLedger,organizationId,partId,locationId);
+    if (legacyLedgerBalance === null) candidate.legacyLedgerMissingRows += 1;
+    else if (Math.abs(legacyLedgerBalance-legacyQuantity)>=1e-9) candidate.legacyLedgerMismatchRows += 1;
+
     candidate.legacyQuantity += legacyQuantity;
     candidate.legacyRows += 1;
     candidates.set(scopeKey,candidate);
@@ -140,13 +160,16 @@ function buildLegacyInventoryReconciliation(input = {}) {
     );
     const stockMatches = Math.abs(candidate.legacyQuantity-wmsOnHand)<1e-9;
     const ledgerMatches = Math.abs(physicalLedgerQuantity-wmsOnHand)<1e-9;
+    const legacyLedgerMatches = candidate.legacyLedgerMissingRows===0 && candidate.legacyLedgerMismatchRows===0;
     const row = {...candidate,wmsOnHand,wmsPhysicalLedgerQuantity:physicalLedgerQuantity,
-      stockMatches,ledgerMatches,status:stockMatches&&ledgerMatches?'reconciled':'exception'};
+      stockMatches,ledgerMatches,legacyLedgerMatches,
+      status:stockMatches&&ledgerMatches&&legacyLedgerMatches?'reconciled':'exception'};
     row.checksum = stableHash({
       organizationId:row.organizationId,wmsItemId:row.wmsItemId,sectorCode:row.sectorCode,
       siteId:row.siteId,warehouseId:row.warehouseId,binId:row.binId,
       legacyQuantity:row.legacyQuantity,wmsOnHand,wmsPhysicalLedgerQuantity:physicalLedgerQuantity,
-      legacyRows:row.legacyRows
+      legacyRows:row.legacyRows,legacyLedgerMissingRows:row.legacyLedgerMissingRows,
+      legacyLedgerMismatchRows:row.legacyLedgerMismatchRows
     });
     reconciled.push(row);
   }
@@ -160,6 +183,8 @@ function buildLegacyInventoryReconciliation(input = {}) {
     mode:'read_only',writesPerformed:0,legacyRowsObserved:(input.legacyStock||[]).length,
     reconciledScopes:reconciled.length,matchedScopes:reconciled.filter(r=>r.status==='reconciled').length,
     exceptionScopes:reconciled.filter(r=>r.status==='exception').length,quarantinedRows:quarantine.length,
+    legacyLedgerMissingRows:reconciled.reduce((n,r)=>n+r.legacyLedgerMissingRows,0),
+    legacyLedgerMismatchRows:reconciled.reduce((n,r)=>n+r.legacyLedgerMismatchRows,0),
     reconciled,quarantine
   };
   report.reportSha256 = stableHash(report);
