@@ -29,7 +29,15 @@ test('Warehouse workspace uses authoritative WMS reads and ledger-backed write o
   assert.ok(workspace.includes('WMS ledger remains authoritative'));
 });
 
-test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment-gated',()=>{\n  for(const name of ['contactCenterStatus','contactCenterHandoffs','contactCenterConversation','contactCenterClaimHandoff','contactCenterHumanReply','contactCenterResolveHandoff']) assert.ok(api.includes(name), 'missing '+name);\n  assert.ok(workspace.includes(\"['contact','Contact Center']\"));\n  assert.ok(workspace.includes('selected.assignedTo===String(me.user.id)'));\n  assert.ok(workspace.includes('api.contactCenterHumanReply'));\n  assert.ok(workspace.includes('api.contactCenterResolveHandoff'));\n});\n\ntest('workspace actions are labelled and do not seed demo records',()=>{
+test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment-gated',()=>{
+  for(const name of ['contactCenterStatus','contactCenterHandoffs','contactCenterConversation','contactCenterClaimHandoff','contactCenterHumanReply','contactCenterResolveHandoff']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['contact','Contact Center']"));
+  assert.ok(workspace.includes('selected.assignedTo===String(me.user.id)'));
+  assert.ok(workspace.includes('api.contactCenterHumanReply'));
+  assert.ok(workspace.includes('api.contactCenterResolveHandoff'));
+});
+
+test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
   assert.doesNotMatch(workspace,/Math\.random|mockData|fakeData|DEMO_PRODUCTS/);
