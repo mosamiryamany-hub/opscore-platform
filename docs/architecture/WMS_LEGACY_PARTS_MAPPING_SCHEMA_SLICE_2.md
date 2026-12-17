@@ -1,6 +1,6 @@
 # WMS legacy work-order parts mapping schema — slice 2
 
-Migration 097 (PostgreSQL) and SQLite schema version 38 add explicit mapping and
+Migration 097 (PostgreSQL) and SQLite schema version 39 add explicit mapping and
 reference tables without touching the existing stock ledgers.
 
 ## New persisted records
