@@ -19,7 +19,7 @@ test('customer portal exchange keeps bearer inside HttpOnly cookie and never ret
 
 test('portal API requests use cookie credentials and never attach employee authorization', () => {
   assert.match(api, /portalSession: true/);
-  assert.ok(api.includes('if (portalSession) delete headers.authorization'));
+  assert.ok(api.includes('const auth = portalSession ? null : (authSnapshot || await loadAuth())'));\n  assert.ok(api.includes("key.toLowerCase() === 'authorization'"));
   assert.ok(api.includes('if (r.status === 401 && !portalSession)'));
   assert.ok(api.includes('portalLogout: () => request'));
   assert.doesNotMatch(api, /PORTAL_TOKEN_KEY|portalToken/);
