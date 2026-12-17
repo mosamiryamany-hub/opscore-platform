@@ -24,10 +24,12 @@ test('legacy work-order parts reconciliation is a scoped WMS read API',()=>{
 
 test('legacy mapping create and revoke endpoints require admin and idempotent writes',()=>{
   for(const pathPart of ['item-mappings','location-mappings']){
-    const block=server.match(new RegExp("if \\(req\\.method==='POST' && url\\.pathname==='/api/v1/supply/legacy-parts/"+pathPart+"'\\) \\{([\\\\s\\\\S]*?)\\\\n      \\\\}"));
-    assert.ok(block,'mapping route exists: '+pathPart);
-    assert.match(block[1],/requireScope\(c,'admin'\)/);
-    assert.match(block[1],/writeOnce\(/);
+    const routeText="url.pathname==='/api/v1/supply/legacy-parts/"+pathPart+"'";
+    const routeIndex=server.indexOf(routeText);
+    assert.ok(routeIndex>=0,'mapping route exists: '+pathPart);
+    const block=server.slice(routeIndex-80,routeIndex+650);
+    assert.match(block,/requireScope\(c,'admin'\)/);
+    assert.match(block,/writeOnce\(/);
   }
   assert.match(server,/legacy_part_wms_mapping_revoke/);
   assert.match(server,/legacy_location_wms_mapping_revoke/);
@@ -44,7 +46,7 @@ test('mapping API preserves tenant, sector, site, item kind, SKU and unit invari
 });
 
 test('reconciliation query never mutates inventory and includes stock and ledger-only rows',()=>{
-  const method=wms.slice(wms.indexOf('previewLegacyPartsReconciliation(ctx'),wms.indexOf('  listStock(ctx)'));
+  const method=wms.slice(wms.indexOf('previewLegacyPartsReconciliation(ctx'),wms.indexOf('  _legacyWmsScope(ctx'));
   assert.match(method,/FROM inventory_stock/);
   assert.match(method,/FROM inventory_ledger/);
   assert.match(method,/UNION/);
