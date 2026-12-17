@@ -39,6 +39,16 @@ function buildLegacyInventoryReconciliation(input = {}) {
     const partId = requiredText(row.partId,'PART_ID');
     const locationId = requiredText(row.locationId,'LOCATION_ID');
     const legacyQuantity = quantity(row.quantity,'LEGACY_QUANTITY');
+    const sourceParts = (input.parts || []).filter(p => p && p.organizationId === organizationId && p.id === partId && p.active !== 0 && p.active !== false);
+    if (sourceParts.length !== 1) {
+      quarantine.push({organizationId,partId,locationId,reason:sourceParts.length ? 'LEGACY_PART_AMBIGUOUS' : 'LEGACY_PART_NOT_FOUND'});
+      continue;
+    }
+    const sourceLocations = (input.locations || []).filter(l => l && l.organizationId === organizationId && l.id === locationId);
+    if (sourceLocations.length !== 1) {
+      quarantine.push({organizationId,partId,locationId,reason:sourceLocations.length ? 'LEGACY_LOCATION_AMBIGUOUS' : 'LEGACY_LOCATION_NOT_FOUND'});
+      continue;
+    }
     const part = uniqueActiveMapping(input.partMappings,
       m => m.organizationId === organizationId && m.legacyPartId === partId,'PART_MAPPING');
     if (!part.ok) { quarantine.push({organizationId,partId,locationId,reason:part.reason}); continue; }
@@ -54,6 +64,12 @@ function buildLegacyInventoryReconciliation(input = {}) {
     if (itemMatches.length !== 1) {
       quarantine.push({organizationId,partId,locationId,
         reason:itemMatches.length ? 'WMS_ITEM_AMBIGUOUS' : 'WMS_SPARE_PART_NOT_FOUND'}); continue;
+    }
+    const legacyPart = sourceParts[0], wmsItem = itemMatches[0];
+    if (String(legacyPart.sku || '').trim().toUpperCase() !== String(wmsItem.sku || '').trim().toUpperCase() ||
+        String(legacyPart.unit || 'unit').trim().toLowerCase() !== String(wmsItem.unit_code || 'unit').trim().toLowerCase()) {
+      quarantine.push({organizationId,partId,locationId,reason:'PART_SKU_OR_UNIT_MISMATCH'});
+      continue;
     }
     const scopeKey = key([organizationId,pm.wmsItemId,lm.warehouseId,lm.binId || '']);
     const candidate = candidates.get(scopeKey) || {
