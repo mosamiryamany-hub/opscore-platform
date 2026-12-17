@@ -1,6 +1,6 @@
 {
-  "main": "da95749c5b100a25a8b76faa609f6233539cc518",
-  "generatedAt": "2026-12-17T19:12:00.000Z",
+  "main": "a1cb2885804530aed6294fdeb70bca5ffe8d53a8",
+  "generatedAt": "2026-12-17T19:24:00.000Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
     "previousBaseline": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
@@ -3416,7 +3416,7 @@
   ],
   "reboundFrom": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "reboundAt": "2026-12-17T13:52:14.020Z",
-  "rebindNote": "Metadata-only pointer rebind after PR #1122 merged at da95749c5b100a25a8b76faa609f6233539cc518; no item status or evidence classification changed.",
+  "rebindNote": "Metadata-only pointer rebind after PR #1123 merged at a1cb2885804530aed6294fdeb70bca5ffe8d53a8; no item status or evidence classification changed.",
   "previousMain": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3481,8 +3481,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main da95749c5b100a25a8b76faa609f6233539cc518; this metadata-only post-merge pointer update changes no item status or evidence classification.",
-  "updatedAt": "2026-12-17T19:12:00.000Z",
+  "mainHeadNote": "Rebound to observed main a1cb2885804530aed6294fdeb70bca5ffe8d53a8; this metadata-only post-#1123 pointer update changes no item status or evidence classification.",
+  "updatedAt": "2026-12-17T19:24:00.000Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3553,12 +3553,12 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "at": "2026-12-17T19:12:00.000Z",
-    "from": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-    "to": "da95749c5b100a25a8b76faa609f6233539cc518",
+    "at": "2026-12-17T19:24:00.000Z",
+    "from": "da95749c5b100a25a8b76faa609f6233539cc518",
+    "to": "a1cb2885804530aed6294fdeb70bca5ffe8d53a8",
     "promotions": 0,
-    "pr": 1122,
-    "scope": "POST_PR_1122_MERGE_METADATA_ONLY_POINTER_REBIND"
+    "pr": 1123,
+    "scope": "POST_PR_1123_MERGE_METADATA_ONLY_POINTER_REBIND"
   },
   "pointerHistory": [
     {
@@ -3881,6 +3881,15 @@
       "itemStatusesChanged": false,
       "evidenceRowsChanged": false,
       "promotions": 0
+    },
+    {
+      "from": "da95749c5b100a25a8b76faa609f6233539cc518",
+      "to": "a1cb2885804530aed6294fdeb70bca5ffe8d53a8",
+      "at": "2026-12-17T19:24:00.000Z",
+      "reason": "post-#1123-merge-metadata-only-pointer-rebind",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "promotions": 0
     }
   ],
   "securityNote": {
@@ -3914,7 +3923,7 @@
     "BLOCKED": 8
   },
   "statusCountsBasis": "Computed directly from all 242 item status fields after official Production migration workflow #50112295157 and read-only verification; item 38 promoted PARTIAL to CLOSED on migration parity evidence only.",
-  "repositoryHeadAtMetadataRefresh": "da95749c5b100a25a8b76faa609f6233539cc518",
+  "repositoryHeadAtMetadataRefresh": "a1cb2885804530aed6294fdeb70bca5ffe8d53a8",
   "postMergePointerRebind": {
     "mergedPr": 1116,
     "mergedSha": "bf2116cf7f79e84e5de787f851e0e4292135b470",
@@ -4439,7 +4448,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "da95749c5b100a25a8b76faa609f6233539cc518",
+  "mainHead": "a1cb2885804530aed6294fdeb70bca5ffe8d53a8",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
