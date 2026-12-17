@@ -1,0 +1,138 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpsCore Customer Experience API",
+    "version": "1.0.0",
+    "description": "Customer-facing portal contract. Customer credentials are not employee WMS/Commerce sessions."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-product-id": "customer-experience",
+  "x-implementation-status": "shared-runtime-compatibility-contract",
+  "paths": {
+    "/portal/access": {
+      "post": {
+        "operationId": "issuePortalAccess",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Customer portal invitation issued."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Employee write scope denied."
+          }
+        }
+      }
+    },
+    "/portal/exchange": {
+      "post": {
+        "operationId": "exchangePortalAccess",
+        "responses": {
+          "200": {
+            "description": "Portal session issued in the customer-only cookie."
+          },
+          "401": {
+            "description": "Invalid, expired or revoked invitation."
+          }
+        }
+      }
+    },
+    "/portal/overview": {
+      "get": {
+        "operationId": "getCustomerOverview",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped overview."
+          },
+          "401": {
+            "description": "Customer portal session required."
+          }
+        }
+      }
+    },
+    "/portal/catalog": {
+      "get": {
+        "operationId": "getCustomerCatalog",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-site and sector-scoped catalogue."
+          },
+          "401": {
+            "description": "Customer portal session required."
+          }
+        }
+      }
+    },
+    "/portal/orders": {
+      "get": {
+        "operationId": "listCustomerOrders",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-owned commercial orders."
+          },
+          "401": {
+            "description": "Customer portal session required."
+          }
+        }
+      },
+      "post": {
+        "operationId": "submitCustomerOrder",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Customer commercial order submitted."
+          },
+          "401": {
+            "description": "Customer portal session required."
+          },
+          "403": {
+            "description": "Customer/site/sector scope denied."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "employeeSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-opscore_session"
+      },
+      "customerPortalSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__opscore_portal"
+      }
+    }
+  }
+}
