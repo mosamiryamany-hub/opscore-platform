@@ -46,6 +46,14 @@ test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment
   assert.ok(workspace.includes('api.contactCenterResolveHandoff'));
 });
 
+test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassignment workflows',()=>{
+  for (const name of ['contactCenterSupervisorAgents','contactCenterSupervisorActivity','contactCenterCrmCustomers','contactCenterCustomerProfile','contactCenterLinkCustomer','contactCenterReassignHandoff']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes('Supervisor controls'));
+  assert.ok(workspace.includes('CRM customer profile'));
+  assert.ok(workspace.includes('Reassign handoff'));
+  assert.ok(workspace.includes("['owner','admin','manager'].includes(me.role)"));
+});
+
 test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode mutation',()=>{
   assert.ok(api.includes('controlPlaneSnapshot'));
   assert.ok(api.includes('controlPlaneSetSafeMode'));
