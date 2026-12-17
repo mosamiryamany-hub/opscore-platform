@@ -1,7 +1,7 @@
 'use strict';
 
-function migrate38(db, storedVersion) {
-  if (storedVersion >= 38) return;
+function migrate39(db, storedVersion) {
+  if (storedVersion >= 39) return;
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS uq_parts_org_id
       ON parts(organization_id,id);
@@ -89,6 +89,29 @@ function migrate38(db, storedVersion) {
       ON legacy_location_wms_warehouse_mappings(created_by);
     CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_revoked_by
       ON legacy_location_wms_warehouse_mappings(revoked_by);
+
+    CREATE TABLE IF NOT EXISTS sc_stock_reservations (
+      id TEXT PRIMARY KEY,
+      organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      item_id TEXT NOT NULL,
+      warehouse_id TEXT NOT NULL,
+      bin_id TEXT,
+      quantity REAL NOT NULL CHECK(quantity>0),
+      status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','released','consumed')),
+      reference_type TEXT NOT NULL,
+      reference_id TEXT NOT NULL,
+      idempotency_key TEXT NOT NULL,
+      actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+      created_at TEXT NOT NULL,
+      released_at TEXT,
+      UNIQUE(organization_id,id),
+      UNIQUE(organization_id,idempotency_key),
+      FOREIGN KEY(organization_id,item_id) REFERENCES sc_items(organization_id,id) ON DELETE RESTRICT,
+      FOREIGN KEY(organization_id,warehouse_id) REFERENCES sc_warehouses(organization_id,id) ON DELETE RESTRICT,
+      FOREIGN KEY(organization_id,bin_id) REFERENCES sc_bins(organization_id,id) ON DELETE RESTRICT
+    );
+    CREATE INDEX IF NOT EXISTS idx_sc_stock_reservations_ref
+      ON sc_stock_reservations(organization_id,reference_type,reference_id,status);
 
     CREATE TABLE IF NOT EXISTS work_order_part_wms_reservation_refs (
       id TEXT PRIMARY KEY,
@@ -256,4 +279,4 @@ function migrate38(db, storedVersion) {
   `);
 }
 
-module.exports = { migrate38 };
+module.exports = { migrate39 };
