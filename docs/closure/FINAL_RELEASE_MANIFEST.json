@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T18:07:50.796Z",
+  "generatedAt": "2026-12-17T18:09:19.168Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T18:07:50.796Z",
+    "observedAt": "2026-12-17T18:09:19.168Z",
     "workflowRuns": {
       "success": 5,
       "inProgress": 0,
@@ -69,9 +69,9 @@
       "state": "OPEN",
       "merged": false,
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-      "head": "b05fd13ca46eedd1503a6b41cf9db769db648221",
+      "head": "7c3664176d1a22b75f07aaf92ed36799313fbfe3",
       "scope": "Documentation/evidence reconciliation; item 38 closed strictly for Production migration parity, item 41 remains partial for Production workload/query-plan acceptance.",
-      "ci": "Latest docs/evidence refresh updated the final report status totals after Production migration verification; check suite is running on this exact head. Merge only after required checks pass.",
+      "ci": "Current-head docs/evidence verification restarted after adding post-migration RLS/HMAC read-only audit results; only checks on the final head count for merge.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
@@ -107,6 +107,18 @@
       "productionKeySeededByWorkflow": 50112295157,
       "vercelProductionEnvironmentPublished": true,
       "secretMaterialExposed": false
+    },
+    "securityCatalog": {
+      "publicApplicationTables": 165,
+      "tablesWithRlsEnabled": 165,
+      "tablesWithForceRls": 165,
+      "rlsTablesWithoutPolicy": 0
+    },
+    "hmacKeyAudit": {
+      "rows": 9,
+      "enabledRows": 9,
+      "secretBytes": 32,
+      "secretMaterialRead": false
     }
   },
   "database": {
