@@ -564,13 +564,23 @@ class EnterpriseSupplyChain {
     const locationIds=[...new Set(locationMappings.map(row=>row.legacy_location_id))];
     if(!locationIds.length) return {...empty,scope:{sectorCode,siteId,authorizedWarehouses:warehouses.length,mappedLocations:0}};
     const locationMarks=locationIds.map(()=>'?').join(',');
-    const stockRows=this.db.prepare("SELECT pair.organization_id,pair.part_id,pair.location_id,COALESCE(st.quantity,0) AS quantity FROM (
-        SELECT organization_id,part_id,location_id FROM inventory_stock WHERE organization_id=? AND location_id IN ("+locationMarks+")
+    const stockRows=this.db.prepare(`
+      SELECT pair.organization_id,pair.part_id,pair.location_id,COALESCE(st.quantity,0) AS quantity
+      FROM (
+        SELECT organization_id,part_id,location_id
+        FROM inventory_stock
+        WHERE organization_id=? AND location_id IN (${locationMarks})
         UNION
-        SELECT organization_id,part_id,location_id FROM inventory_ledger WHERE organization_id=? AND location_id IN ("+locationMarks+")
-      ) pair LEFT JOIN inventory_stock st ON st.organization_id=pair.organization_id AND st.part_id=pair.part_id AND st.location_id=pair.location_id
-      ORDER BY pair.part_id,pair.location_id")
-      .all(ctx.organizationId,...locationIds,ctx.organizationId,...locationIds);
+        SELECT organization_id,part_id,location_id
+        FROM inventory_ledger
+        WHERE organization_id=? AND location_id IN (${locationMarks})
+      ) pair
+      LEFT JOIN inventory_stock st
+        ON st.organization_id=pair.organization_id
+       AND st.part_id=pair.part_id
+       AND st.location_id=pair.location_id
+      ORDER BY pair.part_id,pair.location_id
+    `).all(ctx.organizationId,...locationIds,ctx.organizationId,...locationIds);
     const partIds=[...new Set(stockRows.map(row=>row.part_id))];
     const parts=partIds.length?this.db.prepare("SELECT organization_id,id,sku,unit,active FROM parts WHERE organization_id=? AND id IN ("+partIds.map(()=>'?').join(',')+")")
       .all(ctx.organizationId,...partIds):[];
