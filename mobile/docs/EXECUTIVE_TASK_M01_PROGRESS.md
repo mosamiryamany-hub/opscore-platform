@@ -32,8 +32,8 @@
 
 ### Customer Portal
 - Customer identity is separate from employee identity.
-- Customer overview and order history are displayed through portal-scoped endpoints.
-- Customer service cases, conversations, appointment changes, documents/invoices and full support lifecycle are not yet implemented in this mobile increment.
+- Customer overview, work orders, appointments, order history and appointment rescheduling are displayed through portal-scoped endpoints.
+- Customer service cases, conversations, document/invoice access, return initiation and full support lifecycle are not yet implemented in this mobile increment.
 
 ### Other enterprise surfaces added in this increment
 - **Contact Center:** tenant-scoped queue/status, claim, conversation transcript, assignment-gated human reply and resolution. Reply/resolve controls are enabled only when the server-assigned operator matches the current user's ID.
