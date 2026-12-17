@@ -553,15 +553,24 @@ class EnterpriseSupplyChain {
     this.store.authorizeSectorSite(ctx,{sectorCode,siteId});
     const warehouses=this._authorizedWarehouses(ctx).filter(w=>w.sector_code===sectorCode&&w.site_id===siteId);
     const empty=require('./legacy-inventory-reconciliation').buildLegacyInventoryReconciliation({});
-    if(!warehouses.length) return {...empty,scope:{sectorCode,siteId,authorizedWarehouses:0,mappedLocations:0}};
+    if(!warehouses.length) {
+      const report={...empty,scope:{sectorCode,siteId,authorizedWarehouses:0,mappedLocations:0}};
+      report.reportSha256=require('node:crypto').createHash('sha256').update(JSON.stringify({...report,reportSha256:undefined})).digest('hex');
+      return report;
+    }
     const warehouseIds=warehouses.map(w=>w.id),warehouseMarks=warehouseIds.map(()=>'?').join(',');
     const locationMappings=this.db.prepare("SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND sector_code=? AND site_id=? AND status='active' AND warehouse_id IN ("+warehouseMarks+")")
       .all(ctx.organizationId,sectorCode,siteId,...warehouseIds);
     const locationIds=[...new Set(locationMappings.map(row=>row.legacy_location_id))];
     if(!locationIds.length) return {...empty,scope:{sectorCode,siteId,authorizedWarehouses:warehouses.length,mappedLocations:0}};
     const locationMarks=locationIds.map(()=>'?').join(',');
-    const stockRows=this.db.prepare("SELECT organization_id,part_id,location_id,quantity FROM inventory_stock WHERE organization_id=? AND location_id IN ("+locationMarks+") ORDER BY part_id,location_id")
-      .all(ctx.organizationId,...locationIds);
+    const stockRows=this.db.prepare("SELECT pair.organization_id,pair.part_id,pair.location_id,COALESCE(st.quantity,0) AS quantity FROM (
+        SELECT organization_id,part_id,location_id FROM inventory_stock WHERE organization_id=? AND location_id IN ("+locationMarks+")
+        UNION
+        SELECT organization_id,part_id,location_id FROM inventory_ledger WHERE organization_id=? AND location_id IN ("+locationMarks+")
+      ) pair LEFT JOIN inventory_stock st ON st.organization_id=pair.organization_id AND st.part_id=pair.part_id AND st.location_id=pair.location_id
+      ORDER BY pair.part_id,pair.location_id")
+      .all(ctx.organizationId,...locationIds,ctx.organizationId,...locationIds);
     const partIds=[...new Set(stockRows.map(row=>row.part_id))];
     const parts=partIds.length?this.db.prepare("SELECT organization_id,id,sku,unit,active FROM parts WHERE organization_id=? AND id IN ("+partIds.map(()=>'?').join(',')+")")
       .all(ctx.organizationId,...partIds):[];
