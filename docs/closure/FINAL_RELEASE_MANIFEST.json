@@ -28,7 +28,7 @@
       "state": "OPEN",
       "head": "45c4947bd46b7a05b3013b9d08ba38d5c022c7a1",
       "scope": "first native parity increment; explicitly incomplete",
-      "ci": "PR check, CodeQL, security/observability, DR, Team 3 and GIS/Contact Center PostgreSQL 18 acceptance are PASS; OpsCore CI, S3-S5 acceptance, Android, iOS, Vercel and remaining observability jobs still running at last measurement"
+      "ci": "OpsCore CI, CodeQL, Security/Observability, DR, Docker, Team 3, GIS/Contact Center PostgreSQL 18 acceptance and Android Preview APK PASS; Android candidate validation IN_PROGRESS; commercial-release SKIPPED; iOS unsigned archive IN_PROGRESS."
     },
     "1119": {
       "state": "MERGED",
@@ -38,9 +38,8 @@
     },
     "1120": {
       "state": "OPEN",
-      "head": "93cf273b8d52fedeb92d51a850cd2452dc6880dc",
       "scope": "isolated rehearsal evidence and Production DB acceptance update",
-      "ci": "Security/Observability and CodeQL PASS; OpsCore CI and Vercel still running at last measurement"
+      "ci": "OpsCore CI, CodeQL and Closure Security/Observability PASS; Vercel source and contract verification PASS; Vercel deploy job SKIPPED; no Production deployment or database migration."
     }
   },
   "production": {
