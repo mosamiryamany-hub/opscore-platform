@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const workspace=fs.readFileSync(path.join(root,'src','components','EnterpriseWorkspace.js'),'utf8');
+const app=fs.readFileSync(path.join(root,'App.js'),'utf8');
+const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
+
+test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
+  for(const id of ["['store','Commerce Store']","['warehouse','Warehouse']","['customer','Customer Portal']"]) assert.ok(workspace.includes(id), 'missing workspace '+id);
+  assert.ok(app.includes("screen==='enterprise'"));
+  assert.ok(app.includes('Customer Portal Sign In'));
+  assert.ok(app.includes("initialTab=\"customer\""));
+});
+
+test('Store checkout is customer-scoped and backed by the server catalogue and order routes',()=>{
+  for(const name of ['portalExchange','portalOverview','portalCatalog','portalOrders','portalCreateOrder','portalLogout']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes('api.portalCatalog({q:query})'));
+  assert.ok(workspace.includes('api.portalCreateOrder({lines})'));
+  assert.ok(workspace.includes('Customer-scoped session'));
+});
+
+test('Warehouse workspace uses authoritative WMS reads and ledger-backed write operations',()=>{
+  for(const name of ['supplyStock','supplyItems','supplyWarehouses','supplyBins','supplyStockLedger','supplyReservations','supplySuppliers','supplyPurchaseOrders','supplyAdjustStock','supplyTransferStock','supplyApprovePurchaseOrder','supplyReceivePurchaseOrder']) assert.ok(api.includes(name), 'missing '+name);
+  for(const name of ['api.supplyAdjustStock','api.supplyTransferStock','api.supplyApprovePurchaseOrder','api.supplyReceivePurchaseOrder']) assert.ok(workspace.includes(name), 'missing workflow '+name);
+  assert.ok(workspace.includes('WMS ledger remains authoritative'));
+});
+
+test('workspace actions are labelled and do not seed demo records',()=>{
+  assert.match(workspace,/accessibilityRole="button"/);
+  assert.match(workspace,/accessibilityLabel={label}/);
+  assert.doesNotMatch(workspace,/Math\.random|mockData|fakeData|DEMO_PRODUCTS/);
+});
