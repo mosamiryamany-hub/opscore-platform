@@ -271,10 +271,10 @@ jobs:
               else if(actual.sha256!==expected)bad.push(filename+':sha256-mismatch');
             }
             if(rows088.length!==need088.length || bad.length)throw new Error('PRODUCTION_MIGRATION_088_098_LEDGER_MISMATCH:'+bad.join(','));
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v2',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\\/\\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,verified:true};
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v2',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
-            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify({schemaVersion:'opscore.production-migration-088-098-evidence.v1',generatedAt:evidence.generatedAt,database:evidence.database,migrations:rows088,verified:true},null,2)+'\\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             console.log('MIGRATION_LEDGER_088_098_VERIFIED',rows088.length);
             console.log('MIGRATION_LEDGER_VERIFIED',have.join(','));
             await c.end();
