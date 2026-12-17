@@ -37,6 +37,14 @@ test('Contact Center handoffs are tenant-scoped and reply/resolve are assignment
   assert.ok(workspace.includes('api.contactCenterResolveHandoff'));
 });
 
+test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode mutation',()=>{
+  assert.ok(api.includes('controlPlaneSnapshot'));
+  assert.ok(api.includes('controlPlaneSetSafeMode'));
+  assert.ok(workspace.includes("['control','Control Plane']"));
+  assert.ok(workspace.includes("['owner','admin'].includes(me?.role)"));
+  assert.ok(workspace.includes('api.controlPlaneSetSafeMode'));
+});
+
 test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
