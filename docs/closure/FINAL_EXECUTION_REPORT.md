@@ -36,8 +36,10 @@ Live read-only measurement on Neon Production:
 - Database: `opscore_acceptance`
 - Applied migrations: **98/98**, latest `098_commerce_order_inbox.sql`, confirmed by a direct read-only query against `public.schema_migrations`.
 - Protected workflow [#50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157) completed both `rehearse` and `apply-and-enable` successfully. It created rollback protection, applied exact pending migrations 088–098, verified per-file SHA-256 values, seeded the production HMAC key, published its sensitive environment variables to Vercel Production, and uploaded evidence artifact [#17143384820](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157/artifacts/17143384820) (archive SHA-256 `2223f82519738a2a2922bef5a8a0c33d2e27068615e36756d515c506149315cf`).
+- Public application tables after migrations: **165/165 with RLS enabled and FORCE RLS**, zero without an RLS policy.
 - Public foreign keys after migration 092: **400**; using migration 089's exact valid/ready/live, non-partial, non-expression B-tree ordered-prefix predicate, **400 covered / 0 uncovered**.
 - The applied migration ledger has 98 rows from `000_canonical_schema.sql` through `098_commerce_order_inbox.sql`.
+- The HMAC key table has **9 enabled keys**, each 32 bytes; no key material was read or disclosed.
 
 A direct read-only catalog query confirms the index predicate result of **400/400 covered / 0 uncovered** in Production. Representative Production workload/query-plan acceptance is still outstanding; this evidence does not close item 41.
 
