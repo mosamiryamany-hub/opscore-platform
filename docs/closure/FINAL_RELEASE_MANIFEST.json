@@ -5,7 +5,7 @@
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T18:09:19.168Z",
+    "observedAt": "2026-12-17T18:29:54.742Z",
     "workflowRuns": {
       "success": 5,
       "inProgress": 0,
@@ -26,7 +26,7 @@
     "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Main SHA c9cbbeb71e4ae9577543a410a6dcf57223b9b32e: core CI, CodeQL, closure security and DR operational checks passed in the recorded main-head snapshot; DR's B2 external upload/readback/restore steps were skipped. iOS archive run 50103797786 ended cancelled. PR #1122's current docs/evidence head has new validation runs; merge requires all required checks on that exact SHA. Android candidate remains test-signed only; commercial owner signing, stores and physical-device acceptance are not claimed."
+    "notes": "Main SHA c9cbbeb71e4ae9577543a410a6dcf57223b9b32e: core CI, CodeQL, closure security and DR operational checks passed in the recorded main-head snapshot; DR's B2 external upload/readback/restore steps were skipped. iOS archive run 50103797786 ended cancelled. PR #1122's current docs/evidence head has new validation runs; merge requires all required checks on that exact SHA. Android candidate remains test-signed only; commercial owner signing, stores and physical-device acceptance are not claimed. Ledger Markdown projection regenerated directly from canonical JSON after the parity gate detected stale item 38/scoreboard/section-3 values; exact-head source and Vercel checks must pass on the resulting PR commit."
   },
   "pullRequests": {
     "1097": {
@@ -71,7 +71,7 @@
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
       "head": "7c3664176d1a22b75f07aaf92ed36799313fbfe3",
       "scope": "Documentation/evidence reconciliation; item 38 closed strictly for Production migration parity, item 41 remains partial for Production workload/query-plan acceptance.",
-      "ci": "Current-head docs/evidence verification restarted after adding post-migration RLS/HMAC read-only audit results; only checks on the final head count for merge.",
+      "ci": "Canonical JSON and Markdown ledger parity was repaired from the JSON source of truth. Required PR checks must pass on the resulting exact head.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
