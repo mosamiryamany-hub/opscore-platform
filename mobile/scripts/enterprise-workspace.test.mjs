@@ -123,3 +123,14 @@ test('native Workflow & Decision Studio maps workflow registry, no-write preview
   assert.ok(api.includes('operationalSimulation'));
   assert.match(api,/rollback:true/);
 });
+
+
+test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
+  for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
+  assert.match(api,/\/api\/v1\/work-orders\/.*\/parts/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/consume/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/release/);
+  assert.match(api,/\/api\/v1\/work-order-parts\/.*\/return/);
+  assert.ok(workspace.includes('Work-order material lifecycle'));
+  assert.ok(workspace.includes('Reason required for release / return'));
+});
