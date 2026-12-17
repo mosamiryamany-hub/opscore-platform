@@ -53,13 +53,13 @@ The canonical ledger contains 242 items and remains:
 
 | Status | Count |
 |---|---:|
-| CLOSED | 232 |
-| PARTIAL | 2 |
+| CLOSED | 233 |
+| PARTIAL | 1 |
 | OPEN | 0 |
 | BLOCKED | 8 |
 | **Total** | **242** |
 
-PARTIAL item: **41**. Item 38 is CLOSED on protected Production migration evidence. BLOCKED items remain **118, 119, 125, 126, 127, 128, 129, 130**. BLOCKED items: **118, 119, 125, 126, 127, 128, 129, 130**. No status is promoted by this documentation refresh. The current main-branch ledger file has not yet received this proposed pointer refresh; PR #1122 proposes rebinding its metadata and Markdown projection to `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`. The proposed pointer becomes authoritative only if PR #1122 merges.
+PARTIAL item: **41**. Item 38 is CLOSED on verified protected Production migration evidence only. BLOCKED items remain **118, 119, 125, 126, 127, 128, 129, 130**. The proposed ledger update is on PR #1122 and becomes authoritative on `main` only after that PR merges.
 
 ## Remaining work — no duplication of completed evidence
 
