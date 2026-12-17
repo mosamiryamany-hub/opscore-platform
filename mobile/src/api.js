@@ -242,6 +242,10 @@ export const api = {
   platformTwinSnapshots: limit => request('/api/v1/platform/twin/snapshots?limit='+encodeURIComponent(limit||20)),
   platformTwinIntegrity: () => request('/api/v1/platform/twin/integrity'),
   platformTwinCreateSnapshot: () => request('/api/v1/platform/twin/snapshots',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  runAiAgent: instruction => request('/api/v1/ai/agent/run',{method:'POST',body:JSON.stringify({instruction})}),
+  autopilotProposals: status => request('/api/v1/autopilot/proposals?limit=50'+(status?'&status='+encodeURIComponent(status):'')),
+  approveAutopilotProposal: id => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/approve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  rejectAutopilotProposal: (id,reason) => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/reject',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
 
   // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
   portalExchange: token => request('/api/v1/portal/exchange', {
