@@ -1,6 +1,6 @@
 {
   "main": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
-  "generatedAt": "2026-12-17T14:30:00.000Z",
+  "generatedAt": "2026-12-17T14:18:16.911Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
     "previousBaseline": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
@@ -3482,7 +3482,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-17T14:30:00.000Z",
+  "updatedAt": "2026-12-17T14:18:16.911Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
