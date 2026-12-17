@@ -112,3 +112,14 @@ test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityLabel={label}/);
   assert.doesNotMatch(workspace,/Math\.random|mockData|fakeData|DEMO_PRODUCTS/);
 });
+
+
+test('native Workflow & Decision Studio maps workflow registry, no-write preview and rollback simulation',()=>{
+  assert.ok(workspace.includes("['workflow','Workflow & Simulation']"));
+  assert.ok(workspace.includes('function WorkflowSimulationWorkspace()'));
+  assert.ok(workspace.includes('No-write work-order transition preview'));
+  assert.ok(workspace.includes('Run rollback simulation'));
+  assert.ok(api.includes('workflowTransitionPreview'));
+  assert.ok(api.includes('operationalSimulation'));
+  assert.match(api,/rollback:true/);
+});
