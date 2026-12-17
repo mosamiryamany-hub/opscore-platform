@@ -58,6 +58,14 @@ test('Digital Twin mobile surface reads persisted snapshots and verifies integri
   assert.ok(workspace.includes("'Not verified'"));
 });
 
+test('AI copilot is proposal-only and requires human approval before execution',()=>{
+  for(const name of ['runAiAgent','autopilotProposals','approveAutopilotProposal','rejectAutopilotProposal']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['agent','AI & Autopilot']"));
+  assert.ok(workspace.includes('Automatic execution:'));
+  assert.ok(workspace.includes('Approval records authorization but does not execute'));
+  assert.doesNotMatch(workspace,/executeAutopilotProposal/);
+});
+
 test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
