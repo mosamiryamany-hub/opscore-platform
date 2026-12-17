@@ -281,6 +281,7 @@ jobs:
           psql "${maintenance_url}" -v ON_ERROR_STOP=1 \
             -c "CREATE DATABASE ${worker_db} TEMPLATE opscore_http_acceptance OWNER neondb_owner"
           OPSC_DATABASE_URL="${worker_runtime_url}" \
+          OPSC_PG_ACCEPTANCE_CLEANUP_URL="${worker_runtime_url}" \
           DATABASE_URL="${worker_runtime_url}" \
           DATABASE_ENGINE=postgres \
           OPSC_PG_SSL_MODE=disable \
