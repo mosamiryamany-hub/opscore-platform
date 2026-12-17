@@ -77,7 +77,7 @@ test('same WMS warehouse cannot silently combine conflicting sector/site mapping
   ];
   const locationMappings=[
     ...fixture().locationMappings,
-    {organizationId:'org-a',legacyLocationId:'loc-b',sectorCode:'healthcare',siteId:'site-b',
+    {organizationId:'org-a',legacyLocationId:'loc-b',sectorCode:'industrial',siteId:'site-b',
       warehouseId:'wh-a',binId:'bin-a',status:'active'}
   ];
   const r=buildLegacyInventoryReconciliation(fixture({legacyStock:stock,locationMappings}));
