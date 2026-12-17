@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-17 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-17T10:02:22.830Z
-**Main pointer after closure-ledger rebind:** 9acf609578270f6f8f0c96fb3e418f36d411ef07
-**Current-main pointer:** 9acf609578270f6f8f0c96fb3e418f36d411ef07
+**Generated (UTC):** 2026-12-17T14:18:16.911Z
+**Main pointer after closure-ledger rebind:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
+**Current-main pointer:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
