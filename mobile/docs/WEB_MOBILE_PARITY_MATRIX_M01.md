@@ -58,7 +58,8 @@
 
 - PR #1115's first native increment is merged; it does not establish complete functional parity.
 - Main-head PostgreSQL 18 acceptance passed signed-tenant context, RLS/tenant isolation, PostGIS/Digital Twin and authenticated Dispatcher Map browser checks. Disposable 68-route acceptance passed in CI, not on Production.
-- Native source acceptance and preview/candidate builds are engineering evidence only. Android commercial signing was skipped and iOS archive was queued in the latest main-head snapshot.
+- Native source acceptance and preview/candidate builds are engineering evidence only. Android commercial signing was skipped and main-head iOS archive run #50103797786 ended cancelled.
 - No owner-signed store artifact or real-device acceptance is claimed.
+- The proposed closure ledger now records 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED: item 38 is CLOSED for Production migration parity only; item 41 remains PARTIAL for Production workload/query-plan acceptance. This documentation PR has not merged.
 
 The surface-by-surface matrix above remains the working acceptance inventory. Each row still requires matching Web/Android/iOS workflows, authorization and failure-path proof, offline/reconnect idempotency, accessibility and localization, physical-device evidence, and applicable live-provider round trips. **Verdict: OPEN — NOT CLOSED.**
