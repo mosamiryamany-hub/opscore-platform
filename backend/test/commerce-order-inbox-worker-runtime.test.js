@@ -16,6 +16,14 @@ test('worker source supports postgres instead of hard-rejecting it', () => {
   assert.match(source, /DATABASE_ENGINE|databaseEngine|engine/);
 });
 
+test('postgres worker uses a tenant-bound signed system principal, never a synthetic field session', () => {
+  const source = fs.readFileSync(workerPath, 'utf8');
+  assert.match(source, /const tenantId = String\(organizationId \|\| ''\)\.trim\(\)/);
+  assert.match(source, /db\.setSession\(\{ tenantId, accessMode: 'system' \}\)/);
+  assert.doesNotMatch(source, /sessionId:\s*'inbox-worker:|accessMode:\s*'field'/);
+  assert.match(source, /OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED/);
+});
+
 test('sqlite --once worker exits successfully with empty queue', () => {
   const tmp = path.join(require('node:os').tmpdir(), 'opscore-inbox-worker-' + process.pid + '.sqlite');
   try {

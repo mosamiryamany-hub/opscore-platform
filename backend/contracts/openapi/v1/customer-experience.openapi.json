@@ -357,6 +357,17 @@
           }
         }
       }
+    },
+    "/portal/logout": {
+      "post": {
+        "operationId": "logoutCustomerPortal",
+        "description": "Revokes the current customer portal token when present and always expires the customer-only HttpOnly cookie. Calling without a valid session is a safe no-op.",
+        "responses": {
+          "200": {
+            "description": "Portal cookie expired; any active portal token was revoked."
+          }
+        }
+      }
     }
   },
   "components": {
