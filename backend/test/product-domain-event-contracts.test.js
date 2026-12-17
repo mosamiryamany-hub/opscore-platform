@@ -51,3 +51,17 @@ test('WMS, Commerce and Customer Experience publish distinct OpenAPI contracts a
   assert.ok(specs[1].paths['/marketplace/orders']);
   assert.ok(specs[2].paths['/portal/orders']);
 });
+
+
+test('Customer Experience OpenAPI covers the protected portal route inventory',()=>{
+  const spec=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../contracts/openapi/v1/customer-experience.openapi.json'),'utf8'));
+  const {SAFE_SCOPED_ROUTE_PROBES,SPECIAL_REQUIRED_ROUTE_PROBES}=require('../src/production-api-route-acceptance-policy');
+  const routes={...SAFE_SCOPED_ROUTE_PROBES,...SPECIAL_REQUIRED_ROUTE_PROBES};
+  for(const [routeKey] of Object.entries(routes)){
+    const match=routeKey.match(/^(GET|POST|PATCH|PUT|DELETE) (.+)$/);
+    if(!match||!match[2].startsWith('/api/v1/portal/'))continue;
+    const openApiPath=match[2].replace(/^\/api\/v1/,'').replace(/:([A-Za-z][A-Za-z0-9_]*)/g,'{$1}');
+    assert.ok(spec.paths[openApiPath], 'Portal route missing from OpenAPI: '+routeKey);
+    assert.ok(spec.paths[openApiPath][match[1].toLowerCase()], 'Portal method missing from OpenAPI: '+routeKey);
+  }
+});
