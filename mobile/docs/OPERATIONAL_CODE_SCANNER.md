@@ -9,7 +9,7 @@ The operational scanner is a read-only inventory lookup inside the mobile Missio
 The scanner accepts an exact operational identifier and resolves it only within the signed-in organization:
 
 - **Assets:** internal asset ID or exact external reference.
-- **Materials:** internal part ID or exact material SKU.
+- **Materials:** canonical WMS item ID or exact material SKU; an older legacy part ID is accepted only when it has an explicit active mapping to that WMS item.
 
 The backend returns one of three explicit outcomes:
 
@@ -17,7 +17,7 @@ The backend returns one of three explicit outcomes:
 - `not_found`: no exact record exists in the current organization.
 - `ambiguous`: the code identifies more than one record; the UI does not guess.
 
-For a material match, the response includes total stock and read-only quantities by storage location.
+For a material match, the response includes canonical WMS available quantity and read-only quantities only for warehouses at the caller's exact granted sites.
 
 ## Security and data behavior
 
