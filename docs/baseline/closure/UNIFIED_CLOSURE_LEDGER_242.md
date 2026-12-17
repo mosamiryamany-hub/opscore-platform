@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-17 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-17T14:18:16.911Z
-**Main pointer after closure-ledger rebind:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
-**Current-main pointer:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
+**Generated (UTC):** 2026-12-17T16:42:00Z
+**Main pointer after closure-ledger rebind:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
+**Current-main pointer:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -12,7 +12,7 @@
 
 - PR #1099 merged to `main` at `275c6ec60276ed52bae02e6c326c8520d2f240d0` after all seven required PR validation workflows completed successfully.
 - This refresh rebinds the ledger pointer only. It changes no item status and adds no new item evidence; counts remain **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**.
-- The Production Neon read-only reconciliation remains measured against pre-merge `8908803b0b28f87de250b3ef90f995b17b53d4c2`: Production had 87 applied migrations through 087; Preview had 93 through 093. Production migrations 088–093 remain pending owner-authorized release and post-apply verification. No Production writes were performed by this refresh.
+- The Production Neon read-only reconciliation remains measured against pre-merge `8908803b0b28f87de250b3ef90f995b17b53d4c2`: Production had 87 applied migrations through 087; Preview had 93 through 093. Production migrations 088–098 remain pending owner-authorized release and post-apply verification. No Production writes were performed by this refresh.
 
 ## V7 documentation-only pointer rebind — 2026-12-15
 
@@ -32,7 +32,7 @@ Evidence baseline SHA: `285bc205d9b8a15a4472c923a8472cdfa37b0feb`; current docum
 - Items 72 and 73 were source-identical at the workflow and test-file blob level to the successful PostgreSQL 18 WAL/PITR run [48989812875](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48989812875). The run proves isolated self-hosted WAL/PITR only, not Production Neon.
 - Detailed run/job IDs, blob SHA values, result markers, and limitations are in [MAIN_REVALIDATION_CURRENT_2026-12-15.md](../../closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md).
 
-**Current reconciled counts: 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 38 and 41 are PARTIAL because Production Neon remains at migration 087 and lacks 088–093. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production migration application remains pending owner authorization; no device, buyer-host, legal, external-provider, or commercial release acceptance is inferred. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
+**Current reconciled counts: 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 38 and 41 are PARTIAL because Production Neon remains at migration 087 and lacks 088–098 (11 migrations). The 2026-12-17 read-only catalogue audit found 203/296 public FK indexes covered and 93 uncovered; the isolated PostgreSQL 18 rehearsal reached 400/400 covered after 088–098. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production migration application remains pending owner authorization; no device, buyer-host, legal, external-provider, or commercial release acceptance is inferred. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
