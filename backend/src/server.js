@@ -3282,7 +3282,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     } catch(e) { return fail(res,e); }
   }
 
-  if (url.pathname.startsWith('/api/v1/inventory') || url.pathname.startsWith('/api/v1/work-order-parts/')) {
+  if (url.pathname.startsWith('/api/v1/inventory') || url.pathname.startsWith('/api/v1/work-order-parts/') || /^\\/api\\/v1\\/work-orders\\/[^/]+\\/parts$/.test(url.pathname)) {
     const legacyWms = new EnterpriseSupplyChain(store);
     const legacyWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
