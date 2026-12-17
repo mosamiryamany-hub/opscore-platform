@@ -4,9 +4,11 @@ const assert = require('node:assert/strict');
 const {buildLegacyInventoryReconciliation} = require('../src/legacy-inventory-reconciliation');
 function fixture(overrides={}) {
   return {
-    partMappings:[{organizationId:'org-a',legacyPartId:'part-a',wmsItemId:'item-a',status:'active'}],
+    parts:[{organizationId:'org-a',id:'part-a',sku:'PART-A',unit:'unit',active:1}],
+    locations:[{organizationId:'org-a',id:'loc-a',name:'Legacy location A'}],
+    partMappings:[{organizationId:'org-a',legacyPartId:'part-a',sectorCode:'industrial',wmsItemId:'item-a',status:'active'}],
     locationMappings:[{organizationId:'org-a',legacyLocationId:'loc-a',sectorCode:'industrial',siteId:'site-a',warehouseId:'wh-a',binId:'bin-a',status:'active'}],
-    wmsItems:[{organizationId:'org-a',id:'item-a',item_type:'spare_part'}],
+    wmsItems:[{organizationId:'org-a',id:'item-a',sku:'PART-A',unit_code:'unit',item_type:'spare_part',sector_code:'industrial',sector_binding_status:'assigned'}],
     legacyStock:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',quantity:12}],
     wmsBalances:[{organizationId:'org-a',itemId:'item-a',warehouseId:'wh-a',binId:'bin-a',on_hand:12}],
     wmsLedger:[
@@ -82,4 +84,50 @@ test('same WMS warehouse cannot silently combine conflicting sector/site mapping
   assert.equal(r.quarantinedRows,1);
   assert.equal(r.quarantine[0].reason,'WMS_SCOPE_MAPPING_CONFLICT');
   assert.equal(r.matchedScopes,1);
+});
+
+test('one legacy part may map to distinct WMS items in separate sectors',()=>{
+  const base=fixture();
+  const report=buildLegacyInventoryReconciliation(fixture({
+    locations:[...base.locations,{organizationId:'org-a',id:'loc-health',name:'Healthcare location'}],
+    partMappings:[
+      ...base.partMappings,
+      {organizationId:'org-a',legacyPartId:'part-a',sectorCode:'healthcare',wmsItemId:'item-health',status:'active'}
+    ],
+    locationMappings:[
+      ...base.locationMappings,
+      {organizationId:'org-a',legacyLocationId:'loc-health',sectorCode:'healthcare',siteId:'site-health',
+        warehouseId:'wh-health',binId:'bin-health',status:'active'}
+    ],
+    wmsItems:[
+      ...base.wmsItems,
+      {organizationId:'org-a',id:'item-health',sku:'PART-A',unit_code:'unit',item_type:'spare_part',
+        sector_code:'healthcare',sector_binding_status:'assigned'}
+    ],
+    legacyStock:[
+      ...base.legacyStock,
+      {organizationId:'org-a',partId:'part-a',locationId:'loc-health',quantity:4}
+    ],
+    wmsBalances:[
+      ...base.wmsBalances,
+      {organizationId:'org-a',itemId:'item-health',warehouseId:'wh-health',binId:'bin-health',on_hand:4}
+    ],
+    wmsLedger:[
+      ...base.wmsLedger,
+      {organizationId:'org-a',itemId:'item-health',warehouseId:'wh-health',binId:'bin-health',
+        entry_type:'receipt',quantity_delta:4}
+    ]
+  }));
+  assert.equal(report.matchedScopes,2);
+  assert.deepEqual(report.reconciled.map(row=>row.sectorCode).sort(),['healthcare','industrial']);
+});
+test('legacy and WMS SKU/unit mismatch is quarantined',()=>{
+  const report=buildLegacyInventoryReconciliation(fixture({
+    parts:[{organizationId:'org-a',id:'part-a',sku:'OTHER-SKU',unit:'unit',active:1}]
+  }));
+  assert.equal(report.quarantine[0].reason,'PART_SKU_OR_UNIT_MISMATCH');
+});
+test('negative physical ledger entries are accepted and netted',()=>{
+  const report=buildLegacyInventoryReconciliation(fixture());
+  assert.equal(report.reconciled[0].wmsPhysicalLedgerQuantity,12);
 });
