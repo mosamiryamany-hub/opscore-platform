@@ -169,10 +169,10 @@ export default function App(){
  },[]);
  if(!auth||!me){
   if(portalMode)return <SafeAreaView style={S.safe}><StatusBar barStyle="light-content" backgroundColor={C.bg}/><View style={S.header}><Text style={S.brandSmall}>OPSCORE / CUSTOMER</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setPortalMode(false)}><Text style={{color:C.primary,fontWeight:'900'}}>← Employee sign in</Text></TouchableOpacity></View><EnterpriseWorkspace initialTab="customer" standalone onExit={()=>setPortalMode(false)}/></SafeAreaView>;
-  if(hasSavedAuth)return <BiometricUnlock
+  if(hasSavedAuth)return <View style={{flex:1,backgroundColor:C.bg}}><BiometricUnlock
    onUnlock={async a=>{await activateSession(a);}}
    onUsePassword={async()=>{const cleared=await clearAuth();setHasSavedAuth(false);if(!cleared)Alert.alert('Credential removal not confirmed','The secure store did not confirm the saved credential deletion. Sign in again only after checking device security settings.');}}
-  />;
+  /><TouchableOpacity accessibilityRole="button" accessibilityLabel="Open customer portal sign in" onPress={()=>setPortalMode(true)} style={{minHeight:48,justifyContent:'center',alignItems:'center',backgroundColor:'#0B1324',borderTopWidth:1,borderColor:C.line}}><Text style={{color:C.primary,fontWeight:'900'}}>Customer Portal Sign In</Text></TouchableOpacity></View>;
   return <View style={{flex:1,backgroundColor:C.bg}}><LoginGate onLoggedIn={async a=>{await activateSession(a);if(!a.biometricEnabled)Alert.alert('Biometric unlock unavailable','This device could not protect the saved session with biometrics. Your sign-in is active for this app session, but the next launch will require email and password.');}}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Open customer portal sign in" onPress={()=>setPortalMode(true)} style={{minHeight:48,justifyContent:'center',alignItems:'center',backgroundColor:'#0B1324',borderTopWidth:1,borderColor:C.line}}><Text style={{color:C.primary,fontWeight:'900'}}>Customer Portal Sign In</Text></TouchableOpacity></View>;
  }
  return <SafeAreaView style={S.safe}>
