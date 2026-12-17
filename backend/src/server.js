@@ -2072,6 +2072,12 @@ function route(req, res) {
   const portalBearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const portalCookies = parseCookies(req);
   const portalToken = portalBearer || portalCookies.__opscore_portal || null;
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/logout') {
+    return json(res, 200, { ok: true }, {
+      'set-cookie': '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure',
+      'cache-control': 'no-store'
+    });
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/exchange') {
     return body(req).then(b => {
       const out = store.exchangePortalAccess(b.token);
