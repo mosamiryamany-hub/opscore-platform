@@ -28,7 +28,7 @@ The current main SHA was read from the live GitHub branch ref. Main-head workflo
 - Live health was measured as HTTP 200 / healthy, version `0.11.62`, engine `postgres`.
 - `/api/verify/release` is HTTP 200 but **UNVERIFIED**. Source identity is unverified; evidence deployment binding does not match the current deployment; Production isolation certification is not certified; signed tenant-route coverage is **0/68**.
 - Vercel Git context still reports no linked project/origin connection. Native GitHub App integration is not verified.
-- Main is `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`; Production deployment source remains `9acf609578270f6f8f0c96fb3e418f36d411ef07`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
+- Main is `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`; Production deployment source remains `9acf609578270f6f8f0c96fb3e418f36d411ef07`. The intervening main commits include workflow guard and closure-documentation changes; Production source identity is still not verified.
 
 ## Production database and migration rehearsal
 

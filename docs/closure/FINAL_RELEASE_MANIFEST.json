@@ -54,10 +54,10 @@
     "1122": {
       "state": "OPEN",
       "merged": false,
-      "head": "87429caa8eaf724db98c58e06b08b703902af0be",
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
       "scope": "metadata/evidence-only ledger pointer refresh and exact Production 088–098 / FK index reconciliation; no status promotions",
-      "ci": "PR checks queued/in progress at snapshot."
+      "ci": "PR checks queued/in progress at snapshot.",
+      "branch": "docs/closure-final-reconcile-20261217"
     }
   },
   "production": {
