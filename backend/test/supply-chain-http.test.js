@@ -449,6 +449,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200,JSON.stringify(x.data));
     x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:siteBOperatorCookie});
     assert.equal(x.response.status,403,'revoked exact-site grant must deny the next request immediately');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('SPARE-PUMP-SEAL-E2E'),{cookie:siteBOperatorCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'matched','sector-level grant may expose canonical material identity');
+    assert.equal(Number(x.data.part.total_quantity),0,'sector-level grant must never reveal stock from a site without an active exact-site grant');
+    assert.deepEqual(x.data.part.stock_by_location,[]);
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('ASSET-PUMP-SCAN-E2E'),{cookie:siteBOperatorCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.status,'not_found','assets at an ungranted site must not be discoverable');
+
 
     x=await call('/api/v1/admin/sectors/decisions?limit=500',{cookie:staffCookie});
     assert.equal(x.response.status,200,JSON.stringify(x.data));
