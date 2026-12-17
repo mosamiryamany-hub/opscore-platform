@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "3b87d1ea9b7ac4537b808c22a5a8f657345b0c2c91cfc905d90005e14552b3be",
-      "bytes": 67964
+      "sha256": "aeb51d984764a8fff2515f79df4bb1a6b53961735d8a618572dfa3dba324ca97",
+      "bytes": 67971
     },
     {
       "path": "docs/API_SECURITY_CONTRACT_GATE_RESULT.json",
@@ -551,8 +551,8 @@
     },
     {
       "path": "scripts/api-inventory.js",
-      "sha256": "57da5d723eb39ec42d580d729a2fb8eaba4ef08d1185f0c44a8e3f4d285fc9b4",
-      "bytes": 4823
+      "sha256": "53674f6cc079b0b44b4bdd42dcee6d0de719b5b025faf7c51ce6f84ab904af8c",
+      "bytes": 4765
     },
     {
       "path": "scripts/api-security-contract-gate.js",
@@ -4011,8 +4011,8 @@
     },
     {
       "path": "test/tenant-isolation-matrix.test.js",
-      "sha256": "bb97093b7678757d0a036752f14dee5bd08dc6a97d88471cdbaee0201ae82faf",
-      "bytes": 31681
+      "sha256": "94a26386ce9bc753befcceedb470f6795671cca253fa54fdce3f9da380264953",
+      "bytes": 32632
     },
     {
       "path": "test/tenant_governance.test.js",

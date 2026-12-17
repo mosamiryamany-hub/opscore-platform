@@ -1825,7 +1825,7 @@
     {
       "method": "POST",
       "route": "/api/v1/portal/logout",
-      "auth": "public",
+      "auth": "public/scoped",
       "scope": null,
       "sourceLine": 2075
     },
