@@ -1,5 +1,5 @@
 {
-  "main": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "main": "c7237e89bcfd2b877c818e732154a0c8b672781d",
   "generatedAt": "2026-12-16T14:59:25.146Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3416,8 +3416,8 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-16T09:35:05Z",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 2f85002c6d6a285f37a06377dea817d2a5f621a9; all item statuses remain unchanged.",
-  "previousMain": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
+  "rebindNote": "Metadata and Markdown projection synchronized to main c7237e89bcfd2b877c818e732154a0c8b672781d; all item statuses remain unchanged.",
+  "previousMain": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3481,8 +3481,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Metadata-only pointer refresh to observed main 275c6ec60276ed52bae02e6c326c8520d2f240d0 after PR #1099 merged. No item statuses or evidence rows changed by this refresh; counts remain 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.",
-  "updatedAt": "2026-12-16T14:59:25.146Z",
+  "mainHeadNote": "Rebound to observed main c7237e89bcfd2b877c818e732154a0c8b672781d; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-17T09:05:26.979Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3891,8 +3891,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Status totals recomputed directly from all 242 item status fields; metadata-only pointer refresh to main 275c6ec60276ed52bae02e6c326c8520d2f240d0 after PR #1099. No statuses or evidence rows changed by this refresh.",
-  "repositoryHeadAtMetadataRefresh": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c7237e89bcfd2b877c818e732154a0c8b672781d.",
+  "repositoryHeadAtMetadataRefresh": "c7237e89bcfd2b877c818e732154a0c8b672781d",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4407,7 +4407,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "mainHead": "c7237e89bcfd2b877c818e732154a0c8b672781d",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
