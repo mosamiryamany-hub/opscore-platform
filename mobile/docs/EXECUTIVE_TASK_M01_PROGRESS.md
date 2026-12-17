@@ -123,7 +123,7 @@ A route client, screen, green build or source-level assertion is not functional 
 - PR #1115 is merged at `c98d5fa9e3b21f535da28d430d5963731d99f733`; this is the first native increment across Commerce, WMS, Customer Portal, Contact Center, Control Plane, Workflow, Digital Twin and AI, not complete parity.
 - Main-head OpsCore CI passed PostgreSQL 18 signed-tenant/RLS checks, authenticated Dispatcher Map browser acceptance, PostGIS/Digital Twin checks and disposable 68-route acceptance. This is not Production 68/68 certification.
 - CodeQL, Security/Observability and DR operational acceptance passed; Backblaze B2 upload/readback/restore was skipped.
-- Android candidate validation uses an ephemeral test certificate; commercial-release was skipped. iOS archive was queued in the latest main-head snapshot. No owner-signed APK/AAB/IPA, store submission or physical-device acceptance is claimed.
-- PR #1122 is a documentation/evidence reconciliation only. Its ledger counts remain 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED; no item status is promoted.
+- Android candidate validation uses an ephemeral test certificate; commercial-release was skipped. Main-head iOS archive run #50103797786 ended cancelled. No owner-signed APK/AAB/IPA, store submission or physical-device acceptance is claimed.
+- PR #1122 is a documentation/evidence reconciliation only. Its proposed ledger counts are 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED: item 38 is CLOSED for verified Production migration parity; item 41 remains PARTIAL pending representative Production workload/query-plan acceptance. Counts remain proposed until the PR merges.
 
 **Current verdict: OPEN — NOT CLOSED.** Remaining device, signing, store, full parity and live-provider evidence stays open until independently verifiable evidence is attached.
