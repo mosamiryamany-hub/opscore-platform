@@ -10,6 +10,7 @@ function fixture(overrides={}) {
     locationMappings:[{organizationId:'org-a',legacyLocationId:'loc-a',sectorCode:'industrial',siteId:'site-a',warehouseId:'wh-a',binId:'bin-a',status:'active'}],
     wmsItems:[{organizationId:'org-a',id:'item-a',sku:'PART-A',unit_code:'unit',item_type:'spare_part',sector_code:'industrial',sector_binding_status:'assigned'}],
     legacyStock:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',quantity:12}],
+    legacyLedger:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',balance_after:12,created_at:'2026-01-01T00:00:00.000Z',id:'ledger-a'}],
     wmsBalances:[{organizationId:'org-a',itemId:'item-a',warehouseId:'wh-a',binId:'bin-a',on_hand:12}],
     wmsLedger:[
       {organizationId:'org-a',itemId:'item-a',warehouseId:'wh-a',binId:'bin-a',entry_type:'receipt',quantity_delta:15},
@@ -108,6 +109,7 @@ test('one legacy part may map to distinct WMS items in separate sectors',()=>{
       ...base.legacyStock,
       {organizationId:'org-a',partId:'part-a',locationId:'loc-health',quantity:4}
     ],
+    legacyLedger:[...base.legacyLedger,{organizationId:'org-a',partId:'part-a',locationId:'loc-health',balance_after:4,created_at:'2026-01-02T00:00:00.000Z',id:'ledger-health'}],
     wmsBalances:[
       ...base.wmsBalances,
       {organizationId:'org-a',itemId:'item-health',warehouseId:'wh-health',binId:'bin-health',on_hand:4}
@@ -130,4 +132,20 @@ test('legacy and WMS SKU/unit mismatch is quarantined',()=>{
 test('negative physical ledger entries are accepted and netted',()=>{
   const report=buildLegacyInventoryReconciliation(fixture());
   assert.equal(report.reconciled[0].wmsPhysicalLedgerQuantity,12);
+});
+
+test('missing legacy ledger evidence prevents reconciliation closure',()=>{
+  const report=buildLegacyInventoryReconciliation(fixture({legacyLedger:[]}));
+  assert.equal(report.exceptionScopes,1);
+  assert.equal(report.legacyLedgerMissingRows,1);
+  assert.equal(report.reconciled[0].legacyLedgerMatches,false);
+});
+test('latest legacy ledger balance must agree with its legacy stock row',()=>{
+  const report=buildLegacyInventoryReconciliation(fixture({
+    legacyLedger:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',
+      balance_after:10,created_at:'2026-02-01T00:00:00.000Z',id:'ledger-new'}]
+  }));
+  assert.equal(report.exceptionScopes,1);
+  assert.equal(report.legacyLedgerMismatchRows,1);
+  assert.equal(report.reconciled[0].legacyLedgerMatches,false);
 });
