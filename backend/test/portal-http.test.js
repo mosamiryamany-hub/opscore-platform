@@ -47,7 +47,7 @@ test('customer portal bootstrap works through the real HTTP route and establishe
     const nativeExchange=await req('/api/v1/portal/exchange',{method:'POST',headers:{'x-opscore-native-client':'1'},body:JSON.stringify({token:nativeAccess.data.token})});assert.equal(nativeExchange.r.status,200);assert.equal(nativeExchange.data.ok,true);assert.equal(Object.hasOwn(nativeExchange.data,'accessToken'),false);assert.match(nativeExchange.r.headers.get('set-cookie'),/HttpOnly/);
     const nativePortalCookie=cookieFrom(nativeExchange.r.headers.get('set-cookie'));
     x=await req('/api/v1/portal/overview',{headers:{cookie:nativePortalCookie}});assert.equal(x.r.status,200);assert.equal(x.data.customer.id,customer.id);
-    x=await req('/api/v1/portal/logout',{method:'POST',headers:{cookie:nativePortalCookie}});assert.equal(x.r.status,200);assert.match(x.r.headers.get('set-cookie'),/Max-Age=0/);
+    x=await req('/api/v1/portal/logout',{method:'POST',headers:{cookie:nativePortalCookie}});assert.equal(x.r.status,200);assert.equal(x.data.revoked,true);assert.match(x.r.headers.get('set-cookie'),/Max-Age=0/);
     x=await req('/api/v1/portal/overview',{headers:{cookie:nativePortalCookie}});assert.equal(x.r.status,401);
     x=await req('/api/v1/portal/exchange',{method:'POST',body:JSON.stringify({token:bootstrapToken})});assert.equal(x.r.status,401);assert.equal(x.data.error.code,'PORTAL_TOKEN_INVALID');
     x=await req('/api/v1/portal/overview');assert.equal(x.r.status,401);assert.equal(x.data.error.code,'PORTAL_TOKEN_INVALID');
