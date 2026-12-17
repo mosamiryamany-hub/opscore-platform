@@ -1,0 +1,201 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpsCore Global Commerce API",
+    "version": "1.0.0",
+    "description": "Commerce employee-facing API contract. Commerce owns merchandising, catalogue and commercial orders; WMS owns physical inventory."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-product-id": "global-commerce",
+  "x-implementation-status": "shared-runtime-compatibility-contract",
+  "paths": {
+    "/marketplace/catalog": {
+      "get": {
+        "operationId": "listCommerceCatalog",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant/sector-scoped commerce catalogue."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Sector/site grant denied."
+          }
+        }
+      }
+    },
+    "/marketplace/orders": {
+      "get": {
+        "operationId": "listCommerceOrders",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commerce-owned order list."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCommerceOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Commercial order created; physical inventory remains WMS-owned."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Write scope or sector/site grant denied."
+          }
+        }
+      }
+    },
+    "/marketplace/orders/{id}": {
+      "get": {
+        "operationId": "getCommerceOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant/sector-scoped commerce order detail."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          },
+          "404": {
+            "description": "Order not found in the caller scope."
+          }
+        }
+      }
+    },
+    "/marketplace/orders/{id}/transition": {
+      "post": {
+        "operationId": "transitionCommerceOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "targetStatus"
+                ],
+                "properties": {
+                  "targetStatus": {
+                    "type": "string"
+                  },
+                  "carrier": {
+                    "type": "string"
+                  },
+                  "trackingNumber": {
+                    "type": "string"
+                  },
+                  "trackingUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Commercial order lifecycle transition with shipment event."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          },
+          "409": {
+            "description": "Invalid order state transition."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "employeeSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-opscore_session"
+      }
+    }
+  }
+}
