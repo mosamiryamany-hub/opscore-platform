@@ -18,10 +18,10 @@ const requiredTables = [
 ];
 
 test('WMS legacy mapping migration is append-only and versioned', () => {
-  assert.match(versionSource, /CURRENT_SCHEMA_VERSION = 38/);
-  assert.match(dbSource, /migrate38/);
-  assert.match(dbSource, /migrate38\(db, storedVersion\)/);
-  assert.match(sqliteMigration, /function migrate38\(db, storedVersion\)/);
+  assert.match(versionSource, /CURRENT_SCHEMA_VERSION = 39/);
+  assert.match(dbSource, /migrate39/);
+  assert.match(dbSource, /migrate39\(db, storedVersion\)/);
+  assert.match(sqliteMigration, /function migrate39\(db, storedVersion\)/);
   assert.match(pgMigration, /097: explicit, auditable mappings/);
   for (const table of requiredTables) {
     assert.ok(pgMigration.includes('public.' + table), 'PostgreSQL missing ' + table);
