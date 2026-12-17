@@ -3481,7 +3481,7 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f; no item status was changed by this projection synchronization.",
+  "mainHeadNote": "Rebound to observed main c98d5fa9e3b21f535da28d430d5963731d99f733; no item status or item evidence classification was promoted by this metadata/evidence reconciliation.",
   "updatedAt": "2026-12-17T14:18:16.911Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3554,9 +3554,10 @@
   },
   "latestPointerRebind": {
     "at": "2026-12-17",
-    "from": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "from": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
     "to": "c98d5fa9e3b21f535da28d430d5963731d99f733",
-    "promotions": 0
+    "promotions": 0,
+    "pr": 1122
   },
   "pointerHistory": [
     {
@@ -3899,6 +3900,7 @@
   "statusCountsComputedFromItems": {
     "CLOSED": 232,
     "PARTIAL": 2,
+    "OPEN": 0,
     "BLOCKED": 8
   },
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c98d5fa9e3b21f535da28d430d5963731d99f733.",
@@ -4486,5 +4488,6 @@
     },
     "staleTextFound": "234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED",
     "statusesChanged": 0
-  }
+  },
+  "latestPointerRebindPR": 1122
 }
