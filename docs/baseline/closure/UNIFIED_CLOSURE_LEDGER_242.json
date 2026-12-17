@@ -1,5 +1,5 @@
 {
-  "main": "bf2116cf7f79e84e5de787f851e0e4292135b470",
+  "main": "9acf609578270f6f8f0c96fb3e418f36d411ef07",
   "generatedAt": "2026-12-16T14:59:25.146Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3414,10 +3414,10 @@
       "closedAt": "2026-12-13T17:39:01Z"
     }
   ],
-  "reboundFrom": "d5bef064e23d51dd4c610066cad8fe71c4ed66b4",
-  "reboundAt": "2026-12-17T13:39:55.135Z",
-  "rebindNote": "Pointer rebind only after #1116 merge (PostgreSQL inbox worker runtime). Item status counts unchanged: 232 CLOSED / 2 PARTIAL / 8 BLOCKED. PARTIAL remain 38 (migration numbering exceptions) and 41 (query plans). BLOCKED remain device/signing items 118-119,125-130. No commercial closure claim; production deploy SHA and Neon prod migrations still lag main.",
-  "previousMain": "d5bef064e23d51dd4c610066cad8fe71c4ed66b4",
+  "reboundFrom": "bf2116cf7f79e84e5de787f851e0e4292135b470",
+  "reboundAt": "2026-12-17T13:52:14.020Z",
+  "rebindNote": "Pointer rebind after #1116 (postgres inbox worker) and #1118 (field-session RLS). Counts unchanged 232 CLOSED / 2 PARTIAL / 8 BLOCKED. No item status promotions.",
+  "previousMain": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3482,7 +3482,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main d5bef064e23d51dd4c610066cad8fe71c4ed66b4; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-17T13:39:55.135Z",
+  "updatedAt": "2026-12-17T13:52:14.020Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3902,7 +3902,7 @@
     "BLOCKED": 8
   },
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main d5bef064e23d51dd4c610066cad8fe71c4ed66b4.",
-  "repositoryHeadAtMetadataRefresh": "bf2116cf7f79e84e5de787f851e0e4292135b470",
+  "repositoryHeadAtMetadataRefresh": "9acf609578270f6f8f0c96fb3e418f36d411ef07",
   "postMergePointerRebind": {
     "mergedPr": 1116,
     "mergedSha": "bf2116cf7f79e84e5de787f851e0e4292135b470",
