@@ -5,7 +5,7 @@
 **PR:** #1115  
 **Implementation branch:** `feat/mobile-full-web-parity-20261217-r2`  
 **Initial main base:** `23a9d6ee54e66ff3c7e7fe67bd869ddb8e459886`  
-**Recorded head:** `f7478ceb41b1d4397147e6b46a06cf4d17e639c8`
+**Recorded head:** `28015490a2e01d16bb18e345936651e46b0be9f0`
 
 ## Implemented in this increment
 
@@ -35,6 +35,13 @@
 - Customer overview and order history are displayed through portal-scoped endpoints.
 - Customer service cases, conversations, appointment changes, documents/invoices and full support lifecycle are not yet implemented in this mobile increment.
 
+### Other enterprise surfaces added in this increment
+- **Contact Center:** tenant-scoped queue/status, claim, conversation transcript, assignment-gated human reply and resolution. Reply/resolve controls are enabled only when the server-assigned operator matches the current user's ID.
+- **Control Plane:** tenant-scoped snapshot, runtime/anomaly/feature-flag summaries and owner/admin-only Safe Mode changes with a required reason. Recovery bundle export is intentionally not exposed in this mobile slice.
+- **Operations / workflows / finance:** read-only views over existing daily brief, operations cockpit, workflow catalogue, decision engine, control tower, value intelligence, financial settings, estimates and observability performance APIs.
+- **Digital Twin:** persisted snapshot listing, integrity read and explicit user-triggered snapshot creation. The UI does not label a snapshot valid unless the API returns a positive integrity result.
+- **AI / Autopilot:** governed copilot instruction can create a pending proposal; proposal listing, approval and rejection are available. The mobile client does not expose an automatic execution action.
+
 ## Tests added
 - `mobile/scripts/native-commerce-portal-api.test.mjs`: cookie-only portal exchange, session separation, route and idempotency contract assertions.
 - `mobile/scripts/enterprise-workspace.test.mjs`: Store/WMS/Portal workspace and API contract assertions.
@@ -47,9 +54,9 @@
 2. Actual Android and iOS device tests for HttpOnly cookie persistence, customer sign-in, checkout, logout and app restart.
 3. WMS real-world workflow acceptance for receiving, transfers, adjustments, counts, barcode/QR scanning, lot/serial controls, offline behavior and ledger reconciliation.
 4. Payment sandbox/provider round-trip, failure, webhook replay, refund and order cancellation acceptance.
-5. Customer service cases, conversations, appointments, shipment tracking, returns, notifications and document access.
+5. Customer service cases, appointments, shipment tracking, returns, omnichannel provider delivery, full supervisor analytics, customer documents/invoices and the complete support lifecycle.
 6. Page-by-page web-to-Android-to-iOS parity matrix for every current web page and every visible operational control.
-7. Remaining enterprise surfaces: command/control, field operations, GIS/dispatcher, digital twin, Contact Center, reports/finance, workflows/approvals, AI agents, governance/admin, integrations and observability.
+7. Remaining enterprise surfaces: full page-level command/control parity, GIS/dispatcher controls, Digital Twin scenario modelling, reports/finance write paths, workflow authoring/approvals, AI tool/agent governance, governance/admin, integrations and observability actions.
 8. Adversarial tenant/sector/site and role tests on the final mobile workflows, plus PostgreSQL end-to-end evidence.
 9. Owner-signed Android commercial artifact and iOS signing/App Store archive; no owner signing credentials were used.
 10. Production deployment and production database/provider changes remain outside this task without explicit owner approval.
