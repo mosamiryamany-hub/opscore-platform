@@ -2073,7 +2073,8 @@ function route(req, res) {
   const portalCookies = parseCookies(req);
   const portalToken = portalBearer || portalCookies.__opscore_portal || null;
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/logout') {
-    return json(res, 200, { ok: true }, {
+    const revoked = portalToken ? store.revokePortalAccess(portalToken) : false;
+    return json(res, 200, { ok: true, revoked }, {
       'set-cookie': '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure',
       'cache-control': 'no-store'
     });
