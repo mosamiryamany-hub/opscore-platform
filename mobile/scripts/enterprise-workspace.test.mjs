@@ -14,6 +14,7 @@ test('native application exposes distinct Store, Warehouse and Customer Portal w
   assert.ok(app.includes("screen==='enterprise'"));
   assert.ok(app.includes('Customer Portal Sign In'));
   assert.ok(app.includes("initialTab=\"customer\""));
+  assert.ok(workspace.includes("standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs"));
 });
 
 test('Store checkout is customer-scoped and backed by the server catalogue and order routes',()=>{
