@@ -53,3 +53,12 @@ test('cross-tenant mapping cannot be applied',()=>{
 test('malformed collections fail closed',()=>{
   assert.throws(()=>buildLegacyInventoryReconciliation({legacyStock:{}}),/LEGACYSTOCK_MUST_BE_ARRAY/);
 });
+
+test('legacy inventory list requires an explicit read scope',()=>{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.resolve(__dirname,'../src/server.js'),'utf8');
+  const route = source.match(/if \(req\.method === 'GET' && url\.pathname === '\/api\/v1\/inventory'\) \{([\s\S]*?)\n  \}/);
+  assert.ok(route, 'legacy inventory list route must remain explicit');
+  assert.match(route[1], /requireScope\(c, 'read'\)/);
+});
