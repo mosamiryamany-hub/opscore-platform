@@ -42,13 +42,19 @@
 - **Digital Twin:** persisted snapshot listing, integrity read and explicit user-triggered snapshot creation. The UI does not label a snapshot valid unless the API returns a positive integrity result.
 - **AI / Autopilot:** governed copilot instruction can create a pending proposal; proposal listing, approval and rejection are available. The mobile client does not expose an automatic execution action.
 
+### Contact Center supervisor increment (follow-up)
+- Added native supervisor agent roster and supervisor audit activity using the existing role-gated APIs.
+- Added tenant-scoped CRM customer search, conversation customer profile read and customer-link workflow.
+- Added supervisor handoff reassignment with server-validated target membership and mandatory reason; ordinary agents remain limited to their own assigned replies and resolutions.
+- Added source-contract coverage for these routes and UI entry points. These additions do not certify the complete omnichannel customer-chat or telephony lifecycle.
+
 ## Web-to-mobile parity matrix
 
 The initial route/page matrix is recorded in `mobile/docs/WEB_MOBILE_PARITY_MATRIX_M01.md`. It is intentionally marked INCOMPLETE: current page routes are mapped to the new and pre-existing native surfaces, but all controls, page variants, provider round trips and both-platform workflow evidence have not yet been accepted.
 
 ## Tests added
 - `mobile/scripts/native-commerce-portal-api.test.mjs`: cookie-only portal exchange, session separation, route and idempotency contract assertions.
-- `mobile/scripts/enterprise-workspace.test.mjs`: Store/WMS/Portal workspace and API contract assertions.
+- `mobile/scripts/enterprise-workspace.test.mjs`: Store/WMS/Portal workspace, Contact Center supervisor/CRM, retry-idempotency and API contract assertions.
 - `backend/test/portal-http.test.js`: real HTTP exchange, caller-controlled-header non-disclosure, cookie access and logout invalidation.
 - Both mobile test files are included in `npm run verify`.
 
