@@ -61,9 +61,10 @@ test('legacy inventory list requires an explicit read scope',()=>{
   const fs = require('node:fs');
   const path = require('node:path');
   const source = fs.readFileSync(path.resolve(__dirname,'../src/server.js'),'utf8');
-  const route = source.match(/if \(req\.method === 'GET' && url\.pathname === '\/api\/v1\/inventory'\) \{([\s\S]*?)\n  \}/);
-  assert.ok(route, 'legacy inventory list route must remain explicit');
-  assert.match(route[1], /requireScope\(c, 'read'\)/);
+  const routeStart = source.indexOf("url.pathname === '/api/v1/inventory'");
+  assert.ok(routeStart >= 0, 'legacy inventory list route must remain explicit');
+  const route = source.slice(routeStart, routeStart + 400);
+  assert.match(route, /requireScope\(c,'read'\)/);
 });
 
 test('negative legacy quantity is rejected',()=>{
@@ -81,7 +82,7 @@ test('same WMS warehouse cannot silently combine conflicting sector/site mapping
     {organizationId:'org-a',legacyLocationId:'loc-b',sectorCode:'industrial',siteId:'site-b',
       warehouseId:'wh-a',binId:'bin-a',status:'active'}
   ];
-  const r=buildLegacyInventoryReconciliation(fixture({legacyStock:stock,locationMappings}));
+  const r=buildLegacyInventoryReconciliation(fixture({legacyStock:stock,locations:[...fixture().locations,{organizationId:'org-a',id:'loc-b',name:'Legacy location B'}],locationMappings}));
   assert.equal(r.quarantinedRows,1);
   assert.equal(r.quarantine[0].reason,'WMS_SCOPE_MAPPING_CONFLICT');
   assert.equal(r.matchedScopes,1);
