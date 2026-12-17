@@ -119,7 +119,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
         .run(legacyPartId,site.organization_id,'SPARE-PUMP-SEAL-E2E','Pump Seal Spare Part','unit',legacyNow,legacyNow);
       legacySeedDb.prepare('INSERT INTO inventory_locations (id,organization_id,name,created_at) VALUES (?,?,?,?)')
         .run(legacyLocationId,site.organization_id,'Legacy Central Parts Location',legacyNow);
-      legacySeedDb.prepare('INSERT INTO work_orders (id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,team_name,due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'open','normal',?,?,NULL,NULL,NULL,?,?,?)')
+      legacySeedDb.prepare(`INSERT INTO work_orders (id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,team_name,due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'open','normal',?,?,NULL,NULL,NULL,?,?,?)`)
         .run(legacyWorkOrderId,site.organization_id,'WO-LEGACY-SPARE-E2E','Legacy spare-part WMS acceptance','HTTP acceptance fixture',customer.id,site.id,ownerId,legacyNow,legacyNow);
     } finally {
       legacySeedDb.close();
