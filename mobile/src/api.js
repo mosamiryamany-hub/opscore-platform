@@ -48,13 +48,14 @@ async function request(path, options = {}) {
   delete fetchOptions.authSnapshot;
   delete fetchOptions.portalSession;
   const base = apiBase();
-  const auth = authSnapshot || await loadAuth();
+  const auth = portalSession ? null : (authSnapshot || await loadAuth());
   const headers = {
     'content-type': 'application/json',
     ...options.headers || {}
   };
-  if (portalSession) delete headers.authorization;
-  else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
+  if (portalSession) {
+    for (const key of Object.keys(headers)) if (key.toLowerCase() === 'authorization') delete headers[key];
+  } else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
   const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
