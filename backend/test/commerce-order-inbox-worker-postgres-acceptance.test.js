@@ -115,11 +115,12 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
 
   function withSystemScope(organizationId, fn) {
     return runWithRequest(() => {
+      // This is a machine-owned fixture/bootstrap/read scope, not a user
+      // session. Bind the signed system purpose to one tenant and do not invent
+      // a persisted session ID or user principal.
       db.setSession({
         tenantId: organizationId,
-        userId: 'system-inbox-acceptance',
-        sessionId: 'inbox-acceptance:' + organizationId,
-        accessMode: 'field'
+        accessMode: 'system'
       });
       return fn();
     });
