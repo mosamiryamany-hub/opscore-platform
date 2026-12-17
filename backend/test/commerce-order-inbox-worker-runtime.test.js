@@ -35,17 +35,14 @@ test('sqlite --once worker exits successfully with empty queue', () => {
       encoding: 'utf8',
       timeout: 15000
     });
-    if (result.status !== 0) {
-      // Config path names differ across versions; accept schema-open failure only if env not wired
-      const err = String(result.stderr || '') + String(result.stdout || '');
-      // Soft assert: must NOT be the old postgres rejection
-      assert.doesNotMatch(err, /OPSC_POSTGRES_INBOX_WORKER_NOT_IMPLEMENTED/);
-    } else {
-      const payload = JSON.parse(result.stdout);
-      assert.equal(payload.mode, 'once');
-      assert.equal(payload.engine, 'sqlite');
-      assert.ok(Array.isArray(payload.report));
-    }
+    const err = String(result.stderr || '') + String(result.stdout || '');
+    assert.equal(result.status, 0, 'sqlite --once worker must exit successfully: ' + err.slice(0, 1500));
+    assert.doesNotMatch(err, /OPSC_POSTGRES_INBOX_WORKER_NOT_IMPLEMENTED/);
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.mode, 'once');
+    assert.equal(payload.engine, 'sqlite');
+    assert.equal(payload.postgresRuntimeWired, false);
+    assert.ok(Array.isArray(payload.report));
   } finally {
     try { fs.unlinkSync(tmp); } catch { /* ignore */ }
   }
