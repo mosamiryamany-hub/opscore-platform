@@ -73,6 +73,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
   const { runWithRequest } = require('../src/pg-database-sync');
   const { Store } = require('../src/store');
   const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
+  const { CommerceOrderInboxConsumer } = require('../src/commerce-order-inbox-consumer');
 
   const opened = openDatabase({ ...config, databaseEngine: 'postgres', databaseUrl: url });
   assert.equal(opened.engine, 'postgres');
