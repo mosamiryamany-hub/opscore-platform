@@ -343,9 +343,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     // Capture Tenant A's stock after its own order lifecycle has completed.
     // Fulfilment above legitimately consumes the reserved quantity; compare
     // cross-tenant probes to this live baseline, not a stale pre-fulfilment value.
-    const tenantAOnHandBeforeCrossTenantProbes = Number(db.prepare(
-      'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
-    ).get(site.organization_id,item.id,central.id)?.on_hand);
+    const inventoryProbeDb = new DatabaseSync(db);
+    let tenantAOnHandBeforeCrossTenantProbes;
+    try {
+      tenantAOnHandBeforeCrossTenantProbes = Number(inventoryProbeDb.prepare(
+        'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
+      ).get(site.organization_id,item.id,central.id)?.on_hand);
+    } finally {
+      inventoryProbeDb.close();
+    }
     assert.ok(Number.isFinite(tenantAOnHandBeforeCrossTenantProbes));
 
     // A second persisted tenant exercises the HTTP boundary with a real
