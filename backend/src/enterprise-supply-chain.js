@@ -547,7 +547,8 @@ class EnterpriseSupplyChain {
   }
 
   previewLegacyPartsReconciliation(ctx,input={}) {
-    const sectorCode=this._sector(ctx,input.sectorCode);
+    const sectorCode=String(input.sectorCode||'').trim().toLowerCase();
+    if(!sectorCode) throw new Error('SECTOR_CONTEXT_REQUIRED');
     const siteId=text(input.siteId,200);
     this.store.authorizeSectorSite(ctx,{sectorCode,siteId});
     const warehouses=this._authorizedWarehouses(ctx).filter(w=>w.sector_code===sectorCode&&w.site_id===siteId);
@@ -566,12 +567,12 @@ class EnterpriseSupplyChain {
       .all(ctx.organizationId,...partIds):[];
     const locations=this.db.prepare("SELECT organization_id,id,name FROM inventory_locations WHERE organization_id=? AND id IN ("+locationMarks+")")
       .all(ctx.organizationId,...locationIds);
-    const legacyLedger=partIds.length?this.db.prepare(\`SELECT organization_id,id,part_id,location_id,balance_after,created_at FROM (
+    const legacyLedger=partIds.length?this.db.prepare(`SELECT organization_id,id,part_id,location_id,balance_after,created_at FROM (
         SELECT l.organization_id,l.id,l.part_id,l.location_id,l.balance_after,l.created_at,
           ROW_NUMBER() OVER (PARTITION BY l.organization_id,l.part_id,l.location_id ORDER BY l.created_at DESC,l.id DESC) AS row_number
-        FROM inventory_ledger l WHERE l.organization_id=? AND l.part_id IN (\${partIds.map(()=>'?').join(',')})
-          AND l.location_id IN (\${locationMarks})
-      ) latest WHERE row_number=1\`).all(ctx.organizationId,...partIds,...locationIds):[];
+        FROM inventory_ledger l WHERE l.organization_id=? AND l.part_id IN (${partIds.map(()=>'?').join(',')})
+          AND l.location_id IN (${locationMarks})
+      ) latest WHERE row_number=1`).all(ctx.organizationId,...partIds,...locationIds):[];
     const partMappings=partIds.length?this.db.prepare("SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND sector_code=? AND status='active' AND legacy_part_id IN ("+partIds.map(()=>'?').join(',')+")")
       .all(ctx.organizationId,sectorCode,...partIds):[];
     const wmsItemIds=[...new Set(partMappings.map(row=>row.wms_item_id))];
@@ -602,6 +603,7 @@ class EnterpriseSupplyChain {
     });
     report.scope={sectorCode,siteId,authorizedWarehouses:warehouses.length,mappedLocations:locationIds.length,
       note:'Only explicitly mapped legacy locations in this authorized sector/site are included. Unmapped historical locations remain outside this scoped preview and must be mapped or quarantined by an authorized administrator.'};
+    report.reportSha256=require('node:crypto').createHash('sha256').update(JSON.stringify({...report,reportSha256:undefined})).digest('hex');
     return report;
   }
 
