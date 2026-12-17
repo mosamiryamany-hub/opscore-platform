@@ -2,7 +2,7 @@
 
 function migrate38(db, storedVersion) {
   if (storedVersion >= 38) return;
-  db.exec(\`
+  db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS uq_parts_org_id
       ON parts(organization_id,id);
     CREATE UNIQUE INDEX IF NOT EXISTS uq_inventory_locations_org_id
@@ -241,7 +241,7 @@ function migrate38(db, storedVersion) {
     CREATE TRIGGER IF NOT EXISTS trg_legacy_inventory_quarantine_no_delete
     BEFORE DELETE ON legacy_inventory_quarantine
     BEGIN SELECT RAISE(ABORT,'LEGACY_INVENTORY_QUARANTINE_DELETE_FORBIDDEN'); END;
-  \`);
+  `);
 }
 
 module.exports = { migrate38 };
