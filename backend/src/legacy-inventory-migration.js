@@ -38,6 +38,10 @@ function migrate38(db, storedVersion) {
       WHERE status='active';
     CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_lookup
       ON legacy_part_wms_item_mappings(organization_id,legacy_part_id,sector_code,status);
+    CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_target
+      ON legacy_part_wms_item_mappings(organization_id,wms_item_id);
+    CREATE INDEX IF NOT EXISTS idx_legacy_part_wms_item_sector
+      ON legacy_part_wms_item_mappings(organization_id,sector_code);
 
     CREATE TABLE IF NOT EXISTS legacy_location_wms_warehouse_mappings (
       id TEXT PRIMARY KEY,
@@ -71,6 +75,10 @@ function migrate38(db, storedVersion) {
       WHERE status='active';
     CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_lookup
       ON legacy_location_wms_warehouse_mappings(organization_id,legacy_location_id,status);
+    CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_site
+      ON legacy_location_wms_warehouse_mappings(organization_id,sector_code,site_id);
+    CREATE INDEX IF NOT EXISTS idx_legacy_location_wms_warehouse_target
+      ON legacy_location_wms_warehouse_mappings(organization_id,warehouse_id,bin_id);
 
     CREATE TABLE IF NOT EXISTS work_order_part_wms_reservation_refs (
       id TEXT PRIMARY KEY,
