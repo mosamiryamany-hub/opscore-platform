@@ -10,6 +10,11 @@
 | `backend/web/index.html` | Command dashboard + enterprise navigation | Same shared source | PARTIAL | Home information architecture, every web surface link and role-dependent content mapped and tested. |
 | `control-plane.html` | Control Plane snapshot, anomaly/flag view, Safe Mode gate | Same shared source | PARTIAL | Full control panels, admin actions, audit and owner/admin device tests. |
 | `control-rooms.html` | Operations read-only workspace | Same shared source | PARTIAL | All nine room cards, data sources, workflows and role boundaries mapped individually. |
+| `control-room.html` | No separately mapped native surface | Same shared source | OPEN | Confirm route purpose and map every control/action, authorization boundary and audit event. |
+| `executive-command-room.html` | Command Dashboard is related but not proven equivalent | Same shared source | OPEN | Executive KPIs, portfolio drill-down, approvals, escalation and tenant/sector scope. |
+| `workflow-command-room.html` | Read-only workflow catalogue only | Same shared source | OPEN | Workflow authoring, versioning, simulation, approvals, execution, rollback and audit. |
+| `decision-simulation-room.html` | No equivalent native simulation surface | Same shared source | OPEN | Scenario inputs, deterministic runs, compare/replay, approval gates and persisted evidence. |
+| `offline.html` | Sync Center is related but not full page parity | Same shared source | PARTIAL | Offline policy, supported operations, conflict resolution, retry/dead-letter and recovery behavior mapped control-by-control. |
 | `digital-twin-room.html` | Digital Twin snapshots/integrity | Same shared source | PARTIAL | Live data freshness, scenario modelling, compare/replay, geospatial layers and device acceptance. |
 | `contact-center.html` | Not yet equivalent to customer chat surface | Same shared source | OPEN | Customer chat start, messages, language/consent, AI response, human handoff and provider state. |
 | `contact-center-room.html` | Handoff queue, claim, transcript, assigned reply/resolve, supervisor roster/activity, CRM search/profile/link and reassignment | Same shared source | PARTIAL | Full audit drill-down, customer consent/language/AI message lifecycle, realtime provider state, complete failure paths and omnichannel device acceptance. |
