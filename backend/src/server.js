@@ -3862,12 +3862,18 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }).catch(e => fail(res, e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/operational-codes') {
-    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
+    try {
+      // Barcode lookup exposes field assets and WMS stock. It is session-only;
+      // read-scoped integration keys and customer portal tokens are not WMS principals.
+      store.assertSectorSession(c);
+      requireScope(c, 'read');
+    } catch (e) { return fail(res, e); }
     const scanCode = url.searchParams.get('code');
     if (scanCode === null || !scanCode.trim() || scanCode.length > 128 || /[\u0000-\u001f\u007f]/.test(scanCode) || /^[a-z][a-z0-9+.-]*:/i.test(scanCode) || scanCode.startsWith('{') || scanCode.startsWith('[')) {
       return json(res, 422, { error: { code: 'OPERATIONAL_CODE_INVALID' } }, { 'cache-control': 'no-store' });
     }
-    const lookup = () => store.lookupOperationalCode(c, scanCode);
+    const supplyApi = new EnterpriseSupplyChain(store);
+    const lookup = () => supplyApi.lookupOperationalCode(c, scanCode);
     if (signedAssetsReadEnabled(req, process.env, signedContextProductionReadiness)) {
       return runSignedWorkOrdersRead(req, res, c, lookup);
     }
