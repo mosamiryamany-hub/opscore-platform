@@ -1,34 +1,70 @@
 # OpsCore Enterprise — Final Execution Report
 
-**Measured at:** 2026-12-17T14:30:28Z  
+**Measured:** 2026-12-17  
 **Repository:** `mosamiryamany-hub/opscore-platform`  
-**Current `main` HEAD:** `86f5d9c6541321cdd47d483cd25963619233c728`  
-**Application evidence base:** `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f` (the parent state immediately before the ledger-only #1119 merge)  
+**Current `main` HEAD:** `9db666bf45473ad192b113fbc16b8cb3918ee08d`  
 **Verdict:** **OPEN — NOT CLOSED**
 
 ## Main and CI evidence
-The current `main` SHA was read directly from the GitHub branch ref. Its latest measured check-run snapshot contains **11 success, 3 skipped, and 1 queued** (`ios-unsigned-archive`). Skipped checks are not counted as success. The accepted checks include verify, CodeQL language analysis, closure gates, isolated PostgreSQL 18/PostGIS acceptance, and self-hosted compose acceptance.
 
-## Repository work
-- PR #1118 is merged; its field-session RLS worker change is on `main` at `9acf609578270f6f8f0c96fb3e418f36d411ef07`.
-- PR #1117 is merged at `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`; it is a ledger metadata-only rebind and changes no item status.
-- PR #1115 is still open. It delivers a first native-parity increment, not complete web/mobile feature parity. Its latest head is `a226fee29132a4644fda9476eca72974f23eae5b`. The PostgreSQL fixture was corrected to use tenant-bound signed `system` context for machine-owned setup/read operations; organization, user and membership provisioning remains on the isolated acceptance admin connection. The inbox worker was corrected to use a tenant-bound signed `system` purpose rather than a synthetic `field` session, and global PostgreSQL queue enumeration now fails closed. New CI is queued/in progress; no PostgreSQL pass is claimed yet.
-- PR #1119 merged at `86f5d9c6541321cdd47d483cd25963619233c728` after its verify, PostgreSQL acceptance, Vercel source/contract, CodeQL and closure gates passed. It synchronizes the JSON/Markdown ledger pointer to measured application evidence SHA `0b6d5dd6...` and preserves all item statuses.
-- PR #1101 carries this refreshed set of closure documents; it is not yet merged.
+The current main SHA was read from the live GitHub branch ref. Main-head workflows show:
+- OpsCore CI: **success**.
+- CodeQL: **success**.
+- Closure Security and Observability Gates: **success**.
+- Android Commercial Release workflow candidate-validation: **success**; this is not a commercial owner-signed artifact.
+- iOS Native Archive Validation: **success**; this is not a signed IPA or App Store release.
+- Vercel deploy workflow: **pending**, with no deployment job result.
 
-## Production evidence
-- Latest Vercel Production deployment: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`, state `READY`, source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`, deployment source `cli`.
-- Live `GET /api/health`: **HTTP 200**, `healthy`, version `0.11.62`, engine `postgres`.
-- Live `GET /api/verify/release`: **HTTP 200**, but status **UNVERIFIED**. `sourceCommitIdentitySource=unverified`; the evidence probe deployment ID does not match the current deployment ID; production isolation certification and signed tenant-route coverage remain not verified (0 of 68 routes).
-- The current Vercel Git context still reports no linked project and no origin connection. Native GitHub App integration is therefore not verified.
+## Pull requests and repository work
 
-## Production database
-Neon production app database `opscore_acceptance` on project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, has 87 migration ledger rows through `087_technician_location_trail_fk_covering_indexes.sql`. Repository `main` contains migrations 088–098; all 11 remain to be applied and verified on Production. No Production migration was executed in this closure pass. The protected `production-migration.yml` workflow requires exact project/branch/database inputs, an explicit authorization value, the `production-neon` environment, a rollback point, and a valid Neon API credential.
+- PR #1101 is merged at `9db666bf45473ad192b113fbc16b8cb3918ee08d`; the refreshed closure evidence documents are on main.
+- PR #1119 is merged at `86f5d9c6541321cdd47d483cd25963619233c728`; it performs the metadata-only ledger pointer synchronization and changes no item status.
+- PR #1097 is **closed without merge**. Its push-triggered deploy bridge bypassed the repository's explicit Production authorization and staged-probe readiness gates; the protected `vercel-deploy.yml` workflow remains the supported release path.
+- PR #1115 remains **OPEN**. It is a first native-parity increment, not full Web/Mobile parity. Its source/verify job passed, but its isolated PostgreSQL 18/PostGIS acceptance job is still queued. The PR's own description lists substantial parity and physical-device work still open. No merge or complete mobile acceptance is claimed.
+- PR #1120 remains **OPEN** with the isolated 088–098 rehearsal report and updated Production database acceptance document. Its CodeQL, Vercel and OpsCore CI workflows are running/queued. GitHub branch protection rejected an early merge attempt because required status checks had not yet succeeded.
+
+## Production release evidence
+
+- Latest Vercel Production deployment: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`, state **READY**, source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`, deployment source `cli`.
+- Live health was measured as HTTP 200 / healthy, version `0.11.62`, engine `postgres`.
+- `/api/verify/release` is HTTP 200 but **UNVERIFIED**. Source identity is unverified; evidence deployment binding does not match the current deployment; Production isolation certification is not certified; signed tenant-route coverage is **0/68**.
+- Vercel Git context still reports no linked project/origin connection. Native GitHub App integration is not verified.
+- Main is `9db666bf...`; Production deployment source is `9acf609...`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
+
+## Production database and migration rehearsal
+
+Production Neon:
+- Project `summer-leaf-18448271`.
+- Primary branch `br-proud-salad-bcshhdap`.
+- Application database `opscore_acceptance`.
+- Live Production ledger remains **87 migrations**, latest `087_technician_location_trail_fk_covering_indexes.sql`.
+
+A genuine isolated PostgreSQL 18 rehearsal was completed on branch `br-square-hall-bcg9ly31` (`opscore-final-migration-rehearsal-20261217`). Migrations 088–098 were applied in order, one atomic transaction per file. The rehearsal ledger advanced from 87 to 98 and all catalog checks passed: numeric financial columns, FK index coverage, 21/21 supply-chain FORCE RLS and tenant policies, parent-integrity triggers, sector/site authorization, 8 authorization indexes, WMS legacy mapping tables/triggers, and the Commerce integration inbox.
+
+A no-compute backup clone of Production was created and is READY:
+- Branch `br-soft-paper-bcpy8flr`.
+- Parent LSN `0/1B7A8F18`, timestamp `2026-12-17T15:27:44Z`.
+
+Neon rejected a new manual snapshot because the snapshot limit was reached; no existing snapshot was deleted. Branch protection is unavailable on the current plan. The dedicated backup branch is preserved.
+
+**No Production DDL or data writes were performed.** Production remains at 87; the 11 migrations are still pending there. Final Production application must run through the protected `.github/workflows/production-migration.yml` workflow with explicit authorization, exact project/branch/database inputs, `production-neon` environment approval and `NEON_API_KEY`.
+
+Detailed rehearsal evidence: `docs/verification/PRODUCTION_MIGRATION_088_098_REHEARSAL_2026-12-17.md`.
 
 ## Unified closure ledger
-The authoritative JSON currently reports **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED** (242 total). PARTIAL items are 38 and 41. BLOCKED items are 118, 119, and 125–130. The post-#1117 JSON/Markdown pointer correction merged in #1119. The ledger pointer intentionally identifies the measured application evidence base `0b6d5dd6...`; #1119's merge commit is `86f5d9c6...`. No item was promoted by this report.
 
-## External acceptance still outstanding
-Commercial Android/iOS signing and store submission, physical-device tests, licensed maps, native-speaker translation review, buyer telephony credentials/acceptance, Production migrations and production-specific behavioural/recovery evidence are not complete.
+The authoritative ledger remains **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED** (242 total). PARTIAL: items 38 and 41. BLOCKED: items 118, 119 and 125–130. No item status was promoted by this report or by the rehearsal. The ledger evidence pointer remains the measured application evidence base `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`; #1119 merged the metadata-only pointer sync and preserved counts.
 
-**Closure decision:** remain OPEN until all required repository checks pass, production provenance and database acceptance are verified, and external owner/device/buyer evidence is supplied. CI green alone is not commercial closure.
+## External and owner-required acceptance
+
+Still outstanding:
+- Protected Production migration workflow and post-apply live verification.
+- Exact Production release provenance, evidence binding, archive HMAC/Cosign verification and 68/68 signed-tenant route certification.
+- Android owner signing identity, Play Console credentials, commercial APK/AAB and physical-device install/upgrade tests.
+- Apple Distribution identity, provisioning, signed IPA, physical iPhone and TestFlight/App Store acceptance.
+- Device tests for two-tenant sync, network interruption, TalkBack/VoiceOver, runtime permissions and low-end performance.
+- Buyer/provider credentials and acceptance for maps/routing and telephony/contact center.
+- Native-speaker review of production translations.
+- Full native Web/Mobile parity; PR #1115 explicitly remains a first increment.
+
+**Closure decision:** remain **OPEN — NOT CLOSED**. Repository CI success and isolated migration rehearsal are real progress, but they do not replace Production migration/release approval, production tenant certification, physical devices, commercial signing or buyer acceptance.
