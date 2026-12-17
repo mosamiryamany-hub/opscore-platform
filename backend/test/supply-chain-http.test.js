@@ -185,6 +185,22 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(Number(finalSparePartBalance?.reserved),0,
       'release must clear the WMS reserved balance exactly once');
 
+    // Operational barcode lookup must read authoritative WMS items and balances,
+    // not the legacy parts/inventory_stock projection.
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('SPARE-PUMP-SEAL-E2E'),{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'matched');
+    assert.equal(x.data.entityType,'part');
+    assert.equal(x.data.part.id,sparePartItem.id,'scanner must resolve the canonical WMS item ID');
+    assert.equal(Number(x.data.part.total_quantity),13,'scanner quantity must be WMS on-hand less reservations');
+    assert.ok(x.data.part.stock_by_location.some(row=>row.location_name.includes('Central Warehouse')&&Number(row.quantity)===13),
+      'scanner stock must be restricted to the operator exact-site grant and WMS warehouse');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('https://untrusted.example/ASSET-1'),{cookie:staffCookie});
+    assert.equal(x.response.status,422,'operational scanner must reject arbitrary URLs');
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('LEGACY-ONLY-NOT-MAPPED'),{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.status,'not_found','legacy-only material without a WMS binding must not appear as authoritative stock');
+
     // A warehouse in another site is inaccessible immediately after its grant is revoked.
     x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Restricted Site B',address:'Test Site B'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
