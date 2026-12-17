@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T16:53:39.542Z",
+  "generatedAt": "2026-12-17T17:45:00Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T16:53:39.542Z",
+    "observedAt": "2026-12-17T17:45:00Z",
     "workflowRuns": {
       "success": 5,
       "inProgress": 0,
@@ -26,7 +26,7 @@
     "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Latest main-head workflow snapshot: OpsCore CI (including PostgreSQL 18/Dispatcher Map and disposable 68-route acceptance) SUCCESS; CodeQL SUCCESS; Closure Security SUCCESS; DR Operational Acceptance SUCCESS with B2 steps skipped; Android candidate-validation SUCCESS using a one-run ephemeral test certificate while commercial-release was SKIPPED; iOS archive QUEUED; Vercel deploy PENDING. Main-head Neon PITR and isolated Neon Preview jobs were SKIPPED. These are not Production migration/deployment, Production route certification, B2, owner-signed mobile, store, buyer, or device acceptance."
+    "notes": "Main SHA c9cbbeb71e4ae9577543a410a6dcf57223b9b32e: core CI, CodeQL, closure security and DR operational checks passed in the recorded main-head snapshot; DR's B2 external upload/readback/restore steps were skipped. iOS archive run 50103797786 ended cancelled. PR #1122 was revalidated on earlier head but its latest documentation/evidence refresh created another head and restarted validation; merge is blocked until current-head checks pass. Android candidate remains test-signed only; commercial owner signing, stores and physical-device acceptance are not claimed."
   },
   "pullRequests": {
     "1097": {
@@ -69,9 +69,9 @@
       "state": "OPEN",
       "merged": false,
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-      "head": "231ed5e0a851d76080c9a21a1a78d8802c187ae0",
-      "scope": "documentation-only ledger pointer/projection, execution report, release manifest, and M-01 parity/progress reconciliation; no item status promotions",
-      "ci": "Current head check suite: Security and Section 7 passed; OpsCore CI, CodeQL, Android preview/candidate, Team 3 bundle reproducibility and Vercel checks were still running in the latest observed snapshot; iOS was pending. These checks must complete on the final branch head before merge.",
+      "head": "26f88ffb389e1eeca412306a18c437ff74939af3",
+      "scope": "documentation/evidence reconciliation; ledger item 38 closure is bounded to protected Production migration parity; item 41 remains PARTIAL for Production query-plan acceptance",
+      "ci": "Latest-head validation was restarted after the ledger, projection and final report were synchronized. Current check suite must pass before merge.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
@@ -102,29 +102,22 @@
       "linkedProjects": [],
       "originConnections": [],
       "status": "NOT_LINKED"
+    },
+    "hmacEnvironment": {
+      "productionKeySeededByWorkflow": 50112295157,
+      "vercelProductionEnvironmentPublished": true,
+      "secretMaterialExposed": false
     }
   },
   "database": {
     "projectId": "summer-leaf-18448271",
     "primaryBranchId": "br-proud-salad-bcshhdap",
     "database": "opscore_acceptance",
-    "appliedMigrations": 87,
-    "latestApplied": "087_technician_location_trail_fk_covering_indexes.sql",
-    "pendingMigrations": [
-      "088_financial_amounts_numeric.sql",
-      "089_foreign_key_covering_indexes_complete.sql",
-      "090_supply_chain_customer_marketplace.sql",
-      "091_supply_chain_ledger_reservations_serials.sql",
-      "092_supply_chain_force_rls_all.sql",
-      "093_supply_chain_parent_integrity.sql",
-      "094_persisted_sector_site_authorization.sql",
-      "095_supply_warehouse_site_binding.sql",
-      "096_sector_site_authorization_fk_indexes.sql",
-      "097_wms_legacy_parts_mappings.sql",
-      "098_commerce_order_inbox.sql"
-    ],
-    "accepted": false,
-    "productionWritesPerformed": false,
+    "appliedMigrations": 98,
+    "latestApplied": "098_commerce_order_inbox.sql",
+    "pendingMigrations": [],
+    "accepted": true,
+    "productionWritesPerformed": true,
     "rehearsal": {
       "branchId": "br-square-hall-bcg9ly31",
       "branchName": "opscore-final-migration-rehearsal-20261217",
@@ -152,37 +145,52 @@
       "state": "ready",
       "postgresVersion": "18.7",
       "productionAndRestoreComparison": {
-        "productionMigrationRows": 87,
+        "productionMigrationRows": 98,
         "restoredMigrationRows": 87,
-        "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql",
+        "latestMigration": "098_commerce_order_inbox.sql",
         "invalidSha256Entries": 0,
         "publicTablesWithRlsEnabled": 138,
-        "publicTablesWithForceRls": 138
+        "publicTablesWithForceRls": 138,
+        "note": "PITR branch restore was captured before the 088–098 migration. It is not a post-migration restore comparison."
       },
       "scope": "branch-level PITR restore and read-only schema/security comparison; not full application/data restore acceptance or production cutover",
       "productionWritesPerformed": false
     },
     "productionCatalogAudit": {
       "observedDate": "2026-12-17",
-      "publicRegularTables": 139,
-      "applicationTablesWithRlsAndForceRls": 138,
-      "publicPolicies": 285,
-      "rlsEnabledTablesWithoutPolicy": 0,
-      "publicForeignKeys": 296,
-      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
-      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93
+      "appliedMigrations": 98,
+      "latestMigration": "098_commerce_order_inbox.sql",
+      "publicForeignKeys": 400,
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 400,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 0,
+      "verification": "Direct read-only Neon catalog query after protected migration"
+    },
+    "productionMigration": {
+      "status": "SUCCESS",
+      "workflowRun": 50112295157,
+      "workflowUrl": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157",
+      "sourceCommit": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
+      "jobs": {
+        "rehearse": "success",
+        "apply-and-enable": "success"
+      },
+      "evidenceArtifactId": 17143384820,
+      "evidenceArtifactSha256": "2223f82519738a2a2922bef5a8a0c33d2e27068615e36756d515c506149315cf",
+      "migrationsApplied": "088–098",
+      "postApplyVerification": "98/98 migration rows; exact source SHA-256 checks passed",
+      "hmacSeeded": true,
+      "vercelProductionHmacEnvironmentPublished": true
     }
   },
   "ledger": {
     "total": 242,
     "counts": {
-      "CLOSED": 232,
-      "PARTIAL": 2,
+      "CLOSED": 233,
+      "PARTIAL": 1,
       "OPEN": 0,
       "BLOCKED": 8
     },
     "partialItems": [
-      38,
       41
     ],
     "blockedItems": [
@@ -198,15 +206,15 @@
     "latestPointerRebindPR": 1122,
     "merged": false,
     "evidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
-    "statusChanges": 0,
+    "statusChanges": 1,
     "proposedEvidencePointer": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
     "authoritativeMainPointerBeforeMerge": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
     "mergeStatus": "OPEN_PR_NOT_MERGED"
   },
   "buyerResiduals": [
-    "Production migrations 088–098 and exact catalog/hash postconditions",
-    "Production deployment on current main with verified source identity and deployment-bound release evidence",
-    "Production 68/68 signed-tenant route certification",
+    "Current-main Vercel Production deployment, verified source identity and evidence binding",
+    "Production 68/68 signed-tenant route certification and isolation acceptance",
+    "Representative Production workload/query-plan acceptance for item 41",
     "Backblaze B2 upload/readback/restore and external recovery certification",
     "Full Web/Android/iOS page/control parity beyond PR #1115 first increment",
     "Android/iOS owner signing, store artifacts and physical-device QA",
@@ -215,15 +223,14 @@
   ],
   "status": "OPEN",
   "claimsNotMade": [
-    "Production migrations applied",
-    "Production release verified",
-    "commercial signed APK/AAB/IPA",
-    "Play Store or TestFlight submission",
-    "68 production signed-tenant routes certified",
-    "Production full-data PITR/restore acceptance",
+    "Current-main Production deployment and release proof verified",
+    "Production 68/68 signed-tenant routes certified",
+    "Production full-data PITR/restore acceptance after migration 098",
     "Backblaze B2 external recovery certified",
+    "commercial signed APK/AAB/IPA or Play Store/TestFlight submission",
     "buyer environment acceptance",
-    "complete native Web/Mobile parity"
+    "complete native Web/Mobile parity",
+    "physical device acceptance"
   ],
   "applicationEvidenceHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
   "dr": {
@@ -240,6 +247,7 @@
       "parentTimestamp": "2026-12-17T15:26:59Z",
       "state": "ready",
       "scope": "branch-level restore probe only"
-    }
+    },
+    "b2ExternalRecovery": "NOT_CERTIFIED"
   }
 }
