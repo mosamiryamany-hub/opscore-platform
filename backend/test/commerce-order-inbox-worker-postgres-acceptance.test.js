@@ -279,7 +279,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(aAfter.ledger.reference_id, a.orderId);
     assert.equal(bAfter.order.status, 'submitted', 'worker scoped to tenant A must not mutate tenant B');
     assert.equal(bAfter.outbox.status, 'queued');
-    assert.equal(bAfter.inbox, null);
+    assert.equal(bAfter.inbox, undefined, 'tenant B must have no inbox row before its own worker run');
     assert.equal(bAfter.acknowledgements, 0);
     assert.equal(String(bAfter.balance.on_hand), '10.000000');
     assert.equal(String(bAfter.balance.reserved), '2.000000');
