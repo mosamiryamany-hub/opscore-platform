@@ -12,8 +12,8 @@
 | `control-rooms.html` | Operations read-only workspace | Same shared source | PARTIAL | All nine room cards, data sources, workflows and role boundaries mapped individually. |
 | `control-room.html` | No separately mapped native surface | Same shared source | OPEN | Confirm route purpose and map every control/action, authorization boundary and audit event. |
 | `executive-command-room.html` | Command Dashboard is related but not proven equivalent | Same shared source | OPEN | Executive KPIs, portfolio drill-down, approvals, escalation and tenant/sector scope. |
-| `workflow-command-room.html` | Read-only workflow catalogue only | Same shared source | OPEN | Workflow authoring, versioning, simulation, approvals, execution, rollback and audit. |
-| `decision-simulation-room.html` | No equivalent native simulation surface | Same shared source | OPEN | Scenario inputs, deterministic runs, compare/replay, approval gates and persisted evidence. |
+| `workflow-command-room.html` | Workflow registry, version history and no-write transition preview | Same shared source | PARTIAL | Full authoring/version management, role-denial tests and native-device acceptance; no workflow execution is exposed by this screen. |
+| `decision-simulation-room.html` | Rollback-only scenario selector and result digest view | Same shared source | PARTIAL | Server runtime enablement, scenario-by-scenario PostgreSQL proof, before/after comparison, result evidence and native-device acceptance. No physical twin/load/provider claim. |
 | `offline.html` | Sync Center is related but not full page parity | Same shared source | PARTIAL | Offline policy, supported operations, conflict resolution, retry/dead-letter and recovery behavior mapped control-by-control. |
 | `digital-twin-room.html` | Digital Twin snapshots/integrity | Same shared source | PARTIAL | Live data freshness, scenario modelling, compare/replay, geospatial layers and device acceptance. |
 | `contact-center.html` | Not yet equivalent to customer chat surface | Same shared source | OPEN | Customer chat start, messages, language/consent, AI response, human handoff and provider state. |
