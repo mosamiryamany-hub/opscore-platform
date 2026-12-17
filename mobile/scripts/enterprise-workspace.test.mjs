@@ -51,6 +51,13 @@ test('Operations workspace uses existing workflow, decision, finance and observa
   assert.ok(workspace.includes('No simulated metrics or automatic actuation'));
 });
 
+test('Digital Twin mobile surface reads persisted snapshots and verifies integrity before claims',()=>{
+  for(const name of ['platformTwinSnapshots','platformTwinIntegrity','platformTwinCreateSnapshot']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['twin','Digital Twin']"));
+  assert.ok(workspace.includes('Create Digital Twin snapshot'));
+  assert.ok(workspace.includes("'Not verified'"));
+});
+
 test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
