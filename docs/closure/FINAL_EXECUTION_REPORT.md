@@ -47,7 +47,7 @@ A no-compute backup clone of Production was created and is READY:
 
 Neon rejected a new manual snapshot because the snapshot limit was reached; no existing snapshot was deleted. Branch protection is unavailable on the current plan. The dedicated backup branch is preserved.
 
-**No Production DDL or data writes were performed.** Production remains at 87; the 11 migrations are still pending there. Final Production application must run through the protected `.github/workflows/production-migration.yml` workflow with explicit authorization, exact project/branch/database inputs, `production-neon` environment approval and `NEON_API_KEY`.
+**No Production DDL or data writes were performed.** Production remains at 87; the 11 migrations are still pending there. Final Production application must run through the protected `.github/workflows/production-migration.yml` workflow with explicit authorization, exact project/branch/database inputs, `production-neon` environment approval and `NEON_API_KEY`. The latest main CI also skipped the Production Neon PITR historical-branch probe and Preview migration job. The separate DR operational-acceptance workflow passed its Docker-volume, paired-restore, rollback and real systemd checks, but the Backblaze B2 upload/readback/restore steps were skipped; external B2 recovery is therefore not certified.
 
 Detailed rehearsal evidence: `docs/verification/PRODUCTION_MIGRATION_088_098_REHEARSAL_2026-12-17.md`.
 
