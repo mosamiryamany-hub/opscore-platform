@@ -626,6 +626,217 @@ class EnterpriseSupplyChain {
     return report;
   }
 
+
+  _legacyWmsScope(ctx,partId,locationId) {
+    const part=this.db.prepare("SELECT id,sku,unit,active FROM parts WHERE organization_id=? AND id=?").get(ctx.organizationId,partId);
+    if(!part||!part.active) throw new Error('LEGACY_PART_NOT_FOUND');
+    const location=this.db.prepare("SELECT id,name FROM inventory_locations WHERE organization_id=? AND id=?").get(ctx.organizationId,locationId);
+    if(!location) throw new Error('LEGACY_LOCATION_NOT_FOUND');
+    const lm=this.db.prepare("SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND legacy_location_id=? AND status='active'").get(ctx.organizationId,locationId);
+    if(!lm) throw new Error('LEGACY_LOCATION_WMS_MAPPING_REQUIRED');
+    const warehouse=this._warehouse(ctx,lm.warehouse_id);
+    if(warehouse.sector_code!==lm.sector_code||warehouse.site_id!==lm.site_id) throw new Error('LEGACY_LOCATION_WMS_WAREHOUSE_SCOPE_MISMATCH');
+    const pm=this.db.prepare("SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND legacy_part_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,partId,lm.sector_code);
+    if(!pm) throw new Error('LEGACY_PART_WMS_ITEM_MAPPING_REQUIRED');
+    const item=this._item(ctx,pm.wms_item_id);
+    if(item.item_type!=='spare_part'||item.sector_code!==lm.sector_code||item.sector_binding_status!=='assigned') throw new Error('WMS_ITEM_NOT_ASSIGNED_AS_SPARE_PART_IN_SECTOR');
+    if(String(part.sku||'').trim().toUpperCase()!==String(item.sku||'').trim().toUpperCase()||String(part.unit||'unit').trim().toLowerCase()!==String(item.unit_code||'unit').trim().toLowerCase()) throw new Error('LEGACY_PART_SKU_OR_UNIT_MISMATCH');
+    const bin=this._bin(ctx,lm.bin_id,warehouse.id);
+    return {part,location,partMapping:pm,locationMapping:lm,warehouse,item,bin};
+  }
+
+  _legacyWmsBalance(ctx,scope) {
+    return this.db.prepare("SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)")
+      .get(ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,scope.bin?scope.bin.id:null);
+  }
+
+  listLegacyInventory(ctx) {
+    const warehouses=this._authorizedWarehouses(ctx),ids=warehouses.map(row=>row.id);
+    if(!ids.length) return [];
+    const marks=ids.map(()=>'?').join(',');
+    return this.db.prepare("SELECT b.id,b.organization_id,pm.legacy_part_id AS part_id,lm.legacy_location_id AS location_id,b.on_hand,b.reserved,(b.on_hand-b.reserved) AS quantity,(b.on_hand-b.reserved) AS available_quantity,b.updated_at,p.sku,p.name AS part_name,l.name AS location_name,i.id AS wms_item_id,w.id AS wms_warehouse_id,w.warehouse_code,w.site_id,w.sector_code,b.bin_id,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id JOIN legacy_part_wms_item_mappings pm ON pm.organization_id=b.organization_id AND pm.wms_item_id=b.item_id AND pm.sector_code=i.sector_code AND pm.status='active' JOIN legacy_location_wms_warehouse_mappings lm ON lm.organization_id=b.organization_id AND lm.warehouse_id=b.warehouse_id AND lm.sector_code=w.sector_code AND lm.status='active' AND ((lm.bin_id IS NULL AND b.bin_id IS NULL) OR lm.bin_id=b.bin_id) JOIN parts p ON p.id=pm.legacy_part_id AND p.organization_id=pm.organization_id JOIN inventory_locations l ON l.id=lm.legacy_location_id AND l.organization_id=lm.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ("+marks+") AND i.item_type='spare_part' AND i.sector_binding_status='assigned' AND w.sector_code=i.sector_code ORDER BY p.sku,l.name,b.bin_id")
+      .all(ctx.organizationId,...ids);
+  }
+
+  listLegacyInventoryLedger(ctx,filters={}) {
+    const warehouses=this._authorizedWarehouses(ctx),ids=warehouses.map(row=>row.id);
+    if(!ids.length) return [];
+    const where=['l.organization_id=?','l.warehouse_id IN ('+ids.map(()=>'?').join(',')+')',"i.item_type='spare_part'","i.sector_binding_status='assigned'","i.sector_code=w.sector_code"];
+    const params=[ctx.organizationId,...ids];
+    if(filters.partId){where.push('pm.legacy_part_id=?');params.push(String(filters.partId));}
+    if(filters.locationId){where.push('lm.legacy_location_id=?');params.push(String(filters.locationId));}
+    if(filters.workOrderId){where.push("l.reference_type='work_order_part' AND EXISTS (SELECT 1 FROM work_order_parts wp WHERE wp.organization_id=l.organization_id AND wp.id=l.reference_id AND wp.work_order_id=?)");params.push(String(filters.workOrderId));}
+    const raw=Number(filters.limit||100),limit=Number.isSafeInteger(raw)?Math.max(1,Math.min(250,raw)):100;
+    return this.db.prepare("SELECT l.id,l.organization_id,pm.legacy_part_id AS part_id,lm.legacy_location_id AS location_id,l.entry_type AS source_type,l.reference_id AS source_id,l.quantity_delta,l.balance_after,l.payload_json AS metadata_json,l.actor_user_id,l.created_at,l.reference_type,l.item_id AS wms_item_id,l.warehouse_id AS wms_warehouse_id,l.bin_id,l.idempotency_key FROM sc_inventory_ledger l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_warehouses w ON w.id=l.warehouse_id AND w.organization_id=l.organization_id JOIN legacy_part_wms_item_mappings pm ON pm.organization_id=l.organization_id AND pm.wms_item_id=l.item_id AND pm.sector_code=i.sector_code AND pm.status='active' JOIN legacy_location_wms_warehouse_mappings lm ON lm.organization_id=l.organization_id AND lm.warehouse_id=l.warehouse_id AND lm.sector_code=w.sector_code AND lm.status='active' AND ((lm.bin_id IS NULL AND l.bin_id IS NULL) OR lm.bin_id=l.bin_id) WHERE "+where.join(' AND ')+" ORDER BY l.created_at DESC,l.id DESC LIMIT "+limit)
+      .all(...params);
+  }
+
+  receiveLegacyStock(ctx,d,requestKey) {
+    requireRole(ctx.role,'write');
+    const qty=positive(d.quantity,'INVALID_QUANTITY'),request=text(requestKey,160);
+    return this._atomic(()=>{
+      const scope=this._legacyWmsScope(ctx,d.partId,d.locationId);
+      const ledgerKey='legacy-work-order-parts:receipt:'+request;
+      const prior=this.db.prepare("SELECT * FROM sc_inventory_ledger WHERE organization_id=? AND idempotency_key=? AND entry_type='receipt'").get(ctx.organizationId,ledgerKey);
+      if(prior) return {id:prior.id,organization_id:ctx.organizationId,part_id:d.partId,location_id:d.locationId,quantity:Number(prior.balance_after),on_hand:Number(prior.balance_after),wms_item_id:scope.item.id,wms_warehouse_id:scope.warehouse.id};
+      const lot=this._resolveLot(ctx,scope.item,{...d,quantity:qty});
+      if(scope.item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
+      if(scope.item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
+      const current=this._legacyWmsBalance(ctx,scope),t=stamp();
+      if(current) this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND organization_id=?').run(qty,t,current.id,ctx.organizationId);
+      else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,qty,t);
+      const after=this._legacyWmsBalance(ctx,scope),refId=String(d.sourceId||('legacy:'+d.partId+':'+d.locationId)).slice(0,200);
+      const movementId=makeId('mov');
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(movementId,ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,'receipt',qty,after.on_hand,lot?lot.lot_code:null,lot?lot.serial_number:null,'legacy_inventory_receive',refId,d.unitCost==null?null:nonnegative(d.unitCost),scope.item.currency,text(d.reason||'Legacy work-order spare-part receipt',500),ctx.userId,t);
+      const ledger=this._appendLedger(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,lotId:lot?lot.id:null,entryType:'receipt',quantityDelta:qty,balanceAfter:Number(after.on_hand),referenceType:'legacy_inventory_receive',referenceId:refId,idempotencyKey:ledgerKey,payload:{movementId,legacyPartId:d.partId,legacyLocationId:d.locationId}});
+      require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'wms_legacy_part_received',resourceType:'legacy_part',resourceId:d.partId,metadata:{legacyLocationId:d.locationId,wmsItemId:scope.item.id,warehouseId:scope.warehouse.id,quantity:qty,idempotencyKey:request}});
+      return {id:ledger.id,organization_id:ctx.organizationId,part_id:d.partId,location_id:d.locationId,quantity:Number(after.on_hand)-Number(after.reserved),on_hand:Number(after.on_hand),reserved:Number(after.reserved),updated_at:after.updated_at,wms_item_id:scope.item.id,wms_warehouse_id:scope.warehouse.id};
+    });
+  }
+
+  adjustLegacyStock(ctx,d) {
+    const scope=this._legacyWmsScope(ctx,d.partId,d.locationId);
+    return this.adjustStock(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,quantityDelta:d.quantityDelta,reason:d.reason,lotId:d.lotId,lotCode:d.lotCode,serialNumber:d.serialNumber});
+  }
+
+  reserveLegacyWorkOrderPart(ctx,d) {
+    requireRole(ctx.role,'write');
+    const qty=positive(d.quantity,'INVALID_QUANTITY');
+    if(!Number.isSafeInteger(qty)) throw new Error('INVALID_QUANTITY');
+    return this._atomic(()=>{
+      const workOrder=this.db.prepare('SELECT id FROM work_orders WHERE id=? AND organization_id=?').get(d.workOrderId,ctx.organizationId);
+      if(!workOrder) throw new Error('NOT_FOUND');
+      const scope=this._legacyWmsScope(ctx,d.partId,d.locationId),current=this._legacyWmsBalance(ctx,scope);
+      if(!current||Number(current.on_hand)-Number(current.reserved)<qty) throw new Error('INSUFFICIENT_STOCK');
+      const lot=this._resolveLot(ctx,scope.item,{...d,quantity:qty,requireExisting:true});
+      if(scope.item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
+      if(scope.item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
+      if(lot&&this._lotAvailable(ctx,scope.item.id,lot.id,scope.warehouse.id,scope.bin?scope.bin.id:null)<qty) throw new Error('INSUFFICIENT_LOT_STOCK');
+      const t=stamp(),workOrderPartId=makeId('wop'),reservationId=makeId('res'),reservationKey='work-order-part:'+workOrderPartId;
+      const changed=this.db.prepare('UPDATE sc_stock_balances SET reserved=reserved+?,updated_at=? WHERE id=? AND organization_id=? AND on_hand-reserved>=?').run(qty,t,current.id,ctx.organizationId,qty);
+      if(changed.changes!==1) throw new Error('INSUFFICIENT_STOCK');
+      this.db.prepare('INSERT INTO work_order_parts VALUES (?,?,?,?,?,?,?,?,?,?)').run(workOrderPartId,ctx.organizationId,d.workOrderId,d.partId,d.locationId,qty,'reserved',ctx.userId,t,t);
+      const after=this._legacyWmsBalance(ctx,scope);
+      this.db.prepare("INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,bin_id,lot_id,quantity,status,reference_type,reference_id,idempotency_key,actor_user_id,created_at,released_at) VALUES (?,?,?,?,?,?,?,'active','work_order_part',?,?,?, ?,NULL)")
+        .run(reservationId,ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,lot?lot.id:null,qty,workOrderPartId,reservationKey,ctx.userId,t);
+      this._appendLedger(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,lotId:lot?lot.id:null,entryType:'reservation',quantityDelta:-qty,balanceAfter:Number(after.on_hand),referenceType:'work_order_part',referenceId:workOrderPartId,idempotencyKey:reservationKey,payload:{legacyPartId:d.partId,legacyLocationId:d.locationId}});
+      const movementId=makeId('mov');
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(movementId,ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,'reservation',-qty,after.on_hand,lot?lot.lot_code:null,lot?lot.serial_number:null,'work_order_part',workOrderPartId,null,scope.item.currency,'Work-order spare-part reservation',ctx.userId,t);
+      this.db.prepare("INSERT INTO work_order_part_wms_reservation_refs (id,organization_id,work_order_part_id,wms_reservation_id,idempotency_key,status,created_at,updated_at) VALUES (?,?,?,?,?,'active',?,?)").run(makeId('wpr'),ctx.organizationId,workOrderPartId,reservationId,reservationKey,t,t);
+      this.store._activity(ctx,'work_order',d.workOrderId,'part_reserved','Reserved '+qty+' part(s)',{partId:d.partId,locationId:d.locationId,quantity:qty,wmsReservationId:reservationId});
+      require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'wms_work_order_part_reserved',resourceType:'work_order_part',resourceId:workOrderPartId,metadata:{partId:d.partId,locationId:d.locationId,wmsItemId:scope.item.id,warehouseId:scope.warehouse.id,quantity:qty,reservationId}});
+      return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,workOrderPartId);
+    });
+  }
+
+  consumeLegacyWorkOrderPart(ctx,workOrderPartId) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      const row=this.db.prepare('SELECT * FROM work_order_parts WHERE organization_id=? AND id=?').get(ctx.organizationId,workOrderPartId);
+      if(!row) throw new Error('NOT_FOUND');
+      if(row.status==='consumed') return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp LEFT JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,workOrderPartId);
+      if(row.status!=='reserved') throw new Error('INVALID_PART_STATE');
+      const ref=this.db.prepare("SELECT * FROM work_order_part_wms_reservation_refs WHERE organization_id=? AND work_order_part_id=? AND status='active'").get(ctx.organizationId,row.id);
+      if(!ref) throw new Error('WMS_WORK_ORDER_RESERVATION_REFERENCE_MISSING');
+      const reservation=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND id=? AND status='active'").get(ctx.organizationId,ref.wms_reservation_id);
+      if(!reservation) throw new Error('WMS_WORK_ORDER_RESERVATION_NOT_ACTIVE');
+      const scope=this._legacyWmsScope(ctx,row.part_id,row.location_id);
+      if(reservation.item_id!==scope.item.id||reservation.warehouse_id!==scope.warehouse.id||(reservation.bin_id||null)!==(scope.bin?scope.bin.id:null)||Number(reservation.quantity)!==Number(row.quantity)) throw new Error('WMS_WORK_ORDER_RESERVATION_SCOPE_MISMATCH');
+      const lot=reservation.lot_id?this.db.prepare('SELECT lot_code,serial_number FROM sc_item_lots WHERE organization_id=? AND id=?').get(ctx.organizationId,reservation.lot_id):null;
+      const changed=this.db.prepare("UPDATE sc_stock_reservations SET status='consumed',released_at=? WHERE organization_id=? AND id=? AND status='active'").run(stamp(),ctx.organizationId,reservation.id);
+      if(changed.changes!==1) throw new Error('RESERVATION_STATE_CHANGED');
+      const balance=this._legacyWmsBalance(ctx,scope);
+      const stockChanged=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand-?,reserved=reserved-?,updated_at=? WHERE organization_id=? AND id=? AND on_hand>=? AND reserved>=?').run(row.quantity,row.quantity,stamp(),ctx.organizationId,balance.id,row.quantity,row.quantity);
+      if(stockChanged.changes!==1) throw new Error('RESERVATION_CONSUMPTION_INVARIANT_FAILED');
+      const after=this._legacyWmsBalance(ctx,scope),t=stamp();
+      this._appendLedger(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,lotId:reservation.lot_id||null,entryType:'consumption',quantityDelta:-Number(row.quantity),balanceAfter:Number(after.on_hand),referenceType:'work_order_part',referenceId:row.id,idempotencyKey:'work-order-part:consume:'+reservation.id,payload:{reservationId:reservation.id}});
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('mov'),ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,'issue',-Number(row.quantity),after.on_hand,lot?lot.lot_code:null,lot?lot.serial_number:null,'work_order_part',row.id,null,scope.item.currency,'Work-order spare-part consumption',ctx.userId,t);
+      this.db.prepare("UPDATE work_order_parts SET status='consumed',updated_at=? WHERE organization_id=? AND id=? AND status='reserved'").run(t,ctx.organizationId,row.id);
+      this.db.prepare("UPDATE work_order_part_wms_reservation_refs SET status='consumed',updated_at=? WHERE organization_id=? AND work_order_part_id=? AND status='active'").run(t,ctx.organizationId,row.id);
+      this.store._activity(ctx,'work_order',row.work_order_id,'part_consumed','Consumed '+row.quantity+' part(s)',{partId:row.part_id,locationId:row.location_id,quantity:row.quantity,wmsReservationId:reservation.id});
+      require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'wms_work_order_part_consumed',resourceType:'work_order_part',resourceId:row.id,metadata:{partId:row.part_id,locationId:row.location_id,wmsItemId:scope.item.id,warehouseId:scope.warehouse.id,quantity:row.quantity,reservationId:reservation.id}});
+      return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,row.id);
+    });
+  }
+
+  releaseLegacyWorkOrderPart(ctx,workOrderPartId,reason) {
+    requireRole(ctx.role,'write');
+    const cleanReason=text(reason,500);
+    return this._atomic(()=>{
+      const row=this.db.prepare('SELECT * FROM work_order_parts WHERE organization_id=? AND id=?').get(ctx.organizationId,workOrderPartId);
+      if(!row) throw new Error('NOT_FOUND');
+      if(row.status!=='reserved') throw new Error('INVALID_PART_STATE');
+      const ref=this.db.prepare("SELECT * FROM work_order_part_wms_reservation_refs WHERE organization_id=? AND work_order_part_id=? AND status='active'").get(ctx.organizationId,row.id);
+      if(!ref) throw new Error('WMS_WORK_ORDER_RESERVATION_REFERENCE_MISSING');
+      const reservation=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND id=? AND status='active'").get(ctx.organizationId,ref.wms_reservation_id);
+      if(!reservation) throw new Error('WMS_WORK_ORDER_RESERVATION_NOT_ACTIVE');
+      const scope=this._legacyWmsScope(ctx,row.part_id,row.location_id);
+      const changed=this.db.prepare("UPDATE sc_stock_reservations SET status='released',released_at=? WHERE organization_id=? AND id=? AND status='active'").run(stamp(),ctx.organizationId,reservation.id);
+      if(changed.changes!==1) throw new Error('RESERVATION_STATE_CHANGED');
+      const balance=this._legacyWmsBalance(ctx,scope);
+      const stockChanged=this.db.prepare('UPDATE sc_stock_balances SET reserved=reserved-?,updated_at=? WHERE organization_id=? AND id=? AND reserved>=?').run(row.quantity,stamp(),ctx.organizationId,balance.id,row.quantity);
+      if(stockChanged.changes!==1) throw new Error('RESERVATION_BALANCE_INVARIANT_FAILED');
+      const after=this._legacyWmsBalance(ctx,scope),t=stamp();
+      this._appendLedger(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,lotId:reservation.lot_id||null,entryType:'release',quantityDelta:Number(row.quantity),balanceAfter:Number(after.on_hand),referenceType:'work_order_part',referenceId:row.id,idempotencyKey:'work-order-part:release:'+reservation.id,payload:{reservationId:reservation.id,reason:cleanReason}});
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('mov'),ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,'release',Number(row.quantity),after.on_hand,null,null,'work_order_part',row.id,null,scope.item.currency,cleanReason,ctx.userId,t);
+      this.db.prepare("UPDATE work_order_parts SET status='returned',updated_at=? WHERE organization_id=? AND id=? AND status='reserved'").run(t,ctx.organizationId,row.id);
+      this.db.prepare("UPDATE work_order_part_wms_reservation_refs SET status='released',updated_at=? WHERE organization_id=? AND work_order_part_id=? AND status='active'").run(t,ctx.organizationId,row.id);
+      this.store._activity(ctx,'work_order',row.work_order_id,'part_reservation_released','Released '+row.quantity+' part(s)',{partId:row.part_id,locationId:row.location_id,quantity:row.quantity,wmsReservationId:reservation.id,reason:cleanReason});
+      require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'wms_work_order_part_reservation_released',resourceType:'work_order_part',resourceId:row.id,metadata:{partId:row.part_id,locationId:row.location_id,wmsItemId:scope.item.id,warehouseId:scope.warehouse.id,quantity:row.quantity,reservationId:reservation.id,reason:cleanReason}});
+      return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,row.id);
+    });
+  }
+
+  returnLegacyWorkOrderPart(ctx,workOrderPartId,reason,requestKey) {
+    requireRole(ctx.role,'write');
+    const cleanReason=text(reason,500),request=text(requestKey,160);
+    return this._atomic(()=>{
+      const row=this.db.prepare('SELECT * FROM work_order_parts WHERE organization_id=? AND id=?').get(ctx.organizationId,workOrderPartId);
+      if(!row) throw new Error('NOT_FOUND');
+      if(row.status==='returned') return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp LEFT JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,row.id);
+      if(row.status!=='consumed') throw new Error('INVALID_PART_STATE');
+      const ref=this.db.prepare("SELECT * FROM work_order_part_wms_reservation_refs WHERE organization_id=? AND work_order_part_id=? AND status='consumed'").get(ctx.organizationId,row.id);
+      if(!ref) throw new Error('WMS_WORK_ORDER_RESERVATION_REFERENCE_MISSING');
+      const scope=this._legacyWmsScope(ctx,row.part_id,row.location_id);
+      const reservation=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND id=? AND status='consumed'").get(ctx.organizationId,ref.wms_reservation_id);
+      if(!reservation) throw new Error('WMS_WORK_ORDER_RESERVATION_NOT_CONSUMED');
+      const balance=this._legacyWmsBalance(ctx,scope);
+      if(!balance) throw new Error('WMS_STOCK_BALANCE_NOT_FOUND');
+      const priorKey='work-order-part:return:'+request;
+      const prior=this.db.prepare("SELECT * FROM sc_inventory_ledger WHERE organization_id=? AND idempotency_key=? AND entry_type='receipt'").get(ctx.organizationId,priorKey);
+      if(prior) return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp LEFT JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,row.id);
+      const t=stamp();
+      this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE organization_id=? AND id=?').run(row.quantity,t,ctx.organizationId,balance.id);
+      const after=this._legacyWmsBalance(ctx,scope);
+      this._appendLedger(ctx,{itemId:scope.item.id,warehouseId:scope.warehouse.id,binId:scope.bin?scope.bin.id:null,lotId:reservation.lot_id||null,entryType:'receipt',quantityDelta:Number(row.quantity),balanceAfter:Number(after.on_hand),referenceType:'work_order_part_return',referenceId:row.id,idempotencyKey:priorKey,payload:{reservationId:reservation.id,reason:cleanReason}});
+      const lot=reservation.lot_id?this.db.prepare('SELECT lot_code,serial_number FROM sc_item_lots WHERE organization_id=? AND id=?').get(ctx.organizationId,reservation.lot_id):null;
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('mov'),ctx.organizationId,scope.item.id,scope.warehouse.id,scope.bin?scope.bin.id:null,'receipt',Number(row.quantity),after.on_hand,lot?lot.lot_code:null,lot?lot.serial_number:null,'work_order_part_return',row.id,null,scope.item.currency,cleanReason,ctx.userId,t);
+      this.db.prepare("UPDATE work_order_parts SET status='returned',updated_at=? WHERE organization_id=? AND id=? AND status='consumed'").run(t,ctx.organizationId,row.id);
+      this.store._activity(ctx,'work_order',row.work_order_id,'part_returned','Returned '+row.quantity+' part(s)',{partId:row.part_id,locationId:row.location_id,quantity:row.quantity,wmsReservationId:reservation.id,reason:cleanReason});
+      require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'wms_work_order_part_returned',resourceType:'work_order_part',resourceId:row.id,metadata:{partId:row.part_id,locationId:row.location_id,wmsItemId:scope.item.id,warehouseId:scope.warehouse.id,quantity:row.quantity,reservationId:reservation.id,reason:cleanReason,idempotencyKey:request}});
+      return this.db.prepare('SELECT wp.*,r.wms_reservation_id FROM work_order_parts wp LEFT JOIN work_order_part_wms_reservation_refs r ON r.organization_id=wp.organization_id AND r.work_order_part_id=wp.id WHERE wp.organization_id=? AND wp.id=?').get(ctx.organizationId,row.id);
+    });
+  }
+
+  listLegacyWorkOrderParts(ctx,workOrderId) {
+    const rows=this.store.listWorkOrderParts(ctx,workOrderId);
+    return rows.map(row=>{
+      const maps=this.db.prepare("SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND legacy_part_id=? AND status='active' ORDER BY sector_code").all(ctx.organizationId,row.part_id);
+      const lm=this.db.prepare("SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND legacy_location_id=? AND status='active'").get(ctx.organizationId,row.location_id);
+      if(!maps.length||!lm) return {...row,wms_inventory_state:'unmapped',wms_reservation_id:null};
+      const pm=maps.find(candidate=>candidate.sector_code===lm.sector_code);
+      if(!pm) return {...row,wms_inventory_state:'sector_mapping_missing',wms_reservation_id:null};
+      this._warehouse(ctx,lm.warehouse_id);
+      const ref=this.db.prepare("SELECT wms_reservation_id,status FROM work_order_part_wms_reservation_refs WHERE organization_id=? AND work_order_part_id=?").get(ctx.organizationId,row.id);
+      return {...row,wms_inventory_state:'wms_authoritative',wms_item_id:pm.wms_item_id,wms_warehouse_id:lm.warehouse_id,wms_reservation_id:ref?ref.wms_reservation_id:null,wms_reservation_status:ref?ref.status:null};
+    });
+  }
+
   listStock(ctx) {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
