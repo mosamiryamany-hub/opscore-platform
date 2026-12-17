@@ -144,8 +144,12 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         'INSERT INTO users (id,email,password_hash,status,created_at) VALUES ($1,$2,$3,$4,$5)',
         [userId, userId + '@acceptance.invalid', 'not-a-login-hash', 'active', now]
       );
-      db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)')
-        .run(userId, org, 'owner', now);
+      // Membership is part of identity/control-plane provisioning and is
+      // intentionally created through the isolated acceptance admin connection.
+      await admin.query(
+        'INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES ($1,$2,$3,$4)',
+        [userId, org, 'owner', now]
+      );
       db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
         .run(customerId, org, 'Acceptance Buyer ' + tenant.suffix, customerId + '@acceptance.invalid', 'active', now, now);
       db.prepare('INSERT INTO sites (id,organization_id,name,customer_id,created_at,updated_at) VALUES (?,?,?,?,?,?)')
