@@ -119,6 +119,244 @@
           }
         }
       }
+    },
+    "/portal/orders/{id}": {
+      "get": {
+        "operationId": "getCustomerOrder",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-owned order detail."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          },
+          "404": {
+            "description": "Order not found in the authenticated customer scope."
+          }
+        }
+      }
+    },
+    "/portal/work-orders/{id}": {
+      "get": {
+        "operationId": "getCustomerWorkOrder",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-visible work-order status; no internal inventory ledger data."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          },
+          "404": {
+            "description": "Work order not found in the authenticated customer scope."
+          }
+        }
+      }
+    },
+    "/portal/appointments/{id}": {
+      "get": {
+        "operationId": "getCustomerAppointment",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-owned appointment detail."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          },
+          "404": {
+            "description": "Appointment not found in the customer scope."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateCustomerAppointment",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "requestedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer appointment update accepted."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          },
+          "404": {
+            "description": "Appointment not found in the customer scope."
+          }
+        }
+      }
+    },
+    "/portal/self-scheduling/{id}/candidates": {
+      "get": {
+        "operationId": "getSelfSchedulingCandidates",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available appointment candidates within the customer scheduling scope."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          }
+        }
+      }
+    },
+    "/portal/self-scheduling/{id}/book": {
+      "post": {
+        "operationId": "bookSelfSchedulingCandidate",
+        "security": [
+          {
+            "customerPortalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "candidateId"
+                ],
+                "properties": {
+                  "candidateId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Customer appointment booking created."
+          },
+          "401": {
+            "description": "Customer portal session or scoped token required."
+          },
+          "403": {
+            "description": "Customer, tenant, site or sector scope denied."
+          }
+        }
+      }
     }
   },
   "components": {
