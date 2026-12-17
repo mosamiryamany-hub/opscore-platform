@@ -199,11 +199,13 @@ test('PostgreSQL buyer activation uses real-owner bootstrap and forbids SQLite d
   }
 });
 
-test('release and production deploy workflows are not auto-cancelled during cleanup', () => {
+test('release and Production deploy are protected while superseded PR verification may cancel', () => {
   const release = read('.github/workflows/opscore-secure-release.yml');
   const deployment = read('.github/workflows/vercel-deploy.yml');
   assert.match(release, /cancel-in-progress: false/);
-  assert.match(deployment, /cancel-in-progress: false/);
+  assert.match(deployment, /group: \$\{\{ github\.event_name == 'pull_request' && format\('vercel-pr-\{0\}', github\.event\.pull_request\.number\) \|\| 'vercel-production' \}\}/);
+  assert.match(deployment, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
+  assert.match(deployment, /workflow_dispatch:/);
   assert.match(deployment, /timeout-minutes: 30/);
   assert.match(release, /timeout-minutes: 20/);
 });
