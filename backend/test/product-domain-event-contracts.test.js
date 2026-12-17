@@ -29,3 +29,25 @@ test('the three product event contracts have distinct owners and event names',()
   assert.equal(new Set(schemas.map(s=>s.properties.producer.const)).size,3);
   assert.equal(new Set(schemas.map(s=>s.properties.eventType.const)).size,3);
 });
+
+test('WMS, Commerce and Customer Experience publish distinct OpenAPI contracts and credentials',()=>{
+  const specs=[
+    ['warehouse-intelligence.openapi.json','warehouse-intelligence','__Host-opscore_session'],
+    ['global-commerce.openapi.json','global-commerce','__Host-opscore_session'],
+    ['customer-experience.openapi.json','customer-experience','__opscore_portal']
+  ].map(([file,product,cookie])=>{
+    const spec=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../contracts/openapi/v1',file),'utf8'));
+    assert.equal(spec.openapi,'3.1.0');
+    assert.equal(spec['x-product-id'],product);
+    assert.equal(spec['x-implementation-status'],'shared-runtime-compatibility-contract');
+    assert.ok(Object.keys(spec.paths).length>0);
+    const schemes=Object.values(spec.components.securitySchemes);
+    assert.ok(schemes.some(s=>s.type==='apiKey'&&s.in==='cookie'&&s.name===cookie));
+    return spec;
+  });
+  assert.notDeepEqual(specs[2].components.securitySchemes.customerPortalSession,
+    specs[0].components.securitySchemes.employeeSession);
+  assert.ok(specs[0].paths['/supply/stock/ledger']);
+  assert.ok(specs[1].paths['/marketplace/orders']);
+  assert.ok(specs[2].paths['/portal/orders']);
+});
