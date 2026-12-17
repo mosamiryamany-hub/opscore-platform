@@ -78,6 +78,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,siteId:site.id,reason:'Warehouse site operations grant'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/assets',{method:'POST',cookie:staffCookie,body:{name:'Pump Asset Scanner E2E',assetType:'pump',externalRef:'ASSET-PUMP-SCAN-E2E',siteId:site.id}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const scannerAsset=x.data;
+    x=await call('/api/v1/operational-codes?code='+encodeURIComponent('ASSET-PUMP-SCAN-E2E'),{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'matched');
+    assert.equal(x.data.entityType,'asset');
+    assert.equal(x.data.asset.id,scannerAsset.id,'asset scan must resolve only inside an explicitly granted site');
+
 
     // Seed a published item in a second tenant sector, then revoke the staff grant.
     x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode:'retail_distribution',reason:'Temporary retail catalogue setup'}});
@@ -513,6 +522,9 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       x=await call('/api/v1/operational-codes?code='+encodeURIComponent(legacyPartId),{headers:{authorization:'Bearer '+tenantSession.token}});
       assert.equal(x.response.status,200);
       assert.equal(x.data.status,'not_found','an exact legacy mapping in Tenant A must not resolve for Tenant B');
+      x=await call('/api/v1/operational-codes?code='+encodeURIComponent('ASSET-PUMP-SCAN-E2E'),{headers:{authorization:'Bearer '+tenantSession.token}});
+      assert.equal(x.response.status,200);
+      assert.equal(x.data.status,'not_found','an asset barcode from Tenant A must not resolve for Tenant B');
 
       x=await call('/api/v1/supply/purchase-orders/'+encodeURIComponent(purchaseOrder.id),{headers:{
         authorization:'Bearer '+tenantSession.token,
