@@ -125,15 +125,20 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     });
   }
 
-  function seedTenant(tenant) {
+  async function seedTenant(tenant) {
+    // Organization provisioning is a control-plane operation. Use the isolated
+    // acceptance admin connection for this bootstrap row; tenant runtime roles
+    // must not bypass the organizations RLS policy to create their own tenant.
+    await admin.query(
+      'INSERT INTO organizations (id,name,created_at) VALUES ($1,$2,$3)',
+      [tenant.organizationId, 'Inbox Acceptance ' + tenant.suffix, new Date().toISOString()]
+    );
     return withSystemScope(tenant.organizationId, () => {
       const now = new Date().toISOString();
       const org = tenant.organizationId;
       const userId = 'owner-' + tenant.suffix + '-' + crypto.randomUUID();
       const customerId = 'customer-' + tenant.suffix + '-' + crypto.randomUUID();
       const siteId = 'site-' + tenant.suffix + '-' + crypto.randomUUID();
-      db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)')
-        .run(org, 'Inbox Acceptance ' + tenant.suffix, now);
       db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)')
         .run(userId, userId + '@acceptance.invalid', 'not-a-login-hash', 'active', now);
       db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)')
@@ -239,8 +244,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.match(String(server.server_version), /^18\./, 'acceptance server must be PostgreSQL 18');
     runWorkerWithoutOrganization();
 
-    const a = seedTenant(tenants[0]);
-    const b = seedTenant(tenants[1]);
+    const a = await seedTenant(tenants[0]);
+    const b = await seedTenant(tenants[1]);
     Object.assign(tenants[0], a);
     Object.assign(tenants[1], b);
 
@@ -293,7 +298,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(bFinal.reservation.status, 'active');
 
     // Exercise transient failure, five-attempt DLQ, administrative replay and recovery.
-    const c = seedTenant(tenants[2]);
+    const c = await seedTenant(tenants[2]);
     Object.assign(tenants[2], c);
     await admin.query(`
       CREATE OR REPLACE FUNCTION public.opscore_inbox_acceptance_fail_ack()
@@ -339,7 +344,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(cFinal.acknowledgements, 1);
 
     // Two independent worker processes race on one event; exactly one acknowledges it.
-    const d = seedTenant(tenants[3]);
+    const d = await seedTenant(tenants[3]);
     Object.assign(tenants[3], d);
     const concurrent = await Promise.all([
       runWorkerAsync(d.organizationId),
