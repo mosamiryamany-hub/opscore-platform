@@ -5,7 +5,7 @@
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T17:45:00Z",
+    "observedAt": "2026-12-17T18:07:00Z",
     "workflowRuns": {
       "success": 5,
       "inProgress": 0,
@@ -26,7 +26,7 @@
     "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Main SHA c9cbbeb71e4ae9577543a410a6dcf57223b9b32e: core CI, CodeQL, closure security and DR operational checks passed in the recorded main-head snapshot; DR's B2 external upload/readback/restore steps were skipped. iOS archive run 50103797786 ended cancelled. PR #1122 was revalidated on earlier head but its latest documentation/evidence refresh created another head and restarted validation; merge is blocked until current-head checks pass. Android candidate remains test-signed only; commercial owner signing, stores and physical-device acceptance are not claimed."
+    "notes": "Main SHA c9cbbeb71e4ae9577543a410a6dcf57223b9b32e: core CI, CodeQL, closure security and DR operational checks passed in the recorded main-head snapshot; DR's B2 external upload/readback/restore steps were skipped. iOS archive run 50103797786 ended cancelled. PR #1122's current docs/evidence head has new validation runs; merge requires all required checks on that exact SHA. Android candidate remains test-signed only; commercial owner signing, stores and physical-device acceptance are not claimed."
   },
   "pullRequests": {
     "1097": {
@@ -69,9 +69,9 @@
       "state": "OPEN",
       "merged": false,
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-      "head": "26f88ffb389e1eeca412306a18c437ff74939af3",
-      "scope": "documentation/evidence reconciliation; ledger item 38 closure is bounded to protected Production migration parity; item 41 remains PARTIAL for Production query-plan acceptance",
-      "ci": "Latest-head validation was restarted after the ledger, projection and final report were synchronized. Current check suite must pass before merge.",
+      "head": "3f206ecce582d0ae22839209407d91fc852cef08",
+      "scope": "Documentation/evidence reconciliation; item 38 closed strictly for Production migration parity, item 41 remains partial for Production workload/query-plan acceptance.",
+      "ci": "Latest metadata/ledger/report/M-01 reconciliation was updated after Production migration run #50112295157 and the check suite restarted; only checks on this exact head count for merge.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
