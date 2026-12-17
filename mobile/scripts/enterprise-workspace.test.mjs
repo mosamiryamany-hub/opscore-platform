@@ -24,6 +24,13 @@ test('Store checkout is customer-scoped and backed by the server catalogue and o
   assert.ok(workspace.includes('Customer-scoped session'));
 });
 
+test('Customer Portal exposes customer work orders, appointments and reschedule through portal session',()=>{
+  assert.ok(workspace.includes('overview?.workOrders'));
+  assert.ok(workspace.includes('overview?.appointments'));
+  assert.ok(workspace.includes('api.portalReschedule(selectedAppointmentId'));
+  assert.ok(api.includes('portalReschedule: (id,payload)'));
+});
+
 test('Warehouse workspace uses authoritative WMS reads and ledger-backed write operations',()=>{
   for(const name of ['supplyStock','supplyItems','supplyWarehouses','supplyBins','supplyStockLedger','supplyReservations','supplySuppliers','supplyPurchaseOrders','supplyAdjustStock','supplyTransferStock','supplyApprovePurchaseOrder','supplyReceivePurchaseOrder']) assert.ok(api.includes(name), 'missing '+name);
   for(const name of ['api.supplyAdjustStock','api.supplyTransferStock','api.supplyApprovePurchaseOrder','api.supplyReceivePurchaseOrder']) assert.ok(workspace.includes(name), 'missing workflow '+name);
