@@ -99,3 +99,11 @@ A route client, screen, green build or source-level assertion is not functional 
 - Added a rollback-only operational scenario client. Every simulation request explicitly sends `rollback: true`; unavailable/disabled runtime is surfaced as unavailable with no synthetic result.
 - Added API client methods and updated web/mobile parity states to PARTIAL, not certified. Workflow authoring/execution and full scenario evidence remain open.
 - No production deployment, production database mutation, workflow execution or physical-device acceptance was performed.
+
+
+## WMS work-order materials lifecycle — 2026-12-17
+
+- Added mobile reads for reserved work-order parts and consume/release/return actions using the existing server routes `GET /api/v1/work-orders/{id}/parts`, `POST /api/v1/work-order-parts/{id}/consume|release|return`.
+- Each write sends an Idempotency-Key; release and return require an operator reason. Server-side write scope remains authoritative.
+- Verified route handlers in backend/src/server.js and API inventory; no new backend route or production data operation was added.
+- Warehouse parity remains PARTIAL: cycle count and native camera barcode acceptance are still outstanding; device permission evidence not claimed.
