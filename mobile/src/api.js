@@ -43,16 +43,19 @@ export function apiBase() {
 }
 async function request(path, options = {}) {
   const authSnapshot = options.authSnapshot || null;
+  const portalSession = options.portalSession === true;
   const fetchOptions = { ...options };
   delete fetchOptions.authSnapshot;
+  delete fetchOptions.portalSession;
   const base = apiBase();
-  const auth = authSnapshot || await loadAuth();
+  const auth = portalSession ? null : (authSnapshot || await loadAuth());
   const headers = {
     'content-type': 'application/json',
     ...options.headers || {}
   };
-  if (auth?.token)
-    headers.authorization = `Bearer ${ auth.token }`;
+  if (portalSession) {
+    for (const key of Object.keys(headers)) if (key.toLowerCase() === 'authorization') delete headers[key];
+  } else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
   const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
@@ -70,6 +73,7 @@ async function request(path, options = {}) {
       ...fetchOptions,
       timeoutMs: undefined,
       headers,
+      ...(portalSession ? { credentials: 'include', cache: 'no-store' } : {}),
       signal: controller.signal
     });
   } catch (e) {
@@ -93,7 +97,7 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
-    if (r.status === 401) {
+    if (r.status === 401 && !portalSession) {
       // Notify the application once for every API surface, not only network
       // reconnect handlers, so in-screen writes cannot leave an expired session
       // looking authenticated while local mutations continue to queue.
@@ -217,5 +221,97 @@ export const api = {
   signoffAssuranceComplete: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/signoff-assurance/complete`, { method:'POST', body:JSON.stringify(payload) }),
   signoffAssurance: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/signoff-assurance`, { method:'POST', body:JSON.stringify(payload) }),
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
-  dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) })
+  dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
+  contactCenterStatus: () => request('/api/v1/contact-center/status'),
+  contactCenterHandoffs: (status='open') => request('/api/v1/contact-center/handoffs?status='+encodeURIComponent(status)+'&limit=50'),
+  contactCenterConversation: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)),
+  contactCenterClaimHandoff: id => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/claim',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  contactCenterHumanReply: (id,content) => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)+'/human-reply',{method:'POST',body:JSON.stringify({content,clientMessageId:'human:'+clientEventId()})}),
+  contactCenterResolveHandoff: (id,note) => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/resolve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({note})}),
+  contactCenterSupervisorAgents: () => request('/api/v1/contact-center/supervisor/agents'),
+  contactCenterSupervisorActivity: () => request('/api/v1/contact-center/supervisor/activity'),
+  contactCenterCrmCustomers: query => request('/api/v1/contact-center/crm/customers?query='+encodeURIComponent(query)),
+  contactCenterCustomerProfile: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)+'/customer-profile'),
+  contactCenterLinkCustomer: (conversationId,customerId) => request('/api/v1/contact-center/conversations/'+encodeURIComponent(conversationId)+'/customer-link',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({customerId})}),
+  contactCenterReassignHandoff: (id,assignedTo,reason) => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/reassign',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({assignedTo,reason})}),
+  controlPlaneSnapshot: () => request('/api/v1/control-plane'),
+  controlPlaneSetSafeMode: (enabled,reason) => request('/api/v1/control-plane/safe-mode',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({enabled,reason})}),
+  operationsDailyBrief: date => request('/api/v1/operations/daily-brief'+(date?'?date='+encodeURIComponent(date):'')),
+  operationsCockpit: () => request('/api/v1/operations/cockpit'),
+  controlTower: () => request('/api/v1/control-tower'),
+  decisionEngine: () => request('/api/v1/decision-engine'),
+  workflows: () => request('/api/v1/workflows'),
+  workflowTransitionPreview: (workOrderId,toStatus) => request('/api/v1/work-orders/'+encodeURIComponent(workOrderId)+'/workflow-transition-preview',{method:'POST',body:JSON.stringify({toStatus})}),
+  operationalSimulation: scenario => request('/api/v1/autopilot/simulations',{method:'POST',body:JSON.stringify({scenario,rollback:true})}),
+  workflowVersions: id => request('/api/v1/workflows/'+encodeURIComponent(id)+'/versions'),
+  observabilityPerformance: () => request('/api/v1/observability/performance'),
+  valueIntelligence: () => request('/api/v1/value-intelligence'),
+  financialSettings: () => request('/api/v1/financial-settings'),
+  estimates: status => request('/api/v1/estimates'+(status?'?status='+encodeURIComponent(status):'')),
+  platformTwinSnapshots: limit => request('/api/v1/platform/twin/snapshots?limit='+encodeURIComponent(limit||20)),
+  platformTwinIntegrity: () => request('/api/v1/platform/twin/integrity'),
+  platformTwinCreateSnapshot: () => request('/api/v1/platform/twin/snapshots',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  runAiAgent: instruction => request('/api/v1/ai/agent/run',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({instruction})}),
+  autopilotProposals: status => request('/api/v1/autopilot/proposals?limit=50'+(status?'&status='+encodeURIComponent(status):'')),
+  approveAutopilotProposal: id => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/approve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  rejectAutopilotProposal: (id,reason) => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/reject',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+
+  // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
+  portalExchange: token => request('/api/v1/portal/exchange', {
+    method: 'POST', authSnapshot: { token: '' }, portalSession: true,
+    body: JSON.stringify({ token })
+  }),
+  portalLogout: () => request('/api/v1/portal/logout', { method: 'POST', authSnapshot: { token: '' }, portalSession: true, body: '{}' }),
+  portalOverview: () => request('/api/v1/portal/overview', { portalSession: true }),
+  portalCatalog: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/portal/catalog' + (q.toString() ? '?' + q : ''), { portalSession: true });
+  },
+  portalOrders: () => request('/api/v1/portal/orders', { portalSession: true }),
+  portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalCreateOrder: payload => request('/api/v1/portal/orders', {
+    method: 'POST', portalSession: true,
+    headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
+  }),
+  portalWorkOrder: id => request('/api/v1/portal/work-orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalReschedule: (id,payload) => request('/api/v1/portal/appointments/' + encodeURIComponent(id), {
+    method: 'PATCH', portalSession: true,
+    headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
+  }),
+  marketplaceCatalog: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/marketplace/catalog' + (q.toString() ? '?' + q : ''));
+  },
+  marketplaceOrders: () => request('/api/v1/marketplace/orders'),
+  marketplaceOrder: id => request('/api/v1/marketplace/orders/' + encodeURIComponent(id)),
+  marketplaceCreateOrder: payload => request('/api/v1/marketplace/orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  marketplaceTransitionOrder: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/transition', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyWarehouses: () => request('/api/v1/supply/warehouses'),
+  supplyBins: warehouseId => request('/api/v1/supply/bins' + (warehouseId ? '?warehouseId=' + encodeURIComponent(warehouseId) : '')),
+  supplyItems: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/items' + (q.toString() ? '?' + q : ''));
+  },
+  supplyStock: () => request('/api/v1/supply/stock'),
+  supplyStockLedger: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/stock/ledger' + (q.toString() ? '?' + q : ''));
+  },
+  supplyReservations: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/stock/reservations' + (q.toString() ? '?' + q : ''));
+  },
+  supplyAdjustStock: payload => request('/api/v1/supply/stock/adjust', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyTransferStock: payload => request('/api/v1/supply/stock/transfer', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplySuppliers: () => request('/api/v1/supply/suppliers'),
+  supplyCreateSupplier: payload => request('/api/v1/supply/suppliers', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyPurchaseOrders: () => request('/api/v1/supply/purchase-orders'),
+  supplyPurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id)),
+  supplyCreatePurchaseOrder: payload => request('/api/v1/supply/purchase-orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyApprovePurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/approve', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:'{}' }),
+  supplyReceivePurchaseOrder: (id,payload) => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/receive', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyWorkOrderParts: id => request('/api/v1/work-orders/'+encodeURIComponent(id)+'/parts'),
+  supplyConsumeWorkOrderPart: id => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/consume',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  supplyReleaseWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/release',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+  supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})})
 };

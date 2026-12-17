@@ -132,7 +132,9 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/supply/legacy-parts/location-mappings',
     'POST /api/v1/supply/legacy-parts/location-mappings/{id}/revoke',
     'POST /api/v1/work-order-parts/{id}/consume',
-    'GET /api/v1/work-orders/{id}/parts'
+    'GET /api/v1/work-orders/{id}/parts',
+    // Reviewed portal logout revokes its scoped token and clears the browser cookie.
+    'POST /api/v1/portal/logout'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

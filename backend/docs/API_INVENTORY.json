@@ -1,5 +1,5 @@
 {
-  "routeCount": 401,
+  "routeCount": 402,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -1821,6 +1821,13 @@
       "auth": "public/scoped",
       "scope": null,
       "sourceLine": 1980
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/portal/logout",
+      "auth": "public/scoped",
+      "scope": null,
+      "sourceLine": 2075
     },
     {
       "method": "GET",

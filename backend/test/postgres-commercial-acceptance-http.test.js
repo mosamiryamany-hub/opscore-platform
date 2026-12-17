@@ -1841,6 +1841,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(x.data.enabled, false);
       x = await request('/api/v1/control-plane/safe-mode', {
         method: 'POST',
+        headers: { 'idempotency-key': 'postgres-safe-mode-enable-' + Date.now() },
         body: JSON.stringify({ enabled: true, reason: 'acceptance-only-toggle' })
       }, ownerACookie);
       assert.equal(x.response.status, 200, JSON.stringify(x.data));
@@ -1850,6 +1851,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(x.data.enabled, false);
       x = await request('/api/v1/control-plane/safe-mode', {
         method: 'POST',
+        headers: { 'idempotency-key': 'postgres-safe-mode-disable-' + Date.now() },
         body: JSON.stringify({ enabled: false, reason: 'acceptance-test-cleanup' })
       }, ownerACookie);
       assert.equal(x.response.status, 200);
