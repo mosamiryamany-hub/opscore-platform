@@ -71,6 +71,15 @@ The initial route/page matrix is recorded in `mobile/docs/WEB_MOBILE_PARITY_MATR
 9. Owner-signed Android commercial artifact and iOS signing/App Store archive; no owner signing credentials were used.
 10. Production deployment and production database/provider changes remain outside this task without explicit owner approval.
 
+## Latest implementation checkpoint — 2026-12-17
+
+- PR #1115 was synchronized with the then-current `main` (`be70f481923debd804022ebb3cc3397810327cc7`) using a two-parent merge commit; the PR comparison subsequently reported **0 commits behind**.
+- Follow-up native Contact Center work added supervisor agent/activity views, CRM search/profile/link and authorized handoff reassignment.
+- Contact Center supervisor source-contract tests were added, and the parity matrix was updated to keep the surface PARTIAL rather than overstating omnichannel parity.
+- The latest mobile regression test also inspects the server routes to ensure the retryable AI, Safe Mode and Contact Center actions actually consume the idempotency key (client headers alone are insufficient).
+- Latest checked CI snapshot before this checkpoint: PR #1115 run `50042669880`; OpsCore CI `50042682738`; Android preview `50042682663`; iOS archive `50042683333`; CodeQL `50042683471`; PostgreSQL GIS/Contact Center `50042683490`. These were QUEUED/PENDING, not passing. Recheck the live PR head for final status.
+- No production deployment or production data mutation was performed. Android/iOS artifacts and physical-device acceptance remain unproven until the corresponding jobs and device evidence complete.
+
 ## Acceptance rule
 
 A route client, screen, green build or source-level assertion is not functional parity. Each capability is certified only with positive and negative workflow evidence on the exact release SHA and platform. Device-only and external-provider requirements remain separately classified; this document does not close them.
