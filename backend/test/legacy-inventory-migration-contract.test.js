@@ -59,3 +59,19 @@ test('only one active mapping per legacy part and sector/location is allowed', (
   assert.match(sqliteMigration, /uq_legacy_part_wms_item_active[\s\S]*?WHERE status='active'/);
   assert.match(sqliteMigration, /uq_legacy_location_wms_warehouse_active[\s\S]*?WHERE status='active'/);
 });
+
+test('SQLite openDb applies schema 39 and exposes the WMS mapping tables', () => {
+  const {openDb} = require('../src/db');
+  const db = openDb(':memory:');
+  try {
+    const version = db.prepare('PRAGMA user_version').get().user_version;
+    assert.equal(version, 39);
+    const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
+    for (const table of requiredTables) assert.ok(tables.has(table), 'SQLite runtime missing ' + table);
+    assert.ok(tables.has('sc_stock_reservations'), 'SQLite WMS reservation parent table missing');
+    const fk = db.prepare('PRAGMA foreign_key_check').all();
+    assert.deepEqual(fk, [], 'SQLite migration must preserve foreign-key integrity');
+  } finally {
+    db.close();
+  }
+});
