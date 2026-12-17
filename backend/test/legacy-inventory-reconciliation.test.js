@@ -62,3 +62,24 @@ test('legacy inventory list requires an explicit read scope',()=>{
   assert.ok(route, 'legacy inventory list route must remain explicit');
   assert.match(route[1], /requireScope\(c, 'read'\)/);
 });
+
+test('negative legacy quantity is rejected',()=>{
+  assert.throws(()=>buildLegacyInventoryReconciliation(fixture({
+    legacyStock:[{organizationId:'org-a',partId:'part-a',locationId:'loc-a',quantity:-1}]
+  })),/LEGACY_QUANTITY_INVALID/);
+});
+test('same WMS warehouse cannot silently combine conflicting sector/site mappings',()=>{
+  const stock=[
+    {organizationId:'org-a',partId:'part-a',locationId:'loc-a',quantity:6},
+    {organizationId:'org-a',partId:'part-a',locationId:'loc-b',quantity:6}
+  ];
+  const locationMappings=[
+    ...fixture().locationMappings,
+    {organizationId:'org-a',legacyLocationId:'loc-b',sectorCode:'healthcare',siteId:'site-b',
+      warehouseId:'wh-a',binId:'bin-a',status:'active'}
+  ];
+  const r=buildLegacyInventoryReconciliation(fixture({legacyStock:stock,locationMappings}));
+  assert.equal(r.quarantinedRows,1);
+  assert.equal(r.quarantine[0].reason,'WMS_SCOPE_MAPPING_CONFLICT');
+  assert.equal(r.matchedScopes,1);
+});
