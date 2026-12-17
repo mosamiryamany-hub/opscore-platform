@@ -1,29 +1,33 @@
-# OpsCore Enterprise — Final Execution Report (E-1 / Final)
+# OpsCore Enterprise — Final Execution Report
 
-- Measured main HEAD: `26f19b68c24eecc6e156bb462949dca01b1fb9d5` (gh api + git ls-remote, identical)
-- Date: 2026-12-16
-- Verdict: **OPEN** — engineering work remains, and several gates need owner credentials or physical devices.
+**Measured at:** 2026-12-17T14:23:00Z  
+**Repository:** `mosamiryamany-hub/opscore-platform`  
+**Measured `main`:** `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`  
+**Verdict:** **OPEN — NOT CLOSED**
 
-## CI on the measured HEAD
+## Main and CI evidence
+The current `main` SHA was read directly from the GitHub branch ref. Its latest measured check-run snapshot contains **11 success, 3 skipped, and 1 queued** (`ios-unsigned-archive`). Skipped checks are not counted as success. The accepted checks include verify, CodeQL language analysis, closure gates, isolated PostgreSQL 18/PostGIS acceptance, and self-hosted compose acceptance.
 
-`gh api repos/.../commits/26f19b68.../check-runs` → **12 success · 3 skipped · 0 failure**.
-The three checks that were red on `359199e1` (verify-and-release, vercel-source-verify, vercel-contract-verify) are green here.
+## Repository work
+- PR #1118 is merged; its field-session RLS worker change is on `main` at `9acf609578270f6f8f0c96fb3e418f36d411ef07`.
+- PR #1117 is merged at `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`; it is a ledger metadata-only rebind and changes no item status.
+- PR #1115 is still open. It delivers a first native-parity increment, not complete web/mobile feature parity. Its latest head is `299b4f8d3af7f55e1ff16171686a6e219bc2aec0`; PostgreSQL acceptance has previously exposed RLS fixture bootstrap failures. The latest patch moves organization, user, and membership provisioning to the isolated acceptance admin connection while keeping tenant business operations on the tenant runtime context. Its current checks are queued/in progress; no green result is claimed yet.
+- PR #1119 is still open. It synchronizes the ledger JSON/Markdown main pointer after #1117 and preserves all statuses. Required checks are not yet complete.
+- PR #1101 carries this refreshed set of closure documents; it is not yet merged.
 
-Skipped (not counted as success): `digital-twin-postgres-18-postgis-acceptance / Production Neon PITR historical branch probe`, `... / Isolated Neon Preview migration and HTTP acceptance`, `commercial-release`.
+## Production evidence
+- Latest Vercel Production deployment: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`, state `READY`, source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`, deployment source `cli`.
+- Live `GET /api/health`: **HTTP 200**, `healthy`, version `0.11.62`, engine `postgres`.
+- Live `GET /api/verify/release`: **HTTP 200**, but status **UNVERIFIED**. `sourceCommitIdentitySource=unverified`; the evidence probe deployment ID does not match the current deployment ID; production isolation certification and signed tenant-route coverage remain not verified (0 of 68 routes).
+- The current Vercel Git context still reports no linked project and no origin connection. Native GitHub App integration is therefore not verified.
 
-## What actually closed since the previous checkpoint
+## Production database
+Neon production app database `opscore_acceptance` on project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, has 87 migration ledger rows through `087_technician_location_trail_fk_covering_indexes.sql`. Repository `main` contains migrations 088–098; all 11 remain to be applied and verified on Production. No Production migration was executed in this closure pass. The protected `production-migration.yml` workflow requires exact project/branch/database inputs, an explicit authorization value, the `production-neon` environment, a rollback point, and a valid Neon API credential.
 
-| Item | Evidence |
-|---|---|
-| team5 matrix no longer depends on a ruby binary | PR #1077 merged (head dac39e727d); `backend/scripts/lib/yaml-subset.js` present on main; `spawnSync` count in the matrix test = 0 |
-| SBOM gate reproducible | PR #1091 merged (409c566be4); local `scripts/sbom-release-gate.js` → `GATE_RC=0`, committed == regenerated (601190B) |
-| Superseded SBOM PRs closed unmerged | #1078 merged=false, #1079 merged=false |
+## Unified closure ledger
+The authoritative JSON currently reports **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED** (242 total). PARTIAL items are 38 and 41. BLOCKED items are 118, 119, and 125–130. The post-#1117 JSON/Markdown pointer correction is in PR #1119 and is not yet merged. No item was promoted by this report.
 
-## Still open
+## External acceptance still outstanding
+Commercial Android/iOS signing and store submission, physical-device tests, licensed maps, native-speaker translation review, buyer telephony credentials/acceptance, Production migrations and production-specific behavioural/recovery evidence are not complete.
 
-| Item | Blocker |
-|---|---|
-| Ledger parity | #1071 and #1080 fail the same three checks: `verify → Unified closure ledger JSON/Markdown parity`, `vercel-source-verify → Backend release regression suite`, `vercel-contract-verify → Enforce source and disposable PostgreSQL 18 acceptance` |
-| Production SHA parity | Production serves `8908803b0b`; main is `26f19b68` |
-| Production migrations 088–093 | Not applied; dry run inconclusive (see PRODUCTION_DATABASE_ACCEPTANCE.md) |
-| Signed Android/iOS artefacts | No signing material in the environment (see ANDROID_RELEASE_ACCEPTANCE.md, IOS_RELEASE_ACCEPTANCE.md) |
+**Closure decision:** remain OPEN until all required repository checks pass, production provenance and database acceptance are verified, and external owner/device/buyer evidence is supplied. CI green alone is not commercial closure.

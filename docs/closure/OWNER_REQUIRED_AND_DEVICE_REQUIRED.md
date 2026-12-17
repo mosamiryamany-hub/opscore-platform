@@ -1,26 +1,29 @@
 # Owner-Required and Device-Required Gates
 
-These cannot be satisfied by automation. Each line names the exact missing input.
+These gates require customer/owner credentials, external-provider access, or physical devices. They must remain visible rather than being converted into repository-only CLOSED claims.
 
 ## OWNER_REQUIRED
-
-| # | Gate | Missing input |
-|---|---|---|
-| 1 | Apply migrations 088–093 to Production | A verified Production 087-state dump or Neon Production connection string, plus recorded authorisation for a Production schema change, plus a tested rollback |
-| 2 | Deploy main `26f19b68` to Production | Production deployment approval through the protected environment; without it the only remaining path is a bridge, which the execution order forbids using to bypass approval |
-| 3 | Bind `/api/verify/release` to the approved SHA | A behavioural probe run on the current deployment id, then the evidence file committed — changing the id by hand would be falsification |
-| 4 | Android signing | Commercial keystore (.jks) + key alias + store/key passwords |
-| 5 | Google Play upload | Play Console service-account JSON with release permissions |
-| 6 | iOS signing | Apple Distribution certificate, provisioning profile, Apple Developer team id |
-| 7 | TestFlight / App Store | App Store Connect API key |
-| 8 | Neon API access | A working token — `GET /api/v2/projects` returned `HTTP 400` on the token available here (not re-measured this round: unconfirmed) |
-| 9 | Credential rotation | All secrets pasted into chat must be rotated: GitHub, Vercel, Neon, B2 (that key holds deleteBuckets/writeKeys/bypassGovernance), Resend |
+| Gate | Required input/action |
+|---|---|
+| Production migrations 088–098 | Authorize the protected `production-migration.yml` run, confirm project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`, provide a working Neon API credential through GitHub Actions secrets, and complete preflight/rollback/post-apply verification. |
+| Production release proof | Correctly bind the release proof to the current deployment ID and approved commit; obtain the required exact-deployment behavioural evidence, archive HMAC attestation and same-run Cosign verification. |
+| Vercel native Git integration | Grant the Vercel GitHub App repository access to `mosamiryamany-hub/opscore-platform` and reconnect the existing Vercel project. Current Vercel context still reports no linked project/origin connection. |
+| Android commercial release | Existing commercial keystore, alias, passwords, and Play Console service account with release permission, entered through protected secret settings. |
+| iOS commercial release | Apple Developer team, Distribution certificate, provisioning profile, and App Store Connect API key. |
+| Maps and routing | Buyer/provider account, valid licence, credentials, attribution and quota configuration. |
+| Telephony/contact center | Buyer/provider account, licence, credentials, webhook configuration and live acceptance. |
+| Human translation review | Native-speaker approval of the production locale catalogue. |
 
 ## DEVICE_REQUIRED
+| Gate | Required physical acceptance |
+|---|---|
+| 118 — two devices/two tenants sync | Two devices authenticated to distinct organizations; concurrent/offline sync; device and server logs. |
+| 119 — network loss mid-send | Interrupt/reconnect a physical device mid-send and verify exactly-once/idempotent outcome with paired logs. |
+| 125 — screen reader/keyboard accessibility | TalkBack and VoiceOver focus order and touch-target measurements on Android and iOS devices. |
+| 126 — Android signed release | Install an owner-signed commercial APK/AAB, not an ephemeral candidate build. |
+| 127 — Android upgrade | Upgrade from a previous valid release on a physical Android device and verify data/session continuity. |
+| 128 — iOS signing/device | Install the signed build on a physical iPhone and complete runtime acceptance. |
+| 129 — camera/location/storage | Grant/deny/revoke camera, location and media/storage permissions on both platforms. |
+| 130 — weak device/network | Measure app responsiveness and sync/retry behaviour on a low-end device under constrained connectivity. |
 
-| # | Gate | Missing input |
-|---|---|---|
-| 1 | Android install/login/QR/camera/location/offline-sync on hardware | A physical Android device |
-| 2 | Android upgrade-from-previous-version and low-end performance | Two physical devices, one low-spec |
-| 3 | iOS install/login/permissions/camera/location on hardware | A physical iPhone plus a signed build |
-| 4 | Network-loss and reconnection behaviour on both platforms | Devices with controllable connectivity |
+No credentials, signing keys, or secret values should be pasted into chat.

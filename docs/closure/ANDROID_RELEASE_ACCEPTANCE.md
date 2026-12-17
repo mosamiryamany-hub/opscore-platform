@@ -1,21 +1,22 @@
 # Android Release Acceptance
 
-Status: **OWNER_REQUIRED / DEVICE_REQUIRED**. No signed artefact exists.
+Status: **OPEN — OWNER_REQUIRED / DEVICE_REQUIRED**.
 
-## Measured absence of signing material
+## What is proven
+- The Android release workflow has a separate candidate-validation path. A candidate/test-certificate build is not a commercial signed APK/AAB.
+- The native source and permission/accessibility/offline source contracts have passed in the current mobile acceptance workflow.
+- The Section 7 mobile contract acceptance has passed on the latest measured candidate workflow.
 
-| Input | Measurement |
-|---|---|
-| Android keystore (`*.jks`, `*.keystore`) in the workspace | **0 files** |
-| Google Play service-account JSON (`play*.json`) | **0 files** |
-| Google Cloud application credentials (`~/.config/gcloud`) | **absent** |
+## What is not accepted
+- No commercial keystore, alias, or passwords have been supplied to the protected release environment.
+- No Google Play service-account credential with release permission has been supplied.
+- No commercial signed APK/AAB and no Play Store upload are evidenced.
+- No physical-device install/upgrade, camera, location, barcode, offline interruption, notification, or low-end performance run is evidenced.
 
-Repository Actions secrets contain no Android or Play signing secrets (`gh api repos/.../actions/secrets` lists DATABASE_URL, VERCEL_TOKEN, B2 and PostgreSQL acceptance secrets only).
+## Closure criteria
+1. Owner supplies the existing commercial keystore and signing settings through GitHub Actions secrets, never in chat.
+2. Owner supplies a Play Console service account and grants release permission.
+3. Run the protected commercial release workflow and verify the signing certificate fingerprint and resulting artifact.
+4. Install and upgrade on a physical Android device; attach logs for authentication, QR/barcode, camera/location permission, weak-network and offline-sync acceptance.
 
-## Consequence
-
-- APK/AAB cannot be signed with a commercial keystore: signing requires the owner's keystore and its passwords.
-- Google Play Internal Testing upload requires a Play service account with release permissions.
-- Real-device verification (install, login, QR/barcode, camera, location, files, offline/retry/sync, notifications, low-end performance, upgrade from a previous version) requires a physical device.
-
-None of the above can be produced by automation in this environment. No APK, AAB, signature or store listing is claimed.
+A preview APK or ephemeral test certificate must never be represented as a commercial signed release.

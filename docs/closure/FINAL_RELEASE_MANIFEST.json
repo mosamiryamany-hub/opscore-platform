@@ -1,68 +1,135 @@
 {
-  "schemaVersion": "opscore.final.release.manifest.v1",
-  "generatedAt": "2026-12-16",
+  "schemaVersion": "opscore.final.release.manifest.v2",
+  "generatedAt": "2026-12-17T14:23:00Z",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "26f19b68c24eecc6e156bb462949dca01b1fb9d5",
-  "mainHeadSources": [
-    "gh api repos/{owner}/{repo}/git/ref/heads/main",
-    "git ls-remote origin refs/heads/main"
-  ],
+  "mainHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "success": 12,
+    "success": 11,
     "skipped": 3,
+    "queued": 1,
     "failure": 0,
     "skippedChecks": [
-      "digital-twin-postgres-18-postgis-acceptance / Production Neon PITR historical branch probe (read-only)",
       "digital-twin-postgres-18-postgis-acceptance / Isolated Neon Preview migration and HTTP acceptance",
+      "digital-twin-postgres-18-postgis-acceptance / Production Neon PITR historical branch probe (read-only)",
       "commercial-release"
+    ],
+    "queuedChecks": [
+      "ios-unsigned-archive"
     ]
   },
+  "pullRequests": {
+    "1097": {
+      "state": "OPEN",
+      "scope": "temporary CLI deploy bridge; not proof of native Vercel Git integration"
+    },
+    "1101": {
+      "state": "OPEN",
+      "scope": "refreshed closure evidence documents"
+    },
+    "1115": {
+      "state": "OPEN",
+      "head": "299b4f8d3af7f55e1ff16171686a6e219bc2aec0",
+      "scope": "first native parity increment; not full parity",
+      "ci": "IN_PROGRESS_OR_QUEUED"
+    },
+    "1119": {
+      "state": "OPEN",
+      "head": "0d62c4398a5f04cd51e3d795b472347716b9f7f7",
+      "scope": "metadata-only ledger rebind; statuses unchanged",
+      "ci": "IN_PROGRESS"
+    }
+  },
   "production": {
-    "deploymentId": "dpl_AnvqxRtpE9RgvWQrKsvna2A5bG7P",
+    "deploymentId": "dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h",
     "state": "READY",
-    "sourceCommit": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
-    "mainParity": false,
-    "commitsBehind": [
-      "b87f42d1aa",
-      "275c6ec602",
-      "26f19b68c2"
-    ],
-    "health": "HTTP 200 healthy 0.11.62",
-    "releaseProof": "HTTP 200 status=UNVERIFIED"
+    "sourceCommit": "9acf609578270f6f8f0c96fb3e418f36d411ef07",
+    "source": "cli",
+    "health": {
+      "http": 200,
+      "status": "healthy",
+      "version": "0.11.62",
+      "engine": "postgres"
+    },
+    "releaseProof": {
+      "http": 200,
+      "status": "UNVERIFIED",
+      "sourceCommitIdentitySource": "unverified"
+    },
+    "evidenceDeploymentBinding": "NOT_VERIFIED",
+    "productionIsolationCertification": "NOT_CERTIFIED",
+    "signedTenantRouteCoverage": {
+      "tested": 0,
+      "required": 68,
+      "status": "NOT_VERIFIED"
+    },
+    "vercelGitConnection": {
+      "linkedProjects": [],
+      "originConnections": [],
+      "status": "NOT_LINKED"
+    }
   },
   "database": {
-    "targetMigration": 93,
-    "productionApplied": 87,
+    "projectId": "summer-leaf-18448271",
+    "primaryBranchId": "br-proud-salad-bcshhdap",
+    "database": "opscore_acceptance",
+    "appliedMigrations": 87,
+    "latestApplied": "087_technician_location_trail_fk_covering_indexes.sql",
+    "pendingMigrations": [
+      "088_financial_amounts_numeric.sql",
+      "089_foreign_key_covering_indexes_complete.sql",
+      "090_supply_chain_customer_marketplace.sql",
+      "091_supply_chain_ledger_reservations_serials.sql",
+      "092_supply_chain_force_rls_all.sql",
+      "093_supply_chain_parent_integrity.sql",
+      "094_persisted_sector_site_authorization.sql",
+      "095_supply_warehouse_site_binding.sql",
+      "096_sector_site_authorization_fk_indexes.sql",
+      "097_wms_legacy_parts_mappings.sql",
+      "098_commerce_order_inbox.sql"
+    ],
     "accepted": false,
-    "dryRunBase": "opscore_clean (3 tables \u2014 not a valid 087 baseline)",
-    "dryRunVerdict": "inconclusive"
+    "productionWritesPerformed": false
   },
   "ledger": {
-    "path": "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+    "total": 242,
     "counts": {
       "CLOSED": 232,
       "PARTIAL": 2,
-      "BLOCKED": 8,
-      "total": 242
+      "OPEN": 0,
+      "BLOCKED": 8
     },
-    "ledgerMainField": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
-    "revalidationCurrentMain": "5b61bb29f8c55e7855110f4122c4d7388f756ab5"
+    "partialItems": [
+      38,
+      41
+    ],
+    "blockedItems": [
+      118,
+      119,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130
+    ],
+    "latestPointerRebindPR": 1119,
+    "merged": false
   },
+  "buyerResiduals": [
+    "Android/iOS signing, store artefacts, and physical-device QA",
+    "Native-speaker translation review",
+    "Licensed maps and routing provider",
+    "Licensed telephony/call-center provider"
+  ],
   "status": "OPEN",
-  "blockedStatuses": {
-    "OWNER_REQUIRED": 9,
-    "DEVICE_REQUIRED": 4
-  },
   "claimsNotMade": [
-    "Production database migrated",
-    "Production deployed on main SHA",
-    "signed APK",
-    "signed AAB",
-    "signed IPA",
-    "TestFlight build",
-    "Play Store upload",
-    "browser E2E executed",
-    "load testing",
-    "backup restore drill on Production"
+    "Production migrations applied",
+    "Production release verified",
+    "commercial signed APK/AAB/IPA",
+    "Play Store or TestFlight submission",
+    "68 production signed-tenant routes certified",
+    "Production full-data PITR/restore acceptance",
+    "buyer environment acceptance"
   ]
 }

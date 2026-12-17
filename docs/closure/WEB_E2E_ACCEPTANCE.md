@@ -1,21 +1,22 @@
 # Web E2E Acceptance
 
-Status: **PARTIAL** — deployment health proven; authenticated journeys not executed.
+Status: **PARTIAL — live health proven; release and authenticated business-flow acceptance not certified**.
 
-## Measured against the live deployment
-
+## Measured on 2026-12-17
 | Probe | Result |
 |---|---|
-| `GET https://opscore-platform.vercel.app/api/health` | **HTTP 200** · `status=healthy` · `version=0.11.62` · `engine=postgres` · `time=2026-12-16T17:13:31.794Z` |
-| `GET /api/verify/release` | **HTTP 200** · `sourceCommit=8908803b0b28f87de250b3ef90f995b17b53d4c2` · `status=UNVERIFIED` |
-| Production deployment | `dpl_AnvqxRtpE9RgvWQrKsvna2A5bG7P` · READY · `githubCommitSha=8908803b0b` |
+| `GET https://opscore-platform.vercel.app/api/health` | **HTTP 200**; `status=healthy`; version `0.11.62`; engine `postgres`. |
+| `GET https://opscore-platform.vercel.app/api/verify/release` | **HTTP 200**, status **UNVERIFIED**; `sourceCommitIdentitySource=unverified`; source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`. |
+| Current Production deployment | `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`; state `READY`; source `cli`; commit `9acf609...`. |
+| Current measured repository main | `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`. |
+| Production evidence binding | **NOT_VERIFIED**; held probe deployment `dpl_28Fgc8eccF2uyTRgSuzVp5AyjKcL` does not match current deployment. |
+| Signed tenant-route coverage | **0/68** routes verified; Production isolation certification **NOT_CERTIFIED**. |
 
-## Not executed, and why
+## Not accepted
+No authenticated customer/worker/admin end-to-end suite has been accepted against the current Production deployment. Health endpoint success does not certify login, OAuth, tenant isolation, Commerce, WMS, Finance, GIS/Dispatcher, Digital Twin, notifications, file upload/download, Contact Center, workflow mutation, or error/retry journeys.
 
-No browser-automation tool is available in this environment, and no authorised test account credentials were supplied. Therefore the following journeys are **NOT ACCEPTED**: login/logout, Google/Apple/Microsoft/GitHub OAuth, org/user/permission management, CRUD, inventory/procurement/sales/shipping, finance/invoices/reports, GIS maps, notifications/workflows, file upload/download, console and network error capture, responsive breakpoints.
-
-`sourceCommit` on Production (`8908803b`) is three merges behind main (`26f19b68`; missing #1098, #1099, #1100), so even a successful E2E on the live site would not certify main.
-
-## Owner input required
-
-An authorised test account (email + password, or a provider test identity) and approval to run destructive CRUD inside a non-Production tenant.
+## Required closure
+- Bind current release evidence to the exact current deployment ID and approved main SHA.
+- Complete production behavioural tenant/session tests and 68-route signed-tenant coverage.
+- Run authenticated, non-destructive buyer-approved web journeys in the correct test tenant and attach logs/evidence.
+- Complete Production PostgreSQL acceptance and recovery evidence. Do not substitute SQLite contracts, Preview evidence, old deployment evidence, or a healthy-only HTTP probe.

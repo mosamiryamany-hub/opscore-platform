@@ -1,19 +1,17 @@
 # iOS Release Acceptance
 
-Status: **OWNER_REQUIRED / DEVICE_REQUIRED**. No signed IPA exists.
+Status: **OPEN — OWNER_REQUIRED / DEVICE_REQUIRED**.
 
-## Measured absence
+The iOS workflow can validate the build/archive configuration on a hosted macOS runner, but this is not equivalent to a signed IPA or an App Store release.
 
-| Input | Measurement |
-|---|---|
-| Apple Distribution certificate / provisioning profile | **absent** (`~/.apple` empty) |
-| App Store Connect API key | **absent** |
-| macOS/Xcode toolchain for archive + export | **absent** — this environment is Linux; `xcodebuild` cannot run |
+## Remaining owner inputs
+- Apple Developer team and Distribution signing identity.
+- Valid provisioning profile for the intended bundle identifier.
+- App Store Connect API key with appropriate app/release permissions.
 
-## Consequence
+## Remaining device and store acceptance
+- Produce and verify a signed IPA through the protected release workflow.
+- Install on a physical iPhone and test login, session isolation, camera/location/photo permissions, notifications, offline/reconnect sync, and upgrades.
+- Complete TestFlight/App Store submission and record the resulting build identifiers.
 
-- Archive and IPA export require macOS with Xcode plus a Distribution certificate and provisioning profile issued to the owner's Apple Developer team.
-- TestFlight upload requires an App Store Connect API key or app-specific password.
-- Real iPhone verification (login, permissions, camera, location, notifications, sync) requires a physical device.
-
-No archive, IPA, signature or TestFlight build is claimed. The existing `mobile-ios-archive-validation` workflow can only validate configuration on a hosted macOS runner; it is not a signed artefact.
+No signed IPA, TestFlight upload, or App Store publication is claimed.
