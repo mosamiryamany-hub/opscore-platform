@@ -300,7 +300,8 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
 
     CREATE TABLE IF NOT EXISTS dynamic_geofence_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, geofence_id TEXT REFERENCES geofences(id) ON DELETE CASCADE, source TEXT NOT NULL, event_type TEXT NOT NULL CHECK(event_type IN ('hazard','restriction','clear')), severity TEXT NOT NULL CHECK(severity IN ('low','medium','high','critical')), latitude REAL NOT NULL, longitude REAL NOT NULL, radius_m REAL NOT NULL CHECK(radius_m > 0 AND radius_m <= 100000), reason TEXT NOT NULL, source_event_id TEXT, active_from TEXT NOT NULL, expires_at TEXT NOT NULL, event_sha256 TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS field_signoff_assurance (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, work_order_id TEXT NOT NULL REFERENCES work_orders(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, assurance_mode TEXT NOT NULL CHECK(assurance_mode IN ('os_local_biometric_gate','device_pin_gate','none')), verified_at TEXT, client_reference TEXT, document_sha256 TEXT, metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
-` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8');
+` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8');
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
