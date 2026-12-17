@@ -3416,7 +3416,7 @@
   ],
   "reboundFrom": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "reboundAt": "2026-12-17T13:52:14.020Z",
-  "rebindNote": "Metadata-only pointer rebind to measured main 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f after PR #1117; item statuses and evidence counts unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main c9cbbeb71e4ae9577543a410a6dcf57223b9b32e; all item statuses remain unchanged.",
   "previousMain": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3482,7 +3482,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main c9cbbeb71e4ae9577543a410a6dcf57223b9b32e; no item status or item evidence classification was promoted by this metadata/evidence reconciliation.",
-  "updatedAt": "2026-12-17T14:18:16.911Z",
+  "updatedAt": "2026-12-17T16:42:00Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3897,14 +3897,9 @@
     ],
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
-  "statusCountsComputedFromItems": {
-    "CLOSED": 232,
-    "PARTIAL": 2,
-    "OPEN": 0,
-    "BLOCKED": 8
-  },
+  "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c9cbbeb71e4ae9577543a410a6dcf57223b9b32e.",
-  "repositoryHeadAtMetadataRefresh": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "repositoryHeadAtMetadataRefresh": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "postMergePointerRebind": {
     "mergedPr": 1116,
     "mergedSha": "bf2116cf7f79e84e5de787f851e0e4292135b470",
