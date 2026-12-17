@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "eventType",
+    "schemaVersion",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "causationId",
+    "producer",
+    "data"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "eventType": {
+      "type": "string",
+      "const": "wms.inventory.availability.changed.v1"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "producer": {
+      "type": "string",
+      "const": "warehouse-intelligence"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "itemClass": {
+          "enum": [
+            "resale",
+            "internal_use",
+            "service_consumption",
+            "capital_asset"
+          ]
+        },
+        "availabilityBand": {
+          "enum": [
+            "in_stock",
+            "low_stock",
+            "out_of_stock",
+            "unknown"
+          ]
+        },
+        "unitCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "itemId",
+        "itemClass",
+        "availabilityBand",
+        "unitCode",
+        "asOf"
+      ]
+    }
+  }
+}
