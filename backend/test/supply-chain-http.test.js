@@ -167,9 +167,23 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     }});
     assert.equal(x.response.status,200,JSON.stringify(x.data));
     assert.equal(x.data.status,'returned');
+    x=await call('/api/v1/work-order-parts/reserve',{method:'POST',cookie:staffCookie,body:{
+      workOrderId:legacyWorkOrderId,partId:legacyPartId,locationId:legacyLocationId,quantity:1
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const releasableWorkOrderPart=x.data;
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(releasableWorkOrderPart.id)+'/release',{method:'POST',cookie:staffCookie,body:{
+      reason:'Work order rescheduled; release unused spare part'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'returned','release must transition the legacy work-order part without consuming WMS on-hand');
     x=await call('/api/v1/supply/stock',{cookie:staffCookie});
-    assert.equal(Number(x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id)?.on_hand),13,
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const finalSparePartBalance=x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id);
+    assert.equal(Number(finalSparePartBalance?.on_hand),13,
       'WMS on-hand must return to its pre-reservation quantity after consumption and return');
+    assert.equal(Number(finalSparePartBalance?.reserved),0,
+      'release must clear the WMS reserved balance exactly once');
 
     // A warehouse in another site is inaccessible immediately after its grant is revoked.
     x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Restricted Site B',address:'Test Site B'}});
