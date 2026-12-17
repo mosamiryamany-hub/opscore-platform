@@ -1,0 +1,59 @@
+# Executive Task M-01 — Mobile parity implementation record
+
+**Status:** OPEN — first implementation increment only; not a parity certificate.  
+**Repository:** `mosamiryamany-hub/opscore-platform`  
+**PR:** #1115  
+**Implementation branch:** `feat/mobile-full-web-parity-20261217-r2`  
+**Initial main base:** `23a9d6ee54e66ff3c7e7fe67bd869ddb8e459886`  
+**Recorded head:** `f7478ceb41b1d4397147e6b46a06cf4d17e639c8`
+
+## Implemented in this increment
+
+### Identity and customer session boundary
+- Employee authentication continues to use the existing mobile auth/session lifecycle.
+- Customer portal has a separate sign-in entry and a separate portal cookie session.
+- Portal exchange never returns the scoped bearer in JSON, even when a caller supplies the former native-client header.
+- Native portal requests use `credentials: include`, remove employee Authorization, and do not trigger employee-session expiry handling on portal 401 responses.
+- Portal logout expires the portal HttpOnly cookie.
+- The app does not persist the portal credential in JavaScript SecureStore.
+
+### Commerce Store
+- Customer-scoped published catalogue and search through `GET /api/v1/portal/catalog`.
+- Cart quantity controls and order submission through `POST /api/v1/portal/orders`.
+- Customer order history through `GET /api/v1/portal/orders`.
+- No payment-provider transaction is claimed; checkout is only as complete as the server order contract and provider configuration.
+
+### Warehouse Intelligence
+- Reads: warehouses, bins, items, stock balances, reservations, inventory ledger, suppliers and purchase orders.
+- Writes: stock adjustment, stock transfer, purchase-order approval and goods receipt.
+- Mutations use idempotency keys and the server-side tenant/sector/site authorization boundary.
+- Adjustment and transfer expose optional bin, lot and serial identifiers. Goods receipt accepts PO-line quantities and optional bin/lot/serial metadata.
+- The UI does not create mock stock or infer missing inventory records.
+
+### Customer Portal
+- Customer identity is separate from employee identity.
+- Customer overview and order history are displayed through portal-scoped endpoints.
+- Customer service cases, conversations, appointment changes, documents/invoices and full support lifecycle are not yet implemented in this mobile increment.
+
+## Tests added
+- `mobile/scripts/native-commerce-portal-api.test.mjs`: cookie-only portal exchange, session separation, route and idempotency contract assertions.
+- `mobile/scripts/enterprise-workspace.test.mjs`: Store/WMS/Portal workspace and API contract assertions.
+- `backend/test/portal-http.test.js`: real HTTP exchange, caller-controlled-header non-disclosure, cookie access and logout invalidation.
+- Both mobile test files are included in `npm run verify`.
+
+## Explicitly open acceptance gates
+
+1. Required CI on the final PR head, including backend tests, mobile verify, CodeQL, Android preview and iOS archive.
+2. Actual Android and iOS device tests for HttpOnly cookie persistence, customer sign-in, checkout, logout and app restart.
+3. WMS real-world workflow acceptance for receiving, transfers, adjustments, counts, barcode/QR scanning, lot/serial controls, offline behavior and ledger reconciliation.
+4. Payment sandbox/provider round-trip, failure, webhook replay, refund and order cancellation acceptance.
+5. Customer service cases, conversations, appointments, shipment tracking, returns, notifications and document access.
+6. Page-by-page web-to-Android-to-iOS parity matrix for every current web page and every visible operational control.
+7. Remaining enterprise surfaces: command/control, field operations, GIS/dispatcher, digital twin, Contact Center, reports/finance, workflows/approvals, AI agents, governance/admin, integrations and observability.
+8. Adversarial tenant/sector/site and role tests on the final mobile workflows, plus PostgreSQL end-to-end evidence.
+9. Owner-signed Android commercial artifact and iOS signing/App Store archive; no owner signing credentials were used.
+10. Production deployment and production database/provider changes remain outside this task without explicit owner approval.
+
+## Acceptance rule
+
+A route client, screen, green build or source-level assertion is not functional parity. Each capability is certified only with positive and negative workflow evidence on the exact release SHA and platform. Device-only and external-provider requirements remain separately classified; this document does not close them.
