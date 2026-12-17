@@ -101,6 +101,65 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201);
     const regional=x.data;
 
+    // Legacy work-order spare parts are explicitly mapped to WMS and use WMS
+    // balances/reservations/ledger for the full receive-reserve-consume-return lifecycle.
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{
+      sku:'SPARE-PUMP-SEAL-E2E',name:'Pump Seal Spare Part',itemType:'spare_part',
+      sectorCode:'manufacturing_industrial',categoryCode:'spare_parts',unitCode:'unit',currency:'USD'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const sparePartItem=x.data;
+    const legacySeedDb=new DatabaseSync(db);
+    const legacyNow=new Date().toISOString();
+    const legacyPartId='legacy_part_pump_seal_e2e';
+    const legacyLocationId='legacy_location_central_e2e';
+    const legacyWorkOrderId='legacy_work_order_pump_seal_e2e';
+    try {
+      legacySeedDb.prepare('INSERT INTO parts (id,organization_id,sku,name,unit,active,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?)')
+        .run(legacyPartId,site.organization_id,'SPARE-PUMP-SEAL-E2E','Pump Seal Spare Part','unit',legacyNow,legacyNow);
+      legacySeedDb.prepare('INSERT INTO inventory_locations (id,organization_id,name,created_at) VALUES (?,?,?,?)')
+        .run(legacyLocationId,site.organization_id,'Legacy Central Parts Location',legacyNow);
+      legacySeedDb.prepare('INSERT INTO work_orders (id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,team_name,due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'open','normal',?,?,NULL,NULL,NULL,?,?,?)')
+        .run(legacyWorkOrderId,site.organization_id,'WO-LEGACY-SPARE-E2E','Legacy spare-part WMS acceptance','HTTP acceptance fixture',customer.id,site.id,ownerId,legacyNow,legacyNow);
+    } finally {
+      legacySeedDb.close();
+    }
+    x=await call('/api/v1/supply/legacy-parts/item-mappings',{method:'POST',cookie:staffCookie,body:{
+      legacyPartId,sectorCode:'manufacturing_industrial',wmsItemId:sparePartItem.id,
+      reason:'Exact SKU and unit match for migration acceptance'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/legacy-parts/location-mappings',{method:'POST',cookie:staffCookie,body:{
+      legacyLocationId,sectorCode:'manufacturing_industrial',siteId:site.id,warehouseId:central.id,binId:centralBin.id,
+      reason:'Explicit legacy location to authorized WMS site and bin'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{
+      itemId:sparePartItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:10,reason:'WMS spare part opening stock'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/inventory',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.find(row=>row.part_id===legacyPartId)?.quantity,10,
+      'legacy inventory compatibility read must project the authoritative WMS balance');
+    x=await call('/api/v1/work-order-parts/reserve',{method:'POST',cookie:staffCookie,body:{
+      workOrderId:legacyWorkOrderId,partId:legacyPartId,locationId:legacyLocationId,quantity:2
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const legacyWorkOrderPart=x.data;
+    assert.ok(legacyWorkOrderPart.wms_reservation_id,'work-order part must reference the WMS reservation');
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(legacyWorkOrderPart.id)+'/consume',{method:'POST',cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'consumed');
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(legacyWorkOrderPart.id)+'/return',{method:'POST',cookie:staffCookie,body:{
+      reason:'Unused spare part returned after work-order completion'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'returned');
+    x=await call('/api/v1/supply/stock',{cookie:staffCookie});
+    assert.equal(Number(x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id)?.on_hand),10,
+      'WMS on-hand must return to its pre-reservation quantity after consumption and return');
+
     // A warehouse in another site is inaccessible immediately after its grant is revoked.
     x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Restricted Site B',address:'Test Site B'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
