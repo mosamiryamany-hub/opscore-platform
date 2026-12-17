@@ -2,7 +2,7 @@
 
 Status: **PARTIAL** — current engineering/CI evidence is not equivalent to production certification.
 
-## Proven in current main evidence
+## Proven in current main evidence (main `86f5d9c6...`; application checks inherit the tested code base `0b6d5dd6...`)
 - Main verify succeeded in the current measured main workflow.
 - Isolated PostgreSQL 18 + PostGIS acceptance succeeded on the measured main head.
 - Self-hosted Docker/compose acceptance succeeded in the measured main workflow.
