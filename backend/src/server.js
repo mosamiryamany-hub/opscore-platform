@@ -3212,6 +3212,31 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
       if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/legacy-parts/reconciliation') {
+        requireScope(c,'read');
+        return json(res,200,supplyApi.previewLegacyPartsReconciliation(c,{
+          sectorCode:url.searchParams.get('sector'),
+          siteId:url.searchParams.get('siteId')
+        }));
+      }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/legacy-parts/item-mappings') {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,201,writeOnce('legacy_part_wms_mapping_create',b,()=>supplyApi.createLegacyPartWmsMapping(c,b)))).catch(e=>fail(res,e));
+      }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/legacy-parts/location-mappings') {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,201,writeOnce('legacy_location_wms_mapping_create',b,()=>supplyApi.createLegacyLocationWmsMapping(c,b)))).catch(e=>fail(res,e));
+      }
+      const legacyPartMappingRevoke=url.pathname.match(/^\/api\/v1\/supply\/legacy-parts\/item-mappings\/([^/]+)\/revoke$/);
+      if (req.method==='POST' && legacyPartMappingRevoke) {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,200,writeOnce('legacy_part_wms_mapping_revoke',{...b,id:legacyPartMappingRevoke[1]},()=>supplyApi.revokeLegacyPartWmsMapping(c,{...b,id:legacyPartMappingRevoke[1]})))).catch(e=>fail(res,e));
+      }
+      const legacyLocationMappingRevoke=url.pathname.match(/^\/api\/v1\/supply\/legacy-parts\/location-mappings\/([^/]+)\/revoke$/);
+      if (req.method==='POST' && legacyLocationMappingRevoke) {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,200,writeOnce('legacy_location_wms_mapping_revoke',{...b,id:legacyLocationMappingRevoke[1]},()=>supplyApi.revokeLegacyLocationWmsMapping(c,{...b,id:legacyLocationMappingRevoke[1]})))).catch(e=>fail(res,e));
+      }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'read'); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'read'); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
