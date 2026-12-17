@@ -97,6 +97,12 @@ function shutdown() {
   }
 }
 
+if (isPostgres && !orgArg) {
+  process.stderr.write('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED\n');
+  shutdown();
+  process.exit(1);
+}
+
 if (once) {
   try {
     const report = drain();
