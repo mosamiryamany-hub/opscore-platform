@@ -235,14 +235,14 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     Object.assign(tenants[2], c);
     await admin.query(`
       CREATE OR REPLACE FUNCTION public.opscore_inbox_acceptance_fail_ack()
-      RETURNS trigger LANGUAGE plpgsql AS $
+      RETURNS trigger LANGUAGE plpgsql AS $opscore_inbox_acceptance$
       BEGIN
         IF NEW.event_type = 'order_acknowledged' THEN
           RAISE EXCEPTION 'ACK_FAIL';
         END IF;
         RETURN NEW;
       END
-      $`);
+      $opscore_inbox_acceptance$`);
     await admin.query('CREATE TRIGGER opscore_inbox_acceptance_fail_ack BEFORE INSERT ON public.sc_customer_order_events FOR EACH ROW EXECUTE FUNCTION public.opscore_inbox_acceptance_fail_ack()');
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       const result = runWorker(c.organizationId);
