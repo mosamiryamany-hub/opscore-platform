@@ -52,12 +52,12 @@ test('mobile retryable enterprise mutations are idempotently enforced by the HTT
     "'/api/v1/ai/agent/run'",
     "'/api/v1/control-plane/safe-mode'"
   ]) assert.ok(server.includes(route), 'missing server route '+route);
-  assert.match(server, /ai_agent_run[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
-  assert.match(server, /control_plane_safe_mode[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
-  assert.match(server, /contact_center_handoff_claim[\\s\\S]{0,220}idempotencyKey\\(req\\)/);
-  assert.match(server, /contact_center_handoff_resolve[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
-  assert.match(server, /contact_center_customer_link[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
-  assert.match(server, /contact_center_handoff_reassign[\\s\\S]{0,260}idempotencyKey\\(req\\)/);
+  assert.match(server, /ai_agent_run[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /control_plane_safe_mode[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_claim[\s\S]{0,220}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_resolve[\s\S]{0,260}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_customer_link[\s\S]{0,260}idempotencyKey\(req\)/);
+  assert.match(server, /contact_center_handoff_reassign[\s\S]{0,260}idempotencyKey\(req\)/);
 });
 
 test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassignment workflows',()=>{
