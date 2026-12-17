@@ -87,7 +87,7 @@ function SyncCenter({online}){
 }
 
 export default function App(){
- const[auth,setAuth]=useState(null),[me,setMe]=useState(null),[mission,setMission]=useState(null),[screen,setScreen]=useState('command'),[selected,setSelected]=useState(null),[selectedAppt,setSelectedAppt]=useState(null),[online,setOnline]=useState(true),[hasSavedAuth,setHasSavedAuth]=useState(false);
+ const[auth,setAuth]=useState(null),[me,setMe]=useState(null),[mission,setMission]=useState(null),[screen,setScreen]=useState('command'),[selected,setSelected]=useState(null),[selectedAppt,setSelectedAppt]=useState(null),[online,setOnline]=useState(true),[hasSavedAuth,setHasSavedAuth]=useState(false),[portalMode,setPortalMode]=useState(false);
  const load=async()=>{
   try{
    const m=await api.me();const storedAuth=await loadAuth();
