@@ -139,8 +139,11 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       const userId = 'owner-' + tenant.suffix + '-' + crypto.randomUUID();
       const customerId = 'customer-' + tenant.suffix + '-' + crypto.randomUUID();
       const siteId = 'site-' + tenant.suffix + '-' + crypto.randomUUID();
-      db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)')
-        .run(userId, userId + '@acceptance.invalid', 'not-a-login-hash', 'active', now);
+      // User identity provisioning is also control-plane scoped under RLS.
+      await admin.query(
+        'INSERT INTO users (id,email,password_hash,status,created_at) VALUES ($1,$2,$3,$4,$5)',
+        [userId, userId + '@acceptance.invalid', 'not-a-login-hash', 'active', now]
+      );
       db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)')
         .run(userId, org, 'owner', now);
       db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
