@@ -34,7 +34,7 @@ function systemContext(organizationId) {
     organizationId,
     userId: null,
     role: 'admin',
-    sessionId: 'inbox-worker',
+    sessionId: null,
     source: 'worker',
     scopes: ['*'],
     worker: true
@@ -43,14 +43,13 @@ function systemContext(organizationId) {
 
 function withTenantScope(organizationId, fn) {
   if (!isPostgres) return fn();
+  const tenantId = String(organizationId || '').trim();
+  if (!tenantId) throw new Error('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED');
   return runWithRequest(() => {
-    // Field session for the worker; RLS binds tenantId+userId+sessionId (system mode is forbidden by signed RLS).
-    db.setSession({
-      tenantId: String(organizationId || ''),
-      userId: 'system-inbox-worker',
-      sessionId: 'inbox-worker:' + String(organizationId || 'global'),
-      accessMode: 'field'
-    });
+    // A background worker is a machine principal, not a synthetic user session.
+    // Use the transaction-bound signed system purpose while pinning every query
+    // to one explicit organization; global Postgres enumeration is forbidden.
+    db.setSession({ tenantId, accessMode: 'system' });
     return fn();
   });
 }
@@ -58,18 +57,9 @@ function withTenantScope(organizationId, fn) {
 function organizationsWithPendingEvents() {
   if (orgArg) return [orgArg];
   if (isPostgres) {
-    // Worker enumeration uses a field session; prefer --organization when possible.
-    return runWithRequest(() => {
-      db.setSession({
-        tenantId: '',
-        userId: 'system-inbox-worker',
-        sessionId: 'inbox-worker:enumerator',
-        accessMode: 'field'
-      });
-      return db.prepare(
-        "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
-      ).all().map(r => r.organization_id);
-    });
+    // A PostgreSQL worker must be pinned to exactly one organization. Do not
+    // enumerate tenants through a broad background credential.
+    throw new Error('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED');
   }
   return db.prepare(
     "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
@@ -95,6 +85,12 @@ function shutdown() {
   } catch (error) {
     process.stderr.write('OPSC_INBOX_WORKER_CLOSE_FAILED ' + String(error && error.message || error) + '\n');
   }
+}
+
+if (isPostgres && !orgArg) {
+  process.stderr.write('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED\n');
+  shutdown();
+  process.exit(1);
 }
 
 if (once) {

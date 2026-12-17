@@ -90,9 +90,9 @@ function passingEvidence() {
     databaseName: 'opscore_acceptance',
     databaseBranchId: 'br-proud-salad-bcshhdap',
     inventorySha256: crypto.createHash('sha256').update(inventoryBytes).digest('hex'),
-    testedRoutes: 401,
-    inventoryRouteCount: 401,
-    passed: 401,
+    testedRoutes: inventory.routes.length,
+    inventoryRouteCount: inventory.routes.length,
+    passed: inventory.routes.length,
     failed: 0,
     unknownRouteProbe: {
       path: policy.buildUnknownRoutePath(COMMIT),
@@ -106,9 +106,9 @@ function passingEvidence() {
 
 test('source-derived Production route plan is exact, unique, and safe for all scoped writes', () => {
   const plan = policy.buildRouteProbePlan(inventory);
-  assert.equal(plan.length, 401);
-  assert.equal(new Set(plan.map(row => row.key)).size, 401);
-  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 23);
+  assert.equal(plan.length, inventory.routeCount);
+  assert.equal(new Set(plan.map(row => row.key)).size, inventory.routes.length);
+  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 24);
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
   assert.equal(bootstrap.contract.body, null, 'production bootstrap is never given a payload');
@@ -245,7 +245,7 @@ test('scoped write probes require their exact no-token guard rather than arbitra
   assert.equal(policy.evaluateRouteObservation(route, { ...good, responseCode: 'NOT_FOUND' }, UNKNOWN).ok, false);
 });
 
-test('full evidence accepts exactly 401 real route result records and exact flow inventory', () => {
+test('full evidence accepts exactly the complete real route inventory and exact flow inventory', () => {
   const evidence = passingEvidence();
   const result = policy.validateProductionApiRouteAcceptanceEvidence(
     evidence, inventory, inventoryBytes, NOW
@@ -293,6 +293,19 @@ test('business flow evidence rejects omitted flows, changed route sets, and miss
       : row)
   };
   assert.equal(policy.validateBusinessFlowCoverage(noCrossTenant).valid, false);
+});
+
+test('portal logout is explicitly classified as a safe no-token no-op', () => {
+  const route = inventory.routes.find(row => row.method === 'POST' && row.route === '/api/v1/portal/logout');
+  assert.ok(route);
+  const contract = policy.probeContractForRoute(route);
+  assert.equal(contract.id, 'portal-logout-without-token-noop');
+  assert.deepEqual(contract.statusCodes, [200]);
+  assert.deepEqual(policy.evaluateRouteObservation(route, {
+    probeContract: contract.id,
+    statusCode: 200,
+    responseCode: null
+  }, UNKNOWN), { ok: true, reason: null });
 });
 
 test('portal appointment read accepts the authentication boundary denial only for itself', () => {

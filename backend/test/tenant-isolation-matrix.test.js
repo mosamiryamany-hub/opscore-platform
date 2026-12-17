@@ -113,6 +113,31 @@ const EXCLUDED_ROUTES = new Set(['/api/health', '/api/openapi.json', '/api/v1/bi
 // tenant data). /metrics requires METRICS_AUTH_TOKEN in production (HTTP 404 when
 // unconfigured); the verify endpoints are public release/deployment proofs.
 const DIAGNOSTIC_ROUTES = new Set(['/api/verify/database', '/api/verify/database-security', '/api/verify/deployment', '/metrics']);
+// Idempotent portal logout only revokes a supplied token and clears its cookie.
+// It has no tenant-data response when unauthenticated, so do not probe it as a data route.
+const PUBLIC_SESSION_CONTROL_ROUTES = new Set(['POST /api/v1/portal/logout']);
+
+function isTenantDataRoute(route) {
+  const key = `${route.method} ${route.route}`;
+  return route.auth !== 'public' &&
+    !route.route.startsWith('/api/v1/auth/') &&
+    !EXCLUDED_ROUTES.has(route.route) &&
+    !DIAGNOSTIC_ROUTES.has(route.route) &&
+    !PUBLIC_SESSION_CONTROL_ROUTES.has(key);
+}
+
+test('idempotent customer portal logout is excluded from tenant-data probes only', () => {
+  assert.equal(isTenantDataRoute({
+    method: 'POST',
+    route: '/api/v1/portal/logout',
+    auth: 'public/scoped'
+  }), false, 'logout without a session only clears/revokes a session and returns no tenant data');
+  assert.equal(isTenantDataRoute({
+    method: 'GET',
+    route: '/api/v1/portal/orders',
+    auth: 'public/scoped'
+  }), true, 'customer portal data reads must remain in the tenant-isolation matrix');
+});
 
 test('tenant matrix probe paths resolve every source-derived route placeholder', () => {
   const inventory = JSON.parse(fs.readFileSync(INVENTORY_PATH, 'utf8'));
@@ -178,7 +203,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
   const routes = (inventory.routes || [])
     .map(r => ({ method: r.method, route: r.route, auth: r.auth, patternVariable: r.patternVariable }))
     .filter(r => { const key = `${r.method} ${r.route}`; if (seen.has(key)) return false; seen.add(key); return true; });
-  const tenantRoutes = routes.filter(r => r.auth !== 'public' && !r.route.startsWith('/api/v1/auth/') && !EXCLUDED_ROUTES.has(r.route) && !DIAGNOSTIC_ROUTES.has(r.route));
+  const tenantRoutes = routes.filter(isTenantDataRoute);
 
   const unauthenticated = [];
   const foreignId = [];

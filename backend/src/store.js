@@ -4984,6 +4984,14 @@ class Store {
       expiresAt: k.expires_at
     };
   }
+  revokePortalAccess(raw) {
+    const token = String(raw || '').trim();
+    if (!token) return false;
+    const result = this.db.prepare(
+      'UPDATE portal_access_tokens SET revoked_at=? WHERE token_hash IN (?,?) AND revoked_at IS NULL'
+    ).run(now(), ...tokenFingerprintCandidates(token));
+    return Number(result.changes || 0) > 0;
+  }
   portalContext(raw) {
     const k = this.db.prepare('SELECT p.*,c.name customer_name FROM portal_access_tokens p JOIN customers c ON c.id=p.customer_id WHERE p.token_hash IN (?,?) AND p.revoked_at IS NULL').get(...tokenFingerprintCandidates(String(raw || '')));
     if (!k || new Date(k.expires_at) <= new Date())
