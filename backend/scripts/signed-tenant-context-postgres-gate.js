@@ -810,6 +810,10 @@ async function main() {
     workOrderIds: ['tc_wo_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_wo_b_' + crypto.randomUUID().replace(/-/g, '')],
     customerIds: ['tc_customer_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_customer_b_' + crypto.randomUUID().replace(/-/g, '')],
     siteIds: ['tc_site_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_site_b_' + crypto.randomUUID().replace(/-/g, '')],
+    sectorAssignmentIds: ['tc_sector_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_sector_b_' + crypto.randomUUID().replace(/-/g, '')],
+    sectorSiteAssignmentIds: ['tc_sector_site_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_sector_site_b_' + crypto.randomUUID().replace(/-/g, '')],
+    sectorGrantIds: ['tc_sector_grant_a_' + crypto.randomUUID().replace(/-/g, ''), 'tc_sector_grant_b_' + crypto.randomUUID().replace(/-/g, '')],
+    scannerSectorCode: 'manufacturing_industrial',
     geofenceIds: [],
     dynamicGeofenceIds: [],
     dynamicGeofenceSourceEventIds: [],
@@ -929,6 +933,27 @@ async function main() {
       'INSERT INTO public.sites(id,organization_id,customer_id,name,address,latitude,longitude,geojson,external_ref,created_at,updated_at) VALUES($1,$2,$3,$4,NULL,NULL,NULL,NULL,NULL,now()::text,now()::text),($5,$6,$7,$8,NULL,NULL,NULL,NULL,NULL,now()::text,now()::text)',
       [synthetic.siteIds[0], tenantA, synthetic.customerIds[0], 'Signed Context Site A',
        synthetic.siteIds[1], tenantB, synthetic.customerIds[1], 'Signed Context Site B']
+    );
+    // Operational-code scans are site-grant scoped. Give each synthetic tenant
+    // one explicit sector/site membership grant so this HTTP probe tests both
+    // signed tenant isolation and the WMS authorization contract.
+    await owner.query(
+      "INSERT INTO public.organization_sector_assignments(id,organization_id,sector_code,status,created_by,created_at,updated_at) "+
+      "VALUES($1,$2,$3,'active',$4,now(),now()),($5,$6,$3,'active',$7,now(),now())",
+      [synthetic.sectorAssignmentIds[0],tenantA,synthetic.scannerSectorCode,userA,
+       synthetic.sectorAssignmentIds[1],tenantB,userB]
+    );
+    await owner.query(
+      "INSERT INTO public.organization_sector_site_assignments(id,organization_id,sector_code,site_id,status,created_by,created_at,updated_at) "+
+      "VALUES($1,$2,$3,$4,'active',$5,now(),now()),($6,$7,$3,$8,'active',$9,now(),now())",
+      [synthetic.sectorSiteAssignmentIds[0],tenantA,synthetic.scannerSectorCode,synthetic.siteIds[0],userA,
+       synthetic.sectorSiteAssignmentIds[1],tenantB,synthetic.siteIds[1],userB]
+    );
+    await owner.query(
+      "INSERT INTO public.membership_sector_site_grants(id,organization_id,user_id,sector_code,site_id,status,granted_by,reason,granted_at) "+
+      "VALUES($1,$2,$3,$4,$5,'active',$3,'signed-context scanner fixture',now()),($6,$7,$8,$4,$9,'active',$8,'signed-context scanner fixture',now())",
+      [synthetic.sectorGrantIds[0],tenantA,userA,synthetic.scannerSectorCode,synthetic.siteIds[0],
+       synthetic.sectorGrantIds[1],tenantB,userB,synthetic.siteIds[1]]
     );
     await owner.query(
       'INSERT INTO public.assets(id,organization_id,name,asset_type,external_ref,status,site_id,created_at,updated_at) VALUES($1,$2,$3,$4,NULL,$5,$6,now()::text,now()::text),($7,$8,$9,$10,NULL,$11,$12,now()::text,now()::text)',
@@ -5286,6 +5311,22 @@ async function main() {
       process.stderr.write('SIGNED_CONTEXT_ASSET_FIXTURE_CLEANUP_VERIFICATION_FAILED:' +
         String(cleanupError.code || cleanupError.message || cleanupError).slice(0, 500) + '\\n');
       process.exitCode = 1;
+    }
+    try {
+      await owner.query(
+        'DELETE FROM public.membership_sector_site_grants WHERE organization_id = ANY($1::text[]) AND id = ANY($2::text[])',
+        [synthetic.tenantIds, synthetic.sectorGrantIds]
+      );
+      await owner.query(
+        'DELETE FROM public.organization_sector_site_assignments WHERE organization_id = ANY($1::text[]) AND id = ANY($2::text[])',
+        [synthetic.tenantIds, synthetic.sectorSiteAssignmentIds]
+      );
+      await owner.query(
+        'DELETE FROM public.organization_sector_assignments WHERE organization_id = ANY($1::text[]) AND id = ANY($2::text[])',
+        [synthetic.tenantIds, synthetic.sectorAssignmentIds]
+      );
+    } catch (cleanupError) {
+      siteCleanupErrors.push('sector_site_authorization:' + String(cleanupError.code || cleanupError.message || cleanupError));
     }
     try {
       await owner.query(
