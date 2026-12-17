@@ -151,14 +151,14 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       db.prepare('INSERT INTO sites (id,organization_id,name,customer_id,created_at,updated_at) VALUES (?,?,?,?,?,?)')
         .run(siteId, org, 'Acceptance Site ' + tenant.suffix, customerId, now, now);
 
-      const admin = { organizationId: org, userId, role: 'admin', sessionId: 'session-' + tenant.suffix, source: 'acceptance' };
+      const tenantAdmin = { organizationId: org, userId, role: 'admin', sessionId: 'session-' + tenant.suffix, source: 'acceptance' };
       const ctx = { organizationId: org, userId, role: 'owner', sessionId: 'session-' + tenant.suffix, source: 'api' };
-      store.assignOrganizationSector(admin, { sectorCode: 'manufacturing_industrial' });
-      store.assignOrganizationSectorSite(admin, { sectorCode: 'manufacturing_industrial', siteId });
-      store.grantMembershipSectorSite(admin, {
+      store.assignOrganizationSector(tenantAdmin, { sectorCode: 'manufacturing_industrial' });
+      store.assignOrganizationSectorSite(tenantAdmin, { sectorCode: 'manufacturing_industrial', siteId });
+      store.grantMembershipSectorSite(tenantAdmin, {
         userId, sectorCode: 'manufacturing_industrial', siteId: null, reason: 'PostgreSQL inbox acceptance'
       });
-      store.grantMembershipSectorSite(admin, {
+      store.grantMembershipSectorSite(tenantAdmin, {
         userId, sectorCode: 'manufacturing_industrial', siteId, reason: 'PostgreSQL inbox acceptance'
       });
 
