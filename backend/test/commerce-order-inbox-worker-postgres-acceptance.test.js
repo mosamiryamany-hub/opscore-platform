@@ -170,12 +170,26 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         published: true,
         unit: 'EA'
       });
+      const warehouse = supply.createWarehouse(ctx, {
+        code: 'INBOX-' + tenant.suffix,
+        name: 'Inbox Acceptance Warehouse ' + tenant.suffix,
+        sectorCode: 'manufacturing_industrial',
+        siteId
+      });
+      const openingBalance = supply.adjustStock(ctx, {
+        warehouseId: warehouse.id,
+        itemId: item.id,
+        quantityDelta: 10,
+        reason: 'PostgreSQL inbox acceptance opening stock'
+      });
       const order = supply.createOrder(ctx, {
         customerId,
         orderNumber: 'SO-' + tenant.suffix + '-' + crypto.randomUUID().slice(0, 8),
         currency: 'USD',
         lines: [{ itemId: item.id, quantity: 2 }]
       });
+      const reservations = supply.reserveOrder(ctx, order.id);
+      assert.equal(reservations.length, 1, 'WMS must reserve stock for the submitted commerce order');
       const outbox = db.prepare(
         "SELECT id,event_key,event_type,aggregate_id,payload_json,status FROM integration_outbox WHERE organization_id=? AND aggregate_id=? AND event_type='commerce.order.submitted.v1'"
       ).get(org, order.id);
@@ -183,7 +197,17 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       const envelope = JSON.parse(outbox.payload_json);
       assert.equal(envelope.tenantId, org);
       assert.equal(envelope.aggregateId, order.id);
-      return { organizationId: org, orderId: order.id, outboxId: outbox.id, eventId: outbox.event_key, correlationId: envelope.correlationId };
+      return {
+        organizationId: org,
+        orderId: order.id,
+        itemId: item.id,
+        warehouseId: warehouse.id,
+        balanceId: openingBalance.id,
+        reservationId: reservations[0].id,
+        outboxId: outbox.id,
+        eventId: outbox.event_key,
+        correlationId: envelope.correlationId
+      };
     });
   }
 
@@ -193,12 +217,18 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         .get(tenant.orderId, tenant.organizationId);
       const outbox = db.prepare('SELECT status,delivered_at FROM integration_outbox WHERE id=? AND organization_id=?')
         .get(tenant.outboxId, tenant.organizationId);
-      const inbox = db.prepare('SELECT status,attempts,event_id,aggregate_id,replay_count FROM integration_inbox WHERE organization_id=? AND dedupe_key=?')
+      const inbox = db.prepare('SELECT id,status,attempts,event_id,aggregate_id,replay_count FROM integration_inbox WHERE organization_id=? AND dedupe_key=?')
         .get(tenant.organizationId, tenant.eventId);
+      const balance = db.prepare('SELECT on_hand,reserved FROM sc_stock_balances WHERE id=? AND organization_id=?')
+        .get(tenant.balanceId, tenant.organizationId);
+      const reservation = db.prepare('SELECT status,quantity FROM sc_stock_reservations WHERE id=? AND organization_id=?')
+        .get(tenant.reservationId, tenant.organizationId);
+      const ledger = db.prepare("SELECT entry_type,quantity_delta,reference_type,reference_id FROM sc_inventory_ledger WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND entry_type='reservation'")
+        .get(tenant.organizationId, tenant.orderId);
       const acknowledgements = db.prepare(
         "SELECT COUNT(*) AS n FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='order_acknowledged'"
       ).get(tenant.organizationId, tenant.orderId);
-      return { order, outbox, inbox, acknowledgements: Number(acknowledgements.n) };
+      return { order, outbox, inbox, balance, reservation, ledger, acknowledgements: Number(acknowledgements.n) };
     });
   }
 
@@ -228,10 +258,20 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(aAfter.inbox.event_id, a.eventId);
     assert.equal(aAfter.inbox.aggregate_id, a.orderId);
     assert.equal(aAfter.acknowledgements, 1);
+    assert.equal(aAfter.balance.on_hand, 10);
+    assert.equal(aAfter.balance.reserved, 2);
+    assert.equal(aAfter.reservation.status, 'active');
+    assert.equal(aAfter.reservation.quantity, 2);
+    assert.equal(aAfter.ledger.entry_type, 'reservation');
+    assert.equal(aAfter.ledger.reference_id, a.orderId);
     assert.equal(bAfter.order.status, 'submitted', 'worker scoped to tenant A must not mutate tenant B');
     assert.equal(bAfter.outbox.status, 'queued');
     assert.equal(bAfter.inbox, null);
     assert.equal(bAfter.acknowledgements, 0);
+    assert.equal(bAfter.balance.on_hand, 10);
+    assert.equal(bAfter.balance.reserved, 2);
+    assert.equal(bAfter.reservation.status, 'active');
+    assert.equal(bAfter.ledger.entry_type, 'reservation');
 
     // Simulate broker redelivery after the business transaction committed.
     withSystemScope(a.organizationId, () => {
@@ -249,6 +289,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(bFinal.outbox.status, 'delivered');
     assert.equal(bFinal.inbox.status, 'processed');
     assert.equal(bFinal.acknowledgements, 1);
+    assert.equal(bFinal.balance.reserved, 2);
+    assert.equal(bFinal.reservation.status, 'active');
 
     // Exercise transient failure, five-attempt DLQ, administrative replay and recovery.
     const c = seedTenant(tenants[2]);
