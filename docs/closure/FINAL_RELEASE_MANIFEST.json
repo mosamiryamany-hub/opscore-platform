@@ -6,15 +6,12 @@
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
     "observedAt": "2026-12-17T15:32:06Z",
-    "mainHead": {
-      "opscoreCI": "success",
-      "codeQL": "success",
-      "closureSecurity": "success",
-      "androidCandidateValidation": "success",
-      "iosUnsignedArchiveValidation": "success",
-      "vercelDeploy": "pending"
-    },
-    "notes": "Android workflow success is candidate validation with ephemeral signing, not a commercial artifact. iOS archive validation is unsigned. Pending and queued checks are not counted as success."
+    "success": 5,
+    "skipped": 0,
+    "inProgress": 0,
+    "queued": 1,
+    "failure": 0,
+    "notes": "Main-head workflows: OpsCore CI, CodeQL, Closure Security, Android candidate validation and iOS unsigned archive validation succeeded; vercel-deploy remains pending. Candidate validation and unsigned archive are not commercial release acceptance. PR-head workflows are tracked separately under pullRequests."
   },
   "pullRequests": {
     "1097": {
