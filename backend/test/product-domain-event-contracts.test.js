@@ -65,3 +65,24 @@ test('Customer Experience OpenAPI covers the protected portal route inventory',(
     assert.ok(spec.paths[openApiPath][match[1].toLowerCase()], 'Portal method missing from OpenAPI: '+routeKey);
   }
 });
+
+
+test('WMS and Commerce OpenAPI cover their legacy compatibility and lifecycle routes',()=>{
+  const wms=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../contracts/openapi/v1/warehouse-intelligence.openapi.json'),'utf8'));
+  const commerce=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../contracts/openapi/v1/global-commerce.openapi.json'),'utf8'));
+  const expectedWms=[
+    ['GET','/inventory'],['GET','/inventory/ledger'],['POST','/inventory/receive'],
+    ['POST','/inventory/ledger/adjust'],['POST','/work-order-parts/reserve'],
+    ['POST','/work-order-parts/{id}/consume'],['POST','/work-order-parts/{id}/release'],
+    ['POST','/work-order-parts/{id}/return'],['GET','/work-orders/{id}/parts'],
+    ['GET','/supply/legacy-parts/reconciliation'],['POST','/supply/legacy-parts/item-mappings'],
+    ['POST','/supply/legacy-parts/item-mappings/{id}/revoke'],
+    ['POST','/supply/legacy-parts/location-mappings'],
+    ['POST','/supply/legacy-parts/location-mappings/{id}/revoke']
+  ];
+  for(const [method,pathName] of expectedWms)
+    assert.ok(wms.paths[pathName]?.[method.toLowerCase()], 'WMS contract missing '+method+' '+pathName);
+  for(const [method,pathName] of [
+    ['GET','/marketplace/orders/{id}'],['POST','/marketplace/orders/{id}/transition']
+  ]) assert.ok(commerce.paths[pathName]?.[method.toLowerCase()], 'Commerce contract missing '+method+' '+pathName);
+});
