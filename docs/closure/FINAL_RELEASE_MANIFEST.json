@@ -154,5 +154,15 @@
     "buyer environment acceptance",
     "complete native Web/Mobile parity"
   ],
-  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "dr": {
+    "operationalAcceptance": "success",
+    "dockerVolumeRestore": "success",
+    "pairedRestore": "success",
+    "rollback": "success",
+    "systemdAcceptance": "success",
+    "backblazeB2UploadReadbackRestore": "skipped",
+    "productionNeonPitrHistoricalBranchProbe": "skipped",
+    "externalRecoveryCertified": false
+  }
 }
