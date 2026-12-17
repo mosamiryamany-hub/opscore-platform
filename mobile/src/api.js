@@ -226,7 +226,7 @@ export const api = {
   contactCenterConversation: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)),
   contactCenterClaimHandoff: id => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/claim',{method:'POST',body:'{}'}),
   contactCenterHumanReply: (id,content) => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)+'/human-reply',{method:'POST',body:JSON.stringify({content,clientMessageId:'human:'+clientEventId()})}),
-  contactCenterResolveHandoff: (id,note) => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/resolve',{method:'POST',body:JSON.stringify({note})})
+  contactCenterResolveHandoff: (id,note) => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/resolve',{method:'POST',body:JSON.stringify({note})}),
 
   // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
   portalExchange: token => request('/api/v1/portal/exchange', {
