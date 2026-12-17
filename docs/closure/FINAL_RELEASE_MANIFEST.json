@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "opscore.final.release.manifest.v2",
+  "generatedAt": "2026-12-17T14:30:28Z",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "mainHead": "86f5d9c6541321cdd47d483cd25963619233c728",
+  "mainHeadSource": "GitHub refs/heads/main",
+  "ci": {
+    "observedAt": "2026-12-17T14:30:28Z",
+    "success": 1,
+    "skipped": 1,
+    "inProgress": 4,
+    "queued": 7,
+    "failure": 0,
+    "notes": "Live GitHub check-run snapshot on current main at report generation; queued/in-progress checks are not counted as success."
+  },
+  "pullRequests": {
+    "1097": {
+      "state": "OPEN",
+      "scope": "temporary CLI deploy bridge; not proof of native Vercel Git integration"
+    },
+    "1101": {
+      "state": "OPEN",
+      "scope": "refreshed closure evidence documents"
+    },
+    "1115": {
+      "state": "OPEN",
+      "head": "a226fee29132a4644fda9476eca72974f23eae5b",
+      "scope": "first native parity increment plus RLS-safe worker fixture and tenant-bound system worker",
+      "ci": "QUEUED_OR_IN_PROGRESS"
+    },
+    "1119": {
+      "state": "MERGED",
+      "mergeCommit": "86f5d9c6541321cdd47d483cd25963619233c728",
+      "scope": "metadata-only ledger pointer synchronization",
+      "ledgerEvidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+    }
+  },
+  "production": {
+    "deploymentId": "dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h",
+    "state": "READY",
+    "sourceCommit": "9acf609578270f6f8f0c96fb3e418f36d411ef07",
+    "source": "cli",
+    "health": {
+      "http": 200,
+      "status": "healthy",
+      "version": "0.11.62",
+      "engine": "postgres"
+    },
+    "releaseProof": {
+      "http": 200,
+      "status": "UNVERIFIED",
+      "sourceCommitIdentitySource": "unverified"
+    },
+    "evidenceDeploymentBinding": "NOT_VERIFIED",
+    "productionIsolationCertification": "NOT_CERTIFIED",
+    "signedTenantRouteCoverage": {
+      "tested": 0,
+      "required": 68,
+      "status": "NOT_VERIFIED"
+    },
+    "vercelGitConnection": {
+      "linkedProjects": [],
+      "originConnections": [],
+      "status": "NOT_LINKED"
+    }
+  },
+  "database": {
+    "projectId": "summer-leaf-18448271",
+    "primaryBranchId": "br-proud-salad-bcshhdap",
+    "database": "opscore_acceptance",
+    "appliedMigrations": 87,
+    "latestApplied": "087_technician_location_trail_fk_covering_indexes.sql",
+    "pendingMigrations": [
+      "088_financial_amounts_numeric.sql",
+      "089_foreign_key_covering_indexes_complete.sql",
+      "090_supply_chain_customer_marketplace.sql",
+      "091_supply_chain_ledger_reservations_serials.sql",
+      "092_supply_chain_force_rls_all.sql",
+      "093_supply_chain_parent_integrity.sql",
+      "094_persisted_sector_site_authorization.sql",
+      "095_supply_warehouse_site_binding.sql",
+      "096_sector_site_authorization_fk_indexes.sql",
+      "097_wms_legacy_parts_mappings.sql",
+      "098_commerce_order_inbox.sql"
+    ],
+    "accepted": false,
+    "productionWritesPerformed": false
+  },
+  "ledger": {
+    "total": 242,
+    "counts": {
+      "CLOSED": 232,
+      "PARTIAL": 2,
+      "OPEN": 0,
+      "BLOCKED": 8
+    },
+    "partialItems": [
+      38,
+      41
+    ],
+    "blockedItems": [
+      118,
+      119,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130
+    ],
+    "latestPointerRebindPR": 1119,
+    "merged": false
+  },
+  "buyerResiduals": [
+    "Android/iOS signing, store artefacts, and physical-device QA",
+    "Native-speaker translation review",
+    "Licensed maps and routing provider",
+    "Licensed telephony/call-center provider"
+  ],
+  "status": "OPEN",
+  "claimsNotMade": [
+    "Production migrations applied",
+    "Production release verified",
+    "commercial signed APK/AAB/IPA",
+    "Play Store or TestFlight submission",
+    "68 production signed-tenant routes certified",
+    "Production full-data PITR/restore acceptance",
+    "buyer environment acceptance"
+  ],
+  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+}
