@@ -229,6 +229,16 @@ export const api = {
   contactCenterResolveHandoff: (id,note) => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/resolve',{method:'POST',body:JSON.stringify({note})}),
   controlPlaneSnapshot: () => request('/api/v1/control-plane'),
   controlPlaneSetSafeMode: (enabled,reason) => request('/api/v1/control-plane/safe-mode',{method:'POST',body:JSON.stringify({enabled,reason})}),
+  operationsDailyBrief: date => request('/api/v1/operations/daily-brief'+(date?'?date='+encodeURIComponent(date):'')),
+  operationsCockpit: () => request('/api/v1/operations/cockpit'),
+  controlTower: () => request('/api/v1/control-tower'),
+  decisionEngine: () => request('/api/v1/decision-engine'),
+  workflows: () => request('/api/v1/workflows'),
+  workflowVersions: id => request('/api/v1/workflows/'+encodeURIComponent(id)+'/versions'),
+  observabilityPerformance: () => request('/api/v1/observability/performance'),
+  valueIntelligence: () => request('/api/v1/value-intelligence'),
+  financialSettings: () => request('/api/v1/financial-settings'),
+  estimates: status => request('/api/v1/estimates'+(status?'?status='+encodeURIComponent(status):'')),
 
   // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
   portalExchange: token => request('/api/v1/portal/exchange', {
