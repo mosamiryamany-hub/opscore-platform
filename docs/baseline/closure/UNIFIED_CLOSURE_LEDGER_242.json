@@ -1,5 +1,5 @@
 {
-  "main": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "main": "c8ca6fdec957d5d34b4f7bb135d21a8c409a9260",
   "generatedAt": "2026-12-16T14:59:25.146Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -221,7 +221,7 @@
       "scopeBoundary": "The evidence above uses disposable PostgreSQL 18 CI databases and synthetic data. It does not certify Production Neon migrations/PITR, buyer-host recovery, commercial signing, physical devices or external-provider acceptance.",
       "statusCountsUnchanged": true
     },
-    "warning": "Current-main engineering evidence and source-equivalence were reconciled without changing any of the 242 item statuses. Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED. The eight remaining BLOCKED items are device/owner-signing acceptance (118, 119, 125–130). Production, buyer, independent legal/security review and external-provider acceptance are not inferred."
+    "warning": "Counts recomputed directly from the 242 item status fields at main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260: 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED. PARTIAL items: [38, 41] (Production migrations 088-093 not yet applied there). BLOCKED items: [118, 119, 125, 126, 127, 128, 129, 130] (device / owner-signing acceptance). The earlier sentence in this field stating 234 CLOSED / 0 PARTIAL was stale text and is corrected here; no item status and no item evidence was changed by this correction. Production, buyer, independent legal/security review and external-provider acceptance are not inferred."
   },
   "counts": {
     "CLOSED": 232,
@@ -3416,8 +3416,8 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-16T09:35:05Z",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 2f85002c6d6a285f37a06377dea817d2a5f621a9; all item statuses remain unchanged.",
-  "previousMain": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
+  "rebindNote": "Metadata and Markdown projection synchronized to main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260; all item statuses remain unchanged.",
+  "previousMain": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3481,8 +3481,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Metadata-only pointer refresh to observed main 275c6ec60276ed52bae02e6c326c8520d2f240d0 after PR #1099 merged. No item statuses or evidence rows changed by this refresh; counts remain 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.",
-  "updatedAt": "2026-12-16T14:59:25.146Z",
+  "mainHeadNote": "Rebound to observed main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-17T09:24:30.628Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3891,8 +3891,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Status totals recomputed directly from all 242 item status fields; metadata-only pointer refresh to main 275c6ec60276ed52bae02e6c326c8520d2f240d0 after PR #1099. No statuses or evidence rows changed by this refresh.",
-  "repositoryHeadAtMetadataRefresh": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260.",
+  "repositoryHeadAtMetadataRefresh": "c8ca6fdec957d5d34b4f7bb135d21a8c409a9260",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4407,7 +4407,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+  "mainHead": "c8ca6fdec957d5d34b4f7bb135d21a8c409a9260",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4450,5 +4450,17 @@
       41
     ],
     "note": "Read-only reconciliation only. No Production DDL or data writes were performed."
+  },
+  "countCorrectionAudit": {
+    "measuredAgainstMain": "c8ca6fdec957d5d34b4f7bb135d21a8c409a9260",
+    "recount": {
+      "CLOSED": 232,
+      "PARTIAL": 2,
+      "OPEN": 0,
+      "BLOCKED": 8,
+      "total": 242
+    },
+    "staleTextFound": "234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED",
+    "statusesChanged": 0
   }
 }
