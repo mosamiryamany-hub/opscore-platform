@@ -1,5 +1,5 @@
 {
-  "main": "9fa3b5b6506e616c8fe18d70e0ac5743b237eb87",
+  "main": "d5bef064e23d51dd4c610066cad8fe71c4ed66b4",
   "generatedAt": "2026-12-16T14:59:25.146Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3416,7 +3416,7 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-16T09:35:05Z",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 9fa3b5b6506e616c8fe18d70e0ac5743b237eb87; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main d5bef064e23d51dd4c610066cad8fe71c4ed66b4; all item statuses remain unchanged.",
   "previousMain": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3481,7 +3481,7 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 9fa3b5b6506e616c8fe18d70e0ac5743b237eb87; no item status was changed by this projection synchronization.",
+  "mainHeadNote": "Rebound to observed main d5bef064e23d51dd4c610066cad8fe71c4ed66b4; no item status was changed by this projection synchronization.",
   "updatedAt": "2026-12-17T10:02:22.830Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3891,8 +3891,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 9fa3b5b6506e616c8fe18d70e0ac5743b237eb87.",
-  "repositoryHeadAtMetadataRefresh": "9fa3b5b6506e616c8fe18d70e0ac5743b237eb87",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main d5bef064e23d51dd4c610066cad8fe71c4ed66b4.",
+  "repositoryHeadAtMetadataRefresh": "d5bef064e23d51dd4c610066cad8fe71c4ed66b4",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4407,7 +4407,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "9fa3b5b6506e616c8fe18d70e0ac5743b237eb87",
+  "mainHead": "d5bef064e23d51dd4c610066cad8fe71c4ed66b4",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
