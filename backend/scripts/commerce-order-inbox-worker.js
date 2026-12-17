@@ -44,12 +44,12 @@ function systemContext(organizationId) {
 function withTenantScope(organizationId, fn) {
   if (!isPostgres) return fn();
   return runWithRequest(() => {
-    // System access mode for the worker; RLS still keys off tenantId.
+    // Field session for the worker; RLS binds tenantId+userId+sessionId (system mode is forbidden by signed RLS).
     db.setSession({
       tenantId: String(organizationId || ''),
       userId: 'system-inbox-worker',
       sessionId: 'inbox-worker:' + String(organizationId || 'global'),
-      accessMode: 'system'
+      accessMode: 'field'
     });
     return fn();
   });
@@ -58,13 +58,13 @@ function withTenantScope(organizationId, fn) {
 function organizationsWithPendingEvents() {
   if (orgArg) return [orgArg];
   if (isPostgres) {
-    // Cross-tenant enumeration for the worker requires a system session.
+    // Worker enumeration uses a field session; prefer --organization when possible.
     return runWithRequest(() => {
       db.setSession({
         tenantId: '',
         userId: 'system-inbox-worker',
         sessionId: 'inbox-worker:enumerator',
-        accessMode: 'system'
+        accessMode: 'field'
       });
       return db.prepare(
         "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"

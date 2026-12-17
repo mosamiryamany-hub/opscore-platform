@@ -60,7 +60,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         tenantId: organizationId,
         userId: 'system-inbox-acceptance',
         sessionId: 'inbox-acceptance:' + organizationId,
-        accessMode: 'system'
+        accessMode: 'field'
       });
       return fn();
     });
