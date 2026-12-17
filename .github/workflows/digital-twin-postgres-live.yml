@@ -263,6 +263,30 @@ jobs:
             echo "OPSC_TENANT_CONTEXT_KEY_ID=${key_id}"
           } >> "${GITHUB_ENV}"
 
+      - name: Accept commerce order inbox worker on isolated PostgreSQL 18
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          worker_db="opscore_inbox_worker_acceptance"
+          admin_url="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_PG_ACCEPTANCE_CLEANUP_URL_REQUIRED}"
+          runtime_url="${OPSC_PG_ACCEPTANCE_URL:?OPSC_PG_ACCEPTANCE_URL_REQUIRED}"
+          maintenance_url="${admin_url%/*}/postgres"
+          worker_admin_url="${admin_url%/*}/${worker_db}"
+          worker_runtime_url="${runtime_url%/*}/${worker_db}"
+          cleanup() {
+            psql "${maintenance_url}" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS ${worker_db} WITH (FORCE)" >/dev/null
+          }
+          trap cleanup EXIT
+          psql "${maintenance_url}" -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE ${worker_db} TEMPLATE opscore_http_acceptance OWNER neondb_owner"
+          OPSC_DATABASE_URL="${worker_runtime_url}" \
+          DATABASE_URL="${worker_runtime_url}" \
+          DATABASE_ENGINE=postgres \
+          OPSC_PG_SSL_MODE=disable \
+            node --test test/commerce-order-inbox-worker-postgres-acceptance.test.js
+
       - name: Verify signed tenant context through the real Node PostgreSQL worker
         working-directory: backend
         env:
