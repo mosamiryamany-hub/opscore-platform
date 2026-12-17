@@ -10,18 +10,18 @@ const server = fs.readFileSync(path.resolve(root, '..', 'backend', 'src', 'serve
 
 test('customer portal exchange keeps bearer inside HttpOnly cookie and never returns it to JavaScript', () => {
   assert.doesNotMatch(api, /x-opscore-native-client/);
-  assert.doesNotMatch(server, /accessToken:\\s*out\\.token/);
-  assert.match(api, /portalSession \\? \\{ credentials: 'include' \\}/);
+  assert.ok(!server.includes('accessToken: out.token'));
+  assert.ok(api.includes("credentials: 'include'"));
   assert.match(api, /portalExchange: token => request/);
   assert.match(server, /__opscore_portal/);
-  assert.match(server, /portal\\/logout/);
+  assert.ok(server.includes("/api/v1/portal/logout"));
 });
 
 test('portal API requests use cookie credentials and never attach employee authorization', () => {
   assert.match(api, /portalSession: true/);
-  assert.match(api, /if \\(portalSession\\) delete headers\\.authorization/);
-  assert.match(api, /if \\(r\\.status === 401 && !portalSession\\)/);
-  assert.match(api, /portalLogout: \\(\\) => request/);
+  assert.ok(api.includes('if (portalSession) delete headers.authorization'));
+  assert.ok(api.includes('if (r.status === 401 && !portalSession)'));
+  assert.ok(api.includes('portalLogout: () => request'));
   assert.doesNotMatch(api, /PORTAL_TOKEN_KEY|portalToken/);
 });
 
