@@ -1,32 +1,32 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T16:52:26.428Z",
+  "generatedAt": "2026-12-17T16:53:39.542Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T16:52:26.428Z",
+    "observedAt": "2026-12-17T16:53:39.542Z",
     "workflowRuns": {
-      "success": 4,
-      "inProgress": 1,
+      "success": 5,
+      "inProgress": 0,
       "queued": 1,
       "pending": 1,
       "failure": 0
     },
     "checkRuns": {
-      "success": 10,
-      "skipped": 1,
-      "inProgress": 2,
+      "success": 12,
+      "skipped": 3,
+      "inProgress": 0,
       "queued": 1,
       "failure": 0
     },
-    "success": 4,
+    "success": 5,
     "skipped": 1,
-    "inProgress": 1,
+    "inProgress": 0,
     "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Main-head workflow snapshot: OpsCore CI (including PostgreSQL 18/Dispatcher Map and disposable 68-route acceptance) SUCCESS; CodeQL SUCCESS; Closure Security SUCCESS; DR Operational Acceptance SUCCESS with B2 steps skipped; Android candidate validation IN_PROGRESS with ephemeral test certificate and commercial-release SKIPPED; iOS archive QUEUED; Vercel deploy PENDING. Main-head Neon PITR and isolated Neon Preview jobs were SKIPPED. These are not Production migration/deployment, Production route certification, B2, signed mobile, store, buyer, or device acceptance."
+    "notes": "Latest main-head workflow snapshot: OpsCore CI (including PostgreSQL 18/Dispatcher Map and disposable 68-route acceptance) SUCCESS; CodeQL SUCCESS; Closure Security SUCCESS; DR Operational Acceptance SUCCESS with B2 steps skipped; Android candidate-validation SUCCESS using a one-run ephemeral test certificate while commercial-release was SKIPPED; iOS archive QUEUED; Vercel deploy PENDING. Main-head Neon PITR and isolated Neon Preview jobs were SKIPPED. These are not Production migration/deployment, Production route certification, B2, owner-signed mobile, store, buyer, or device acceptance."
   },
   "pullRequests": {
     "1097": {
