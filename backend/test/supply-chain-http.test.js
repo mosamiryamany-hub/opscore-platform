@@ -340,6 +340,14 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.ok(x.data.some(d=>d.actorUserId===ownerId&&d.resourceType==='principal'&&d.resourceId===storeApiKey.id&&d.decision==='deny'&&d.reasonCode==='SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'),
       'a valid read-only Store API key denial at WMS must be auditable');
 
+    // Capture Tenant A's stock after its own order lifecycle has completed.
+    // Fulfilment above legitimately consumes the reserved quantity; compare
+    // cross-tenant probes to this live baseline, not a stale pre-fulfilment value.
+    const tenantAOnHandBeforeCrossTenantProbes = Number(db.prepare(
+      'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
+    ).get(site.organization_id,item.id,central.id)?.on_hand);
+    assert.ok(Number.isFinite(tenantAOnHandBeforeCrossTenantProbes));
+
     // A second persisted tenant exercises the HTTP boundary with a real
     // principal, sector/site grant, and warehouse owned by another organization.
     const tenantDb=new DatabaseSync(db);
@@ -433,7 +441,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
       x=await call('/api/v1/supply/stock',{cookie:staffCookie});
       assert.equal(x.response.status,200);
-      assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
+      assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),
+        tenantAOnHandBeforeCrossTenantProbes,
         'Tenant A inventory balance must remain unchanged after Tenant B mutation attempt');
       x=await call('/api/v1/admin/sectors/decisions?limit=500',{headers:{authorization:'Bearer '+tenantSession.token}});
       assert.equal(x.response.status,200,JSON.stringify(x.data));
