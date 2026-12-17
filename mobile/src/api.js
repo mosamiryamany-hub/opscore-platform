@@ -239,6 +239,9 @@ export const api = {
   valueIntelligence: () => request('/api/v1/value-intelligence'),
   financialSettings: () => request('/api/v1/financial-settings'),
   estimates: status => request('/api/v1/estimates'+(status?'?status='+encodeURIComponent(status):'')),
+  platformTwinSnapshots: limit => request('/api/v1/platform/twin/snapshots?limit='+encodeURIComponent(limit||20)),
+  platformTwinIntegrity: () => request('/api/v1/platform/twin/integrity'),
+  platformTwinCreateSnapshot: () => request('/api/v1/platform/twin/snapshots',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
 
   // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
   portalExchange: token => request('/api/v1/portal/exchange', {
