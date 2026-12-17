@@ -1,38 +1,49 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T14:30:28Z",
+  "generatedAt": "2026-12-17T15:32:06Z",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "86f5d9c6541321cdd47d483cd25963619233c728",
+  "mainHead": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T14:30:28Z",
-    "success": 1,
-    "skipped": 1,
-    "inProgress": 4,
-    "queued": 7,
-    "failure": 0,
-    "notes": "Live GitHub check-run snapshot on current main at report generation; queued/in-progress checks are not counted as success."
+    "observedAt": "2026-12-17T15:32:06Z",
+    "mainHead": {
+      "opscoreCI": "success",
+      "codeQL": "success",
+      "closureSecurity": "success",
+      "androidCandidateValidation": "success",
+      "iosUnsignedArchiveValidation": "success",
+      "vercelDeploy": "pending"
+    },
+    "notes": "Android workflow success is candidate validation with ephemeral signing, not a commercial artifact. iOS archive validation is unsigned. Pending and queued checks are not counted as success."
   },
   "pullRequests": {
     "1097": {
-      "state": "OPEN",
-      "scope": "temporary CLI deploy bridge; not proof of native Vercel Git integration"
+      "state": "CLOSED",
+      "merged": false,
+      "scope": "unsafe push-triggered CLI deploy bridge; closed without merge in favor of protected vercel-deploy workflow"
     },
     "1101": {
-      "state": "OPEN",
+      "state": "MERGED",
+      "mergeCommit": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
       "scope": "refreshed closure evidence documents"
     },
     "1115": {
       "state": "OPEN",
-      "head": "a226fee29132a4644fda9476eca72974f23eae5b",
-      "scope": "first native parity increment plus RLS-safe worker fixture and tenant-bound system worker",
-      "ci": "QUEUED_OR_IN_PROGRESS"
+      "head": "c716f091a776fed7fce8f8278a66a3a5cfca39fb",
+      "scope": "first native parity increment; explicitly incomplete",
+      "ci": "verify PASS; PostgreSQL 18/PostGIS acceptance QUEUED"
     },
     "1119": {
       "state": "MERGED",
       "mergeCommit": "86f5d9c6541321cdd47d483cd25963619233c728",
       "scope": "metadata-only ledger pointer synchronization",
       "ledgerEvidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+    },
+    "1120": {
+      "state": "OPEN",
+      "head": "1f384d160c238cbe8799df334dfc4c2e7a7bff84",
+      "scope": "isolated rehearsal evidence and Production DB acceptance update",
+      "ci": "CodeQL, Vercel and OpsCore CI queued/in progress"
     }
   },
   "production": {
@@ -84,7 +95,22 @@
       "098_commerce_order_inbox.sql"
     ],
     "accepted": false,
-    "productionWritesPerformed": false
+    "productionWritesPerformed": false,
+    "rehearsal": {
+      "branchId": "br-square-hall-bcg9ly31",
+      "branchName": "opscore-final-migration-rehearsal-20261217",
+      "ledgerRows": 98,
+      "migrations088to098Applied": 11,
+      "catalogChecks": "PASS"
+    },
+    "rollbackClone": {
+      "branchId": "br-soft-paper-bcpy8flr",
+      "branchName": "opscore-pre-088-098-backup-20261217",
+      "parentLsn": "0/1B7A8F18",
+      "state": "ready",
+      "compute": "none"
+    },
+    "snapshotAttempt": "REJECTED_LIMIT_EXCEEDED"
   },
   "ledger": {
     "total": 242,
@@ -109,13 +135,16 @@
       130
     ],
     "latestPointerRebindPR": 1119,
-    "merged": false
+    "merged": true,
+    "evidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+    "statusChanges": 0
   },
   "buyerResiduals": [
-    "Android/iOS signing, store artefacts, and physical-device QA",
+    "Android/iOS commercial signing, store artifacts, and physical-device QA",
     "Native-speaker translation review",
     "Licensed maps and routing provider",
-    "Licensed telephony/call-center provider"
+    "Licensed telephony/call-center provider",
+    "Full Web/Mobile feature parity beyond PR #1115 first increment"
   ],
   "status": "OPEN",
   "claimsNotMade": [
@@ -125,7 +154,8 @@
     "Play Store or TestFlight submission",
     "68 production signed-tenant routes certified",
     "Production full-data PITR/restore acceptance",
-    "buyer environment acceptance"
+    "buyer environment acceptance",
+    "complete native Web/Mobile parity"
   ],
   "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
 }
