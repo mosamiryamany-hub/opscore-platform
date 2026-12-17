@@ -12,7 +12,7 @@
 | `control-rooms.html` | Operations read-only workspace | Same shared source | PARTIAL | All nine room cards, data sources, workflows and role boundaries mapped individually. |
 | `digital-twin-room.html` | Digital Twin snapshots/integrity | Same shared source | PARTIAL | Live data freshness, scenario modelling, compare/replay, geospatial layers and device acceptance. |
 | `contact-center.html` | Not yet equivalent to customer chat surface | Same shared source | OPEN | Customer chat start, messages, language/consent, AI response, human handoff and provider state. |
-| `contact-center-room.html` | Handoff queue, claim, transcript, assigned reply and resolve | Same shared source | PARTIAL | Supervisor analytics, reassignment, CRM profile/linking, audit events, complete failure paths and omnichannel devices. |
+| `contact-center-room.html` | Handoff queue, claim, transcript, assigned reply/resolve, supervisor roster/activity, CRM search/profile/link and reassignment | Same shared source | PARTIAL | Full audit drill-down, customer consent/language/AI message lifecycle, realtime provider state, complete failure paths and omnichannel device acceptance. |
 | `supply-chain.html` | WMS stock/warehouse/PO screens | Same shared source | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, supplier lifecycle, offline operation and barcode scanning. |
 | `store.html` | Customer-scoped catalogue, cart and order submission | Same shared source | PARTIAL | Categories/promotions, payment, cancellation/refund, shipment events, checkout retries and provider webhooks. |
 | `portal.html` | Separate customer sign-in, overview, work orders, appointments, order history and appointment reschedule | Same shared source | PARTIAL | Cases, conversations, service evidence, documents/invoices, shipment/returns and notification preferences. |
@@ -33,7 +33,7 @@
 
 - Commerce Store and Customer Portal use a separate customer HttpOnly cookie session; no bearer token is returned to JavaScript.
 - Warehouse UI reads authoritative WMS data and includes stock adjustment, transfer, purchase-order approval and goods receipt workflows.
-- Contact Center handoff operations, Control Plane snapshot/Safe Mode, read-only operations/finance/workflow/decision views, Digital Twin snapshot/integrity and governed AI proposal review are added.
+- Contact Center handoff operations plus supervisor roster/activity, CRM customer search/linking and reassignment; Control Plane snapshot/Safe Mode; read-only operations/finance/workflow/decision views; Digital Twin snapshot/integrity; and governed AI proposal review are added.
 - Mobile source-contract and HTTP portal-session tests were added to `npm run verify`.
 
 ## Evidence required to change a row to CERTIFIED
