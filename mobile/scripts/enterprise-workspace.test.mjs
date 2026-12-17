@@ -134,3 +134,12 @@ test('WMS work-order parts lifecycle uses server endpoints and idempotency keys'
   assert.ok(workspace.includes('Work-order material lifecycle'));
   assert.ok(workspace.includes('Reason required for release / return'));
 });
+
+
+test('warehouse barcode scanner resolves only against authorized item master',()=>{
+  assert.ok(workspace.includes("from 'expo-camera'"));
+  assert.ok(workspace.includes('useCameraPermissions'));
+  assert.ok(workspace.includes('Scan item barcode'));
+  assert.ok(workspace.includes('authorized item master'));
+  assert.ok(workspace.includes('No stock operation was submitted'));
+});
