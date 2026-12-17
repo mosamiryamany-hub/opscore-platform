@@ -273,7 +273,6 @@ jobs:
           admin_url="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_PG_ACCEPTANCE_CLEANUP_URL_REQUIRED}"
           runtime_url="${OPSC_PG_ACCEPTANCE_URL:?OPSC_PG_ACCEPTANCE_URL_REQUIRED}"
           maintenance_url="${admin_url%/*}/postgres"
-          worker_admin_url="${admin_url%/*}/${worker_db}"
           worker_runtime_url="${runtime_url%/*}/${worker_db}"
           cleanup() {
             psql "${maintenance_url}" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS ${worker_db} WITH (FORCE)" >/dev/null
