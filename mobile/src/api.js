@@ -221,7 +221,6 @@ export const api = {
   signoffAssurance: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/signoff-assurance`, { method:'POST', body:JSON.stringify(payload) }),
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
   dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
-  ,
   contactCenterStatus: () => request('/api/v1/contact-center/status'),
   contactCenterHandoffs: (status='open') => request('/api/v1/contact-center/handoffs?status='+encodeURIComponent(status)+'&limit=50'),
   contactCenterConversation: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)),
