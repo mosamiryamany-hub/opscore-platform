@@ -470,6 +470,141 @@ class EnterpriseSupplyChain {
     const raw=Number(filters.limit||100),limit=Number.isSafeInteger(raw)?Math.max(1,Math.min(250,raw)):100;
     return this.db.prepare('SELECT l.* FROM sc_inventory_ledger l JOIN sc_warehouses w ON w.id=l.warehouse_id AND w.organization_id=l.organization_id JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE '+where.join(' AND ')+' ORDER BY l.created_at DESC,l.id DESC LIMIT '+limit).all(...params);
   }
+  createLegacyPartWmsMapping(ctx,d) {
+    requireRole(ctx.role,'admin');
+    const sectorCode=this._sector(ctx,d.sectorCode);
+    const legacyPartId=text(d.legacyPartId,200),wmsItemId=text(d.wmsItemId,200);
+    const reason=text(d.reason,500);
+    if(reason.length<3) throw new Error('LEGACY_PART_MAPPING_REASON_REQUIRED');
+    const part=this.db.prepare('SELECT id,sku,unit,active FROM parts WHERE organization_id=? AND id=?').get(ctx.organizationId,legacyPartId);
+    if(!part||!part.active) throw new Error('LEGACY_PART_NOT_FOUND');
+    const item=this.db.prepare("SELECT id,sku,unit_code,item_type,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id=? AND active=1").get(ctx.organizationId,wmsItemId);
+    if(!item) throw new Error('WMS_ITEM_NOT_FOUND');
+    if(item.item_type!=='spare_part'||item.sector_binding_status!=='assigned'||item.sector_code!==sectorCode)
+      throw new Error('WMS_ITEM_NOT_ASSIGNED_AS_SPARE_PART_IN_SECTOR');
+    if(String(part.sku||'').trim().toUpperCase()!==String(item.sku||'').trim().toUpperCase()||
+       String(part.unit||'unit').trim().toLowerCase()!==String(item.unit_code||'unit').trim().toLowerCase())
+      throw new Error('LEGACY_PART_SKU_OR_UNIT_MISMATCH');
+    const id=makeId('lpwm'),createdAt=stamp();
+    this.db.prepare("INSERT INTO legacy_part_wms_item_mappings (id,organization_id,legacy_part_id,sector_code,wms_item_id,status,mapping_reason,created_by,created_at) VALUES (?,?,?,?,?,'active',?,?,?)")
+      .run(id,ctx.organizationId,legacyPartId,sectorCode,wmsItemId,reason,ctx.userId,createdAt);
+    require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,
+      action:'legacy_part_wms_item_mapping_created',resourceType:'legacy_part_wms_mapping',resourceId:id,
+      metadata:{legacyPartId,wmsItemId,sectorCode,reason}});
+    return this.db.prepare('SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND id=?').get(ctx.organizationId,id);
+  }
+
+  createLegacyLocationWmsMapping(ctx,d) {
+    requireRole(ctx.role,'admin');
+    const legacyLocationId=text(d.legacyLocationId,200),warehouseId=text(d.warehouseId,200);
+    const warehouse=this._warehouse(ctx,warehouseId);
+    const sectorCode=String(d.sectorCode||warehouse.sector_code).trim().toLowerCase();
+    const siteId=text(d.siteId||warehouse.site_id,200);
+    if(warehouse.sector_code!==sectorCode||warehouse.site_id!==siteId)
+      throw new Error('LEGACY_LOCATION_WMS_WAREHOUSE_SCOPE_MISMATCH');
+    const bin=this._bin(ctx,d.binId,warehouse.id);
+    const location=this.db.prepare('SELECT id FROM inventory_locations WHERE organization_id=? AND id=?').get(ctx.organizationId,legacyLocationId);
+    if(!location) throw new Error('LEGACY_LOCATION_NOT_FOUND');
+    const reason=text(d.reason,500);
+    if(reason.length<3) throw new Error('LEGACY_LOCATION_MAPPING_REASON_REQUIRED');
+    const id=makeId('llwm'),createdAt=stamp();
+    this.db.prepare("INSERT INTO legacy_location_wms_warehouse_mappings (id,organization_id,legacy_location_id,sector_code,site_id,warehouse_id,bin_id,status,mapping_reason,created_by,created_at) VALUES (?,?,?,?,?,?,?,'active',?,?,?)")
+      .run(id,ctx.organizationId,legacyLocationId,sectorCode,siteId,warehouse.id,bin?.id||null,reason,ctx.userId,createdAt);
+    require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,
+      action:'legacy_location_wms_warehouse_mapping_created',resourceType:'legacy_location_wms_mapping',resourceId:id,
+      metadata:{legacyLocationId,sectorCode,siteId,warehouseId:warehouse.id,binId:bin?.id||null,reason}});
+    return this.db.prepare('SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND id=?').get(ctx.organizationId,id);
+  }
+
+  revokeLegacyPartWmsMapping(ctx,d) {
+    requireRole(ctx.role,'admin');
+    const id=text(d.id,200),reason=text(d.reason,500);
+    if(reason.length<3) throw new Error('LEGACY_PART_MAPPING_REVOCATION_REASON_REQUIRED');
+    const current=this.db.prepare("SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND id=? AND status='active'").get(ctx.organizationId,id);
+    if(!current) throw new Error('LEGACY_PART_MAPPING_NOT_FOUND');
+    this._sector(ctx,current.sector_code);
+    this.db.prepare("UPDATE legacy_part_wms_item_mappings SET status='revoked',revoked_by=?,revoked_at=? WHERE organization_id=? AND id=? AND status='active'")
+      .run(ctx.userId,stamp(),ctx.organizationId,id);
+    require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,
+      action:'legacy_part_wms_item_mapping_revoked',resourceType:'legacy_part_wms_mapping',resourceId:id,
+      metadata:{sectorCode:current.sector_code,reason}});
+    return this.db.prepare('SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND id=?').get(ctx.organizationId,id);
+  }
+
+  revokeLegacyLocationWmsMapping(ctx,d) {
+    requireRole(ctx.role,'admin');
+    const id=text(d.id,200),reason=text(d.reason,500);
+    if(reason.length<3) throw new Error('LEGACY_LOCATION_MAPPING_REVOCATION_REASON_REQUIRED');
+    const current=this.db.prepare("SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND id=? AND status='active'").get(ctx.organizationId,id);
+    if(!current) throw new Error('LEGACY_LOCATION_MAPPING_NOT_FOUND');
+    this.store.authorizeSectorSite(ctx,{sectorCode:current.sector_code,siteId:current.site_id});
+    this.db.prepare("UPDATE legacy_location_wms_warehouse_mappings SET status='revoked',revoked_by=?,revoked_at=? WHERE organization_id=? AND id=? AND status='active'")
+      .run(ctx.userId,stamp(),ctx.organizationId,id);
+    require('./audit').audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,
+      action:'legacy_location_wms_mapping_revoked',resourceType:'legacy_location_wms_mapping',resourceId:id,
+      metadata:{sectorCode:current.sector_code,siteId:current.site_id,warehouseId:current.warehouse_id,reason}});
+    return this.db.prepare('SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND id=?').get(ctx.organizationId,id);
+  }
+
+  previewLegacyPartsReconciliation(ctx,input={}) {
+    const sectorCode=this._sector(ctx,input.sectorCode);
+    const siteId=text(input.siteId,200);
+    this.store.authorizeSectorSite(ctx,{sectorCode,siteId});
+    const warehouses=this._authorizedWarehouses(ctx).filter(w=>w.sector_code===sectorCode&&w.site_id===siteId);
+    const empty=require('./legacy-inventory-reconciliation').buildLegacyInventoryReconciliation({});
+    if(!warehouses.length) return {...empty,scope:{sectorCode,siteId,authorizedWarehouses:0,mappedLocations:0}};
+    const warehouseIds=warehouses.map(w=>w.id),warehouseMarks=warehouseIds.map(()=>'?').join(',');
+    const locationMappings=this.db.prepare("SELECT * FROM legacy_location_wms_warehouse_mappings WHERE organization_id=? AND sector_code=? AND site_id=? AND status='active' AND warehouse_id IN ("+warehouseMarks+")")
+      .all(ctx.organizationId,sectorCode,siteId,...warehouseIds);
+    const locationIds=[...new Set(locationMappings.map(row=>row.legacy_location_id))];
+    if(!locationIds.length) return {...empty,scope:{sectorCode,siteId,authorizedWarehouses:warehouses.length,mappedLocations:0}};
+    const locationMarks=locationIds.map(()=>'?').join(',');
+    const stockRows=this.db.prepare("SELECT organization_id,part_id,location_id,quantity FROM inventory_stock WHERE organization_id=? AND location_id IN ("+locationMarks+") ORDER BY part_id,location_id")
+      .all(ctx.organizationId,...locationIds);
+    const partIds=[...new Set(stockRows.map(row=>row.part_id))];
+    const parts=partIds.length?this.db.prepare("SELECT organization_id,id,sku,unit,active FROM parts WHERE organization_id=? AND id IN ("+partIds.map(()=>'?').join(',')+")")
+      .all(ctx.organizationId,...partIds):[];
+    const locations=this.db.prepare("SELECT organization_id,id,name FROM inventory_locations WHERE organization_id=? AND id IN ("+locationMarks+")")
+      .all(ctx.organizationId,...locationIds);
+    const legacyLedger=partIds.length?this.db.prepare(\`SELECT organization_id,id,part_id,location_id,balance_after,created_at FROM (
+        SELECT l.organization_id,l.id,l.part_id,l.location_id,l.balance_after,l.created_at,
+          ROW_NUMBER() OVER (PARTITION BY l.organization_id,l.part_id,l.location_id ORDER BY l.created_at DESC,l.id DESC) AS row_number
+        FROM inventory_ledger l WHERE l.organization_id=? AND l.part_id IN (\${partIds.map(()=>'?').join(',')})
+          AND l.location_id IN (\${locationMarks})
+      ) latest WHERE row_number=1\`).all(ctx.organizationId,...partIds,...locationIds):[];
+    const partMappings=partIds.length?this.db.prepare("SELECT * FROM legacy_part_wms_item_mappings WHERE organization_id=? AND sector_code=? AND status='active' AND legacy_part_id IN ("+partIds.map(()=>'?').join(',')+")")
+      .all(ctx.organizationId,sectorCode,...partIds):[];
+    const wmsItemIds=[...new Set(partMappings.map(row=>row.wms_item_id))];
+    const locationMappingRows=locationMappings.map(row=>({
+      organizationId:row.organization_id,legacyLocationId:row.legacy_location_id,
+      sectorCode:row.sector_code,siteId:row.site_id,warehouseId:row.warehouse_id,
+      binId:row.bin_id,status:row.status
+    }));
+    const partMappingRows=partMappings.map(row=>({
+      organizationId:row.organization_id,legacyPartId:row.legacy_part_id,
+      sectorCode:row.sector_code,wmsItemId:row.wms_item_id,status:row.status
+    }));
+    const wmsItems=wmsItemIds.length?this.db.prepare("SELECT organization_id,id,sku,unit_code,item_type,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id IN ("+wmsItemIds.map(()=>'?').join(',')+") AND active=1")
+      .all(ctx.organizationId,...wmsItemIds):[];
+    const wmsBalances=wmsItemIds.length?this.db.prepare("SELECT organization_id,item_id,warehouse_id,bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND warehouse_id IN ("+warehouseMarks+") AND item_id IN ("+wmsItemIds.map(()=>'?').join(',')+")")
+      .all(ctx.organizationId,...warehouseIds,...wmsItemIds):[];
+    const wmsLedger=wmsItemIds.length?this.db.prepare("SELECT organization_id,item_id,warehouse_id,bin_id,entry_type,SUM(quantity_delta) AS quantity_delta FROM sc_inventory_ledger WHERE organization_id=? AND warehouse_id IN ("+warehouseMarks+") AND item_id IN ("+wmsItemIds.map(()=>'?').join(',')+") AND entry_type IN ('receipt','issue','adjustment','transfer_in','transfer_out','consumption') GROUP BY organization_id,item_id,warehouse_id,bin_id,entry_type")
+      .all(ctx.organizationId,...warehouseIds,...wmsItemIds):[];
+    const report=require('./legacy-inventory-reconciliation').buildLegacyInventoryReconciliation({
+      parts:parts.map(row=>({organizationId:row.organization_id,id:row.id,sku:row.sku,unit:row.unit,active:row.active})),
+      locations:locations.map(row=>({organizationId:row.organization_id,id:row.id,name:row.name})),
+      partMappings:partMappingRows,locationMappings:locationMappingRows,
+      wmsItems:wmsItems.map(row=>({...row,organizationId:row.organization_id})),
+      legacyStock:stockRows.map(row=>({organizationId:row.organization_id,partId:row.part_id,locationId:row.location_id,quantity:row.quantity})),
+      legacyLedger:legacyLedger.map(row=>({organizationId:row.organization_id,partId:row.part_id,locationId:row.location_id,balance_after:row.balance_after,created_at:row.created_at,id:row.id})),
+      wmsBalances:wmsBalances.map(row=>({organizationId:row.organization_id,itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,on_hand:row.on_hand})),
+      wmsLedger:wmsLedger.map(row=>({organizationId:row.organization_id,itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,entry_type:row.entry_type,quantity_delta:row.quantity_delta}))
+    });
+    report.scope={sectorCode,siteId,authorizedWarehouses:warehouses.length,mappedLocations:locationIds.length,
+      note:'Only explicitly mapped legacy locations in this authorized sector/site are included. Unmapped historical locations remain outside this scoped preview and must be mapped or quarantined by an authorized administrator.'};
+    return report;
+  }
+
   listStock(ctx) {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
