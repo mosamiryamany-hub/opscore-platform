@@ -91,3 +91,11 @@ A route client, screen, green build or source-level assertion is not functional 
 - The initial parity matrix omitted five explicit routes: `control-room.html`, `executive-command-room.html`, `workflow-command-room.html`, `decision-simulation-room.html` and `offline.html`.
 - Added these routes to the matrix with honest OPEN/PARTIAL states and concrete acceptance requirements. The existing Command Dashboard, workflow catalogue and Sync Center are treated as related surfaces, not proof of full page parity.
 - This is a documentation-scope correction only; it does not close any mobile capability or establish Android/iOS device acceptance.
+
+
+## Native workflow and decision simulation slice — 2026-12-17
+
+- Added a dedicated Workflow & Decision Studio tab to the shared Expo application (Android/iOS): tenant-scoped workflow registry, version history and non-mutating work-order transition preview.
+- Added a rollback-only operational scenario client. Every simulation request explicitly sends `rollback: true`; unavailable/disabled runtime is surfaced as unavailable with no synthetic result.
+- Added API client methods and updated web/mobile parity states to PARTIAL, not certified. Workflow authoring/execution and full scenario evidence remain open.
+- No production deployment, production database mutation, workflow execution or physical-device acceptance was performed.
