@@ -1,42 +1,64 @@
 # Production Database Acceptance — migrations 088–098
 
-Status: **NOT ACCEPTED — NO PRODUCTION MIGRATION RUN IN THIS CLOSURE PASS**.
+Status: **REHEARSAL PASS / PRODUCTION NOT ACCEPTED**.
 
-## Live measurement
+## Live Production measurement
+
 - Neon project: `summer-leaf-18448271` (`opscore-production`).
 - Primary branch: `br-proud-salad-bcshhdap`.
 - Application database: `opscore_acceptance`.
-- Read-only catalog measurement: `public.schema_migrations` contains **87 rows**, latest `087_technician_location_trail_fk_covering_indexes.sql`.
-- Repository main contains migrations 088 through 098, so **11 migrations are pending**.
+- Production `public.schema_migrations`: **87 rows**, latest `087_technician_location_trail_fk_covering_indexes.sql`.
+- Repository `main` contains migrations 088–098; **11 migrations remain pending on Production**.
 
-## Pending migration files
-1. `088_financial_amounts_numeric.sql`
-2. `089_foreign_key_covering_indexes_complete.sql`
-3. `090_supply_chain_customer_marketplace.sql`
-4. `091_supply_chain_ledger_reservations_serials.sql`
-5. `092_supply_chain_force_rls_all.sql`
-6. `093_supply_chain_parent_integrity.sql`
-7. `094_persisted_sector_site_authorization.sql`
-8. `095_supply_warehouse_site_binding.sql`
-9. `096_sector_site_authorization_fk_indexes.sql`
-10. `097_wms_legacy_parts_mappings.sql`
-11. `098_commerce_order_inbox.sql`
+## Isolated PostgreSQL 18 rehearsal — completed
 
-## Safe execution gate
-The repository's `.github/workflows/production-migration.yml` is the supported path. It requires:
-- explicit `I_AUTHORIZE_PRIMARY_MIGRATION` confirmation,
-- exact project ID, primary branch ID and application database,
-- `production-neon` environment approval and a working `NEON_API_KEY`,
-- rollback snapshot/branch before rehearsing and applying,
-- dry-run/precondition checks and post-apply ledger/catalog verification.
+All 11 migration files were applied in order on the isolated branch `opscore-final-migration-rehearsal-20261217` (`br-square-hall-bcg9ly31`), cloned from the Production branch at LSN `0/1B743EC0`.
 
-No direct SQL write to Production was performed. The migration runner was not bypassed. A dry run against a three-table local fixture is not a substitute for a genuine 087-state Production baseline.
+The rehearsal completed with 98 migration ledger rows through `098_commerce_order_inbox.sql`. Catalog verification passed:
+
+- 4/4 financial amount columns are NUMERIC; no non-finite values were present in the rehearsal baseline.
+- 0 uncovered public foreign-key indexes.
+- 21/21 supply-chain tables have FORCE RLS and tenant-bound policies.
+- 3/3 parent-integrity triggers are present.
+- 3/3 sector/site authorization tables have FORCE RLS.
+- Warehouse site binding is present.
+- 8/8 migration-096 authorization FK indexes are present.
+- 4/4 legacy WMS mapping/quarantine tables have FORCE RLS; all 7 validation/no-delete triggers are present.
+- Commerce integration inbox has FORCE RLS, two tenant policies and both expected indexes.
+- All 11 migration ledger checksums are valid SHA-256 values.
+
+Full evidence, branch identity, migration hashes and catalog results: [PRODUCTION_MIGRATION_088_098_REHEARSAL_2026-12-17.md](../verification/PRODUCTION_MIGRATION_088_098_REHEARSAL_2026-12-17.md).
+
+## Rollback point
+
+Neon rejected a new manual snapshot because the project snapshot limit was reached; no existing snapshot was deleted. A dedicated no-compute clone was created and is READY:
+
+- Branch: `opscore-pre-088-098-backup-20261217`
+- ID: `br-soft-paper-bcpy8flr`
+- Parent: Production branch `br-proud-salad-bcshhdap`
+- Parent LSN: `0/1B7A8F18`
+- Parent timestamp: `2026-12-17T15:27:44Z`
+
+The current plan does not support protected Neon branches. Preserve this backup branch; do not delete or repurpose it. The official protected workflow also creates a rollback point before applying.
+
+## Safe Production execution gate
+
+The repository's `.github/workflows/production-migration.yml` remains the supported Production path. It requires:
+
+- Explicit `I_AUTHORIZE_PRIMARY_MIGRATION` confirmation.
+- Exact project ID `summer-leaf-18448271`, primary branch ID `br-proud-salad-bcshhdap`, and database `opscore_acceptance`.
+- The `production-neon` environment approval and a working GitHub Actions `NEON_API_KEY`.
+- Dry-run/precondition checks, rollback point, ordered application and post-apply verification.
+- Vercel release/HMAC secrets for the final production environment update step.
+
+The isolated rehearsal does not substitute for the protected Production run. No Production DDL or data writes were performed.
 
 ## Acceptance criteria
-- Restore or verify a genuine 087 baseline and rehearse all 11 migrations in order.
-- Confirm every tenant-context prerequisite and precondition without disabling RLS.
-- Approve and run the official protected migration workflow.
-- Verify migration filenames/checksums, schema objects, RLS policies, indexes and application health after apply.
-- Record rollback readiness and exact run/artifact evidence.
 
-Until those conditions are met, item 38 remains PARTIAL and item 41 remains PARTIAL for production workload/query-plan certification.
+1. Run the protected workflow with the exact inputs above and obtain environment approval.
+2. Confirm the workflow reports successful application and postconditions for all pending migrations.
+3. Re-read Production `public.schema_migrations` and verify all 98 migrations and matching SHA-256 values.
+4. Verify the Production catalog: financial types, FK indexes, supply-chain and authorization tables, FORCE RLS policies, parent-integrity triggers, WMS mappings and commerce inbox.
+5. Run production health, release provenance, tenant isolation and recovery checks after deployment.
+
+Until those conditions pass, ledger items 38 and 41 remain PARTIAL and Production database acceptance remains **NOT ACCEPTED**.
