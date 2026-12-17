@@ -13,6 +13,15 @@ const SCOPE = /requireScope\s*\(\s*c\s*,\s*'(admin|write|read)'\s*\)/g;
 // from reporting a mutating route as unscoped.
 const ADMIN_GUARD = /assertAdmin\s*\(/;
 const routes = [];
+// Explicit dynamic handlers implemented via partPath (not url.pathname === / match).
+// Keep these synchronized with backend/src/server.js work-order-parts / work-orders parts routes.
+for (const row of [
+  {method:'POST',route:'/api/v1/work-order-parts/{id}/consume',auth:'required',scope:'write'},
+  {method:'POST',route:'/api/v1/work-order-parts/{id}/release',auth:'required',scope:'write'},
+  {method:'POST',route:'/api/v1/work-order-parts/{id}/return',auth:'required',scope:'write'},
+  {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'}
+]) routes.push(row);
+
 function classifyAuth(route) {
   if (route === '/api/health' || route === '/api/openapi.json' ||
       route === '/api/verify/database' ||

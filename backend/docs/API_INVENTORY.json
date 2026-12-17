@@ -1,5 +1,5 @@
 {
-  "routeCount": 399,
+  "routeCount": 401,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -15,22 +15,6 @@
       "auth": "public",
       "scope": null,
       "sourceLine": 1566
-    },
-    {
-      "method": "DELETE",
-      "route": "/api/v1/{param}/{id}",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3277,
-      "patternVariable": "del"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/{param}/{id}/restore",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3297,
-      "patternVariable": "rest"
     },
     {
       "method": "GET",
@@ -433,18 +417,18 @@
     },
     {
       "method": "POST",
+      "route": "/api/v1/autopilot/proposals/generate",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3000
+    },
+    {
+      "method": "POST",
       "route": "/api/v1/autopilot/proposals/{id}/{param}",
       "auth": "required",
       "scope": null,
       "sourceLine": 3002,
       "patternVariable": "ap"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/autopilot/proposals/generate",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3000
     },
     {
       "method": "POST",
@@ -818,6 +802,13 @@
       "sourceLine": 2964
     },
     {
+      "method": "GET",
+      "route": "/api/v1/custom-domains/resolve",
+      "auth": "required",
+      "scope": null,
+      "sourceLine": 2954
+    },
+    {
       "method": "POST",
       "route": "/api/v1/custom-domains/{id}/activate",
       "auth": "required",
@@ -832,13 +823,6 @@
       "scope": "admin",
       "sourceLine": 2965,
       "patternVariable": "dv"
-    },
-    {
-      "method": "GET",
-      "route": "/api/v1/custom-domains/resolve",
-      "auth": "required",
-      "scope": null,
-      "sourceLine": 2954
     },
     {
       "method": "GET",
@@ -971,18 +955,18 @@
     },
     {
       "method": "POST",
+      "route": "/api/v1/escalations/evaluate",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 2661
+    },
+    {
+      "method": "POST",
       "route": "/api/v1/escalations/{id}/{param}",
       "auth": "required",
       "scope": "write",
       "sourceLine": 2682,
       "patternVariable": "esc"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/escalations/evaluate",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 2661
     },
     {
       "method": "GET",
@@ -1076,6 +1060,20 @@
     },
     {
       "method": "POST",
+      "route": "/api/v1/faults/classify",
+      "auth": "required",
+      "scope": "read",
+      "sourceLine": 3395
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/faults/offline-sync",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3425
+    },
+    {
+      "method": "POST",
       "route": "/api/v1/faults/{id}/transition",
       "auth": "required",
       "scope": "write",
@@ -1089,20 +1087,6 @@
       "scope": "write",
       "sourceLine": 3416,
       "patternVariable": "funr"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/faults/classify",
-      "auth": "required",
-      "scope": "read",
-      "sourceLine": 3395
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/faults/offline-sync",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3425
     },
     {
       "method": "GET",
@@ -1148,14 +1132,6 @@
     },
     {
       "method": "POST",
-      "route": "/api/v1/geofences/{id}/technicians",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3840,
-      "patternVariable": "gta"
-    },
-    {
-      "method": "POST",
       "route": "/api/v1/geofences/assert-access",
       "auth": "required",
       "scope": "read",
@@ -1188,6 +1164,14 @@
       "auth": "required",
       "scope": "read",
       "sourceLine": 3488
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/geofences/{id}/technicians",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3840,
+      "patternVariable": "gta"
     },
     {
       "method": "GET",
@@ -1338,6 +1322,13 @@
       "sourceLine": 2403
     },
     {
+      "method": "POST",
+      "route": "/api/v1/invoices/stripe/payment-intent",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3120
+    },
+    {
       "method": "GET",
       "route": "/api/v1/invoices/{id}",
       "auth": "required",
@@ -1368,13 +1359,6 @@
       "scope": "write",
       "sourceLine": 2414,
       "patternVariable": "is"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/invoices/stripe/payment-intent",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3120
     },
     {
       "method": "GET",
@@ -1679,6 +1663,13 @@
       "sourceLine": 3345
     },
     {
+      "method": "GET",
+      "route": "/api/v1/outbox/event-catalog",
+      "auth": "required",
+      "scope": null,
+      "sourceLine": 2947
+    },
+    {
       "method": "POST",
       "route": "/api/v1/outbox/{id}/claim",
       "auth": "required",
@@ -1693,13 +1684,6 @@
       "scope": "write",
       "sourceLine": 3356,
       "patternVariable": "oc"
-    },
-    {
-      "method": "GET",
-      "route": "/api/v1/outbox/event-catalog",
-      "auth": "required",
-      "scope": null,
-      "sourceLine": 2947
     },
     {
       "method": "GET",
@@ -2105,6 +2089,13 @@
       "patternVariable": "hist"
     },
     {
+      "method": "POST",
+      "route": "/api/v1/service-line-migrations/preflight",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3818
+    },
+    {
       "method": "GET",
       "route": "/api/v1/service-line-migrations/{id}",
       "auth": "required",
@@ -2135,13 +2126,6 @@
       "scope": "write",
       "sourceLine": 3821,
       "patternVariable": "lmu"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/service-line-migrations/preflight",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3818
     },
     {
       "method": "GET",
@@ -2396,14 +2380,6 @@
     },
     {
       "method": "GET",
-      "route": "/api/v1/technicians/{id}/geofences",
-      "auth": "required",
-      "scope": "read",
-      "sourceLine": 3850,
-      "patternVariable": "gtl"
-    },
-    {
-      "method": "GET",
       "route": "/api/v1/technicians/availability",
       "auth": "required",
       "scope": "read",
@@ -2446,10 +2422,25 @@
     },
     {
       "method": "GET",
+      "route": "/api/v1/technicians/{id}/geofences",
+      "auth": "required",
+      "scope": "read",
+      "sourceLine": 3850,
+      "patternVariable": "gtl"
+    },
+    {
+      "method": "GET",
       "route": "/api/v1/time-entries",
       "auth": "required",
       "scope": "read",
       "sourceLine": 2910
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/time-entries/start",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 2911
     },
     {
       "method": "POST",
@@ -2458,13 +2449,6 @@
       "scope": "write",
       "sourceLine": 2912,
       "patternVariable": "stopTime"
-    },
-    {
-      "method": "POST",
-      "route": "/api/v1/time-entries/start",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 2911
     },
     {
       "method": "GET",
@@ -2510,14 +2494,6 @@
     },
     {
       "method": "POST",
-      "route": "/api/v1/webhook-deliveries/{deliveryId}/replay",
-      "auth": "required",
-      "scope": "admin",
-      "sourceLine": 3964,
-      "patternVariable": "webhookReplay"
-    },
-    {
-      "method": "POST",
       "route": "/api/v1/webhook-deliveries/deliver",
       "auth": "required",
       "scope": "write",
@@ -2529,6 +2505,14 @@
       "auth": "required",
       "scope": "admin",
       "sourceLine": 3921
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/webhook-deliveries/{deliveryId}/replay",
+      "auth": "required",
+      "scope": "admin",
+      "sourceLine": 3964,
+      "patternVariable": "webhookReplay"
     },
     {
       "method": "GET",
@@ -2546,6 +2530,13 @@
     },
     {
       "method": "POST",
+      "route": "/api/v1/work-order-parts/reserve",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3219
+    },
+    {
+      "method": "POST",
       "route": "/api/v1/work-order-parts/{id}/consume",
       "auth": "required",
       "scope": "write",
@@ -2554,10 +2545,17 @@
     },
     {
       "method": "POST",
-      "route": "/api/v1/work-order-parts/reserve",
+      "route": "/api/v1/work-order-parts/{id}/release",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3219
+      "sourceLine": 0
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/work-order-parts/{id}/return",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 0
     },
     {
       "method": "POST",
@@ -2579,6 +2577,13 @@
       "auth": "required",
       "scope": "write",
       "sourceLine": 3547
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/work-orders/bulk",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3534
     },
     {
       "method": "GET",
@@ -2861,13 +2866,6 @@
       "patternVariable": "wfp"
     },
     {
-      "method": "POST",
-      "route": "/api/v1/work-orders/bulk",
-      "auth": "required",
-      "scope": "write",
-      "sourceLine": 3534
-    },
-    {
       "method": "GET",
       "route": "/api/v1/workflows",
       "auth": "required",
@@ -2888,6 +2886,22 @@
       "scope": null,
       "sourceLine": 2622,
       "patternVariable": "wfv"
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/v1/{param}/{id}",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3277,
+      "patternVariable": "del"
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/{param}/{id}/restore",
+      "auth": "required",
+      "scope": "write",
+      "sourceLine": 3297,
+      "patternVariable": "rest"
     },
     {
       "method": "GET",

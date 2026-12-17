@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 399;
+const EXPECTED_ROUTE_COUNT = 401;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 

@@ -124,7 +124,15 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/admin/sectors/sites/{sectorCode}/{siteId}/disable',
     'POST /api/v1/admin/sectors/suppliers/{supplierId}/map',
     'GET /api/v1/admin/sectors/unassigned-resources',
-    'POST /api/v1/admin/sectors/warehouses/{warehouseId}/map'
+    'POST /api/v1/admin/sectors/warehouses/{warehouseId}/map',
+    // Reviewed WMS legacy-part mapping and scoped, read-only reconciliation routes.
+    'GET /api/v1/supply/legacy-parts/reconciliation',
+    'POST /api/v1/supply/legacy-parts/item-mappings',
+    'POST /api/v1/supply/legacy-parts/item-mappings/{id}/revoke',
+    'POST /api/v1/supply/legacy-parts/location-mappings',
+    'POST /api/v1/supply/legacy-parts/location-mappings/{id}/revoke',
+    'POST /api/v1/work-order-parts/{id}/consume',
+    'GET /api/v1/work-orders/{id}/parts'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

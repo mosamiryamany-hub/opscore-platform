@@ -244,6 +244,25 @@ function fail(res, err) {
     SUPPLIER_NOT_FOUND: [404, 'SUPPLIER_NOT_FOUND'],
     SUPPLIER_ALREADY_SECTOR_ASSIGNED: [409, 'SUPPLIER_ALREADY_SECTOR_ASSIGNED'],
     SUPPLIER_ITEM_SECTOR_MISMATCH: [409, 'SUPPLIER_ITEM_SECTOR_MISMATCH'],
+    LEGACY_PART_MAPPING_REASON_REQUIRED: [422, 'LEGACY_PART_MAPPING_REASON_REQUIRED'],
+    LEGACY_PART_NOT_FOUND: [404, 'LEGACY_PART_NOT_FOUND'],
+    WMS_ITEM_NOT_FOUND: [404, 'WMS_ITEM_NOT_FOUND'],
+    WMS_ITEM_NOT_ASSIGNED_AS_SPARE_PART_IN_SECTOR: [409, 'WMS_ITEM_NOT_ASSIGNED_AS_SPARE_PART_IN_SECTOR'],
+    LEGACY_PART_SKU_OR_UNIT_MISMATCH: [409, 'LEGACY_PART_SKU_OR_UNIT_MISMATCH'],
+    LEGACY_LOCATION_WMS_WAREHOUSE_SCOPE_MISMATCH: [409, 'LEGACY_LOCATION_WMS_WAREHOUSE_SCOPE_MISMATCH'],
+    LEGACY_LOCATION_NOT_FOUND: [404, 'LEGACY_LOCATION_NOT_FOUND'],
+    LEGACY_LOCATION_MAPPING_REASON_REQUIRED: [422, 'LEGACY_LOCATION_MAPPING_REASON_REQUIRED'],
+    LEGACY_PART_MAPPING_REVOCATION_REASON_REQUIRED: [422, 'LEGACY_PART_MAPPING_REVOCATION_REASON_REQUIRED'],
+    LEGACY_PART_MAPPING_NOT_FOUND: [404, 'LEGACY_PART_MAPPING_NOT_FOUND'],
+    LEGACY_LOCATION_MAPPING_REVOCATION_REASON_REQUIRED: [422, 'LEGACY_LOCATION_MAPPING_REVOCATION_REASON_REQUIRED'],
+    LEGACY_LOCATION_MAPPING_NOT_FOUND: [404, 'LEGACY_LOCATION_MAPPING_NOT_FOUND'],
+    LEGACY_LOCATION_WMS_MAPPING_REQUIRED: [409, 'LEGACY_LOCATION_WMS_MAPPING_REQUIRED'],
+    LEGACY_PART_WMS_ITEM_MAPPING_REQUIRED: [409, 'LEGACY_PART_WMS_ITEM_MAPPING_REQUIRED'],
+    WMS_WORK_ORDER_RESERVATION_REFERENCE_MISSING: [409, 'WMS_WORK_ORDER_RESERVATION_REFERENCE_MISSING'],
+    WMS_WORK_ORDER_RESERVATION_NOT_ACTIVE: [409, 'WMS_WORK_ORDER_RESERVATION_NOT_ACTIVE'],
+    WMS_WORK_ORDER_RESERVATION_SCOPE_MISMATCH: [409, 'WMS_WORK_ORDER_RESERVATION_SCOPE_MISMATCH'],
+    WMS_WORK_ORDER_RESERVATION_NOT_CONSUMED: [409, 'WMS_WORK_ORDER_RESERVATION_NOT_CONSUMED'],
+    WMS_STOCK_BALANCE_NOT_FOUND: [404, 'WMS_STOCK_BALANCE_NOT_FOUND'],
     SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST: [409, 'SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST'],
     SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN: [409, 'SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN'],
     PURCHASE_ORDER_MAPPING_INPUT_INVALID: [422, 'PURCHASE_ORDER_MAPPING_INPUT_INVALID'],
@@ -3212,6 +3231,31 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
       if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/legacy-parts/reconciliation') {
+        requireScope(c,'read');
+        return json(res,200,supplyApi.previewLegacyPartsReconciliation(c,{
+          sectorCode:url.searchParams.get('sector'),
+          siteId:url.searchParams.get('siteId')
+        }));
+      }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/legacy-parts/item-mappings') {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,201,writeOnce('legacy_part_wms_mapping_create',b,()=>supplyApi.createLegacyPartWmsMapping(c,b)))).catch(e=>fail(res,e));
+      }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/legacy-parts/location-mappings') {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,201,writeOnce('legacy_location_wms_mapping_create',b,()=>supplyApi.createLegacyLocationWmsMapping(c,b)))).catch(e=>fail(res,e));
+      }
+      const legacyPartMappingRevoke=url.pathname.match(/^\/api\/v1\/supply\/legacy-parts\/item-mappings\/([^/]+)\/revoke$/);
+      if (req.method==='POST' && legacyPartMappingRevoke) {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,200,writeOnce('legacy_part_wms_mapping_revoke',{...b,id:legacyPartMappingRevoke[1]},()=>supplyApi.revokeLegacyPartWmsMapping(c,{...b,id:legacyPartMappingRevoke[1]})))).catch(e=>fail(res,e));
+      }
+      const legacyLocationMappingRevoke=url.pathname.match(/^\/api\/v1\/supply\/legacy-parts\/location-mappings\/([^/]+)\/revoke$/);
+      if (req.method==='POST' && legacyLocationMappingRevoke) {
+        requireScope(c,'admin');
+        return body(req).then(b=>json(res,200,writeOnce('legacy_location_wms_mapping_revoke',{...b,id:legacyLocationMappingRevoke[1]},()=>supplyApi.revokeLegacyLocationWmsMapping(c,{...b,id:legacyLocationMappingRevoke[1]})))).catch(e=>fail(res,e));
+      }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'read'); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'read'); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
@@ -3244,79 +3288,70 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       return json(res,404,{error:{code:'NOT_FOUND'}});
     } catch(e) { return fail(res,e); }
   }
-  if (req.method === 'GET' && url.pathname === '/api/v1/inventory')
-    return json(res, 200, store.listInventory(c));
-  if (req.method === 'GET' && url.pathname === '/api/v1/inventory/ledger') {
+
+  if (url.pathname.startsWith('/api/v1/inventory') || url.pathname.startsWith('/api/v1/work-order-parts/') || (url.pathname.startsWith('/api/v1/work-orders/') && url.pathname.endsWith('/parts'))) {
+    const legacyWms = new EnterpriseSupplyChain(store);
+    const legacyWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
-      requireScope(c, 'read');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return json(res, 200, store.inventoryLedger(c, {
-      partId: url.searchParams.get('partId'),
-      locationId: url.searchParams.get('locationId'),
-      workOrderId: url.searchParams.get('workOrderId')
-    }));
+      store.assertSectorSession(c);
+      if (req.method === 'GET' && url.pathname === '/api/v1/inventory') {
+        requireScope(c,'read');
+        return json(res,200,legacyWms.listLegacyInventory(c));
+      }
+      if (req.method === 'GET' && url.pathname === '/api/v1/inventory/ledger') {
+        requireScope(c,'read');
+        return json(res,200,legacyWms.listLegacyInventoryLedger(c,{
+          partId:url.searchParams.get('partId'),
+          locationId:url.searchParams.get('locationId'),
+          workOrderId:url.searchParams.get('workOrderId'),
+          limit:url.searchParams.get('limit')
+        }));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/inventory/ledger/adjust') {
+        requireScope(c,'write');
+        return body(req).then(b=>json(res,201,legacyWrite('legacy_inventory_wms_adjust',b,()=>legacyWms.adjustLegacyStock(c,b)))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/inventory/locations') {
+        requireScope(c,'write');
+        return body(req).then(b=>json(res,201,legacyWrite('legacy_inventory_location_create',b,()=>store.createPartsLocation(c,b)))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/inventory/parts') {
+        requireScope(c,'write');
+        return body(req).then(b=>json(res,201,legacyWrite('legacy_inventory_part_create',b,()=>store.createPart(c,b)))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/inventory/receive') {
+        requireScope(c,'write');
+        return body(req).then(b=>json(res,200,legacyWrite('legacy_inventory_wms_receive',b,()=>legacyWms.receiveLegacyStock(c,b,idempotencyKey(req))))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/work-order-parts/reserve') {
+        requireScope(c,'write');
+        return body(req).then(b=>json(res,201,legacyWrite('legacy_work_order_part_wms_reserve',b,()=>legacyWms.reserveLegacyWorkOrderPart(c,b)))).catch(e=>fail(res,e));
+      }
+
+      const partPath = url.pathname.split('/').filter(Boolean);
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='consume') {
+        requireScope(c,'write');
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return json(res,200,legacyWrite('legacy_work_order_part_wms_consume',{workOrderPartId},()=>legacyWms.consumeLegacyWorkOrderPart(c,workOrderPartId)));
+      }
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='release') {
+        requireScope(c,'write');
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_release',{workOrderPartId,...b},()=>legacyWms.releaseLegacyWorkOrderPart(c,workOrderPartId,b.reason)))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='return') {
+        requireScope(c,'write');
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_return',{workOrderPartId,...b},()=>legacyWms.returnLegacyWorkOrderPart(c,workOrderPartId,b.reason,idempotencyKey(req))))).catch(e=>fail(res,e));
+      }
+      if (req.method === 'GET' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-orders' && partPath[4]==='parts') {
+        requireScope(c,'read');
+        const workOrderId=decodeURIComponent(partPath[3]);
+        return sendWorkOrderRead(req,res,c,()=>legacyWms.listLegacyWorkOrderParts(c,workOrderId));
+      }
+      return json(res,404,{error:{code:'NOT_FOUND'}});
+    } catch(e) { return fail(res,e); }
   }
-  if (req.method === 'POST' && url.pathname === '/api/v1/inventory/ledger/adjust') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return body(req).then(b => {
-      const k = req.headers['idempotency-key'] || req.headers['x-idempotency-key'];
-      return json(res, 201, store.idempotentWrite(c, 'inventory_ledger_adjust', k, b, () => store.recordInventoryLedger(c, b)).payload);
-    }).catch(e => fail(res, e));
-  }
-  if (req.method === 'POST' && url.pathname === '/api/v1/inventory/locations') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return body(req).then(b => json(res, 201, store.createPartsLocation(c, b))).catch(e => fail(res, e));
-  }
-  if (req.method === 'POST' && url.pathname === '/api/v1/inventory/parts') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return body(req).then(b => json(res, 201, store.createPart(c, b))).catch(e => fail(res, e));
-  }
-  if (req.method === 'POST' && url.pathname === '/api/v1/inventory/receive') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return body(req).then(b => json(res, 200, store.receiveStock(c, b))).catch(e => fail(res, e));
-  }
-  if (req.method === 'POST' && url.pathname === '/api/v1/work-order-parts/reserve') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return body(req).then(b => {
-      const k = req.headers['idempotency-key'] || req.headers['x-idempotency-key'];
-      return json(res, 201, store.idempotentWrite(c, 'part_reserve', k, b, () => store.reservePart(c, b)).payload);
-    }).catch(e => fail(res, e));
-  }
-  const wpart = url.pathname.match(/^\/api\/v1\/work-order-parts\/([^/]+)\/consume$/);
-  if (wpart && req.method === 'POST') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    const k = req.headers['idempotency-key'] || req.headers['x-idempotency-key'];
-    return json(res, 200, store.idempotentWrite(c, 'part_consume', k, { workOrderPartId: wpart[1] }, () => store.consumePart(c, wpart[1])).payload);
-  }
-  const wparts = url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/parts$/);
-  if (wparts && req.method === 'GET')
-    return sendWorkOrderRead(req, res, c, () => store.listWorkOrderParts(c, wparts[1]));
   if (url.pathname.startsWith('/api/v1/admin/sectors/')) {
     try {
       requireScope(c, 'admin');
