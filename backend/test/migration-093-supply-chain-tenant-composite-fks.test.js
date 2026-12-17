@@ -87,7 +87,7 @@ test('093 upgrades version-32 rows without loss and enforces tenant-composite re
   seedLegacyDatabase(file);
   const db = openDb(file);
   try {
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 37);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 39);
     assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 1);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations').get().n, 1);
