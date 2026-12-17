@@ -409,10 +409,10 @@ class EnterpriseSupplyChain {
       ? this.db.prepare(
           'SELECT i.id,i.sku,i.name,i.unit_code,i.sector_code,i.item_type FROM sc_items i '+
           'JOIN organization_sector_assignments osa ON osa.organization_id=i.organization_id AND osa.sector_code=i.sector_code AND osa.status=\\'active\\' '+
-          'WHERE i.organization_id=? AND (i.id=? OR i.sku=?) AND i.active=1 AND i.sector_binding_status=\\'assigned\\' '+
+          'WHERE i.organization_id=? AND (i.id=? OR i.sku=? OR EXISTS (SELECT 1 FROM legacy_part_wms_item_mappings m JOIN parts p ON p.id=m.legacy_part_id AND p.organization_id=m.organization_id WHERE m.organization_id=i.organization_id AND m.wms_item_id=i.id AND m.legacy_part_id=? AND m.status=\\'active\\' AND p.active=1)) AND i.active=1 AND i.sector_binding_status=\\'assigned\\' '+
           'AND i.item_type IN (\\'material\\',\\'spare_part\\',\\'consumable\\') '+
           'AND i.sector_code IN ('+sectorCodes.map(()=>'?').join(',')+') ORDER BY i.id LIMIT 2'
-        ).all(ctx.organizationId,code,code,...sectorCodes)
+        ).all(ctx.organizationId,code,code,code,...sectorCodes)
       : [];
 
     if(assets.length+items.length>1) return {status:'ambiguous'};
@@ -423,7 +423,7 @@ class EnterpriseSupplyChain {
       const stockByLocation=warehouses.length
         ? this.db.prepare(
             'SELECT CASE WHEN b.bin_id IS NULL THEN w.name ELSE w.name || \\' / \\' || bins.bin_code END location_name, '+
-            'GREATEST(b.on_hand-b.reserved,0) quantity FROM sc_stock_balances b '+
+            'CASE WHEN b.on_hand-b.reserved>0 THEN b.on_hand-b.reserved ELSE 0 END quantity FROM sc_stock_balances b '+
             'JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id '+
             'LEFT JOIN sc_bins bins ON bins.id=b.bin_id AND bins.organization_id=b.organization_id '+
             'WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id IN ('+warehouses.map(()=>'?').join(',')+') '+
