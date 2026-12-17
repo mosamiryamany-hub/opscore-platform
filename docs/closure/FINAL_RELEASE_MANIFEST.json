@@ -1,22 +1,17 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T14:23:00Z",
+  "generatedAt": "2026-12-17T14:30:28Z",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "mainHead": "86f5d9c6541321cdd47d483cd25963619233c728",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "success": 11,
-    "skipped": 3,
-    "queued": 1,
+    "observedAt": "2026-12-17T14:30:28Z",
+    "success": 1,
+    "skipped": 1,
+    "inProgress": 4,
+    "queued": 7,
     "failure": 0,
-    "skippedChecks": [
-      "digital-twin-postgres-18-postgis-acceptance / Isolated Neon Preview migration and HTTP acceptance",
-      "digital-twin-postgres-18-postgis-acceptance / Production Neon PITR historical branch probe (read-only)",
-      "commercial-release"
-    ],
-    "queuedChecks": [
-      "ios-unsigned-archive"
-    ]
+    "notes": "Live GitHub check-run snapshot on current main at report generation; queued/in-progress checks are not counted as success."
   },
   "pullRequests": {
     "1097": {
@@ -29,15 +24,15 @@
     },
     "1115": {
       "state": "OPEN",
-      "head": "299b4f8d3af7f55e1ff16171686a6e219bc2aec0",
-      "scope": "first native parity increment; not full parity",
-      "ci": "IN_PROGRESS_OR_QUEUED"
+      "head": "a226fee29132a4644fda9476eca72974f23eae5b",
+      "scope": "first native parity increment plus RLS-safe worker fixture and tenant-bound system worker",
+      "ci": "QUEUED_OR_IN_PROGRESS"
     },
     "1119": {
-      "state": "OPEN",
-      "head": "0d62c4398a5f04cd51e3d795b472347716b9f7f7",
-      "scope": "metadata-only ledger rebind; statuses unchanged",
-      "ci": "IN_PROGRESS"
+      "state": "MERGED",
+      "mergeCommit": "86f5d9c6541321cdd47d483cd25963619233c728",
+      "scope": "metadata-only ledger pointer synchronization",
+      "ledgerEvidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
     }
   },
   "production": {
@@ -131,5 +126,6 @@
     "68 production signed-tenant routes certified",
     "Production full-data PITR/restore acceptance",
     "buyer environment acceptance"
-  ]
+  ],
+  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
 }
