@@ -72,7 +72,7 @@ async function request(path, options = {}) {
       ...fetchOptions,
       timeoutMs: undefined,
       headers,
-      ...(portalSession ? { credentials: 'include' } : {}),
+      ...(portalSession ? { credentials: 'include', cache: 'no-store' } : {}),
       signal: controller.signal
     });
   } catch (e) {
