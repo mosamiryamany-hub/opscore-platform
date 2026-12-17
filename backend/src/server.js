@@ -3244,8 +3244,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       return json(res,404,{error:{code:'NOT_FOUND'}});
     } catch(e) { return fail(res,e); }
   }
-  if (req.method === 'GET' && url.pathname === '/api/v1/inventory')
+  if (req.method === 'GET' && url.pathname === '/api/v1/inventory') {
+    try {
+      requireScope(c, 'read');
+    } catch (e) {
+      return fail(res, e);
+    }
     return json(res, 200, store.listInventory(c));
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/inventory/ledger') {
     try {
       requireScope(c, 'read');
