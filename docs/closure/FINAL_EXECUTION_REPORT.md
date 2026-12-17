@@ -1,6 +1,6 @@
 # OpsCore Enterprise — Final Execution Report
 
-**Measured (UTC):** 2026-12-17T16:52:26.428Z  
+**Measured (UTC):** 2026-12-17T16:53:39.542Z  
 **Repository:** `mosamiryamany-hub/opscore-platform`  
 **Observed `main` HEAD:** `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`  
 **Closure verdict:** **OPEN — NOT CLOSED**
@@ -14,7 +14,7 @@ The following results belong to the exact observed `main` commit `c9cbbeb71e4ae9
 - [CodeQL run 2561](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797749): **SUCCESS** across JavaScript/TypeScript, Python, and Actions.
 - [Closure Security and Observability run 1834](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797675): **SUCCESS**.
 - [Disaster Recovery Operational Acceptance run 1318](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797739): **SUCCESS** for Docker volume recovery, paired restore, rollback, and systemd acceptance. Backblaze B2 upload/readback/restore steps were **SKIPPED**; external B2 recovery is not certified.
-- [Android Commercial Release run 571](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797695): candidate validation remains **IN_PROGRESS**, using a one-run ephemeral test certificate. The `commercial-release` job was **SKIPPED**; no owner-signed Play Store artifact is claimed.
+- [Android Commercial Release run 571](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797695): candidate validation **SUCCESS** using a one-run ephemeral test certificate. The `commercial-release` job was **SKIPPED**; no owner-signed Play Store artifact is claimed.
 - [iOS Native Archive Validation run 399](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797786): **QUEUED**; no signed IPA, TestFlight, or App Store acceptance is claimed.
 - [Vercel deploy run 6021](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50103797833): **PENDING**; there is no successful Production deployment tied to this main SHA.
 
