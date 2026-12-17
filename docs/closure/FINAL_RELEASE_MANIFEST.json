@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T15:32:06Z",
+  "generatedAt": "2026-12-17T15:51:05.632Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T15:32:06Z",
+    "observedAt": "2026-12-17T15:51:05.632Z",
     "success": 5,
     "skipped": 0,
     "inProgress": 0,
@@ -26,9 +26,9 @@
     },
     "1115": {
       "state": "OPEN",
-      "head": "c716f091a776fed7fce8f8278a66a3a5cfca39fb",
+      "head": "45c4947bd46b7a05b3013b9d08ba38d5c022c7a1",
       "scope": "first native parity increment; explicitly incomplete",
-      "ci": "verify PASS; PostgreSQL 18/PostGIS acceptance QUEUED"
+      "ci": "post-fix rerun queued/in progress; do not merge until all required checks pass"
     },
     "1119": {
       "state": "MERGED",
@@ -38,9 +38,9 @@
     },
     "1120": {
       "state": "OPEN",
-      "head": "1f384d160c238cbe8799df334dfc4c2e7a7bff84",
+      "head": "17074d97ce389653a1dc5c3ec0ec19bdeefec959",
       "scope": "isolated rehearsal evidence and Production DB acceptance update",
-      "ci": "CodeQL, Vercel and OpsCore CI queued/in progress"
+      "ci": "OpsCore CI, CodeQL, Closure Security/Observability and Vercel deployment checks all success"
     }
   },
   "production": {
@@ -107,7 +107,27 @@
       "state": "ready",
       "compute": "none"
     },
-    "snapshotAttempt": "REJECTED_LIMIT_EXCEEDED"
+    "snapshotAttempt": "REJECTED_LIMIT_EXCEEDED",
+    "pitrProbe": {
+      "status": "success",
+      "branchId": "br-red-tooth-bcly41c9",
+      "branchName": "opscore-pitr-restore-acceptance-20261217",
+      "sourceBranchId": "br-proud-salad-bcshhdap",
+      "parentTimestamp": "2026-12-17T15:26:59Z",
+      "parentLsn": "0/1B7A8ED8",
+      "state": "ready",
+      "postgresVersion": "18.7",
+      "productionAndRestoreComparison": {
+        "productionMigrationRows": 87,
+        "restoredMigrationRows": 87,
+        "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql",
+        "invalidSha256Entries": 0,
+        "publicTablesWithRlsEnabled": 138,
+        "publicTablesWithForceRls": 138
+      },
+      "scope": "branch-level PITR restore and read-only schema/security comparison; not full application/data restore acceptance or production cutover",
+      "productionWritesPerformed": false
+    }
   },
   "ledger": {
     "total": 242,
@@ -162,7 +182,13 @@
     "rollback": "success",
     "systemdAcceptance": "success",
     "backblazeB2UploadReadbackRestore": "skipped",
-    "productionNeonPitrHistoricalBranchProbe": "skipped",
-    "externalRecoveryCertified": false
+    "productionNeonPitrHistoricalBranchProbe": "success",
+    "externalRecoveryCertified": false,
+    "productionNeonPitrProbe": {
+      "branchId": "br-red-tooth-bcly41c9",
+      "parentTimestamp": "2026-12-17T15:26:59Z",
+      "state": "ready",
+      "scope": "branch-level restore probe only"
+    }
   }
 }

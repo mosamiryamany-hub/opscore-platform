@@ -41,6 +41,13 @@ Neon rejected a new manual snapshot because the project snapshot limit was reach
 
 The current plan does not support protected Neon branches. Preserve this backup branch; do not delete or repurpose it. The official protected workflow also creates a rollback point before applying.
 
+A separate Production-source PITR branch restore probe has now passed:
+- Restored branch `br-red-tooth-bcly41c9` (`opscore-pitr-restore-acceptance-20261217`), created from Production branch `br-proud-salad-bcshhdap` at `2026-12-17T15:26:59Z` (parent LSN `0/1B7A8ED8`); Neon reported the restored PostgreSQL 18 branch as READY.
+- On both Production and the restored branch, read-only verification returned PostgreSQL 18.7, 87 migration rows through `087_technician_location_trail_fk_covering_indexes.sql`, and zero invalid SHA-256 migration entries.
+- The same comparison returned 138 public tables with RLS enabled and 138 with FORCE RLS, on both branches.
+
+This verifies branch-level point-in-time restoration and schema/security posture at that point. It is **not** a full application/data restore acceptance, Production cutover, RPO/RTO certification, or Backblaze B2 test.
+
 ## Safe Production execution gate
 
 The repository's `.github/workflows/production-migration.yml` remains the supported Production path. It requires:
