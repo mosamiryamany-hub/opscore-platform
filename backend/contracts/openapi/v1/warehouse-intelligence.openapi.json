@@ -1,0 +1,326 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpsCore Warehouse Intelligence API",
+    "version": "1.0.0",
+    "description": "WMS employee-facing contract. WMS owns stock, reservations, movements and warehouse execution."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-product-id": "warehouse-intelligence",
+  "x-implementation-status": "shared-runtime-compatibility-contract",
+  "paths": {
+    "/supply/warehouses": {
+      "get": {
+        "operationId": "listWarehouses",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant and sector/site-scoped warehouses."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Scope or sector/site grant denied."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWarehouse",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Warehouse created."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Write scope or sector/site grant denied."
+          }
+        }
+      }
+    },
+    "/supply/bins": {
+      "get": {
+        "operationId": "listBins",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped warehouse bins."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBin",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Bin created."
+          }
+        }
+      }
+    },
+    "/supply/items": {
+      "get": {
+        "operationId": "listItems",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped WMS item masters."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createItem",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "WMS item created."
+          }
+        }
+      }
+    },
+    "/supply/stock": {
+      "get": {
+        "operationId": "listStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS stock balances."
+          }
+        }
+      }
+    },
+    "/supply/stock/ledger": {
+      "get": {
+        "operationId": "listInventoryLedger",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Append-only WMS inventory ledger."
+          }
+        }
+      }
+    },
+    "/supply/stock/reservations": {
+      "get": {
+        "operationId": "listReservations",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS reservations."
+          }
+        }
+      }
+    },
+    "/supply/stock/adjust": {
+      "post": {
+        "operationId": "adjustStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS stock adjustment recorded."
+          }
+        }
+      }
+    },
+    "/supply/stock/transfer": {
+      "post": {
+        "operationId": "transferStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "WMS stock transfer recorded."
+          }
+        }
+      }
+    },
+    "/supply/suppliers": {
+      "get": {
+        "operationId": "listSuppliers",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped suppliers."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSupplier",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Supplier created."
+          }
+        }
+      }
+    },
+    "/supply/supplier-offers": {
+      "post": {
+        "operationId": "addSupplierOffer",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Supplier offer created."
+          }
+        }
+      }
+    },
+    "/supply/purchase-orders": {
+      "get": {
+        "operationId": "listPurchaseOrders",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped purchase orders."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPurchaseOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Purchase order created."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "employeeSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-opscore_session"
+      }
+    }
+  }
+}
