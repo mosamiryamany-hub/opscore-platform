@@ -5,7 +5,7 @@
 **PR:** #1115  
 **Implementation branch:** `feat/mobile-full-web-parity-20261217-r2`  
 **Initial main base:** `23a9d6ee54e66ff3c7e7fe67bd869ddb8e459886`  
-**Recorded head:** `28015490a2e01d16bb18e345936651e46b0be9f0`
+**Evidence rule:** use the latest head SHA and checks displayed on PR #1115; historical implementation commits are not acceptance evidence.
 
 ## Implemented in this increment
 
