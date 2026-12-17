@@ -101,6 +101,90 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201);
     const regional=x.data;
 
+    // Legacy work-order spare parts are explicitly mapped to WMS and use WMS
+    // balances/reservations/ledger for the full receive-reserve-consume-return lifecycle.
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{
+      sku:'SPARE-PUMP-SEAL-E2E',name:'Pump Seal Spare Part',itemType:'spare_part',
+      sectorCode:'manufacturing_industrial',categoryCode:'spare_parts',unitCode:'unit',currency:'USD'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const sparePartItem=x.data;
+    const legacySeedDb=new DatabaseSync(db);
+    const legacyNow=new Date().toISOString();
+    const legacyPartId='legacy_part_pump_seal_e2e';
+    const legacyLocationId='legacy_location_central_e2e';
+    const legacyWorkOrderId='legacy_work_order_pump_seal_e2e';
+    try {
+      legacySeedDb.prepare('INSERT INTO parts (id,organization_id,sku,name,unit,active,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?)')
+        .run(legacyPartId,site.organization_id,'SPARE-PUMP-SEAL-E2E','Pump Seal Spare Part','unit',legacyNow,legacyNow);
+      legacySeedDb.prepare('INSERT INTO inventory_locations (id,organization_id,name,created_at) VALUES (?,?,?,?)')
+        .run(legacyLocationId,site.organization_id,'Legacy Central Parts Location',legacyNow);
+      legacySeedDb.prepare(`INSERT INTO work_orders (id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,team_name,due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'open','normal',?,?,NULL,NULL,NULL,?,?,?)`)
+        .run(legacyWorkOrderId,site.organization_id,'WO-LEGACY-SPARE-E2E','Legacy spare-part WMS acceptance','HTTP acceptance fixture',customer.id,site.id,ownerId,legacyNow,legacyNow);
+    } finally {
+      legacySeedDb.close();
+    }
+    x=await call('/api/v1/supply/legacy-parts/item-mappings',{method:'POST',cookie:staffCookie,body:{
+      legacyPartId,sectorCode:'manufacturing_industrial',wmsItemId:sparePartItem.id,
+      reason:'Exact SKU and unit match for migration acceptance'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/legacy-parts/location-mappings',{method:'POST',cookie:staffCookie,body:{
+      legacyLocationId,sectorCode:'manufacturing_industrial',siteId:site.id,warehouseId:central.id,binId:centralBin.id,
+      reason:'Explicit legacy location to authorized WMS site and bin'
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{
+      itemId:sparePartItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:10,reason:'WMS spare part opening stock'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const receiptHeaders={'idempotency-key':'legacy-spare-receipt-e2e-001'};
+    x=await call('/api/v1/inventory/receive',{method:'POST',cookie:staffCookie,headers:receiptHeaders,body:{
+      partId:legacyPartId,locationId:legacyLocationId,quantity:3,reason:'Legacy receipt through WMS adapter'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const firstLegacyReceipt=x.data;
+    x=await call('/api/v1/inventory/receive',{method:'POST',cookie:staffCookie,headers:receiptHeaders,body:{
+      partId:legacyPartId,locationId:legacyLocationId,quantity:3,reason:'Legacy receipt through WMS adapter'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.id,firstLegacyReceipt.id,'same receipt idempotency key must not create a second WMS receipt');
+    x=await call('/api/v1/inventory',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.find(row=>row.part_id===legacyPartId)?.quantity,13,
+      'legacy inventory compatibility read must project the authoritative WMS balance including the single receipt');
+    x=await call('/api/v1/work-order-parts/reserve',{method:'POST',cookie:staffCookie,body:{
+      workOrderId:legacyWorkOrderId,partId:legacyPartId,locationId:legacyLocationId,quantity:2
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const legacyWorkOrderPart=x.data;
+    assert.ok(legacyWorkOrderPart.wms_reservation_id,'work-order part must reference the WMS reservation');
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(legacyWorkOrderPart.id)+'/consume',{method:'POST',cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'consumed');
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(legacyWorkOrderPart.id)+'/return',{method:'POST',cookie:staffCookie,body:{
+      reason:'Unused spare part returned after work-order completion'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'returned');
+    x=await call('/api/v1/work-order-parts/reserve',{method:'POST',cookie:staffCookie,body:{
+      workOrderId:legacyWorkOrderId,partId:legacyPartId,locationId:legacyLocationId,quantity:1
+    }});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const releasableWorkOrderPart=x.data;
+    x=await call('/api/v1/work-order-parts/'+encodeURIComponent(releasableWorkOrderPart.id)+'/release',{method:'POST',cookie:staffCookie,body:{
+      reason:'Work order rescheduled; release unused spare part'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.status,'returned','release must transition the legacy work-order part without consuming WMS on-hand');
+    x=await call('/api/v1/supply/stock',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const finalSparePartBalance=x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id);
+    assert.equal(Number(finalSparePartBalance?.on_hand),13,
+      'WMS on-hand must return to its pre-reservation quantity after consumption and return');
+    assert.equal(Number(finalSparePartBalance?.reserved),0,
+      'release must clear the WMS reserved balance exactly once');
+
     // A warehouse in another site is inaccessible immediately after its grant is revoked.
     x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Restricted Site B',address:'Test Site B'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
@@ -340,6 +424,20 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.ok(x.data.some(d=>d.actorUserId===ownerId&&d.resourceType==='principal'&&d.resourceId===storeApiKey.id&&d.decision==='deny'&&d.reasonCode==='SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'),
       'a valid read-only Store API key denial at WMS must be auditable');
 
+    // Capture Tenant A's stock after its own order lifecycle has completed.
+    // Fulfilment above legitimately consumes the reserved quantity; compare
+    // cross-tenant probes to this live baseline, not a stale pre-fulfilment value.
+    const inventoryProbeDb = new DatabaseSync(db);
+    let tenantAOnHandBeforeCrossTenantProbes;
+    try {
+      tenantAOnHandBeforeCrossTenantProbes = Number(inventoryProbeDb.prepare(
+        'SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=?'
+      ).get(site.organization_id,item.id,central.id)?.on_hand);
+    } finally {
+      inventoryProbeDb.close();
+    }
+    assert.ok(Number.isFinite(tenantAOnHandBeforeCrossTenantProbes));
+
     // A second persisted tenant exercises the HTTP boundary with a real
     // principal, sector/site grant, and warehouse owned by another organization.
     const tenantDb=new DatabaseSync(db);
@@ -433,7 +531,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
       x=await call('/api/v1/supply/stock',{cookie:staffCookie});
       assert.equal(x.response.status,200);
-      assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
+      assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),
+        tenantAOnHandBeforeCrossTenantProbes,
         'Tenant A inventory balance must remain unchanged after Tenant B mutation attempt');
       x=await call('/api/v1/admin/sectors/decisions?limit=500',{headers:{authorization:'Bearer '+tenantSession.token}});
       assert.equal(x.response.status,200,JSON.stringify(x.data));
