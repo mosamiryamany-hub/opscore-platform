@@ -34,7 +34,7 @@ function systemContext(organizationId) {
     organizationId,
     userId: null,
     role: 'admin',
-    sessionId: 'inbox-worker',
+    sessionId: null,
     source: 'worker',
     scopes: ['*'],
     worker: true
@@ -43,14 +43,13 @@ function systemContext(organizationId) {
 
 function withTenantScope(organizationId, fn) {
   if (!isPostgres) return fn();
+  const tenantId = String(organizationId || '').trim();
+  if (!tenantId) throw new Error('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED');
   return runWithRequest(() => {
-    // Field session for the worker; RLS binds tenantId+userId+sessionId (system mode is forbidden by signed RLS).
-    db.setSession({
-      tenantId: String(organizationId || ''),
-      userId: 'system-inbox-worker',
-      sessionId: 'inbox-worker:' + String(organizationId || 'global'),
-      accessMode: 'field'
-    });
+    // A background worker is a machine principal, not a synthetic user session.
+    // Use the transaction-bound signed system purpose while pinning every query
+    // to one explicit organization; global Postgres enumeration is forbidden.
+    db.setSession({ tenantId, accessMode: 'system' });
     return fn();
   });
 }
