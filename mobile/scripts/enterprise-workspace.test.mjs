@@ -75,6 +75,16 @@ test('AI copilot is proposal-only and requires human approval before execution',
   assert.doesNotMatch(workspace,/executeAutopilotProposal/);
 });
 
+test('retryable enterprise mutations carry server idempotency keys',()=>{
+  for (const name of ['contactCenterClaimHandoff','contactCenterResolveHandoff','controlPlaneSetSafeMode','runAiAgent']) {
+    const start=api.indexOf(name+':');
+    assert.ok(start>=0, 'missing '+name);
+    const end=api.indexOf('}),',start);
+    const body=api.slice(start,end<0?start+500:end);
+    assert.match(body, /Idempotency-Key/ , name+' must send an idempotency key');
+  }
+});
+
 test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
