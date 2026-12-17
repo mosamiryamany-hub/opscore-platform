@@ -20,16 +20,15 @@ The current main SHA was read from the live GitHub branch ref. Main-head workflo
 - PR #1101 is merged at `9db666bf45473ad192b113fbc16b8cb3918ee08d`; the refreshed closure evidence documents are on main.
 - PR #1119 is merged at `86f5d9c6541321cdd47d483cd25963619233c728`; it performs the metadata-only ledger pointer synchronization and changes no item status.
 - PR #1097 is **closed without merge**. Its push-triggered deploy bridge bypassed the repository's explicit Production authorization and staged-probe readiness gates; the protected `vercel-deploy.yml` workflow remains the supported release path.
-- PR #1115 remains **OPEN** at `45c4947bd46b7a05b3013b9d08ba38d5c022c7a1`. It is still only a first native-parity increment, not full Web/Mobile parity. A first correction altered the inventory hash pinned by signed-route evidence and was rejected by CI; the inventory and its original SHA-256 are now restored. The narrowly scoped fix excludes only `POST /api/v1/portal/logout` from tenant-data probes and adds a regression assertion that customer order reads remain covered. At the latest observed PR-head runs, OpsCore CI, CodeQL, Security/Observability, DR, Docker acceptance, Team 3, GIS/Contact Center PostgreSQL 18 acceptance and Android Preview APK are **PASS**; Android candidate validation remains **IN_PROGRESS**, its commercial-release job is **SKIPPED**, and the iOS unsigned archive job remains **IN_PROGRESS**. No merge or complete mobile acceptance is claimed.
-- PR #1120 remains **OPEN** with the isolated 088–098 rehearsal report. Its OpsCore CI, CodeQL, Closure Security/Observability, Vercel source verification and Vercel contract verification checks have completed successfully; the Vercel `deploy` job was **SKIPPED**, so this PR did not deploy Production. This PR records rehearsal evidence only; it does not apply migrations to Production.
-
+- PR #1115 is **MERGED** at `c98d5fa9e3b21f535da28d430d5963731d99f733`. It delivered the first native Commerce/WMS/Customer Portal/Contact Center/Control Plane/Workflow/Digital Twin/AI increment. Its matrix remains explicitly INCOMPLETE; no full Web/Mobile parity, commercial signing or device certification is claimed.
+- PR #1120 is **MERGED** at `cdbf418d5e6c24be41450644e067f6cad288c38d`; it records isolated rehearsal evidence only and did not change Production.
 ## Production release evidence
 
 - Latest Vercel Production deployment: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`, state **READY**, source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`, deployment source `cli`.
 - Live health was measured as HTTP 200 / healthy, version `0.11.62`, engine `postgres`.
 - `/api/verify/release` is HTTP 200 but **UNVERIFIED**. Source identity is unverified; evidence deployment binding does not match the current deployment; Production isolation certification is not certified; signed tenant-route coverage is **0/68**.
 - Vercel Git context still reports no linked project/origin connection. Native GitHub App integration is not verified.
-- Main is `9db666bf...`; Production deployment source is `9acf609...`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
+- Main is `c98d5fa9e3b21f535da28d430d5963731d99f733`; Production deployment source remains `9acf609578270f6f8f0c96fb3e418f36d411ef07`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
 
 ## Production database and migration rehearsal
 
@@ -79,3 +78,17 @@ Still outstanding:
 - Full native Web/Mobile parity; PR #1115 explicitly remains a first increment.
 
 **Closure decision:** remain **OPEN — NOT CLOSED**. Repository CI success and isolated migration rehearsal are real progress, but they do not replace Production migration/release approval, production tenant certification, physical devices, commercial signing or buyer acceptance.
+
+
+## Latest revalidation — 2026-12-17 after PR #1115 merge
+
+- Exact current main at this reconciliation: `c98d5fa9e3b21f535da28d430d5963731d99f733`. Main-head OpsCore CI, CodeQL, Closure Security/Observability, DR acceptance and self-hosted Docker acceptance passed. PostgreSQL 18 isolated tenant/RLS/HTTP acceptance passed. Android candidate validation and iOS unsigned archive were still running at the time of this snapshot; the Android commercial-release step was skipped. Main Vercel workflow remained pending.
+- PR #1115 is merged. It is a first implementation increment only; the web/mobile parity matrix remains INCOMPLETE and does not close any ledger row.
+- PR #1120 is merged and records migrations 088–098 rehearsal evidence only.
+- PR #1121 remains OPEN at `f4efa7dc98e72452fc2bc5ccb72149f99fad38f7`; its CI verification and CodeQL passed, while isolated PostgreSQL 18 acceptance and Vercel contract verification remained in progress. It adds a fail-closed exact 088–098 pending-set check, post-apply SHA-256 verification, dedicated evidence artifact, and PR-only superseded-run cancellation. No Production workflow was dispatched.
+- Production remains at 87 migration rows through 087; 088–098 (11 migrations) remain pending. The exact FK index audit is 203/296 covered and 93 uncovered. The isolated rehearsal is 98/98 and 400/400 FK index coverage. No Production DDL/data writes were performed.
+- Ledger status totals remain unchanged: **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**. PARTIAL items 38 and 41 are retained. BLOCKED device/signing items are 118, 119 and 125–130. This reconciliation changes evidence text and the metadata pointer only; it promotes no item.
+- Latest Production Vercel deployment remains READY on source `9acf609578270f6f8f0c96fb3e418f36d411ef07`, behind current main. Release proof remains UNVERIFIED, evidence binding NOT_VERIFIED, Production isolation NOT_CERTIFIED and Production signed-route coverage NOT_VERIFIED (0/68). No Production deployment is claimed.
+- DR's Docker volume, paired restore, rollback and systemd acceptance passed; Backblaze B2 upload/readback/restore remained skipped, so external recovery is not certified.
+
+**Remaining work only:** protected Production migrations and postconditions; approved current-main Production deployment and exact release binding; Production 68/68 signed-tenant acceptance; Backblaze B2 external restore; full Web/Android/iOS page/control parity and provider round trips; physical-device tests and owner-controlled Android/Apple signing; native-speaker and licensed map/telephony/provider acceptance. These remain open or externally blocked and are not repeated as completed work.

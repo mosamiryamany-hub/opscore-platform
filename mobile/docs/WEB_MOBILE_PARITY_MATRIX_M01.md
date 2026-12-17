@@ -50,4 +50,4 @@
 5. Screenshots/video or structured UI evidence tied to the run ID and SHA, plus failure-path proof.
 6. External payment, messaging, map, identity and push providers classified as sandbox/live accepted or external dependency — never inferred from configuration presence.
 
-**Current verdict: OPEN — initial parity surfaces added; full web parity is not established.**
+**Current verdict: OPEN — first parity increment is merged on main; full web parity is not established.**

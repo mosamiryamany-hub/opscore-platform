@@ -1,5 +1,5 @@
 {
-  "main": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "main": "c98d5fa9e3b21f535da28d430d5963731d99f733",
   "generatedAt": "2026-12-17T14:18:16.911Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -528,9 +528,9 @@
       "section": 3,
       "title": "No migration numbering gaps",
       "status": "PARTIAL",
-      "evidence": "Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate.",
-      "evidenceNote": "Read-only Neon verification on 2026-12-16: Production primary br-proud-salad-bcshhdap / opscore_acceptance has 87 applied migrations (latest 087); source main contains 088–093. Isolated Preview branch br-late-tooth-bct8gj8h has 93. The 088–093 migrations are not yet applied in Production. The historical 87-row evidence remains preserved above; current migration parity is PARTIAL until authorized Production migration and verification.",
-      "remaining_gap": "Production migrations 088–093 applied through the approved release runner, with post-apply catalog/hash verification and rollback readiness."
+      "evidence": "Read-only Production catalog verification on 2026-12-17: Neon project summer-leaf-18448271, primary br-proud-salad-bcshhdap, database opscore_acceptance has 87 applied migration rows through 087_technician_location_trail_fk_covering_indexes.sql. Repository main contains migrations 088–098; all 11 remain pending on Production. A separate isolated PostgreSQL 18 rehearsal applied 088–098 in order and reached 98 ledger rows with valid SHA-256 checksums and catalog acceptance. Therefore the repository/rehearsal migration sequence is complete, but Production is not at the current repository schema. No Production writes were performed; item remains PARTIAL.",
+      "evidenceNote": "Current Production measurement: 87/98 applied, latest 087; pending 088–098 (11 migrations). Isolated rehearsal branch br-square-hall-bcg9ly31: 98/98, migrations 088–098 applied and verified. Protected Production application and post-apply SHA/catalog verification remain outstanding.",
+      "remaining_gap": "Apply migrations 088–098 through the protected production-migration workflow after explicit owner authorization and production-neon approval; verify all 98 rows, SHA-256 checksums and catalog postconditions."
     },
     {
       "id": 39,
@@ -555,13 +555,13 @@
       "section": 3,
       "title": "Types/indexes/query plans",
       "status": "PARTIAL",
-      "evidence": "PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. Production workload/query-plan certification remains unproven; status stays PARTIAL.",
-      "evidenceNote": "PostgreSQL 18 acceptance on disposable databases proves the source-side numeric types, covering-index definitions and query-plan tests. Production primary currently has only 87 applied migrations; migrations 088 and 089 carrying the numeric-type and index changes remain unapplied there. Representative Production query-plan/load acceptance is also not evidenced.",
+      "evidence": "Production read-only catalog audit on 2026-12-17: 296 public foreign keys; using migration 089's exact valid/ready/live, non-partial, non-expression B-tree ordered-leading-prefix predicate, 203 are covered and 93 are uncovered. On the isolated PostgreSQL 18 rehearsal after migrations 088–098, the same predicate returned 400/400 covered and zero uncovered. The prior 1,000,000-row Bitmap Heap/Index Scan test is disposable synthetic workload evidence only; Production workload/query-plan certification has not been performed. Migration 089 remains pending on Production; status remains PARTIAL.",
+      "evidenceNote": "Production: 203/296 FK indexes covered, 93/296 uncovered, with 088–098 unapplied. Rehearsal: 400/400 covered after 088–098. No Production workload/query-plan evidence or writes are claimed.",
       "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48980524334",
       "environment": "GitHub Actions disposable PostgreSQL 18.7 acceptance environment; synthetic 1,000,000-row fixture",
       "result": "PASS_WITH_PRODUCTION_GAP",
-      "remaining_gap": "Apply and verify migrations 088–089 in Production under approved change control, then execute representative Production workload/query-plan acceptance; disposable PostgreSQL evidence alone does not certify Production.",
+      "remaining_gap": "Apply 088/089 through the protected Production workflow, verify zero uncovered FK indexes using the exact ordered-prefix predicate, then run representative Production workload/query-plan acceptance under approved change control.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
       "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
@@ -3553,9 +3553,9 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "at": "2026-12-16T09:35:05Z",
-    "from": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
-    "to": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
+    "at": "2026-12-17",
+    "from": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "to": "c98d5fa9e3b21f535da28d430d5963731d99f733",
     "promotions": 0
   },
   "pointerHistory": [
@@ -3901,7 +3901,7 @@
     "PARTIAL": 2,
     "BLOCKED": 8
   },
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f.",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c98d5fa9e3b21f535da28d430d5963731d99f733.",
   "repositoryHeadAtMetadataRefresh": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
   "postMergePointerRebind": {
     "mergedPr": 1116,
@@ -4415,7 +4415,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "mainHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4430,20 +4430,31 @@
     "BLOCKED": 8
   },
   "productionReadOnlyReconciliation": {
-    "measuredMain": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
-    "verifiedAt": "2026-12-16T13:15:35.355Z",
+    "measuredMain": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "verifiedAt": "2026-12-17",
     "production": {
       "projectId": "summer-leaf-18448271",
       "branchId": "br-proud-salad-bcshhdap",
       "database": "opscore_acceptance",
       "appliedMigrationCount": 87,
-      "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql"
+      "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql",
+      "publicRegularTables": 139,
+      "applicationTablesWithRlsAndForceRls": 138,
+      "publicPolicies": 285,
+      "rlsEnabledTablesWithoutPolicy": 0,
+      "publicForeignKeys": 296,
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93
     },
-    "preview": {
-      "branchId": "br-late-tooth-bct8gj8h",
+    "rehearsal": {
+      "branchId": "br-square-hall-bcg9ly31",
       "database": "opscore_acceptance",
-      "appliedMigrationCount": 93,
-      "latestMigration": "093_supply_chain_parent_integrity.sql"
+      "appliedMigrationCount": 98,
+      "latestMigration": "098_commerce_order_inbox.sql",
+      "migrations088to098Applied": 11,
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 400,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 0,
+      "catalogChecks": "PASS"
     },
     "productionPendingMigrations": [
       "088_financial_amounts_numeric.sql",
@@ -4451,16 +4462,21 @@
       "090_supply_chain_customer_marketplace.sql",
       "091_supply_chain_ledger_reservations_serials.sql",
       "092_supply_chain_force_rls_all.sql",
-      "093_supply_chain_parent_integrity.sql"
+      "093_supply_chain_parent_integrity.sql",
+      "094_persisted_sector_site_authorization.sql",
+      "095_supply_warehouse_site_binding.sql",
+      "096_sector_site_authorization_fk_indexes.sql",
+      "097_wms_legacy_parts_mappings.sql",
+      "098_commerce_order_inbox.sql"
     ],
     "changedItems": [
       38,
       41
     ],
-    "note": "Read-only reconciliation only. No Production DDL or data writes were performed."
+    "note": "Read-only Production and isolated rehearsal reconciliation on 2026-12-17. No Production DDL or data writes were performed. Production remains at 87/98; the rehearsal reached 98/98."
   },
   "countCorrectionAudit": {
-    "measuredAgainstMain": "c8ca6fdec957d5d34b4f7bb135d21a8c409a9260",
+    "measuredAgainstMain": "c98d5fa9e3b21f535da28d430d5963731d99f733",
     "recount": {
       "CLOSED": 232,
       "PARTIAL": 2,

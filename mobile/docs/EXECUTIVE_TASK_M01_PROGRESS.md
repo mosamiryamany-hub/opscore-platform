@@ -115,3 +115,10 @@ A route client, screen, green build or source-level assertion is not functional 
 - Supported QR/EAN/UPC/Code128/Code39 formats. A scanned value only selects an item when it exactly matches an item ID/SKU/barcode/GTIN/EAN/UPC in the already-authorized item master; unknown values fail closed and do not submit a stock operation.
 - Camera permission is requested at runtime and scanner can be cancelled. Physical Android/iOS camera and permission acceptance remains DEVICE_REQUIRED until tested on real devices.
 - WMS cycle count remains open; no claim of full warehouse parity.
+
+
+## Post-merge revalidation — 2026-12-17
+
+- PR #1115 merged to main at `c98d5fa9e3b21f535da28d430d5963731d99f733` as the first implementation increment. The native surface additions listed above are now in main; this does not certify complete parity.
+- Main-head OpsCore CI and isolated PostgreSQL 18 acceptance passed. Android candidate validation and iOS unsigned archive were still running in the latest main snapshot; the Android commercial-release step was skipped. No owner-signed APK/AAB/IPA or device acceptance is claimed.
+- The mobile parity matrix remains INCOMPLETE. Remaining work is exactly the OPEN/PARTIAL rows and the device/provider gates listed in the matrix; no already-merged screen or API slice is counted again.

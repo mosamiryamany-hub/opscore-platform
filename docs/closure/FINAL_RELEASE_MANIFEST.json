@@ -2,16 +2,17 @@
   "schemaVersion": "opscore.final.release.manifest.v2",
   "generatedAt": "2026-12-17",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
+  "mainHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T15:51:05.632Z",
-    "success": 5,
-    "skipped": 0,
-    "inProgress": 0,
-    "queued": 1,
+    "observedAt": "2026-12-17T16:31:49Z",
+    "success": 6,
+    "skipped": 1,
+    "inProgress": 3,
+    "queued": 0,
+    "pending": 1,
     "failure": 0,
-    "notes": "Main-head workflows: OpsCore CI, CodeQL, Closure Security, Android candidate validation and iOS unsigned archive validation succeeded; vercel-deploy remains pending. Candidate validation and unsigned archive are not commercial release acceptance. PR-head workflows are tracked separately under pullRequests."
+    "notes": "Exact main-head snapshot after PR #1115 merge: OpsCore CI, CodeQL, Closure Security/Observability, DR, Self-hosted Docker and push-on-main succeeded; Android candidate validation, iOS unsigned archive and Observability chaos evidence were still running; Vercel deploy remained pending; Android commercial-release was skipped. Isolated PostgreSQL 18 acceptance passed. These are not commercial/device/Production certification."
   },
   "pullRequests": {
     "1097": {
@@ -25,10 +26,11 @@
       "scope": "refreshed closure evidence documents"
     },
     "1115": {
-      "state": "OPEN",
-      "head": "45c4947bd46b7a05b3013b9d08ba38d5c022c7a1",
-      "scope": "first native parity increment; explicitly incomplete",
-      "ci": "OpsCore CI, CodeQL, Security/Observability, DR, Docker, Team 3, GIS/Contact Center PostgreSQL 18 acceptance and Android Preview APK PASS; Android candidate validation IN_PROGRESS; commercial-release SKIPPED; iOS unsigned archive IN_PROGRESS."
+      "state": "MERGED",
+      "merged": true,
+      "mergeCommit": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+      "scope": "first native parity increment across Commerce/WMS/Customer Portal/Contact Center/Control Plane/Operations/Workflow/Digital Twin/AI; matrix remains incomplete",
+      "ci": "Required checks and isolated PostgreSQL acceptance passed; Android preview and candidate validation passed on PR head; iOS unsigned archive remained queued on PR head; commercial-release skipped; no signed store artifact or physical-device acceptance."
     },
     "1119": {
       "state": "MERGED",
@@ -37,9 +39,18 @@
       "ledgerEvidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
     },
     "1120": {
+      "state": "MERGED",
+      "merged": true,
+      "mergeCommit": "cdbf418d5e6c24be41450644e067f6cad288c38d",
+      "scope": "isolated PostgreSQL 18 rehearsal evidence for migrations 088–098 and read-only Production database acceptance; no Production migration or deployment."
+    },
+    "1121": {
       "state": "OPEN",
-      "scope": "isolated rehearsal evidence and Production DB acceptance update",
-      "ci": "OpsCore CI, CodeQL and Closure Security/Observability PASS; Vercel source and contract verification PASS; Vercel deploy job SKIPPED; no Production deployment or database migration."
+      "merged": false,
+      "head": "f4efa7dc98e72452fc2bc5ccb72149f99fad38f7",
+      "base": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+      "scope": "fail-closed exact Production migration 088–098 set, post-apply SHA-256 evidence and PR-only Vercel run cancellation",
+      "ci": "verify, CodeQL, DR, Closure Security and Vercel source verification passed; isolated PostgreSQL 18 acceptance and Vercel contract acceptance still in progress; no Production workflow dispatched."
     }
   },
   "production": {
@@ -131,18 +142,12 @@
       "observedDate": "2026-12-17",
       "publicRegularTables": 139,
       "applicationTablesWithRlsAndForceRls": 138,
-      "nonRlsPublicRelation": {
-        "name": "spatial_ref_sys",
-        "owner": "cloud_admin",
-        "extension": "postgis",
-        "applicationTenantData": false
-      },
       "publicPolicies": 285,
       "rlsEnabledTablesWithoutPolicy": 0,
       "publicForeignKeys": 296,
       "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
       "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93,
-      "note": "Read-only Production catalogue audit; same exact predicate on the PostgreSQL 18 rehearsal returned 400/400 covered and zero uncovered; no Production DDL/data writes performed."
+      "note": "Read-only Production catalogue audit; exact same predicate on PostgreSQL 18 rehearsal after 088–098 returned 400/400 covered and zero uncovered. No Production writes."
     }
   },
   "ledger": {
@@ -169,15 +174,18 @@
     ],
     "latestPointerRebindPR": 1119,
     "merged": true,
-    "evidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+    "evidencePointer": "c98d5fa9e3b21f535da28d430d5963731d99f733",
     "statusChanges": 0
   },
   "buyerResiduals": [
-    "Android/iOS commercial signing, store artifacts, and physical-device QA",
-    "Native-speaker translation review",
-    "Licensed maps and routing provider",
-    "Licensed telephony/call-center provider",
-    "Full Web/Mobile feature parity beyond PR #1115 first increment"
+    "Production migrations 088–098 and exact catalog/hash postconditions",
+    "Production deployment on current main with verified source identity and deployment-bound release evidence",
+    "Production 68/68 signed-tenant route certification",
+    "Backblaze B2 upload/readback/restore and external recovery certification",
+    "Full Web/Android/iOS page/control parity beyond PR #1115 first increment",
+    "Android/iOS owner signing, store artifacts and physical-device QA",
+    "Payment, telephony, maps/routing and other external-provider round trips",
+    "Native-speaker translation review and buyer-environment acceptance"
   ],
   "status": "OPEN",
   "claimsNotMade": [
@@ -187,10 +195,11 @@
     "Play Store or TestFlight submission",
     "68 production signed-tenant routes certified",
     "Production full-data PITR/restore acceptance",
+    "Backblaze B2 external recovery certified",
     "buyer environment acceptance",
     "complete native Web/Mobile parity"
   ],
-  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "applicationEvidenceHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
   "dr": {
     "operationalAcceptance": "success",
     "dockerVolumeRestore": "success",
