@@ -1781,7 +1781,7 @@ function route(req, res) {
     const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'admin');}catch(e){return fail(res,e);} return postgresStatus(config).then(out=>json(res,200,out));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/ai/agent/run') {
-    const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'write');}catch(e){return fail(res,e);} return body(req).then(b=>runAgenticCopilot(store,c,b).then(out=>json(res,201,out))).catch(e=>fail(res,e));
+    const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'write');}catch(e){return fail(res,e);} return body(req).then(b=>store.idempotentAsyncWrite(c,'ai_agent_run',idempotencyKey(req),b,()=>runAgenticCopilot(store,c,b)).then(out=>idemJson(res,out,201))).catch(e=>fail(res,e));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/ai/knowledge/index') {
     const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'admin');}catch(e){return fail(res,e);} return body(req).then(async b=>{const {getPool}=require('./postgres-runtime');const {upsert}=require('./postgres-knowledge');const pool=getPool(config);const principal=signedSessionAutobindEnabled(process.env, signedContextProductionReadiness)?{sessionId:c.sessionId,userId:c.userId,tenantId:c.organizationId}:null;const limit=Math.min(Math.max(Number(b.limit)||100,1),500);const sources=[];sources.push(...store.db.prepare('SELECT id,title,description FROM work_orders WHERE organization_id=? ORDER BY updated_at DESC LIMIT ?').all(c.organizationId,limit).map(r=>({sourceType:'work_order',sourceId:r.id,content:`${r.title}\n${r.description}`,metadata:{number:r.number||null}})));sources.push(...store.db.prepare('SELECT id,name,asset_type FROM assets WHERE organization_id=? ORDER BY updated_at DESC LIMIT ?').all(c.organizationId,limit).map(r=>({sourceType:'asset',sourceId:r.id,content:`${r.name}\nType: ${r.asset_type}`,metadata:{}})));sources.push(...store.db.prepare('SELECT id,event_type,details_json,occurred_at FROM asset_events WHERE organization_id=? ORDER BY occurred_at DESC LIMIT ?').all(c.organizationId,Math.min(limit,200)).map(r=>({sourceType:'asset_event',sourceId:r.id,content:`${r.event_type}\n${r.details_json||''}`,metadata:{occurredAt:r.occurred_at}})));
@@ -2331,11 +2331,11 @@ function route(req, res) {
   }
   const ccCustomerLink = url.pathname.match(/^\/api\/v1\/contact-center\/conversations\/([A-Za-z0-9_-]+)\/customer-link$/);
   if (ccCustomerLink && req.method === 'POST') {
-    try { requireScope(c, 'write'); return body(req).then(b => json(res, 200, contactCenter.linkConversationCustomer(db, c, ccCustomerLink[1], b.customerId))).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
+    try { requireScope(c, 'write'); return body(req).then(b => idemJson(res, store.idempotentWrite(c, 'contact_center_customer_link', idempotencyKey(req), { conversationId:ccCustomerLink[1], customerId:b.customerId }, () => contactCenter.linkConversationCustomer(db, c, ccCustomerLink[1], b.customerId)), 200)).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
   }
   const ccReassign = url.pathname.match(/^\/api\/v1\/contact-center\/handoffs\/([A-Za-z0-9_-]+)\/reassign$/);
   if (ccReassign && req.method === 'POST') {
-    try { requireScope(c, 'write'); return body(req).then(b => json(res, 200, contactCenter.reassignHandoff(db, c, ccReassign[1], b))).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
+    try { requireScope(c, 'write'); return body(req).then(b => idemJson(res, store.idempotentWrite(c, 'contact_center_handoff_reassign', idempotencyKey(req), { handoffId:ccReassign[1], assignedTo:b.assignedTo, reason:b.reason }, () => contactCenter.reassignHandoff(db, c, ccReassign[1], b)), 200)).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
   }
   if (url.pathname === '/api/v1/contact-center/supervisor/agents' && req.method === 'GET') {
     try { requireScope(c, 'read'); return json(res, 200, { schemaVersion:'opscore.contact-center-supervisor-agents.v1', items:contactCenter.listEligibleAgents(db, c) }); } catch (e) { return fail(res, e); }
@@ -2382,11 +2382,11 @@ function route(req, res) {
   }
   const ccClaim = url.pathname.match(/^\/api\/v1\/contact-center\/handoffs\/([A-Za-z0-9_-]+)\/claim$/);
   if (ccClaim && req.method === 'POST') {
-    try { requireScope(c, 'write'); return json(res, 200, contactCenter.claimHandoff(db, c, ccClaim[1])); } catch (e) { return fail(res, e); }
+    try { requireScope(c, 'write'); return idemJson(res, store.idempotentWrite(c, 'contact_center_handoff_claim', idempotencyKey(req), { handoffId:ccClaim[1] }, () => contactCenter.claimHandoff(db, c, ccClaim[1])), 200); } catch (e) { return fail(res, e); }
   }
   const ccResolve = url.pathname.match(/^\/api\/v1\/contact-center\/handoffs\/([A-Za-z0-9_-]+)\/resolve$/);
   if (ccResolve && req.method === 'POST') {
-    try { requireScope(c, 'write'); return body(req).then(b => json(res, 200, contactCenter.resolveHandoff(db, c, ccResolve[1], b.note || ''))).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
+    try { requireScope(c, 'write'); return body(req).then(b => idemJson(res, store.idempotentWrite(c, 'contact_center_handoff_resolve', idempotencyKey(req), { handoffId:ccResolve[1], note:b.note || '' }, () => contactCenter.resolveHandoff(db, c, ccResolve[1], b.note || '')), 200)).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/organization/governance')
     return json(res, 200, store.organizationGovernance(c));
@@ -3036,7 +3036,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/control-plane/safe-mode') {
     try { requireScope(c, 'admin'); } catch (e) { return fail(res, e); }
-    return body(req).then(b => json(res, 200, store.setSafeMode(c, b))).catch(e => fail(res, e));
+    return body(req).then(b => idemJson(res, store.idempotentWrite(c, 'control_plane_safe_mode', idempotencyKey(req), b, () => store.setSafeMode(c, b)), 200)).catch(e => fail(res, e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/control-plane/recovery-bundle') {
     try { requireScope(c, 'admin'); const bundle = store.createRecoveryBundle(c, Number(url.searchParams.get('maxRows') || 5000)); return json(res, 200, bundle, { 'content-disposition': 'attachment; filename=opscore-recovery-bundle.json' }); } catch (e) { return fail(res, e); }
