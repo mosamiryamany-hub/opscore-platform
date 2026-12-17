@@ -4452,16 +4452,21 @@
       "database": "opscore_acceptance",
       "appliedMigrationCount": 98,
       "latestMigration": "098_commerce_order_inbox.sql",
-      "publicRegularTables": 139,
-      "applicationTablesWithRlsAndForceRls": 138,
-      "publicPolicies": 285,
+      "applicationTablesWithRlsAndForceRls": 165,
       "rlsEnabledTablesWithoutPolicy": 0,
       "publicForeignKeys": 400,
       "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 400,
       "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 0,
       "migrationWorkflowRun": 50112295157,
       "migrationEvidenceArtifact": 17143384820,
-      "migrationEvidenceArtifactSha256": "2223f82519738a2a2922bef5a8a0c33d2e27068615e36756d515c506149315cf"
+      "migrationEvidenceArtifactSha256": "2223f82519738a2a2922bef5a8a0c33d2e27068615e36756d515c506149315cf",
+      "publicApplicationTables": 165,
+      "hmacKeyAudit": {
+        "rows": 9,
+        "enabledRows": 9,
+        "secretBytes": 32,
+        "secretMaterialRead": false
+      }
     },
     "rehearsal": {
       "branchId": "br-square-hall-bcg9ly31",
@@ -4478,7 +4483,7 @@
       38,
       41
     ],
-    "note": "Official protected Production workflow #50112295157 applied migrations 088–098. Subsequent read-only verification confirms 98/98 migration rows and 400/400 public FK indexes covered, zero uncovered. Application workload/query-plan and external acceptance remain separate."
+    "note": "Protected Production workflow #50112295157 applied migrations 088–098. Direct read-only verification confirms 98/98 migration rows, 165/165 application tables with RLS and FORCE RLS, zero RLS tables without policy, 400/400 public FK indexes covered, and nine enabled 32-byte HMAC keys. No HMAC material was read. Workload/query-plan, post-migration PITR restore, and buyer/device acceptance remain separate."
   },
   "countCorrectionAudit": {
     "measuredAgainstMain": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
