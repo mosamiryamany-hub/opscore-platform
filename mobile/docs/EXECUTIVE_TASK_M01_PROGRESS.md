@@ -107,3 +107,11 @@ A route client, screen, green build or source-level assertion is not functional 
 - Each write sends an Idempotency-Key; release and return require an operator reason. Server-side write scope remains authoritative.
 - Verified route handlers in backend/src/server.js and API inventory; no new backend route or production data operation was added.
 - Warehouse parity remains PARTIAL: cycle count and native camera barcode acceptance are still outstanding; device permission evidence not claimed.
+
+
+## Native WMS barcode scanning — 2026-12-17
+
+- Added Expo Camera barcode scanning to the Warehouse stock-adjustment surface using the existing expo-camera dependency.
+- Supported QR/EAN/UPC/Code128/Code39 formats. A scanned value only selects an item when it exactly matches an item ID/SKU/barcode/GTIN/EAN/UPC in the already-authorized item master; unknown values fail closed and do not submit a stock operation.
+- Camera permission is requested at runtime and scanner can be cancelled. Physical Android/iOS camera and permission acceptance remains DEVICE_REQUIRED until tested on real devices.
+- WMS cycle count remains open; no claim of full warehouse parity.
