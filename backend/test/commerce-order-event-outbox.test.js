@@ -59,16 +59,19 @@ test('submitting a marketplace order emits a contract-shaped commerce.order.subm
   assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_orders').get().n),1);
 });
 
-test('order and its outbox event roll back together — no orphan event survives a rolled-back order',()=>{
+test('order and its outbox event roll back together — a failing outbox write cannot leave a committed order',()=>{
   const f=fixture();
   const item=f.supply.createItem(f.ctx,{sku:'PUMP-002',name:'Pump B',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',currency:'USD',listPrice:50,published:true,unit:'EA'});
-  const before=f.db.prepare('SELECT COUNT(*) n FROM integration_outbox').get().n;
-  f.db.exec('BEGIN');
-  f.supply.createOrder(f.ctx,{customerId:'customer-a',currency:'USD',lines:[{itemId:item.id,quantity:1}]});
-  const mid=Number(f.db.prepare('SELECT COUNT(*) n FROM integration_outbox').get().n);
-  f.db.exec('ROLLBACK');
-  const after=Number(f.db.prepare('SELECT COUNT(*) n FROM integration_outbox').get().n);
-  assert.equal(mid-Number(before),1,'event visible inside the transaction');
-  assert.equal(after,Number(before),'event must not survive rollback');
-  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_orders').get().n),0,'order must not survive rollback');
+  // failure injection on the real write path: the outbox insert aborts inside the order transaction
+  f.db.exec("CREATE TRIGGER fail_outbox BEFORE INSERT ON integration_outbox BEGIN SELECT RAISE(ABORT,'OUTBOX_FAIL'); END;");
+  assert.throws(()=>f.supply.createOrder(f.ctx,{customerId:'customer-a',currency:'USD',lines:[{itemId:item.id,quantity:1}]}),/OUTBOX_FAIL/);
+  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM integration_outbox').get().n),0,'no outbox row');
+  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_orders').get().n),0,'order must not survive a failed event write');
+  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_order_lines').get().n),0,'order lines must not survive either');
+  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_order_events').get().n),0,'order history must not survive either');
+  f.db.exec('DROP TRIGGER fail_outbox');
+  // same call succeeds once the outbox is writable again — the failure was the only difference
+  const ok=f.supply.createOrder(f.ctx,{customerId:'customer-a',currency:'USD',lines:[{itemId:item.id,quantity:1}]});
+  assert.ok(ok.id);
+  assert.equal(Number(f.db.prepare('SELECT COUNT(*) n FROM integration_outbox').get().n),1);
 });
