@@ -953,7 +953,34 @@ class EnterpriseSupplyChain {
       : '0';
     return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,${stockQuantity} available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...warehouseIds,...params);
   }
+  _emitContractEvent(ctx,schemaFile,{aggregateType,aggregateId,data,causationId=null}){
+    const fs=require('node:fs'),path=require('node:path');
+    const schema=JSON.parse(fs.readFileSync(path.join(__dirname,'../contracts/events/v1',schemaFile),'utf8'));
+    const dprops=schema.properties.data.properties||{};
+    const required=schema.properties.data.required||[];
+    const picked={};
+    for(const k of required){
+      let v=data[k];
+      if(v===undefined||v===null||v==='') throw new Error('EVENT_CONTRACT_FIELD_MISSING:'+k);
+      if(!Object.hasOwn(dprops,k)) throw new Error('EVENT_CONTRACT_FIELD_FORBIDDEN:'+k);
+      const spec=dprops[k]||{};
+      const types=Array.isArray(spec.type)?spec.type:[spec.type];
+      if(types.includes('integer')) v=Math.round(Number(v));
+      else if(types.includes('number')) v=Number(v);
+      else if(types.includes('string')) v=String(v);
+      if(Array.isArray(spec.enum)&&!spec.enum.includes(v)) throw new Error('EVENT_CONTRACT_ENUM_MISMATCH:'+k+'='+v);
+      picked[k]=v;
+    }
+    const occurredAt=stamp();
+    const envelope={eventId:makeId('evt'),eventType:schema.properties.eventType.const,schemaVersion:schema.properties.schemaVersion.const,occurredAt,tenantId:ctx.organizationId,aggregateId:String(aggregateId),correlationId:ctx.correlationId||('corr_'+aggregateId),causationId:causationId||null,producer:schema.properties.producer.const,data:picked};
+    this.db.prepare('INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(makeId('out'),ctx.organizationId,envelope.eventId,envelope.eventType,aggregateType,String(aggregateId),ctx.userId||null,JSON.stringify(envelope),'queued',0,null,occurredAt,occurredAt,null);
+    return envelope.eventId;
+  }
   createOrder(ctx,d,source='marketplace',customerId=null) {
+    return this._atomic(()=>this._createOrderInner(ctx,d,source,customerId));
+  }
+  _createOrderInner(ctx,d,source='marketplace',customerId=null) {
     const cid=customerId||d.customerId; if(!cid||!this.db.prepare('SELECT id FROM customers WHERE id=? AND organization_id=? AND status=\'active\'').get(cid,ctx.organizationId)) throw new Error('CUSTOMER_NOT_FOUND');
     if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>50) throw new Error('INVALID_ORDER_LINES');
     const allowedSectorCodes=this._commerceSectorCodes(ctx);
@@ -985,6 +1012,10 @@ class EnterpriseSupplyChain {
     for(const line of prepared)this.db.prepare('INSERT INTO sc_customer_order_lines (id,organization_id,order_id,item_id,supplier_id,quantity,unit_price,line_total,currency,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('ol'),ctx.organizationId,id,line.item.id,line.supplierId,line.qty,line.price,line.qty*line.price,line.currency,t);
     this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
       .run(makeId('ordevt'),ctx.organizationId,id,'order_submitted',null,'submitted',source==='customer_portal'?'customer':'staff',ctx.userId||null,'Order submitted',json({source}),t);
+    const ff=['delivery','pickup','service'];
+    const requestedFulfillment=ff.includes(String(d.fulfillment||''))?String(d.fulfillment):'delivery';
+    this._emitContractEvent(ctx,'commerce-order-submitted.v1.schema.json',{aggregateType:'customer_order',aggregateId:id,
+      data:{orderId:id,customerReference:number,currency,totalAmount:Number(total.toFixed(2)),lineCount:prepared.length,requestedFulfillment}});
     return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
   listOrders(ctx,customerId=null,allowedSectorCodes=null) {
