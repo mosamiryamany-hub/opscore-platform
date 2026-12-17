@@ -1,38 +1,45 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T14:30:28Z",
+  "generatedAt": "2026-12-17",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "86f5d9c6541321cdd47d483cd25963619233c728",
+  "mainHead": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T14:30:28Z",
-    "success": 1,
-    "skipped": 1,
-    "inProgress": 4,
-    "queued": 7,
+    "observedAt": "2026-12-17T15:51:05.632Z",
+    "success": 5,
+    "skipped": 0,
+    "inProgress": 0,
+    "queued": 1,
     "failure": 0,
-    "notes": "Live GitHub check-run snapshot on current main at report generation; queued/in-progress checks are not counted as success."
+    "notes": "Main-head workflows: OpsCore CI, CodeQL, Closure Security, Android candidate validation and iOS unsigned archive validation succeeded; vercel-deploy remains pending. Candidate validation and unsigned archive are not commercial release acceptance. PR-head workflows are tracked separately under pullRequests."
   },
   "pullRequests": {
     "1097": {
-      "state": "OPEN",
-      "scope": "temporary CLI deploy bridge; not proof of native Vercel Git integration"
+      "state": "CLOSED",
+      "merged": false,
+      "scope": "unsafe push-triggered CLI deploy bridge; closed without merge in favor of protected vercel-deploy workflow"
     },
     "1101": {
-      "state": "OPEN",
+      "state": "MERGED",
+      "mergeCommit": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
       "scope": "refreshed closure evidence documents"
     },
     "1115": {
       "state": "OPEN",
-      "head": "a226fee29132a4644fda9476eca72974f23eae5b",
-      "scope": "first native parity increment plus RLS-safe worker fixture and tenant-bound system worker",
-      "ci": "QUEUED_OR_IN_PROGRESS"
+      "head": "45c4947bd46b7a05b3013b9d08ba38d5c022c7a1",
+      "scope": "first native parity increment; explicitly incomplete",
+      "ci": "OpsCore CI, CodeQL, Security/Observability, DR, Docker, Team 3, GIS/Contact Center PostgreSQL 18 acceptance and Android Preview APK PASS; Android candidate validation IN_PROGRESS; commercial-release SKIPPED; iOS unsigned archive IN_PROGRESS."
     },
     "1119": {
       "state": "MERGED",
       "mergeCommit": "86f5d9c6541321cdd47d483cd25963619233c728",
       "scope": "metadata-only ledger pointer synchronization",
       "ledgerEvidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+    },
+    "1120": {
+      "state": "OPEN",
+      "scope": "isolated rehearsal evidence and Production DB acceptance update",
+      "ci": "OpsCore CI, CodeQL and Closure Security/Observability PASS; Vercel source and contract verification PASS; Vercel deploy job SKIPPED; no Production deployment or database migration."
     }
   },
   "production": {
@@ -84,7 +91,59 @@
       "098_commerce_order_inbox.sql"
     ],
     "accepted": false,
-    "productionWritesPerformed": false
+    "productionWritesPerformed": false,
+    "rehearsal": {
+      "branchId": "br-square-hall-bcg9ly31",
+      "branchName": "opscore-final-migration-rehearsal-20261217",
+      "ledgerRows": 98,
+      "migrations088to098Applied": 11,
+      "catalogChecks": "PASS"
+    },
+    "rollbackClone": {
+      "branchId": "br-soft-paper-bcpy8flr",
+      "branchName": "opscore-pre-088-098-backup-20261217",
+      "parentLsn": "0/1B7A8F18",
+      "state": "ready",
+      "compute": "none"
+    },
+    "snapshotAttempt": "REJECTED_LIMIT_EXCEEDED",
+    "pitrProbe": {
+      "status": "success",
+      "branchId": "br-red-tooth-bcly41c9",
+      "branchName": "opscore-pitr-restore-acceptance-20261217",
+      "sourceBranchId": "br-proud-salad-bcshhdap",
+      "parentTimestamp": "2026-12-17T15:26:59Z",
+      "parentLsn": "0/1B7A8ED8",
+      "state": "ready",
+      "postgresVersion": "18.7",
+      "productionAndRestoreComparison": {
+        "productionMigrationRows": 87,
+        "restoredMigrationRows": 87,
+        "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql",
+        "invalidSha256Entries": 0,
+        "publicTablesWithRlsEnabled": 138,
+        "publicTablesWithForceRls": 138
+      },
+      "scope": "branch-level PITR restore and read-only schema/security comparison; not full application/data restore acceptance or production cutover",
+      "productionWritesPerformed": false
+    },
+    "productionCatalogAudit": {
+      "observedDate": "2026-12-17",
+      "publicRegularTables": 139,
+      "applicationTablesWithRlsAndForceRls": 138,
+      "nonRlsPublicRelation": {
+        "name": "spatial_ref_sys",
+        "owner": "cloud_admin",
+        "extension": "postgis",
+        "applicationTenantData": false
+      },
+      "publicPolicies": 285,
+      "rlsEnabledTablesWithoutPolicy": 0,
+      "publicForeignKeys": 296,
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93,
+      "note": "Read-only Production catalogue audit; same exact predicate on the PostgreSQL 18 rehearsal returned 400/400 covered and zero uncovered; no Production DDL/data writes performed."
+    }
   },
   "ledger": {
     "total": 242,
@@ -109,13 +168,16 @@
       130
     ],
     "latestPointerRebindPR": 1119,
-    "merged": false
+    "merged": true,
+    "evidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+    "statusChanges": 0
   },
   "buyerResiduals": [
-    "Android/iOS signing, store artefacts, and physical-device QA",
+    "Android/iOS commercial signing, store artifacts, and physical-device QA",
     "Native-speaker translation review",
     "Licensed maps and routing provider",
-    "Licensed telephony/call-center provider"
+    "Licensed telephony/call-center provider",
+    "Full Web/Mobile feature parity beyond PR #1115 first increment"
   ],
   "status": "OPEN",
   "claimsNotMade": [
@@ -125,7 +187,24 @@
     "Play Store or TestFlight submission",
     "68 production signed-tenant routes certified",
     "Production full-data PITR/restore acceptance",
-    "buyer environment acceptance"
+    "buyer environment acceptance",
+    "complete native Web/Mobile parity"
   ],
-  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f"
+  "applicationEvidenceHead": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+  "dr": {
+    "operationalAcceptance": "success",
+    "dockerVolumeRestore": "success",
+    "pairedRestore": "success",
+    "rollback": "success",
+    "systemdAcceptance": "success",
+    "backblazeB2UploadReadbackRestore": "skipped",
+    "productionNeonPitrHistoricalBranchProbe": "success",
+    "externalRecoveryCertified": false,
+    "productionNeonPitrProbe": {
+      "branchId": "br-red-tooth-bcly41c9",
+      "parentTimestamp": "2026-12-17T15:26:59Z",
+      "state": "ready",
+      "scope": "branch-level restore probe only"
+    }
+  }
 }
