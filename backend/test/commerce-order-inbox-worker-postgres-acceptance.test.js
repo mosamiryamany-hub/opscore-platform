@@ -271,18 +271,18 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(aAfter.inbox.event_id, a.eventId);
     assert.equal(aAfter.inbox.aggregate_id, a.orderId);
     assert.equal(aAfter.acknowledgements, 1);
-    assert.equal(aAfter.balance.on_hand, 10);
-    assert.equal(aAfter.balance.reserved, 2);
+    assert.equal(String(aAfter.balance.on_hand), '10.000000');
+    assert.equal(String(aAfter.balance.reserved), '2.000000');
     assert.equal(aAfter.reservation.status, 'active');
-    assert.equal(aAfter.reservation.quantity, 2);
+    assert.equal(String(aAfter.reservation.quantity), '2.000000');
     assert.equal(aAfter.ledger.entry_type, 'reservation');
     assert.equal(aAfter.ledger.reference_id, a.orderId);
     assert.equal(bAfter.order.status, 'submitted', 'worker scoped to tenant A must not mutate tenant B');
     assert.equal(bAfter.outbox.status, 'queued');
     assert.equal(bAfter.inbox, null);
     assert.equal(bAfter.acknowledgements, 0);
-    assert.equal(bAfter.balance.on_hand, 10);
-    assert.equal(bAfter.balance.reserved, 2);
+    assert.equal(String(bAfter.balance.on_hand), '10.000000');
+    assert.equal(String(bAfter.balance.reserved), '2.000000');
     assert.equal(bAfter.reservation.status, 'active');
     assert.equal(bAfter.ledger.entry_type, 'reservation');
 
@@ -302,7 +302,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(bFinal.outbox.status, 'delivered');
     assert.equal(bFinal.inbox.status, 'processed');
     assert.equal(bFinal.acknowledgements, 1);
-    assert.equal(bFinal.balance.reserved, 2);
+    assert.equal(String(bFinal.balance.reserved), '2.000000');
     assert.equal(bFinal.reservation.status, 'active');
 
     // Exercise transient failure, five-attempt DLQ, administrative replay and recovery.
