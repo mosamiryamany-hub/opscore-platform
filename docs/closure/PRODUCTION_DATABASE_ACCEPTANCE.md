@@ -10,6 +10,17 @@ Status: **REHEARSAL PASS / PRODUCTION NOT ACCEPTED**.
 - Production `public.schema_migrations`: **87 rows**, latest `087_technician_location_trail_fk_covering_indexes.sql`.
 - Repository `main` contains migrations 088–098; **11 migrations remain pending on Production**.
 
+## Live Production catalogue audit — read-only
+
+Measured on 2026-12-17 against Production branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`:
+
+- Public regular tables: **139**. **138** have both RLS enabled and FORCE RLS enabled. The only public regular relation without RLS is `spatial_ref_sys`, owned by `cloud_admin` and confirmed as a PostGIS extension member; it is not an application tenant-data table.
+- Public RLS policies: **285**. There are **0** RLS-enabled public tables without at least one policy.
+- Public foreign keys: **296**. Applying the exact acceptance predicate from migration 089 (valid, ready, live, non-partial, non-expression B-tree whose leading key columns match the FK columns in the same order) gives **203 covered / 93 uncovered** on Production.
+- On the isolated PostgreSQL 18 Rehearsal after migrations 088–098, the same exact predicate returns **400 / 400 covered, 0 uncovered**.
+
+The 93 Production gaps are therefore not waived by the rehearsal. They are the explicit reason the ordered migration 089 remains pending on Production. No Production DDL or data was changed by this catalogue audit.
+
 ## Isolated PostgreSQL 18 rehearsal — completed
 
 All 11 migration files were applied in order on the isolated branch `opscore-final-migration-rehearsal-20261217` (`br-square-hall-bcg9ly31`), cloned from the Production branch at LSN `0/1B743EC0`.

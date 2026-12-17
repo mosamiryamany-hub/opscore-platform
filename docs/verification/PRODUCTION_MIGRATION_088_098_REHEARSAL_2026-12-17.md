@@ -33,6 +33,12 @@
 
 Final rehearsal ledger: **98 rows**, latest `098_commerce_order_inbox.sql`, with exactly 11 rows for 088–098.
 
+## Production baseline versus rehearsal — exact FK predicate
+
+On Production before applying 088–098, the migration 089 exact ordered-prefix predicate found 203/296 public FKs covered and 93 uncovered. After 088–098 on the isolated Rehearsal, the same predicate found 400/400 covered and zero uncovered. The Production gaps remain OPEN until the protected workflow applies the migrations and the same live query returns zero.
+
+The Production baseline audit also returned 138/138 application tables with RLS and FORCE RLS, 285 public policies, and zero RLS-enabled public tables without at least one policy. The only public regular relation without RLS is PostGIS extension member `spatial_ref_sys`, not an application tenant-data table.
+
 ## Post-migration catalog checks
 
 | Check | Observed | Result |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T15:51:05.632Z",
+  "generatedAt": "2026-12-17",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "9db666bf45473ad192b113fbc16b8cb3918ee08d",
   "mainHeadSource": "GitHub refs/heads/main",
@@ -28,7 +28,7 @@
       "state": "OPEN",
       "head": "45c4947bd46b7a05b3013b9d08ba38d5c022c7a1",
       "scope": "first native parity increment; explicitly incomplete",
-      "ci": "post-fix rerun queued/in progress; do not merge until all required checks pass"
+      "ci": "PR check, CodeQL, security/observability, DR, Team 3 and GIS/Contact Center PostgreSQL 18 acceptance are PASS; OpsCore CI, S3-S5 acceptance, Android, iOS, Vercel and remaining observability jobs still running at last measurement"
     },
     "1119": {
       "state": "MERGED",
@@ -38,9 +38,9 @@
     },
     "1120": {
       "state": "OPEN",
-      "head": "17074d97ce389653a1dc5c3ec0ec19bdeefec959",
+      "head": "93cf273b8d52fedeb92d51a850cd2452dc6880dc",
       "scope": "isolated rehearsal evidence and Production DB acceptance update",
-      "ci": "OpsCore CI, CodeQL, Closure Security/Observability and Vercel deployment checks all success"
+      "ci": "Security/Observability and CodeQL PASS; OpsCore CI and Vercel still running at last measurement"
     }
   },
   "production": {
@@ -127,6 +127,23 @@
       },
       "scope": "branch-level PITR restore and read-only schema/security comparison; not full application/data restore acceptance or production cutover",
       "productionWritesPerformed": false
+    },
+    "productionCatalogAudit": {
+      "observedDate": "2026-12-17",
+      "publicRegularTables": 139,
+      "applicationTablesWithRlsAndForceRls": 138,
+      "nonRlsPublicRelation": {
+        "name": "spatial_ref_sys",
+        "owner": "cloud_admin",
+        "extension": "postgis",
+        "applicationTenantData": false
+      },
+      "publicPolicies": 285,
+      "rlsEnabledTablesWithoutPolicy": 0,
+      "publicForeignKeys": 296,
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93,
+      "note": "Read-only Production catalogue audit; same exact predicate on the PostgreSQL 18 rehearsal returned 400/400 covered and zero uncovered; no Production DDL/data writes performed."
     }
   },
   "ledger": {
