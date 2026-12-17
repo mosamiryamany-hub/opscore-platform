@@ -1,0 +1,102 @@
+'use strict';
+const crypto = require('node:crypto');
+const PHYSICAL_LEDGER_TYPES = new Set(['receipt','adjustment','transfer_in','transfer_out','consumption']);
+function requiredText(value, field) {
+  const normalized = String(value ?? '').trim();
+  if (!normalized) throw new Error(field + '_REQUIRED');
+  return normalized;
+}
+function quantity(value, field) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) throw new Error(field + '_INVALID');
+  return parsed;
+}
+function stableHash(value) {
+  return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+function uniqueActiveMapping(rows, predicate, kind) {
+  const matches = (rows || []).filter(row => row && row.status === 'active' && predicate(row));
+  if (!matches.length) return { ok:false, reason:kind + '_UNMAPPED' };
+  if (matches.length !== 1) return { ok:false, reason:kind + '_AMBIGUOUS' };
+  return { ok:true, mapping:matches[0] };
+}
+function key(parts) { return parts.map(value => String(value ?? '')).join('|'); }
+
+/**
+ * Deterministic, read-only planner. It never writes either inventory ledger.
+ * Only unique, active, tenant-qualified mappings with explicit sector/site/
+ * warehouse are accepted. Everything else is quarantined; no inference occurs.
+ */
+function buildLegacyInventoryReconciliation(input = {}) {
+  const names = ['parts','locations','partMappings','locationMappings','wmsItems','legacyStock','wmsBalances','wmsLedger'];
+  for (const name of names) {
+    if (input[name] != null && !Array.isArray(input[name])) throw new Error(name.toUpperCase() + '_MUST_BE_ARRAY');
+  }
+  const quarantine = [], candidates = new Map();
+  const items = input.wmsItems || [];
+  for (const row of input.legacyStock || []) {
+    const organizationId = requiredText(row.organizationId,'ORGANIZATION_ID');
+    const partId = requiredText(row.partId,'PART_ID');
+    const locationId = requiredText(row.locationId,'LOCATION_ID');
+    const legacyQuantity = quantity(row.quantity,'LEGACY_QUANTITY');
+    const part = uniqueActiveMapping(input.partMappings,
+      m => m.organizationId === organizationId && m.legacyPartId === partId,'PART_MAPPING');
+    if (!part.ok) { quarantine.push({organizationId,partId,locationId,reason:part.reason}); continue; }
+    const location = uniqueActiveMapping(input.locationMappings,
+      m => m.organizationId === organizationId && m.legacyLocationId === locationId,'LOCATION_MAPPING');
+    if (!location.ok) { quarantine.push({organizationId,partId,locationId,reason:location.reason}); continue; }
+    const pm = part.mapping, lm = location.mapping;
+    if (pm.organizationId !== lm.organizationId || !lm.sectorCode || !lm.siteId || !lm.warehouseId) {
+      quarantine.push({organizationId,partId,locationId,reason:'MAPPING_SCOPE_INCOMPLETE'}); continue;
+    }
+    const itemMatches = items.filter(item => item.organizationId === organizationId &&
+      item.id === pm.wmsItemId && item.item_type === 'spare_part');
+    if (itemMatches.length !== 1) {
+      quarantine.push({organizationId,partId,locationId,
+        reason:itemMatches.length ? 'WMS_ITEM_AMBIGUOUS' : 'WMS_SPARE_PART_NOT_FOUND'}); continue;
+    }
+    const scopeKey = key([organizationId,pm.wmsItemId,lm.warehouseId,lm.binId || '']);
+    const candidate = candidates.get(scopeKey) || {
+      organizationId,wmsItemId:pm.wmsItemId,sectorCode:lm.sectorCode,siteId:lm.siteId,
+      warehouseId:lm.warehouseId,binId:lm.binId || null,legacyQuantity:0,legacyRows:0
+    };
+    candidate.legacyQuantity += legacyQuantity;
+    candidate.legacyRows += 1;
+    candidates.set(scopeKey,candidate);
+  }
+  const reconciled = [], balances = input.wmsBalances || [], ledger = input.wmsLedger || [];
+  for (const candidate of candidates.values()) {
+    const matches = balances.filter(b => b.organizationId === candidate.organizationId &&
+      b.itemId === candidate.wmsItemId && b.warehouseId === candidate.warehouseId &&
+      (b.binId || null) === candidate.binId);
+    if (matches.length !== 1) {
+      quarantine.push({organizationId:candidate.organizationId,wmsItemId:candidate.wmsItemId,
+        warehouseId:candidate.warehouseId,binId:candidate.binId,
+        reason:matches.length ? 'WMS_BALANCE_AMBIGUOUS' : 'WMS_BALANCE_MISSING'});
+      continue;
+    }
+    const wmsOnHand = quantity(matches[0].on_hand,'WMS_ON_HAND');
+    const physical = ledger.filter(e => e.organizationId === candidate.organizationId &&
+      e.itemId === candidate.wmsItemId && e.warehouseId === candidate.warehouseId &&
+      (e.binId || null) === candidate.binId && PHYSICAL_LEDGER_TYPES.has(e.entry_type));
+    const physicalLedgerQuantity = physical.reduce((sum,e)=>sum+quantity(e.quantity_delta,'WMS_LEDGER_DELTA'),0);
+    const stockMatches = Math.abs(candidate.legacyQuantity-wmsOnHand)<1e-9;
+    const ledgerMatches = Math.abs(physicalLedgerQuantity-wmsOnHand)<1e-9;
+    const row = {...candidate,wmsOnHand,wmsPhysicalLedgerQuantity:physicalLedgerQuantity,
+      stockMatches,ledgerMatches,status:stockMatches&&ledgerMatches?'reconciled':'exception'};
+    row.checksum = stableHash({organizationId:row.organizationId,wmsItemId:row.wmsItemId,
+      sectorCode:row.sectorCode,siteId:row.siteId,warehouseId:row.warehouseId,binId:row.binId,
+      legacyQuantity:row.legacyQuantity,wmsOnHand,wmsPhysicalLedgerQuantity:physicalLedgerQuantity,
+      legacyRows:row.legacyRows});
+    reconciled.push(row);
+  }
+  reconciled.sort((a,b)=>key([a.organizationId,a.wmsItemId,a.warehouseId,a.binId]).localeCompare(key([b.organizationId,b.wmsItemId,b.warehouseId,b.binId])));
+  quarantine.sort((a,b)=>key([a.organizationId,a.partId||a.wmsItemId,a.locationId||a.warehouseId]).localeCompare(key([b.organizationId,b.partId||b.wmsItemId,b.locationId||b.warehouseId])));
+  const report = {mode:'read_only',writesPerformed:0,legacyRowsObserved:(input.legacyStock||[]).length,
+    reconciledScopes:reconciled.length,matchedScopes:reconciled.filter(r=>r.status==='reconciled').length,
+    exceptionScopes:reconciled.filter(r=>r.status==='exception').length,quarantinedRows:quarantine.length,
+    reconciled,quarantine};
+  report.reportSha256 = stableHash(report);
+  return report;
+}
+module.exports = {buildLegacyInventoryReconciliation,PHYSICAL_LEDGER_TYPES};
