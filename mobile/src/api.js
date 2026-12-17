@@ -309,5 +309,9 @@ export const api = {
   supplyPurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id)),
   supplyCreatePurchaseOrder: payload => request('/api/v1/supply/purchase-orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   supplyApprovePurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/approve', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:'{}' }),
-  supplyReceivePurchaseOrder: (id,payload) => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/receive', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) })
+  supplyReceivePurchaseOrder: (id,payload) => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/receive', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyWorkOrderParts: id => request('/api/v1/work-orders/'+encodeURIComponent(id)+'/parts'),
+  supplyConsumeWorkOrderPart: id => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/consume',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
+  supplyReleaseWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/release',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+  supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})})
 };
