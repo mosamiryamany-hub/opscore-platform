@@ -1,0 +1,698 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpsCore Warehouse Intelligence API",
+    "version": "1.0.0",
+    "description": "WMS employee-facing contract. WMS owns stock, reservations, movements and warehouse execution."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-product-id": "warehouse-intelligence",
+  "x-implementation-status": "shared-runtime-compatibility-contract",
+  "paths": {
+    "/supply/warehouses": {
+      "get": {
+        "operationId": "listWarehouses",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant and sector/site-scoped warehouses."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Scope or sector/site grant denied."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWarehouse",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Warehouse created."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Write scope or sector/site grant denied."
+          }
+        }
+      }
+    },
+    "/supply/bins": {
+      "get": {
+        "operationId": "listBins",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped warehouse bins."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBin",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Bin created."
+          }
+        }
+      }
+    },
+    "/supply/items": {
+      "get": {
+        "operationId": "listItems",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped WMS item masters."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createItem",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "WMS item created."
+          }
+        }
+      }
+    },
+    "/supply/stock": {
+      "get": {
+        "operationId": "listStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS stock balances."
+          }
+        }
+      }
+    },
+    "/supply/stock/ledger": {
+      "get": {
+        "operationId": "listInventoryLedger",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Append-only WMS inventory ledger."
+          }
+        }
+      }
+    },
+    "/supply/stock/reservations": {
+      "get": {
+        "operationId": "listReservations",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS reservations."
+          }
+        }
+      }
+    },
+    "/supply/stock/adjust": {
+      "post": {
+        "operationId": "adjustStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WMS stock adjustment recorded."
+          }
+        }
+      }
+    },
+    "/supply/stock/transfer": {
+      "post": {
+        "operationId": "transferStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "WMS stock transfer recorded."
+          }
+        }
+      }
+    },
+    "/supply/suppliers": {
+      "get": {
+        "operationId": "listSuppliers",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped suppliers."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSupplier",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Supplier created."
+          }
+        }
+      }
+    },
+    "/supply/supplier-offers": {
+      "post": {
+        "operationId": "addSupplierOffer",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Supplier offer created."
+          }
+        }
+      }
+    },
+    "/supply/purchase-orders": {
+      "get": {
+        "operationId": "listPurchaseOrders",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped purchase orders."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPurchaseOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Purchase order created."
+          }
+        }
+      }
+    },
+    "/supply/legacy-parts/reconciliation": {
+      "get": {
+        "operationId": "previewLegacyPartsReconciliation",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only, sector/site-scoped reconciliation report; never writes or backfills stock."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "siteId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/supply/legacy-parts/item-mappings": {
+      "post": {
+        "operationId": "createLegacyPartWmsMapping",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create an explicit tenant/sector mapping from a legacy part to a WMS spare-part item."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/supply/legacy-parts/item-mappings/{id}/revoke": {
+      "post": {
+        "operationId": "revokeLegacyPartWmsMapping",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoke an active part mapping with an audited reason."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/supply/legacy-parts/location-mappings": {
+      "post": {
+        "operationId": "createLegacyLocationWmsMapping",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create an explicit legacy-location to authorized WMS site/warehouse/bin mapping."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/supply/legacy-parts/location-mappings/{id}/revoke": {
+      "post": {
+        "operationId": "revokeLegacyLocationWmsMapping",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoke an active location mapping with an audited reason."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/inventory": {
+      "get": {
+        "operationId": "listLegacyInventoryCompatibility",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only legacy-shaped view projected from mapped WMS balances."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/inventory/ledger": {
+      "get": {
+        "operationId": "listLegacyInventoryLedgerCompatibility",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Legacy-shaped inventory ledger projection from WMS physical ledger."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/inventory/receive": {
+      "post": {
+        "operationId": "receiveLegacyStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Idempotent receipt through WMS balances, movements and ledger."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/inventory/ledger/adjust": {
+      "post": {
+        "operationId": "adjustLegacyStock",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Legacy-compatible adjustment routed to WMS."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/work-order-parts/reserve": {
+      "post": {
+        "operationId": "reserveLegacyWorkOrderPart",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Reserve WMS stock and preserve work-order part linkage."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        }
+      }
+    },
+    "/work-order-parts/{id}/consume": {
+      "post": {
+        "operationId": "consumeLegacyWorkOrderPart",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consume an active WMS reservation exactly once."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/work-order-parts/{id}/release": {
+      "post": {
+        "operationId": "releaseLegacyWorkOrderPart",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Release an active WMS reservation without consuming on-hand stock."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/work-order-parts/{id}/return": {
+      "post": {
+        "operationId": "returnLegacyWorkOrderPart",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return consumed spare parts as an idempotent WMS receipt."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/work-orders/{id}/parts": {
+      "get": {
+        "operationId": "listLegacyWorkOrderParts",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read work-order parts with explicit mapped/unmapped WMS state."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Tenant, sector, site or role authorization denied."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "employeeSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-opscore_session"
+      }
+    }
+  }
+}
