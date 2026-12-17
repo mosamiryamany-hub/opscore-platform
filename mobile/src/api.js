@@ -4,7 +4,6 @@ import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink } from './server-config';
 export const MOBILE_VERSION = '0.1.17';
 const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
-const PORTAL_TOKEN_KEY = 'opscore.mobile.portal-token.v1';
 let runtimeServerUrl = '';
 // Dynamic Base URL (no rebuild): persist an https-origin override in the OS
 // secure store. Accepts a raw origin or an opscore://server/<origin> invite
@@ -44,20 +43,18 @@ export function apiBase() {
 }
 async function request(path, options = {}) {
   const authSnapshot = options.authSnapshot || null;
-  const portalToken = Object.prototype.hasOwnProperty.call(options, 'portalToken') ? String(options.portalToken || '') : null;
+  const portalSession = options.portalSession === true;
   const fetchOptions = { ...options };
   delete fetchOptions.authSnapshot;
-  delete fetchOptions.portalToken;
+  delete fetchOptions.portalSession;
   const base = apiBase();
   const auth = authSnapshot || await loadAuth();
   const headers = {
     'content-type': 'application/json',
     ...options.headers || {}
   };
-  if (portalToken !== null) {
-    delete headers.authorization;
-    if (portalToken) headers.authorization = `Bearer ${portalToken}`;
-  } else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
+  if (portalSession) delete headers.authorization;
+  else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
   const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
@@ -75,6 +72,7 @@ async function request(path, options = {}) {
       ...fetchOptions,
       timeoutMs: undefined,
       headers,
+      ...(portalSession ? { credentials: 'include' } : {}),
       signal: controller.signal
     });
   } catch (e) {
@@ -98,7 +96,7 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
-    if (r.status === 401 && portalToken === null) {
+    if (r.status === 401 && !portalSession) {
       // Notify the application once for every API surface, not only network
       // reconnect handlers, so in-screen writes cannot leave an expired session
       // looking authenticated while local mutations continue to queue.
@@ -224,32 +222,26 @@ export const api = {
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
   dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
 
-  // Native customer portal uses a separate scoped bearer token, never the employee session.
-  portalExchange: async token => {
-    const result = await request('/api/v1/portal/exchange', {
-      method: 'POST', authSnapshot: { token: '' },
-      headers: { 'x-opscore-native-client': '1' },
-      body: JSON.stringify({ token })
-    });
-    if (!result?.accessToken) throw new Error('PORTAL_NATIVE_TOKEN_NOT_RETURNED');
-    await SecureStore.setItemAsync(PORTAL_TOKEN_KEY, result.accessToken, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
-    return result;
-  },
-  portalLogout: async () => SecureStore.deleteItemAsync(PORTAL_TOKEN_KEY),
-  portalOverview: async () => request('/api/v1/portal/overview', { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
-  portalCatalog: async filters => {
+  // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
+  portalExchange: token => request('/api/v1/portal/exchange', {
+    method: 'POST', authSnapshot: { token: '' }, portalSession: true,
+    body: JSON.stringify({ token })
+  }),
+  portalLogout: () => request('/api/v1/portal/logout', { method: 'POST', authSnapshot: { token: '' }, portalSession: true, body: '{}' }),
+  portalOverview: () => request('/api/v1/portal/overview', { portalSession: true }),
+  portalCatalog: filters => {
     const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
-    return request('/api/v1/portal/catalog' + (q.toString() ? '?' + q : ''), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' });
+    return request('/api/v1/portal/catalog' + (q.toString() ? '?' + q : ''), { portalSession: true });
   },
-  portalOrders: async () => request('/api/v1/portal/orders', { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
-  portalOrder: async id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
-  portalCreateOrder: async payload => request('/api/v1/portal/orders', {
-    method: 'POST', portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '',
+  portalOrders: () => request('/api/v1/portal/orders', { portalSession: true }),
+  portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalCreateOrder: payload => request('/api/v1/portal/orders', {
+    method: 'POST', portalSession: true,
     headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
   }),
-  portalWorkOrder: async id => request('/api/v1/portal/work-orders/' + encodeURIComponent(id), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
-  portalReschedule: async (id,payload) => request('/api/v1/portal/appointments/' + encodeURIComponent(id), {
-    method: 'PATCH', portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '',
+  portalWorkOrder: id => request('/api/v1/portal/work-orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalReschedule: (id,payload) => request('/api/v1/portal/appointments/' + encodeURIComponent(id), {
+    method: 'PATCH', portalSession: true,
     headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
   }),
   marketplaceCatalog: filters => {
