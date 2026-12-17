@@ -45,6 +45,12 @@ test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode m
   assert.ok(workspace.includes('api.controlPlaneSetSafeMode'));
 });
 
+test('Operations workspace uses existing workflow, decision, finance and observability APIs',()=>{
+  for(const name of ['operationsDailyBrief','operationsCockpit','controlTower','decisionEngine','workflows','workflowVersions','observabilityPerformance','valueIntelligence','financialSettings','estimates']) assert.ok(api.includes(name), 'missing '+name);
+  assert.ok(workspace.includes("['operations','Operations']"));
+  assert.ok(workspace.includes('No simulated metrics or automatic actuation'));
+});
+
 test('workspace actions are labelled and do not seed demo records',()=>{
   assert.match(workspace,/accessibilityRole="button"/);
   assert.match(workspace,/accessibilityLabel={label}/);
