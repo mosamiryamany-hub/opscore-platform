@@ -98,6 +98,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
   assert.equal(opened.postgresRuntimeWired, true);
   const db = opened.db;
   const store = new Store(db, { ...config, storageProvider: 'local' });
+  const supplyFlow = new EnterpriseSupplyChain(store);
   const cleanupUrl = String(process.env.OPSC_PG_ACCEPTANCE_CLEANUP_URL || '').trim();
   assert.ok(cleanupUrl, 'isolated PostgreSQL acceptance cleanup URL is required');
   const runtimeTarget = new URL(url);
@@ -212,6 +213,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       assert.equal(envelope.aggregateId, order.id);
       return {
         organizationId: org,
+        userId,
+        customerId,
         orderId: order.id,
         itemId: item.id,
         warehouseId: warehouse.id,
@@ -365,6 +368,118 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(dFinal.order.status, 'accepted');
     assert.equal(dFinal.inbox.status, 'processed');
     assert.equal(dFinal.acknowledgements, 1);
+
+    // Complete the real PostgreSQL 18 business journey: accepted order ->
+    // WMS picking -> shipment -> durable customer Portal notification.
+    const aCtx = {
+      organizationId: a.organizationId,
+      userId: a.userId,
+      role: 'owner',
+      sessionId: 'session-A',
+      source: 'api'
+    };
+    const portalAccess = withSystemScope(a.organizationId, () =>
+      store.createPortalAccess(aCtx, { customerId: a.customerId, ttlHours: 1 })
+    );
+    const portalSession = withSystemScope(a.organizationId, () =>
+      store.exchangePortalAccess(portalAccess.token)
+    );
+    const journeyCorrelationId = 'pg18-order-portal-' + crypto.randomUUID();
+
+    withSystemScope(a.organizationId, () => {
+      supplyFlow.transitionOrder(aCtx, a.orderId, { targetStatus: 'processing' });
+      supplyFlow.completeOrderPicking(aCtx, a.orderId, {
+        note: 'PostgreSQL 18 end-to-end acceptance pick',
+        correlationId: journeyCorrelationId
+      });
+      supplyFlow.transitionOrder(aCtx, a.orderId, { targetStatus: 'ready_to_ship' });
+      supplyFlow.transitionOrder(aCtx, a.orderId, {
+        targetStatus: 'shipped',
+        carrier: 'DHL',
+        trackingNumber: 'PG18-' + crypto.randomUUID().slice(0, 10),
+        trackingUrl: 'https://tracking.example.test/pg18-acceptance'
+      });
+    });
+
+    const picking = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT event_type,metadata_json FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' ORDER BY created_at DESC,id DESC LIMIT 1"
+    ).get(a.organizationId, a.orderId));
+    assert.ok(picking, 'picking completion must be persisted before shipment');
+    assert.equal(JSON.parse(picking.metadata_json).correlationId, journeyCorrelationId);
+
+    const shippedOutbox = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT id,event_key,event_type,aggregate_id,payload_json,status FROM integration_outbox WHERE organization_id=? AND aggregate_id=? AND event_type='commerce.order.shipped.v1'"
+    ).get(a.organizationId, a.orderId));
+    assert.ok(shippedOutbox, 'shipping must atomically enqueue commerce.order.shipped.v1');
+    assert.equal(shippedOutbox.status, 'queued');
+    const shippedEnvelope = JSON.parse(shippedOutbox.payload_json);
+    assert.equal(shippedEnvelope.correlationId, journeyCorrelationId);
+    assert.equal(shippedEnvelope.orderId, a.orderId);
+    assert.equal(shippedEnvelope.organizationId, a.organizationId);
+
+    // Simulate a worker process dying after claiming an event: leave a stale
+    // processing lease, then start a fresh --once process and require recovery.
+    const staleClaimAt = new Date(Date.now() - 6 * 60 * 1000).toISOString();
+    withSystemScope(a.organizationId, () => db.prepare(
+      "UPDATE integration_outbox SET status='processing',updated_at=? WHERE id=? AND organization_id=? AND status='queued'"
+    ).run(staleClaimAt, shippedOutbox.id, a.organizationId));
+    const restartedWorker = runWorker(a.organizationId);
+    assert.equal(restartedWorker.report.length, 1);
+    assert.equal(restartedWorker.report[0].outcomes.shipped.length, 1);
+    assert.equal(restartedWorker.report[0].outcomes.shipped[0].outcome, 'processed');
+
+    const portalDetails = withSystemScope(a.organizationId, () =>
+      supplyFlow.portalOrderDetails(portalSession.token, a.orderId)
+    );
+    assert.equal(portalDetails.order.status, 'shipped');
+    assert.equal(portalDetails.shipment.shipment_status, 'in_transit');
+    assert.equal(portalDetails.notifications.length, 1);
+    const notification = portalDetails.notifications[0];
+    assert.equal(notification.event_type, 'commerce.order.shipped.v1');
+    assert.equal(notification.correlation_id, journeyCorrelationId);
+    assert.match(notification.body, /PG18-/);
+
+    const shippedInbox = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT status,event_id,aggregate_id,payload_json FROM integration_inbox WHERE organization_id=? AND consumer='commerce-order-shipped-v1.portal' AND dedupe_key=?"
+    ).get(a.organizationId, shippedOutbox.event_key));
+    assert.ok(shippedInbox, 'shipping notification must be recorded in the durable inbox');
+    assert.equal(shippedInbox.status, 'processed');
+    assert.equal(shippedInbox.event_id, shippedOutbox.event_key);
+    assert.equal(shippedInbox.aggregate_id, a.orderId);
+
+    const notificationEvent = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT metadata_json FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='shipment_notification_created' ORDER BY created_at DESC,id DESC LIMIT 1"
+    ).get(a.organizationId, a.orderId));
+    assert.ok(notificationEvent);
+    assert.equal(JSON.parse(notificationEvent.metadata_json).correlationId, journeyCorrelationId);
+
+    const consumedReservation = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT status FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=?"
+    ).get(a.organizationId, a.orderId));
+    assert.equal(consumedReservation.status, 'consumed');
+    const consumptionLedger = withSystemScope(a.organizationId, () => db.prepare(
+      "SELECT COUNT(*) AS n FROM sc_inventory_ledger WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND entry_type='consumption'"
+    ).get(a.organizationId, a.orderId));
+    assert.equal(Number(consumptionLedger.n), 1);
+
+    // Forced tenant RLS must hide tenant A's portal notification from tenant B
+    // even when the query intentionally has no organization_id predicate.
+    const tenantBNotifications = withSystemScope(b.organizationId, () =>
+      db.prepare('SELECT id,organization_id FROM sc_customer_portal_notifications').all()
+    );
+    assert.equal(tenantBNotifications.length, 0);
+
+    // Simulate broker redelivery after notification commit. The inbox must
+    // suppress a second notification while allowing the outbox to settle.
+    withSystemScope(a.organizationId, () => db.prepare(
+      "UPDATE integration_outbox SET status='queued',delivered_at=NULL,updated_at=? WHERE id=? AND organization_id=?"
+    ).run(new Date().toISOString(), shippedOutbox.id, a.organizationId));
+    const redeliveredWorker = runWorker(a.organizationId);
+    assert.equal(redeliveredWorker.report[0].outcomes.shipped[0].outcome, 'duplicate_suppressed');
+    const portalAfterRedelivery = withSystemScope(a.organizationId, () =>
+      supplyFlow.portalOrderDetails(portalSession.token, a.orderId)
+    );
+    assert.equal(portalAfterRedelivery.notifications.length, 1, 'duplicate shipped event must not duplicate the Portal notification');
   } finally {
     try { await admin.query('DROP TRIGGER IF EXISTS opscore_inbox_acceptance_fail_ack ON public.sc_customer_order_events'); } catch { /* preserve acceptance assertion */ }
     try { await admin.query('DROP FUNCTION IF EXISTS public.opscore_inbox_acceptance_fail_ack()'); } catch { /* preserve acceptance assertion */ }
