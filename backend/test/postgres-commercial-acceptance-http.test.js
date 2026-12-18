@@ -1048,12 +1048,14 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           await page.locator('#showSpatialFeatures').uncheck();
           await page.waitForFunction(() => {
             const layers = Object.values(window.__opscoreDispatcherMapE2E.layerVisibility()?.spatial || {});
-            return layers.length > 0 && layers.every(visibility => visibility === 'none');
-          });
+            const rendered = window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds();
+            return layers.length > 0 && layers.every(visibility => visibility === 'none')
+              && rendered.length === 0;
+          }, null, { timeout: 10000 });
           assert.deepEqual(
             await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds()),
             [],
-            'hiding authorized GIS layers must remove their features from the rendered map'
+            'hiding authorized GIS layers must remove their features from the rendered map after the renderer applies the visibility change'
           );
           await page.locator('#showSpatialFeatures').check();
           await page.waitForFunction(() => {
