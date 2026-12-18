@@ -359,7 +359,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       runWorkerAsync(d.organizationId),
       runWorkerAsync(d.organizationId)
     ]);
-    const outcomes = concurrent.flatMap(result => result.report.flatMap(row => row.outcomes));
+    const outcomes = concurrent.flatMap(result => result.report.flatMap(row => [...(row.outcomes.submitted || []), ...(row.outcomes.shipped || [])]));
     assert.equal(outcomes.filter(outcome => outcome.outcome === 'processed').length, 1);
     const dFinal = readTenant(d);
     assert.equal(dFinal.order.status, 'accepted');
