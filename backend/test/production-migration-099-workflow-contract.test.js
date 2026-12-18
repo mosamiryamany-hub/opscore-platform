@@ -75,8 +75,8 @@ test('migrations 099 and 100 are checksum-verified and portal catalog/RLS postco
   assert.match(workflow, /migrations100:rows100/);
   assert.match(workflow, /customer_tenant_fk/);
   assert.match(workflow, /order_tenant_fk/);
-  assert.match(workflow, /confrelid='public\\.customers'::regclass/);
-  assert.match(workflow, /confrelid='public\\.sc_customer_orders'::regclass/);
+  assert.match(workflow, /confrelid='public\.customers'::regclass/);
+  assert.match(workflow, /confrelid='public\.sc_customer_orders'::regclass/);
   assert.match(workflow, /force_rls/);
   assert.match(workflow, /restrictive_tenant_guard/);
   assert.match(workflow, /runtime_delete/);
@@ -85,8 +85,8 @@ test('migrations 099 and 100 are checksum-verified and portal catalog/RLS postco
 });
 
 test('migration 100 repairs tenant composite foreign keys by catalog structure rather than truncated names', () => {
-  assert.match(migration100, /confrelid='public\\.customers'::regclass/);
-  assert.match(migration100, /confrelid='public\\.sc_customer_orders'::regclass/);
+  assert.match(migration100, /confrelid='public\.customers'::regclass/);
+  assert.match(migration100, /confrelid='public\.sc_customer_orders'::regclass/);
   assert.match(migration100, /convalidated/);
   assert.match(migration100, /confdeltype='c'/);
   assert.match(migration100, /sc_portal_notifications_customer_tenant_fkey/);
