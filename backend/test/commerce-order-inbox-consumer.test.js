@@ -183,7 +183,9 @@ test('shipped event creates one customer-scoped portal notification and preserve
     f.db.prepare("INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?, 'queued',0,NULL,?,?,NULL)")
       .run('out-shipped-a', 'org-a', eventKey, 'commerce.order.shipped.v1', 'customer_order', order.id, 'user-org-a', JSON.stringify(payload), t, t);
 
-    const result = f.consumer.consumeShippingOne(f.worker, 'out-shipped-a');
+    f.db.prepare("UPDATE integration_outbox SET status='processing',updated_at=? WHERE id=?").run('2000-01-01T00:00:00.000Z', 'out-shipped-a');
+    const recovered = f.consumer.consumeShippingBatch(f.worker, { limit: 10 });
+    const result = recovered[0];
     assert.equal(result.outcome, 'processed');
     assert.equal(result.orderId, order.id);
     const notification = f.db.prepare('SELECT * FROM sc_customer_portal_notifications WHERE organization_id=? AND customer_id=? AND order_id=?')
