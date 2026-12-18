@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-18
 **Main SHA:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
-**Counts: 0 reproducible source defects (D-01 resolved by host provisioning) · 9 parity gaps · 3 evidence/process defects · 20 device-required rows.**
+**Counts: 0 reproducible source defects (D-01 resolved by host provisioning) · 5 remaining unproven web/native parity surfaces · 3 evidence/process defects · 20 device-required rows.**
 
 ---
 
@@ -27,19 +27,19 @@ No test was skipped, weakened or edited to reach this result. The guard still ev
 
 ---
 
-## D-02 (P1) — 9 web surfaces have no native equivalent
+## D-02 (P1) — 5 web surfaces remain without proven native equivalence
 
-Repeated from the parity matrix, rows 4, 5, 10, 15, 17, 18, 19, 20, 21:
+Remaining open surfaces from the parity matrix: rows 4, 10, 20 and 21; row 21 covers five legal/help pages. Executive Command, Customer Access Administration and Release & Trust now have source-level native workspaces, but remain PARTIAL pending role, runtime and device evidence.
 
 | Web surface | Gap |
 |---|---|
 | `control-room.html` | no mapped native surface |
-| `executive-command-room.html` | Command Dashboard is related, equivalence unproven |
+| `executive-command-room.html` | Executive Command source workspace added; full KPI/drill-down and device equivalence still unproven |
 | `contact-center.html` | customer chat surface missing |
-| `customer-admin.html` | no native customer-access administration |
-| `verify/release.html` | no native release-proof view |
-| `verify/database.html` | no native database verification view |
-| `verify/deployment.html` | no native deployment verification view |
+| `customer-admin.html` | Customer Access Administration source workspace added; device/audit acceptance remains partial |
+| `verify/release.html` | Native read-only Release & Trust view added; signed artifact/device acceptance remains open |
+| `verify/database.html` | Native read-only database-security view added; evidence drill-down/device acceptance remains open |
+| `verify/deployment.html` | Native read-only deployment identity view added; device acceptance remains open |
 | `pricing.html` | no native plan/pricing surface |
 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | no native legal/help parity |
 
