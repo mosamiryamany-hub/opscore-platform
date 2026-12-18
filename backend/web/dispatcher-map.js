@@ -12,7 +12,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -33,6 +33,23 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
       return state.map.queryRenderedFeatures()
         .filter(feature => feature.source === 'tenant-spatial-features' && layers.has(feature.layer?.id))
         .map(feature => String(feature.properties?.featureId ?? feature.id ?? '')).filter(Boolean).sort();
+    },
+    layerVisibility() {
+      if (!state.map) return null;
+      const visibility = id => state.map.getLayer(id)
+        ? (state.map.getLayoutProperty(id, 'visibility') || 'visible')
+        : 'missing';
+      const spatialLayers = {
+        polygons: 'tenant-spatial-polygons',
+        lines: 'tenant-spatial-lines',
+        points: 'tenant-spatial-points'
+      };
+      const spatial = Object.fromEntries(
+        Object.entries(spatialLayers)
+          .filter(([, id]) => Boolean(state.map.getLayer(id)))
+          .map(([name, id]) => [name, visibility(id)])
+      );
+      return { checkins: visibility('technician-checkins'), spatial };
     },
     projectedPointAt(longitude, latitude) {
       if (!state.map) return null;
@@ -307,6 +324,7 @@ async function ensureMap() {
     });
     state.sourceReady = true;
     state.spatialSourceReady = true;
+    applyLayerVisibility();
     state.trailSourceReady = true;
     const trailToggle = $('showTechnicianTrails');
     if (trailToggle) trailToggle.disabled = false;
@@ -329,6 +347,21 @@ async function ensureMap() {
   });
   state.map.on('moveend', scheduleSpatialRefresh);
 }
+function applyLayerVisibility() {
+  if (!state.map) return;
+  const groups = [
+    { ids: ['technician-checkins'], visible: state.showCheckins },
+    { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures }
+  ];
+  for (const group of groups) {
+    for (const id of group.ids) {
+      if (state.map.getLayer(id)) {
+        state.map.setLayoutProperty(id, 'visibility', group.visible ? 'visible' : 'none');
+      }
+    }
+  }
+}
+
 function updateMapPoints() {
   if (!state.sourceReady || !state.map) return;
   const source = state.map.getSource('technician-checkins');
@@ -356,6 +389,7 @@ async function refreshSpatialFeatures() {
     state.spatialFeatures = { type: 'FeatureCollection', features: [] };
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
+    applyLayerVisibility();
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS viewport unavailable';
     message('The current map does not have a valid geographic viewport.', 'warning');
@@ -375,6 +409,7 @@ async function refreshSpatialFeatures() {
     state.spatialFeatures = toSpatialFeatureCollection(boundedRows);
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
+    applyLayerVisibility();
     const count = state.spatialFeatures.features.length;
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = count + ' authorized GIS features';
@@ -483,6 +518,14 @@ async function refresh() {
   }
 }
 
+$('showCheckins')?.addEventListener('change', event => {
+  state.showCheckins = Boolean(event.currentTarget.checked);
+  applyLayerVisibility();
+});
+$('showSpatialFeatures')?.addEventListener('change', event => {
+  state.showSpatialFeatures = Boolean(event.currentTarget.checked);
+  applyLayerVisibility();
+});
 $('refreshMap').addEventListener('click', refresh);
 $('showTechnicianTrails')?.addEventListener('change', refreshTechnicianTrails);
 refresh();
