@@ -286,7 +286,7 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PICKING_NOT_COMPLETE/);
-    f.supply.completeOrderPicking(f.ctx,order.id,{note:'pick-1',correlationId:order.id});
+    f.supply.completeOrderPicking(f.ctx,order.id,{note:'pick-1',correlationId:'corr-'+order.id});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'idempotent'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'PICK-1',trackingUrl:'https://tracking.example.test/PICK-1'});
@@ -294,10 +294,11 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     assert.equal(outbox.length,1);
     assert.equal(outbox[0].status,'queued');
     const payload=JSON.parse(outbox[0].payload_json);
-    assert.equal(payload.correlationId,order.id);
+    assert.equal(payload.correlationId,'corr-'+order.id);
     assert.equal(payload.orderId,order.id);
     const events=f.db.prepare("SELECT event_type FROM sc_customer_order_events WHERE order_id=? ORDER BY created_at,id").all(order.id).map(r=>r.event_type);
     assert.ok(events.includes('picking_completed'));
-    assert.ok(events.includes('portal_notified'));
+    assert.ok(events.includes('shipment_notification_queued'));
+    assert.equal(events.includes('portal_notified'),false,'queueing an outbox event must not claim customer notification delivery');
   } finally { f.db.close(); }
 });
