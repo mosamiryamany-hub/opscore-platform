@@ -270,14 +270,33 @@ async function requestJson(fetchImpl, url, method, body, headers) {
   if (Buffer.byteLength(raw, 'utf8') > MAX_RESPONSE_BYTES) fail('API_ROUTE_ACCEPTANCE_RESPONSE_TOO_LARGE');
   let payload = null;
   try { payload = raw ? JSON.parse(raw) : null; } catch { payload = null; }
+  const location = String(response.headers.get('location') || '');
+  let callbackRedirectIsSafe = false;
+  if (location) {
+    try {
+      const resolved = new URL(location, url);
+      const requestOrigin = new URL(url).origin;
+      callbackRedirectIsSafe = resolved.origin === requestOrigin
+        && resolved.pathname === '/control-plane.html'
+        && resolved.searchParams.get('sso_error') === 'identity_login_failed'
+        && Array.from(resolved.searchParams.keys()).length === 1;
+    } catch { callbackRedirectIsSafe = false; }
+  }
+  const setCookie = typeof response.headers.getSetCookie === 'function'
+    ? response.headers.getSetCookie().join('\\n')
+    : String(response.headers.get('set-cookie') || '');
+  const stateCookieCleared = setCookie.includes('__Host-opscore_oidc_state=;')
+    && /Max-Age=0/i.test(setCookie);
   return {
     statusCode: response.status,
     contentType: String(response.headers.get('content-type') || ''),
     responseCode: responseCode(payload),
     bodyFormat: payload && typeof payload === 'object' ? 'json-object' : (raw ? (payload === null ? 'non-json' : 'json-other') : 'empty'),
     redirected: response.status >= 300 && response.status < 400,
-    locationPresent: Boolean(response.headers.get('location')),
-    bodyAssertion: Boolean(payload && payload.loggedOut === true)
+    locationPresent: Boolean(location),
+    bodyAssertion: Boolean(payload && payload.loggedOut === true),
+    oidcConfigDisabled: Boolean(payload && !Array.isArray(payload) && payload.enabled === false && Object.keys(payload).length === 1),
+    oidcCallbackFailClosed: response.status === 303 && callbackRedirectIsSafe && stateCookieCleared
   };
 }
 
