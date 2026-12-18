@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text,
 import { api } from '../api';
 
 const C={bg:'#04060F',panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',red:'#FF6B8A',line:'#26334A'};
-const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
+const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
 function Action({label,onPress,secondary=false,disabled=false}){return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[S.action,secondary&&S.secondary,disabled&&{opacity:.45}]}><Text style={[S.actionText,secondary&&{color:C.text}]}>{label}</Text></TouchableOpacity>}
 function Card({title,children}){return <View style={S.card}><Text style={S.cardTitle}>{title}</Text>{children}</View>}
 function Line({title,subtitle,meta,action}){return <View style={S.line}><View style={{flex:1}}><Text style={S.lineTitle}>{title||'Unnamed record'}</Text>{subtitle?<Text style={S.sub}>{subtitle}</Text>:null}{meta?<Text style={S.meta}>{meta}</Text>:null}</View>{action||null}</View>}
@@ -84,6 +84,56 @@ function OperationsWorkspace(){
  return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}><Card title="Enterprise Operations"><Text style={S.copy}>Read-only native views backed by the existing tenant-scoped operations, workflow, decision, finance and observability APIs. No simulated metrics or automatic actuation.</Text><View style={S.tabs}>{sections.map(([v,label])=><Action key={v} label={label} secondary={section!==v} onPress={()=>setSection(v)}/>)}</View></Card><Card title={sections.find(x=>x[0]===section)?.[1]}>{busy?<ActivityIndicator color={C.cyan}/>:rows.map((x,i)=><Line key={i} title={x.title} subtitle={x.subtitle} meta={x.meta}/>)}{!busy&&rows.length===0?<Text style={S.sub}>No records returned by this tenant-scoped API.</Text>:null}<Action label="Refresh" secondary onPress={load} disabled={busy}/></Card>{error?<Text style={S.error}>{error}</Text>:null}</ScrollView>;
 }
 
+
+const EXECUTIVE_SOURCES=[
+ ['dispatch','GIS & dispatch'],
+ ['contact','Contact Center'],
+ ['twin','Digital Twin'],
+ ['finance','Financial portfolio'],
+ ['security','Risk & security'],
+ ['workflows','Workflow automation'],
+ ['evidence','Operational evidence'],
+ ['integrity','Evidence integrity'],
+ ['safety','Automation safety'],
+ ['guardrails','Guardrail policies'],
+ ['governance','Organization governance'],
+ ['isolation','Domain isolation']
+];
+function ExecutiveCommandWorkspace(){
+ const [results,setResults]=useState(null),[identity,setIdentity]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const load=useCallback(async()=>{
+  setBusy(true);setError('');
+  try{
+   const [me,sources]=await Promise.all([api.me().catch(()=>null),api.executiveCommandSources()]);
+   setIdentity(me?.user||me||null);
+   setResults(api.executiveCommandSummary(sources));
+  }catch(e){setError(e.message||'Executive source register unavailable');}
+  finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const values=results?Object.values(results):[];
+ const responding=values.filter(x=>x.ok).length;
+ const org=identity?.organizationId||identity?.organization_id||null;
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Executive Command">
+   <Text style={S.copy}>Twelve independent authenticated source checks. Each source reports its own response; unavailable data is never replaced with sample or fallback data. API responded means only that the endpoint returned successfully, not that production, legal or provider acceptance is certified.</Text>
+   <Text style={S.meta}>Sources responding: {responding} / {EXECUTIVE_SOURCES.length}</Text>
+   <Text style={S.sub}>Identity: {identity?.role||'Not confirmed'} · Organization scope: {org?String(org):'Not returned'}</Text>
+   <Action label={busy?'Refreshing…':'Refresh executive intelligence'} secondary onPress={load} disabled={busy}/>
+  </Card>
+  <Card title="Authenticated source register">
+   {EXECUTIVE_SOURCES.map(([key,label])=>{
+    const result=results?.[key];
+    const status=!result?'Not queried':result.ok?'API responded':result.status===401?'Sign-in required':result.status===403?'Access denied':'Unavailable';
+    const detail=!result?'Waiting for refresh':result.ok?(result.records===null?'Response received; record count not inferred':result.records+' records returned'):(result.error||'No response');
+    return <Line key={key} title={label} subtitle={status} meta={detail}/>;
+   })}
+   {!results?<Text style={S.sub}>No source data is displayed until authenticated requests return.</Text>:null}
+  </Card>
+  {error?<Text style={S.error}>{error}</Text>:null}
+ </ScrollView>;
+}
+
 function DigitalTwinWorkspace(){
  const [snapshots,setSnapshots]=useState([]),[integrity,setIntegrity]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=useCallback(async()=>{setBusy(true);setError('');try{const [s,i]=await Promise.all([api.platformTwinSnapshots(20),api.platformTwinIntegrity()]);setSnapshots(Array.isArray(s)?s:[]);setIntegrity(i);}catch(e){setError(e.message||'Digital Twin data unavailable');}finally{setBusy(false)}},[]);
@@ -120,7 +170,7 @@ function AgentWorkspace(){
 export default function EnterpriseWorkspace({initialTab='warehouse',standalone=false,onExit}){
  const [tab,setTab]=useState(initialTab);
  const visibleTabs=standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs;
- return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
+ return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
 }
 const S=StyleSheet.create({
  root:{flex:1,backgroundColor:C.bg},wrap:{padding:14,paddingBottom:28},tabs:{flexDirection:'row',flexWrap:'wrap',gap:7,padding:10},card:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line,borderRadius:15,padding:14,marginBottom:10},cardTitle:{fontSize:16,fontWeight:'900',color:C.text},copy:{fontSize:11,lineHeight:17,color:'#A8B8CE',marginTop:7},input:{minHeight:48,borderRadius:11,borderWidth:1,borderColor:C.line,backgroundColor:'#07101E',color:C.text,paddingHorizontal:12,marginTop:10},action:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:C.cyan,marginTop:8},secondary:{backgroundColor:'#101B2E',borderWidth:1,borderColor:C.line},actionText:{fontSize:10,fontWeight:'900',color:'#04101C'},line:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.line},lineTitle:{fontSize:12,fontWeight:'800',color:C.text},sub:{fontSize:10,color:C.muted,marginTop:4},meta:{fontSize:9,color:C.cyan,marginTop:4},error:{fontSize:10,color:C.red,marginTop:10},row:{flexDirection:'row',gap:8},qty:{flexDirection:'row',alignItems:'center',gap:5},qtyText:{color:C.text,fontWeight:'900',minWidth:16,textAlign:'center'}
