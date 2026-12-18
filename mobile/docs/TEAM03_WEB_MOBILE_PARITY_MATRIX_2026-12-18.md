@@ -26,7 +26,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
 | 3 | `control-rooms.html` | Operations read-only workspace | same | PARTIAL | All nine room cards mapped individually + role boundaries |
 | 4 | `control-room.html` | — no mapped native surface | — | **OPEN** | Route purpose, every control, authorization boundary, audit event |
-| 5 | `executive-command-room.html` | Command Dashboard related, equivalence unproven | same | **OPEN** | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope |
+| 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
 | 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
 | 7 | `decision-simulation-room.html` | Rollback-only scenario selector + result digest | same | PARTIAL | Server enablement, per-scenario PostgreSQL proof, before/after evidence |
 | 8 | `offline.html` | Sync Center related, not page parity | same | PARTIAL | Offline policy, conflict resolution, retry/dead-letter, recovery control-by-control |
@@ -36,16 +36,16 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 12 | `supply-chain.html` | WMS stock/warehouse/PO screens (PR #1115 adds stock adjustment, transfer, PO approval, goods receipt) | same | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, offline + barcode |
 | 13 | `store.html` | Customer-scoped catalogue, cart, order submission (PR #1115: separate customer HttpOnly cookie session) | same | PARTIAL | Categories/promotions, payment, cancel/refund, shipment events, webhooks |
 | 14 | `portal.html` | Customer sign-in, overview, work orders, appointments, order history, reschedule | same | PARTIAL | Cases, conversations, evidence, documents/invoices, returns, notification prefs |
-| 15 | `customer-admin.html` | — no native admin workflow | — | **OPEN** | Invite/revoke/customer-access administration + audit |
+| 15 | `customer-admin.html` | Customer Access Administration workspace | same | PARTIAL | Physical-device flow, invite lifecycle/audit and role-boundary acceptance |
 | 16 | `dispatcher-map.html` | MapLibre native map (related surface) | same | PARTIAL | Dispatcher layers, assignments, geofences, route contracts, offline maps |
-| 17 | `verify/release.html` | — no native release-proof surface | — | **OPEN** | Signed release identity, SBOM/provenance, evidence navigation |
-| 18 | `verify/database.html` | — none | — | **OPEN** | Read-only DB health + evidence drill-down, strict admin scope |
-| 19 | `verify/deployment.html` | — none | — | **OPEN** | Deployment / source SHA / health evidence |
+| 17 | `verify/release.html` | Native Release & Trust read-only proof view | same | PARTIAL | Signed release identity, SBOM/provenance, evidence navigation and device acceptance |
+| 18 | `verify/database.html` | Native database-security verification view | same | PARTIAL | Evidence drill-down, strict admin scope and device acceptance |
+| 19 | `verify/deployment.html` | Native deployment identity verification view | same | PARTIAL | Deployment/source SHA/health evidence drill-down and device acceptance |
 | 20 | `pricing.html` | — none | — | **OPEN** | Plans, currency/tax disclosure, subscriptions, provider acceptance |
 | 21 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | — no legal/help parity | — | **OPEN** | Approved content, versioning, locale review, consent, links |
 
-Counts: **OPEN = 9 rows** (4, 5, 10, 15, 17, 18, 19, 20, 21 — row 21 covers five pages), **PARTIAL = 12 rows**, **CLOSED = 0**.
-Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`).
+Counts after the 18 December native Executive Command, Customer Access Administration and Release & Trust increments: **OPEN = 5 rows** (4, 5? no: 4, 10, 20, 21; row 21 covers five pages), **PARTIAL = 16 rows**, **CLOSED = 0**.
+Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`). The four newly mapped surfaces are source-level increments only; they remain PARTIAL until role-boundary, runtime and physical-device evidence is recorded.
 
 ## 2. Module-by-module parity (mandate item 7)
 
