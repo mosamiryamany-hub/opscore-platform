@@ -44,7 +44,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 20 | `pricing.html` | — none | — | **OPEN** | Plans, currency/tax disclosure, subscriptions, provider acceptance |
 | 21 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | — no legal/help parity | — | **OPEN** | Approved content, versioning, locale review, consent, links |
 
-Counts after the 18 December native Executive Command, Customer Access Administration and Release & Trust increments: **OPEN = 5 rows** (4, 5? no: 4, 10, 20, 21; row 21 covers five pages), **PARTIAL = 16 rows**, **CLOSED = 0**.
+Counts after the 18 December native Executive Command, Customer Access Administration and Release & Trust increments: **OPEN = 4 rows** (4, 10, 20, 21; row 21 covers five pages), **PARTIAL = 17 rows**, **CLOSED = 0**.
 Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`). The four newly mapped surfaces are source-level increments only; they remain PARTIAL until role-boundary, runtime and physical-device evidence is recorded.
 
 ## 2. Module-by-module parity (mandate item 7)
