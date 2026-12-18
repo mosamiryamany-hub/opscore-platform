@@ -2,7 +2,7 @@
 
 Date: 2026-12-18  
 Scope: Neon / Vercel / Backblaze B2 / Production / DevOps / DR / Security  
-Base: `1dbfc51e7d29fe8fa39234b999999197894c8ed9` (GitHub PR base SHA observed when the first documentation PR was opened)
+Base: `1dbfc51e7d29fe8fa39234b999999197894c8ed9` (GitHub PR base SHA observed when the first documentation PR was opened). **Rebased on current main `7b54ef6370b865e7839626ae94cd0f154e57dd90` (2026-12-18).**
 
 ## Executive result
 
@@ -11,8 +11,10 @@ Base: `1dbfc51e7d29fe8fa39234b999999197894c8ed9` (GitHub PR base SHA observed wh
 ## Vercel Production
 
 - Project: `opscore-platform` (`prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`)
-- Latest production deployment observed: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`
-- State: `READY`; branch: `main`; source SHA: `9acf609578270f6f8f0c96fb3e418f36d411ef07`
+- Latest production deployment observed (re-read 2026-12-18): `dpl_nHjdG6CRcUNfzXtbXPnBADnawEhX`
+- State: `READY`; branch: `main`; source SHA: `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
+- Earlier deployments in the same read: `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h` (sha `9acf609578270f6f8f0c96fb3e418f36d411ef07`), `dpl_xPjtH3c7T3MX2qk27dYPSX4aF9EQ` (sha `bf2116cf7f79e84e5de787f851e0e4292135b470`).
+- Current main `7b54ef6370b865e7839626ae94cd0f154e57dd90` is ahead of the latest production deployment source; the deployed release is NOT verified against current main.
 - Alias: `opscore-platform.vercel.app`; production domain verified.
 - This deployment SHA differs from both the initially supplied SHA `0a1388b89230fd6e6c57925b6ecd7718e771b8b0` and the GitHub PR base SHA above. Re-read main before release approval.
 - Release/attestation environment-variable names exist, but values were not decrypted. Variable presence does not prove release verification, signature validity, or Cosign verification.
