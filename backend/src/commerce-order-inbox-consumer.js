@@ -91,8 +91,9 @@ class CommerceOrderInboxConsumer {
   consumeBatch(ctx, options = {}) {
     requireRole(ctx.role, 'write');
     const limit = Math.max(1, Math.min(Number(options.limit) || 25, 200));
-    const rows = this.db.prepare("SELECT id FROM integration_outbox WHERE organization_id=? AND event_type=? AND status IN ('queued','failed') ORDER BY created_at, id LIMIT ?")
-      .all(ctx.organizationId, EVENT_TYPE, limit);
+    const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const rows = this.db.prepare("SELECT id FROM integration_outbox WHERE organization_id=? AND event_type=? AND (status IN ('queued','failed') OR (status='processing' AND updated_at<?)) ORDER BY created_at, id LIMIT ?")
+      .all(ctx.organizationId, EVENT_TYPE, staleBefore, limit);
     const outcomes = [];
     for (const row of rows) outcomes.push(this.consumeOne(ctx, row.id));
     return outcomes;
@@ -105,8 +106,8 @@ class CommerceOrderInboxConsumer {
       if (!row) throw new Error('OUTBOX_NOT_FOUND');
       if (row.event_type !== EVENT_TYPE) return { outboxId: row.id, outcome: 'ignored', reason: 'EVENT_TYPE_NOT_SUBSCRIBED' };
       if (row.status === 'delivered') return { outboxId: row.id, outcome: 'already_delivered' };
-      const claim = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND status IN ('queued','failed')")
-        .run(stamp(), row.id, ctx.organizationId);
+      const claim = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND (status IN ('queued','failed') OR (status='processing' AND updated_at<?))")
+        .run(stamp(), row.id, ctx.organizationId, new Date(Date.now() - 5 * 60 * 1000).toISOString());
       if (claim.changes !== 1) return { outboxId: row.id, outcome: 'not_claimable' };
       const t = stamp();
       const dedupeKey = String(row.event_key);
@@ -177,8 +178,9 @@ class CommerceOrderInboxConsumer {
   consumeShippingBatch(ctx, options = {}) {
     requireRole(ctx.role, 'write');
     const limit = Math.max(1, Math.min(Number(options.limit) || 25, 200));
-    const rows = this.db.prepare("SELECT id FROM integration_outbox WHERE organization_id=? AND event_type='commerce.order.shipped.v1' AND status IN ('queued','failed') ORDER BY created_at, id LIMIT ?")
-      .all(ctx.organizationId, limit);
+    const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const rows = this.db.prepare("SELECT o.id FROM integration_outbox o WHERE o.organization_id=? AND o.event_type='commerce.order.shipped.v1' AND (o.status IN ('queued','failed') OR (o.status='processing' AND o.updated_at<?)) AND NOT EXISTS (SELECT 1 FROM integration_inbox i WHERE i.organization_id=o.organization_id AND i.consumer='commerce-order-shipped-v1.portal' AND i.dedupe_key=o.event_key AND i.status='dead_letter') ORDER BY o.created_at,o.id LIMIT ?")
+      .all(ctx.organizationId, staleBefore, limit);
     return rows.map(row => this.consumeShippingOne(ctx, row.id));
   }
 
@@ -189,8 +191,9 @@ class CommerceOrderInboxConsumer {
       if (!row) throw new Error('OUTBOX_NOT_FOUND');
       if (row.event_type !== 'commerce.order.shipped.v1') return { outboxId: row.id, outcome: 'ignored', reason: 'EVENT_TYPE_NOT_SUBSCRIBED' };
       if (row.status === 'delivered') return { outboxId: row.id, outcome: 'already_delivered' };
-      const claimed = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND status IN ('queued','failed')")
-        .run(stamp(), row.id, ctx.organizationId);
+      const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      const claimed = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND (status IN ('queued','failed') OR (status='processing' AND updated_at<?))")
+        .run(stamp(), row.id, ctx.organizationId, staleBefore);
       if (claimed.changes !== 1) return { outboxId: row.id, outcome: 'not_claimable' };
       const t = stamp();
       const consumer = 'commerce-order-shipped-v1.portal';
