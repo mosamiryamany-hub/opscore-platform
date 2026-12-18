@@ -1,0 +1,96 @@
+# Team 03 — Web ⇄ Mobile feature parity matrix (Android / iOS)
+
+**Date:** 2026-12-18
+**Main SHA measured for this matrix:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
+**Status of this document:** WORKING MATRIX — NOT A CLOSURE CERTIFICATE
+**Rule applied:** a row is CLOSED only with device-level evidence on the approved release SHA.
+Source-level presence, a shared API client, or a CI build is never recorded as parity.
+
+## 0. Baseline measurements taken on 2026-12-18
+
+| Measurement | Result |
+|---|---|
+| `main` HEAD (gh api + `git ls-remote`) | `1dbfc51e7d29fe8fa39234b999999197894c8ed9` (both agree) |
+| Head commit | `chore(closure): rebind unified ledger to main baseline`, 2026-12-18T07:15:47Z |
+| Android release workflow, run `50246666287` | `candidate-validation` = **success**; `commercial-release` = **skipped** (runs only on tag `opscore-mobile-v*`) |
+| iOS archive validation workflow, run `50246666294` | **success** (unsigned device archive, macos-26, Xcode 26.4.1) |
+| Mobile native parity slice merged | PR #1115 → `c98d5fa9e3b21f535da28d430d5963731d99f733` |
+| Web HTML surfaces on main | 21 top-level `backend/web/*.html` pages + the `verify/*` pages listed by the M-01 matrix |
+| Local `cd mobile && npm run verify` | **107 tests, 107 pass, 0 fail** after installing `ruby` 3.2.3 locally (first run had 1 env-only failure, see defects D-01) |
+
+## 1. Page-by-page parity (every web surface, no exclusions)
+
+| # | Web page | Android surface | iOS surface | Status | Remaining acceptance |
+|---|---|---|---|---|---|
+| 1 | `index.html` | Command dashboard + enterprise navigation | same shared RN source | PARTIAL | Home IA, every web surface link, role-dependent content tested on device |
+| 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
+| 3 | `control-rooms.html` | Operations read-only workspace | same | PARTIAL | All nine room cards mapped individually + role boundaries |
+| 4 | `control-room.html` | — no mapped native surface | — | **OPEN** | Route purpose, every control, authorization boundary, audit event |
+| 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
+| 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
+| 7 | `decision-simulation-room.html` | Rollback-only scenario selector + result digest | same | PARTIAL | Server enablement, per-scenario PostgreSQL proof, before/after evidence |
+| 8 | `offline.html` | Sync Center related, not page parity | same | PARTIAL | Offline policy, conflict resolution, retry/dead-letter, recovery control-by-control |
+| 9 | `digital-twin-room.html` | Digital Twin snapshots + integrity | same | PARTIAL | Data freshness, scenario modelling, compare/replay, geospatial layers |
+| 10 | `contact-center.html` | — not equivalent to customer chat | — | **OPEN** | Chat start, messages, language/consent, AI response, human handoff |
+| 11 | `contact-center-room.html` | Handoff queue, claim, transcript, reply/resolve, supervisor roster, CRM link, reassign | same | PARTIAL | Audit drill-down, consent/language, AI lifecycle, provider state, failure paths |
+| 12 | `supply-chain.html` | WMS stock/warehouse/PO screens (PR #1115 adds stock adjustment, transfer, PO approval, goods receipt) | same | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, offline + barcode |
+| 13 | `store.html` | Customer-scoped catalogue, cart, order submission (PR #1115: separate customer HttpOnly cookie session) | same | PARTIAL | Categories/promotions, payment, cancel/refund, shipment events, webhooks |
+| 14 | `portal.html` | Customer sign-in, overview, work orders, appointments, order history, reschedule | same | PARTIAL | Cases, conversations, evidence, documents/invoices, returns, notification prefs |
+| 15 | `customer-admin.html` | Customer Access Administration workspace | same | PARTIAL | Physical-device flow, invite lifecycle/audit and role-boundary acceptance |
+| 16 | `dispatcher-map.html` | MapLibre native map (related surface) | same | PARTIAL | Dispatcher layers, assignments, geofences, route contracts, offline maps |
+| 17 | `verify/release.html` | Native Release & Trust read-only proof view | same | PARTIAL | Signed release identity, SBOM/provenance, evidence navigation and device acceptance |
+| 18 | `verify/database.html` | Native database-security verification view | same | PARTIAL | Evidence drill-down, strict admin scope and device acceptance |
+| 19 | `verify/deployment.html` | Native deployment identity verification view | same | PARTIAL | Deployment/source SHA/health evidence drill-down and device acceptance |
+| 20 | `pricing.html` | — none | — | **OPEN** | Plans, currency/tax disclosure, subscriptions, provider acceptance |
+| 21 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | — no legal/help parity | — | **OPEN** | Approved content, versioning, locale review, consent, links |
+
+Counts after the 18 December native Executive Command, Customer Access Administration and Release & Trust increments: **OPEN = 4 rows** (4, 10, 20, 21; row 21 covers five pages), **PARTIAL = 17 rows**, **CLOSED = 0**.
+Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`). The four newly mapped surfaces are source-level increments only; they remain PARTIAL until role-boundary, runtime and physical-device evidence is recorded.
+
+## 2. Module-by-module parity (mandate item 7)
+
+| Module | Web | Android | iOS | Status | Remaining acceptance |
+|---|---|---|---|---|---|
+| Commerce | `store.html`, `portal.html` | catalogue, cart, order submit | shared source | PARTIAL | payment/refund flows, shipment events, device run |
+| WMS | `supply-chain.html` | stock/warehouse/PO + adjustments/transfer/receipt | shared source | PARTIAL | picks, returns, counts, barcode scanning on device |
+| Customer Portal | `portal.html` | sign-in, work orders, appointments, orders | shared source | PARTIAL | conversations, invoices, returns, evidence upload on device |
+| GIS / Digital Twin | `dispatcher-map.html`, `digital-twin-room.html` | MapLibre screen, twin snapshots | shared source | PARTIAL | live freshness, layers, compare/replay; location permission on device |
+| Contact Center | `contact-center.html`, `contact-center-room.html` | handoff queue + supervisor tools | shared source | PARTIAL | customer chat lifecycle, provider state |
+| Workflow Studio | `workflow-command-room.html` | registry + version history (read-only) | shared source | PARTIAL | authoring, execution, role-denial |
+| AI / Autopilot | AI surfaces | no dedicated native surface | none | **OPEN** | native entry point, offline/degraded behaviour, guardrail tests |
+| Multi-Tenant / Multi-Site | tenant scoping on web | scope isolation unit tests on main | shared | PARTIAL | two devices + two tenants observed end-to-end (ledger item 118) |
+
+## 3. What this matrix does NOT claim
+
+- It does not claim functional equivalence. Every row above is PARTIAL or OPEN by construction.
+- It does not claim that a shared React Native source implies parity between Android and iOS behaviour; each platform needs its own run.
+- It does not claim any store, signing or device result. Those live in `TEAM03_SIGNING_AND_BUILD_EVIDENCE_2026-12-18.md`.
+
+
+## Native Executive Command increment — 18 December 2026
+
+- Added an Android/iOS shared React Native **Executive Command** workspace in `mobile/src/components/EnterpriseWorkspace.js`.
+- Added an authenticated, independent source reader in `mobile/src/api.js` for the same 12 source endpoints used by `backend/web/executive-command-room.js`: dispatch, Contact Center, Digital Twin, financial portfolio, security, workflow registry, evidence, evidence integrity, safety contract, guardrails, organization governance and domain isolation.
+- Each source fails independently. HTTP 401 and 403 remain explicit; unavailable sources are not replaced with sample values. Record counts are displayed only when the response contains an explicit array; governance/twin objects do not receive invented counts.
+- Added a regression contract to `mobile/scripts/enterprise-workspace.test.mjs` covering the workspace, all 12 endpoint paths and no-fallback behavior.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** The PR-head CI verification is pending. No Android/iOS runtime, physical-device, accessibility, tenant-substitution or production endpoint acceptance is claimed. The implementation is read-only and introduces no backend/API/SQL changes.
+
+
+## Native Customer Access and Release & Trust increments — 18 December 2026
+
+### Customer Access Administration — PARTIAL / SOURCE IMPLEMENTED
+
+- Added a native customer directory and one-time invitation flow to the shared Android/iOS workspace.
+- Uses existing `GET /api/v1/customers` and `POST /api/v1/portal/access`; the latter is server-gated by `requireScope(c, 'admin')`.
+- UI independently requires owner/admin role, supports the existing web validity windows (24h, 72h, 7d, 30d), and shares the one-time link via the operating-system share sheet.
+- Invitation token remains transient in screen state and is not persisted. The current web counterpart does not expose a revoke workflow; none is invented here.
+- Added source-contract regression assertions. No customer invitation was issued during this implementation.
+
+### Release & Trust Verification — PARTIAL / SOURCE IMPLEMENTED
+
+- Added native read-only proof surfaces for the three web verification pages: release, deployment identity and database security; also includes runtime health.
+- Uses existing `GET /api/verify/release`, `GET /api/verify/deployment`, `GET /api/verify/database-security` and `GET /api/health`.
+- Each endpoint is reported independently; 401/403/unavailable remain explicit. A successful HTTP response is not rendered as a release certification, and an `UNVERIFIED` payload remains unverified.
+- Added source-contract regression assertions. No deployment, database, release or security setting was changed.
+
+**Combined status:** PARTIAL / SOURCE IMPLEMENTED — CI is queued for the latest head. No device runtime, signed artifact, store, accessibility or physical-device acceptance is claimed.

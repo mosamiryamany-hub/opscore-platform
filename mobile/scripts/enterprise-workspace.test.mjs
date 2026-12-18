@@ -143,3 +143,53 @@ test('warehouse barcode scanner resolves only against authorized item master',()
   assert.ok(workspace.includes('authorized item master'));
   assert.ok(workspace.includes('No stock operation was submitted'));
 });
+
+
+test('Executive Command native workspace mirrors the authenticated web source register without fallback data',()=>{
+  for(const name of ['executiveCommandSources','executiveCommandSummary']) assert.ok(api.includes(name),'missing '+name);
+  assert.ok(workspace.includes("['executive','Executive Command']"));
+  assert.ok(workspace.includes('function ExecutiveCommandWorkspace()'));
+  for(const endpoint of [
+    '/api/v1/dispatch-board',
+    '/api/v1/contact-center/handoffs?status=open&limit=50',
+    '/api/v1/platform/twin',
+    '/api/v1/operations/cockpit?includeFinancialPortfolio=true',
+    '/api/v1/security-center',
+    '/api/v1/workflows',
+    '/api/v1/autopilot/evidence-center?limit=100',
+    '/api/v1/autopilot/evidence-integrity?limit=50',
+    '/api/v1/autopilot/safety-contract?limit=100',
+    '/api/v1/autopilot/guardrails',
+    '/api/v1/organization/governance',
+    '/api/v1/governance/domain-isolation'
+  ]) assert.ok(api.includes(endpoint),'missing executive source '+endpoint);
+  assert.ok(workspace.includes('fallback data'));
+  assert.ok(workspace.includes('API responded'));
+  assert.ok(workspace.includes('Refresh executive intelligence'));
+});
+
+
+test('Customer Access Administration is owner/admin-only and issues one-time scoped portal invitations',()=>{
+  for(const name of ['customerDirectory','issueCustomerPortalAccess']) assert.ok(api.includes(name),'missing '+name);
+  assert.ok(api.includes("'/api/v1/customers'"));
+  assert.ok(api.includes("'/api/v1/portal/access'"));
+  assert.ok(server.includes("if (req.method === 'GET' && url.pathname === '/api/v1/customers')"));
+  const portalAccessRoute=server.slice(server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/portal/access')"));
+  assert.ok(portalAccessRoute.includes("requireScope(c, 'admin')"),'server must enforce admin scope for invitation issuance');
+  assert.ok(workspace.includes("['customerAdmin','Customer Access']"));
+  assert.ok(workspace.includes('function CustomerAccessWorkspace()'));
+  assert.ok(workspace.includes("['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase())"));
+  assert.ok(workspace.includes('single-use customer invitation'));
+  assert.ok(workspace.includes('Share one-time invitation'));
+  assert.ok(workspace.includes('token is held only in this screen state'));
+});
+
+
+test('Native Release & Trust workspace reads release, deployment, database-security and health proofs without certifying them',()=>{
+  for(const name of ['verifyReleaseProof','verifyDeploymentProof','verifyDatabaseSecurityProof','runtimeHealthProof']) assert.ok(api.includes(name),'missing '+name);
+  for(const endpoint of ['/api/verify/release','/api/verify/deployment','/api/verify/database-security','/api/health']) assert.ok(api.includes(endpoint),'missing verification endpoint '+endpoint);
+  assert.ok(workspace.includes("['verification','Release & Trust']"));
+  assert.ok(workspace.includes('function VerificationWorkspace()'));
+  assert.ok(workspace.includes('UNVERIFIED'));
+  assert.ok(workspace.includes('Read-only proof responses are not a release certification'));
+});

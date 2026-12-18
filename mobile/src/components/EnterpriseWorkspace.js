@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api } from '../api';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { api, apiBase } from '../api';
 
 const C={bg:'#04060F',panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',red:'#FF6B8A',line:'#26334A'};
-const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
+const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['customerAdmin','Customer Access'],['verification','Release & Trust'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
 function Action({label,onPress,secondary=false,disabled=false}){return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[S.action,secondary&&S.secondary,disabled&&{opacity:.45}]}><Text style={[S.actionText,secondary&&{color:C.text}]}>{label}</Text></TouchableOpacity>}
 function Card({title,children}){return <View style={S.card}><Text style={S.cardTitle}>{title}</Text>{children}</View>}
 function Line({title,subtitle,meta,action}){return <View style={S.line}><View style={{flex:1}}><Text style={S.lineTitle}>{title||'Unnamed record'}</Text>{subtitle?<Text style={S.sub}>{subtitle}</Text>:null}{meta?<Text style={S.meta}>{meta}</Text>:null}</View>{action||null}</View>}
@@ -84,6 +84,144 @@ function OperationsWorkspace(){
  return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}><Card title="Enterprise Operations"><Text style={S.copy}>Read-only native views backed by the existing tenant-scoped operations, workflow, decision, finance and observability APIs. No simulated metrics or automatic actuation.</Text><View style={S.tabs}>{sections.map(([v,label])=><Action key={v} label={label} secondary={section!==v} onPress={()=>setSection(v)}/>)}</View></Card><Card title={sections.find(x=>x[0]===section)?.[1]}>{busy?<ActivityIndicator color={C.cyan}/>:rows.map((x,i)=><Line key={i} title={x.title} subtitle={x.subtitle} meta={x.meta}/>)}{!busy&&rows.length===0?<Text style={S.sub}>No records returned by this tenant-scoped API.</Text>:null}<Action label="Refresh" secondary onPress={load} disabled={busy}/></Card>{error?<Text style={S.error}>{error}</Text>:null}</ScrollView>;
 }
 
+
+const EXECUTIVE_SOURCES=[
+ ['dispatch','GIS & dispatch'],
+ ['contact','Contact Center'],
+ ['twin','Digital Twin'],
+ ['finance','Financial portfolio'],
+ ['security','Risk & security'],
+ ['workflows','Workflow automation'],
+ ['evidence','Operational evidence'],
+ ['integrity','Evidence integrity'],
+ ['safety','Automation safety'],
+ ['guardrails','Guardrail policies'],
+ ['governance','Organization governance'],
+ ['isolation','Domain isolation']
+];
+
+
+const VERIFICATION_SOURCES=[
+ ['release','Release proof',api.verifyReleaseProof],
+ ['deployment','Deployment identity',api.verifyDeploymentProof],
+ ['database','Database security',api.verifyDatabaseSecurityProof],
+ ['health','Runtime health',api.runtimeHealthProof]
+];
+function VerificationWorkspace(){
+ const [results,setResults]=useState(null),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{
+  setBusy(true);
+  try{
+   const entries=await Promise.all(VERIFICATION_SOURCES.map(async([key,label,reader])=>{
+    try{return [key,{ok:true,data:await reader()}];}
+    catch(error){return [key,{ok:false,status:Number(error?.status)||0,error:error?.message||'Proof endpoint unavailable'}];}
+   }));
+   setResults(Object.fromEntries(entries));
+  }finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const detail=(key,result)=>{
+  if(!result)return 'Not queried';
+  if(!result.ok)return result.status===401?'Sign-in required':result.status===403?'Access denied':result.error;
+  const data=result.data||{};
+  const fields=key==='health'?[data.status,data.engine,data.version]:key==='deployment'?[data.status,data.deployment?.environment,data.deployment?.commitSha||data.deployment?.commit]:key==='database'?[data.status,data.result,data.rlsStatus]:[data.status,data.releaseStatus,data.verification?.status];
+  const present=fields.filter(x=>x!==undefined&&x!==null&&x!=='');
+  return present.length?present.join(' · '):'Response received; status UNVERIFIED unless the proof says otherwise';
+ };
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Release & Trust Verification">
+   <Text style={S.copy}>Read-only native access to the same machine-readable proof endpoints used by the web verification pages. Read-only proof responses are not a release certification, a device test, or a substitute for signed artifact evidence.</Text>
+   <Action label={busy?'Checking…':'Refresh verification proofs'} secondary onPress={load} disabled={busy}/>
+  </Card>
+  <Card title="Independent proof sources">
+   {VERIFICATION_SOURCES.map(([key,label])=>{
+    const result=results?.[key];
+    const status=!result?'Not queried':result.ok?'API responded':result.status===401?'401 · Sign-in required':result.status===403?'403 · Access denied':'Unavailable';
+    return <Line key={key} title={label} subtitle={status} meta={detail(key,result)}/>;
+   })}
+   {!results?<Text style={S.sub}>No proof status is assumed before the endpoints respond.</Text>:null}
+  </Card>
+ </ScrollView>;
+}
+
+function CustomerAccessWorkspace(){
+ const [identity,setIdentity]=useState(null),[customers,setCustomers]=useState([]),[selectedCustomerId,setSelectedCustomerId]=useState(''),[ttlHours,setTtlHours]=useState(72),[invite,setInvite]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const roleAllowed=['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase());
+ const load=useCallback(async()=>{
+  setBusy(true);setError('');setInvite(null);
+  try{
+   const me=await api.me();setIdentity(me);
+   if(!['owner','admin'].includes(String(me?.role||me?.user?.role||'').toLowerCase()))throw new Error('CUSTOMER_ACCESS_ADMIN_ROLE_REQUIRED');
+   const rows=await api.customerDirectory();setCustomers(Array.isArray(rows)?rows:[]);
+  }catch(e){setCustomers([]);setError(e.message||'Customer directory unavailable');}
+  finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const issue=async()=>{
+  if(!roleAllowed||!selectedCustomerId)return;
+  setBusy(true);setError('');setInvite(null);
+  try{
+   const result=await api.issueCustomerPortalAccess(selectedCustomerId,ttlHours);
+   if(!result?.token||!result?.expiresAt)throw new Error('INVITATION_RESPONSE_INCOMPLETE');
+   const link=apiBase()+'/portal.html?token='+encodeURIComponent(result.token);
+   setInvite({link,expiresAt:result.expiresAt});
+  }catch(e){setError(e.message||'Customer invitation was not issued');}
+  finally{setBusy(false);}
+ };
+ const share=async()=>{if(!invite?.link)return;try{await Share.share({message:invite.link});}catch(e){setError(e.message||'Secure share sheet unavailable');}};
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Customer Access Administration">
+   <Text style={S.copy}>Owner/admin-only customer access. Invitations are single-use, expire at the selected time and are returned once. The token is held only in this screen state; it is never written to local storage or logs.</Text>
+   <Text style={S.meta}>Role: {identity?.role||identity?.user?.role||'Not confirmed'} · {roleAllowed?'Administrator access confirmed':'Owner/admin access required'}</Text>
+   <Action label="Refresh customer directory" secondary onPress={load} disabled={busy}/>
+  </Card>
+  {roleAllowed?<Card title="Issue single-use customer invitation">
+   {customers.map(customer=><Line key={customer.id} title={customer.name||'Customer'} subtitle={customer.email||'No email on file'} meta={'ID '+customer.id} action={<Action label={selectedCustomerId===String(customer.id)?'Selected':'Select'} secondary={selectedCustomerId!==String(customer.id)} onPress={()=>{setSelectedCustomerId(String(customer.id));setInvite(null);}}/>}/>)}
+   {!customers.length&&!busy?<Text style={S.sub}>No customer accounts were returned for this organization.</Text>:null}
+   <Text style={S.sub}>Invitation validity</Text>
+   <View style={S.tabs}>{[[24,'24 hours'],[72,'72 hours'],[168,'7 days'],[720,'30 days']].map(([value,label])=><Action key={value} label={label} secondary={ttlHours!==value} onPress={()=>{setTtlHours(value);setInvite(null);}}/>)}</View>
+   <Action label={busy?'Issuing…':'Issue single-use invitation'} onPress={issue} disabled={busy||!selectedCustomerId}/>
+   {invite?<View style={{marginTop:12}}><Text style={S.copy}>Invitation created · expires {new Date(invite.expiresAt).toLocaleString()}</Text><Text selectable style={S.meta}>{invite.link}</Text><Action label="Share one-time invitation" onPress={share}/><Action label="Clear invitation from screen" secondary onPress={()=>setInvite(null)}/></View>:null}
+  </Card>:<Card title="Access restricted"><Text style={S.error}>CUSTOMER_ACCESS_ADMIN_ROLE_REQUIRED · The server also enforces the admin scope on invitation issuance.</Text></Card>}
+  {error?<Text style={S.error}>{error}</Text>:null}
+ </ScrollView>;
+}
+
+function ExecutiveCommandWorkspace(){
+ const [results,setResults]=useState(null),[identity,setIdentity]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const load=useCallback(async()=>{
+  setBusy(true);setError('');
+  try{
+   const [me,sources]=await Promise.all([api.me().catch(()=>null),api.executiveCommandSources()]);
+   setIdentity(me?.user||me||null);
+   setResults(api.executiveCommandSummary(sources));
+  }catch(e){setError(e.message||'Executive source register unavailable');}
+  finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const values=results?Object.values(results):[];
+ const responding=values.filter(x=>x.ok).length;
+ const org=identity?.organizationId||identity?.organization_id||null;
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Executive Command">
+   <Text style={S.copy}>Twelve independent authenticated source checks. Each source reports its own response; unavailable data is never replaced with sample or fallback data. API responded means only that the endpoint returned successfully, not that production, legal or provider acceptance is certified.</Text>
+   <Text style={S.meta}>Sources responding: {responding} / {EXECUTIVE_SOURCES.length}</Text>
+   <Text style={S.sub}>Identity: {identity?.role||'Not confirmed'} · Organization scope: {org?String(org):'Not returned'}</Text>
+   <Action label={busy?'Refreshing…':'Refresh executive intelligence'} secondary onPress={load} disabled={busy}/>
+  </Card>
+  <Card title="Authenticated source register">
+   {EXECUTIVE_SOURCES.map(([key,label])=>{
+    const result=results?.[key];
+    const status=!result?'Not queried':result.ok?'API responded':result.status===401?'Sign-in required':result.status===403?'Access denied':'Unavailable';
+    const detail=!result?'Waiting for refresh':result.ok?(result.records===null?'Response received; record count not inferred':result.records+' records returned'):(result.error||'No response');
+    return <Line key={key} title={label} subtitle={status} meta={detail}/>;
+   })}
+   {!results?<Text style={S.sub}>No source data is displayed until authenticated requests return.</Text>:null}
+  </Card>
+  {error?<Text style={S.error}>{error}</Text>:null}
+ </ScrollView>;
+}
+
 function DigitalTwinWorkspace(){
  const [snapshots,setSnapshots]=useState([]),[integrity,setIntegrity]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=useCallback(async()=>{setBusy(true);setError('');try{const [s,i]=await Promise.all([api.platformTwinSnapshots(20),api.platformTwinIntegrity()]);setSnapshots(Array.isArray(s)?s:[]);setIntegrity(i);}catch(e){setError(e.message||'Digital Twin data unavailable');}finally{setBusy(false)}},[]);
@@ -120,7 +258,7 @@ function AgentWorkspace(){
 export default function EnterpriseWorkspace({initialTab='warehouse',standalone=false,onExit}){
  const [tab,setTab]=useState(initialTab);
  const visibleTabs=standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs;
- return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
+ return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='customerAdmin'?<CustomerAccessWorkspace/>:tab==='verification'?<VerificationWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
 }
 const S=StyleSheet.create({
  root:{flex:1,backgroundColor:C.bg},wrap:{padding:14,paddingBottom:28},tabs:{flexDirection:'row',flexWrap:'wrap',gap:7,padding:10},card:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line,borderRadius:15,padding:14,marginBottom:10},cardTitle:{fontSize:16,fontWeight:'900',color:C.text},copy:{fontSize:11,lineHeight:17,color:'#A8B8CE',marginTop:7},input:{minHeight:48,borderRadius:11,borderWidth:1,borderColor:C.line,backgroundColor:'#07101E',color:C.text,paddingHorizontal:12,marginTop:10},action:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:C.cyan,marginTop:8},secondary:{backgroundColor:'#101B2E',borderWidth:1,borderColor:C.line},actionText:{fontSize:10,fontWeight:'900',color:'#04101C'},line:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.line},lineTitle:{fontSize:12,fontWeight:'800',color:C.text},sub:{fontSize:10,color:C.muted,marginTop:4},meta:{fontSize:9,color:C.cyan,marginTop:4},error:{fontSize:10,color:C.red,marginTop:10},row:{flexDirection:'row',gap:8},qty:{flexDirection:'row',alignItems:'center',gap:5},qtyText:{color:C.text,fontWeight:'900',minWidth:16,textAlign:'center'}
