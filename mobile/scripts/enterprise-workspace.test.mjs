@@ -143,3 +143,27 @@ test('warehouse barcode scanner resolves only against authorized item master',()
   assert.ok(workspace.includes('authorized item master'));
   assert.ok(workspace.includes('No stock operation was submitted'));
 });
+
+
+test('Executive Command native workspace mirrors the authenticated web source register without fallback data',()=>{
+  for(const name of ['executiveCommandSources','executiveCommandSummary']) assert.ok(api.includes(name),'missing '+name);
+  assert.ok(workspace.includes("['executive','Executive Command']"));
+  assert.ok(workspace.includes('function ExecutiveCommandWorkspace()'));
+  for(const endpoint of [
+    '/api/v1/dispatch-board',
+    '/api/v1/contact-center/handoffs?status=open&limit=50',
+    '/api/v1/platform/twin',
+    '/api/v1/operations/cockpit?includeFinancialPortfolio=true',
+    '/api/v1/security-center',
+    '/api/v1/workflows',
+    '/api/v1/autopilot/evidence-center?limit=100',
+    '/api/v1/autopilot/evidence-integrity?limit=50',
+    '/api/v1/autopilot/safety-contract?limit=100',
+    '/api/v1/autopilot/guardrails',
+    '/api/v1/organization/governance',
+    '/api/v1/governance/domain-isolation'
+  ]) assert.ok(api.includes(endpoint),'missing executive source '+endpoint);
+  assert.ok(workspace.includes('No fallback data'));
+  assert.ok(workspace.includes('API responded'));
+  assert.ok(workspace.includes('Refresh executive intelligence'));
+});
