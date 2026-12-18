@@ -1,5 +1,5 @@
 {
-  "main": "6d25fcc64687677bfa150a988df036c3cfaa4eba",
+  "main": "dd0a318ea8dbe66f1ed9b17e83c140ce3979b832",
   "generatedAt": "2026-12-18T07:19:00.000Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3416,7 +3416,7 @@
   ],
   "reboundFrom": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "reboundAt": "2026-12-17T13:52:14.020Z",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 6d25fcc64687677bfa150a988df036c3cfaa4eba; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main dd0a318ea8dbe66f1ed9b17e83c140ce3979b832; all item statuses remain unchanged.",
   "previousMain": "bf2116cf7f79e84e5de787f851e0e4292135b470",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3481,8 +3481,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 6d25fcc64687677bfa150a988df036c3cfaa4eba; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-18T12:37:36.051Z",
+  "mainHeadNote": "Rebound to observed main dd0a318ea8dbe66f1ed9b17e83c140ce3979b832; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-18T13:38:02.080Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3917,8 +3917,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 6d25fcc64687677bfa150a988df036c3cfaa4eba.",
-  "repositoryHeadAtMetadataRefresh": "6d25fcc64687677bfa150a988df036c3cfaa4eba",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main dd0a318ea8dbe66f1ed9b17e83c140ce3979b832.",
+  "repositoryHeadAtMetadataRefresh": "dd0a318ea8dbe66f1ed9b17e83c140ce3979b832",
   "postMergePointerRebind": {
     "mergedPr": 1116,
     "mergedSha": "bf2116cf7f79e84e5de787f851e0e4292135b470",
@@ -4443,7 +4443,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "6d25fcc64687677bfa150a988df036c3cfaa4eba",
+  "mainHead": "dd0a318ea8dbe66f1ed9b17e83c140ce3979b832",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4513,5 +4513,8 @@
   },
   "latestPointerRebindPR": 1122,
   "warning": "Historical reconciliation note: the embedded earlier snapshot at main c8ca6fdec957d5d34b4f7bb135d21a8c409a9260 reported 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED before the protected Production migration completion. It is superseded by the current canonical item statuses and counts field: 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED across 242 items. The historical snapshot and its evidence remain retained for audit; no additional item status promotion is made by this wording correction.",
-  "currentMain": "6d25fcc64687677bfa150a988df036c3cfaa4eba"
+  "currentMain": "dd0a318ea8dbe66f1ed9b17e83c140ce3979b832",
+  "previousMainPointers": [
+    "6d25fcc64687677bfa150a988df036c3cfaa4eba"
+  ]
 }

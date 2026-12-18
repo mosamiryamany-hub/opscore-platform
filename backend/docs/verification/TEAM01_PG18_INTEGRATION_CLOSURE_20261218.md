@@ -74,8 +74,8 @@ node --test test/commerce-order-inbox-worker-postgres-acceptance.test.js
 
 | SHA | السياق | التصنيف |
 |---|---|---|
-| `6d25fcc64687677bfa150a988df036c3cfaa4eba` | main head at reconciliation (current baseline) | CURRENT |
-| `6d25fcc64687` | main head at reconciliation (current baseline) | CURRENT |
+| `dd0a318ea8dbe66f1ed9b17e83c140ce3979b832` | main head at reconciliation (current baseline) | CURRENT |
+| `dd0a318ea8db` | main head at reconciliation (current baseline) | CURRENT |
 | `7b54ef63` | line 5: **النتيجة: غير مغلق.** نجحت رحلة Store → Order → Outbox → Inbox على PostgreSQL 18.7، ونجحت أدلة RLS ومصفوفة عزل المسارات في تشغيل CI المعزول. **تصحيح  | HISTORICAL |
 | `1dbfc51e7d29fe8fa39234b999999197894c8ed9` | line 9: الفرع بدأ من `main` عند `1dbfc51e7d29fe8fa39234b999999197894c8ed9`. لم تُجرَ أي كتابة إلى Production أو Neon. شُغّل اختبار العامل أيضًا على PostgreSQL | HISTORICAL |
 | `069cf73d4fad68dc921ac78be0291075a616065c` | line 11: مرجع قبول CI السابق هو PR #1133، commit `069cf73d4fad68dc921ac78be0291075a616065c`، والتشغيل [50246945330](https://github.com/mosamiryamany-hub/opscor | HISTORICAL |

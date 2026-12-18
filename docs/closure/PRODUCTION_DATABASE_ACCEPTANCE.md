@@ -220,12 +220,12 @@ Until then: migrations 088–098 = APPLIED_AND_VERIFIED; migration 099 = PENDING
 
 ## سجل مراجع SHA (حالي مقابل تاريخي)
 
-رأس `main` المرجعي عند هذه المطابقة هو `6d25fcc64687677bfa150a988df036c3cfaa4eba`. كل SHA آخر في هذا الملف هو سجل تاريخي للتشغيل أو النشر الذي أنتجه، ولا يُقرأ كحالة حالية.
+رأس `main` المرجعي عند هذه المطابقة هو `dd0a318ea8dbe66f1ed9b17e83c140ce3979b832`. كل SHA آخر في هذا الملف هو سجل تاريخي للتشغيل أو النشر الذي أنتجه، ولا يُقرأ كحالة حالية.
 
 | SHA | السياق | التصنيف |
 |---|---|---|
-| `6d25fcc64687677bfa150a988df036c3cfaa4eba` | main head at reconciliation (current baseline) | CURRENT |
-| `6d25fcc64687` | main head at reconciliation (current baseline) | CURRENT |
+| `dd0a318ea8dbe66f1ed9b17e83c140ce3979b832` | main head at reconciliation (current baseline) | CURRENT |
+| `dd0a318ea8db` | main head at reconciliation (current baseline) | CURRENT |
 | `0b44ee0d6298dab2e455c54d49ffc24369a7772a` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
 | `696fec4a9a35359346a3c21da6b9605d6dba8ec3` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
 | `313fb739f68e35c6501ae68db82a86140e908176` | line 26: - Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9`  | HISTORICAL |
