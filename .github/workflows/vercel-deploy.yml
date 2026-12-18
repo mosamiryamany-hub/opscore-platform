@@ -467,7 +467,7 @@ jobs:
           if [ -s "$env_file" ]; then
             key_value=$(grep -E '^OPSC_TOKEN_FP_KEY=' "$env_file" | tail -1 | cut -d= -f2- | tr -d '"' || true)
           fi
-          if [ -n "$key_value" ]; then
+          if [ -n "$key_value" ] && [ "$key_value" != "[SENSITIVE]" ]; then
             echo "CANDIDATE_TOKEN_FP_KEY_SOURCE=vercel_env_pull"
           elif [ -n "${OPSC_TOKEN_FP_KEY_SECRET:-}" ]; then
             key_value="$OPSC_TOKEN_FP_KEY_SECRET"
@@ -477,11 +477,2643 @@ jobs:
             exit 1
           fi
           # Local format pre-check; the gate re-validates and fails closed on any drift.
-          # Reject newlines / CR and require either 64-hex or strict Base64 decoding to >=32 bytes.
-          if printf '%s' "$key_value" | grep -q $'\n\|\r'; then
-            echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
+          # Reject embedded newlines / CR and require either 64-hex or strict Base64 decoding to >=32 bytes.
+          case "$key_value" in
+            *
+          if printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
+            :
+          else
+            if ! printf '%s' "$key_value" | grep -Eq '^[A-Za-z0-9+/]+=*$'; then
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:charset" >&2
+              exit 1
+            fi
+            decoded_len=$(printf '%s' "$key_value" | base64 -d 2>/dev/null | wc -c || echo 0)
+            [ "$decoded_len" -ge 32 ] || { echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT" >&2; exit 1; }
+          fi
+          # Never allow the key to appear in logs if Actions echoes step outputs.
+          echo "::add-mask::$key_value"
+          {
+            echo "fp_key=$key_value"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          OPSC_TOKEN_FP_KEY_SECRET: ${{ secrets.OPSC_TOKEN_FP_KEY }}
+
+      - name: Build held Production candidate without release certification
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_RELEASE_CI_REF: main
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: NOT_CERTIFIED
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: 'false'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+
+      - name: Create held staged Production candidate without changing the live domain
+        id: candidate_deploy
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/vercel-candidate-deployment-url.txt"
+          vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }} > "$output"
+          deployment_url="$(cat "$output" | tail -n 1 | tr -d '\r')"
+          [[ "$deployment_url" =~ ^https://opscore-platform-[a-z0-9-]+-fiber-nexus\.vercel\.app$ ]] || {
+            echo "CANDIDATE_DEPLOYMENT_URL_NOT_UNALIASED" >&2; exit 1;
+          }
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "HELD_CANDIDATE_DEPLOYMENT_CREATED"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Resolve exact held candidate Deployment ID from Vercel
+        id: candidate_deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          CANDIDATE_URL: ${{ steps.candidate_deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          (async () => {
+            const url = new URL(process.env.CANDIDATE_URL || '');
+            if (url.protocol !== 'https:' ||
+                !/^opscore-platform-[a-z0-9-]+-fiber-nexus\.vercel\.app$/.test(url.hostname)) {
+              throw new Error('CANDIDATE_DEPLOYMENT_HOST_NOT_APPROVED');
+            }
+            const teamId = String(process.env.VERCEL_ORG_ID || '').trim();
+            const endpoint = 'https://api.vercel.com/v13/deployments/' +
+              encodeURIComponent(url.hostname) + '?teamId=' + encodeURIComponent(teamId);
+            const response = await fetch(endpoint, {
+              headers: { authorization: 'Bearer ' + process.env.VERCEL_TOKEN, accept: 'application/json' },
+              redirect: 'manual',
+              signal: AbortSignal.timeout(30000)
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok ||
+                !/^dpl_[A-Za-z0-9]+$/.test(String(payload.id || '')) ||
+                payload.readyState !== 'READY' ||
+                String(payload.target || '').toLowerCase() !== 'production' ||
+                String(payload.url || '').toLowerCase() !== url.hostname.toLowerCase()) {
+              throw new Error('CANDIDATE_DEPLOYMENT_IDENTITY_NOT_READY');
+            }
+            require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,
+              'id=' + payload.id + '\n', { encoding: 'utf8', mode: 0o600 });
+            process.stdout.write('CANDIDATE_DEPLOYMENT_ID_RESOLVED=PASS\n');
+          })().catch(error => {
+            process.stderr.write(String(error && error.message || 'CANDIDATE_DEPLOYMENT_LOOKUP_FAILED') + '\n');
+            process.exitCode = 1;
+          });
+          NODE
+
+      - name: Request scoped OIDC identity for 68-route candidate probes
+        id: vercel_oidc_candidate
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Run signed-tenant candidate collector for all 68 routes
+        env:
+          CI: 'true'
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ENV: production
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_MODE: 'true'
+          OPSC_TOKEN_FP_KEY: ${{ steps.candidate_fp_key.outputs.fp_key }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_HTTP_ORIGIN: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_candidate.outputs.token }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node backend/scripts/signed-tenant-context-postgres-gate.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = fs.readFileSync('SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json', 'utf8').replace(/^\uFEFF/, '');
+          // Prefer a complete JSON document (gate writes JSON.stringify(finalReport)).
+          // Only fall back to outermost-object extraction if the file has log noise.
+          let candidate;
+          try {
+            candidate = JSON.parse(raw);
+          } catch (_) {
+            const start = raw.indexOf('{');
+            const end = raw.lastIndexOf('}');
+            if (start < 0 || end <= start) throw new Error('CANDIDATE_RESULT_JSON_MISSING');
+            candidate = JSON.parse(raw.slice(start, end + 1));
+          }
+          const identity = candidate.candidateRuntimeIdentity || {};
+          const coverage = candidate.signedTenantRouteCoverage || {};
+          const expectedDeployment = process.env.CANDIDATE_DEPLOYMENT_ID;
+          const residue = candidate.cleanup && candidate.cleanup.residue;
+          const zeroResidue = candidate.cleanup?.status === 'PASS' &&
+            residue && typeof residue === 'object' &&
+            Object.values(residue).every(value => Number.isFinite(Number(value)) && Number(value) === 0);
+          const mismatches = [];
+          if (candidate.status !== 'PASS') mismatches.push('status=' + String(candidate.status));
+          if (!zeroResidue) mismatches.push('cleanupResidue');
+          if (identity.deploymentId !== expectedDeployment) mismatches.push('identity.deploymentId');
+          if (String(identity.sourceCommit || '').toLowerCase() !== String(process.env.GITHUB_SHA || '').toLowerCase()) mismatches.push('identity.sourceCommit');
+          if (String(identity.pipelineId || '') !== String(process.env.GITHUB_RUN_ID || '')) mismatches.push('identity.pipelineId');
+          if (identity.sourceRef !== 'main') mismatches.push('identity.sourceRef');
+          if (identity.environment !== 'production') mismatches.push('identity.environment');
+          if (identity.databaseName !== 'opscore_acceptance') mismatches.push('identity.databaseName');
+          if (coverage.status !== 'PASS') mismatches.push('coverage.status');
+          if (coverage.coveredRouteCount !== 68) mismatches.push('coverage.coveredRouteCount=' + String(coverage.coveredRouteCount));
+          if (coverage.failedRouteCount !== 0) mismatches.push('coverage.failedRouteCount');
+          if (coverage.deploymentId !== expectedDeployment) mismatches.push('coverage.deploymentId');
+          if (coverage.evidenceRebind !== null && coverage.evidenceRebind !== undefined) mismatches.push('coverage.evidenceRebind');
+          if (mismatches.length) {
+            throw new Error('CANDIDATE_68_ROUTE_EVIDENCE_NOT_EXACT:' + mismatches.join(','));
+          }
+          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_68_OF_68=PASS');
+          NODE
+
+      - name: Install PostgreSQL client for candidate session and recovery collectors
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client
+
+      - name: Request fresh scoped OIDC identity for session-isolation collector
+        id: vercel_oidc_session
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment Production session-isolation evidence
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_session.outputs.token }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_OWNER_ROLE: neondb_owner
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-session-isolation.js
+
+      - name: Request fresh scoped OIDC identity for recovery-point collector
+        id: vercel_oidc_recovery
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment Production recovery-point evidence
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_recovery.outputs.token }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_OWNER_ROLE: neondb_owner
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_NEON_BRANCH_LIMIT: ${{ vars.OPSC_NEON_BRANCH_LIMIT || '10' }}
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-recovery-point.js
+
+      - name: Finalize signed-tenant 68-route Production coverage with exact deployment binding
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+        run: |
+          set -euo pipefail
+          node backend/scripts/finalize-signed-tenant-context-production-coverage.js \
+            --input SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json \
+            --output backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json \
+            --parent-branch-id br-proud-salad-bcshhdap \
+            --deployment-id "${{ steps.candidate_deployment.outputs.id }}" \
+            --commit "${{ github.sha }}" \
+            --pipeline-id "${{ github.run_id }}" \
+            --database-name opscore_acceptance
+
+      - name: Bind signed-tenant candidate proof to the route collector workspace
+        run: |
+          set -euo pipefail
+          source="$GITHUB_WORKSPACE/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json"
+          destination="backend/docs/verification/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json"
+          test -s "$source" || { echo "SIGNED_TENANT_CANDIDATE_SOURCE_MISSING" >&2; exit 1; }
+          mkdir -p "$(dirname "$destination")"
+          install -m 600 "$source" "$destination"
+          node -e '
+            const fs = require("node:fs");
+            const p = "backend/docs/verification/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json";
+            const d = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (d.schemaVersion !== "opscore.signed-tenant-context-ci-proof.v1" ||
+                d.status !== "PASS" ||
+                d.candidateRuntimeIdentity?.sourceCommit !== process.env.GITHUB_SHA ||
+                String(d.candidateRuntimeIdentity?.pipelineId) !== process.env.GITHUB_RUN_ID ||
+                Number(d.signedTenantRouteCoverage?.coveredRouteCount) !== 68 ||
+                Number(d.signedTenantRouteCoverage?.failedRouteCount) !== 0 ||
+                d.cleanup?.status !== "PASS") {
+              throw new Error("SIGNED_TENANT_CANDIDATE_COPY_IDENTITY_OR_COVERAGE_INVALID");
+            }
+            console.log("SIGNED_TENANT_CANDIDATE_EVIDENCE_PATH_BIND=PASS");
+          '
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+
+      - name: Request fresh scoped OIDC identity for full API route acceptance
+        id: vercel_oidc_api_routes
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment 358-route Production PostgreSQL HTTP acceptance
+        id: api_route_acceptance
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_api_routes.outputs.token }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          OPSC_API_ROUTE_PROBE_SPACING_MS: '1000'
+          OPSC_API_ROUTE_ACCEPTANCE_RESULT_FILE: backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-api-route-acceptance.js
+
+      - name: Upload exact candidate API route acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-api-route-acceptance-${{ github.run_id }}
+          path: backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Resolve production isolation certification from exact candidate evidence
+        id: isolation_cert
+        env:
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          function behavioralPass() {
+            try {
+              const session = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_SESSION_ISOLATION.json'),'utf8'));
+              const recovery = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_RECOVERY_POINT.json'),'utf8'));
+              const signedRoutes = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json'),'utf8'));
+              const expectedCommit = String(process.env.GITHUB_SHA || '').trim().toLowerCase();
+              const expectedBranch = String(process.env.OPSC_PRODUCTION_NEON_BRANCH_ID || '').trim();
+              const expectedDeployment = String(process.env.OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID || '').trim();
+              const expectedPipeline = String(process.env.GITHUB_RUN_ID || '').trim();
+              const exactDeployment = value => /^dpl_[A-Za-z0-9]+$/.test(expectedDeployment)
+                && String(value.deploymentId || '') === expectedDeployment;
+              const exactPipeline = value => String(value.pipelineId || '') === expectedPipeline;
+              const sourceCommitMatches = value => expectedCommit.length === 40
+                && String(value.sourceCommitHint || '').trim().toLowerCase() === expectedCommit;
+              const sourceBranchMatches = value => Boolean(expectedBranch)
+                && String(value.parentBranchId || '').trim() === expectedBranch;
+              const noEvidenceRebind = value => value.evidenceRebind == null;
+
+              const routeRows = Array.isArray(signedRoutes.routes) ? signedRoutes.routes : [];
+              const routeKeys = new Set(routeRows.map(route => route && String(route.method || '').toUpperCase() + ' ' + String(route.path || '')));
+              const routeAssertionsPass = routeRows.length === 68 && routeKeys.size === 68 && routeRows.every(route => {
+                if (!route || !['GET','POST','PUT','PATCH','DELETE'].includes(String(route.method || '').toUpperCase())
+                    || !String(route.path || '').startsWith('/api/') || String(route.path || '').includes('?')
+                    || route.status !== 'PASS' || route.signedContextBound !== true || route.sessionBound !== true
+                    || route.transactionBound !== true || route.rawGucTamperDenied !== true) return false;
+                if (route.operation === 'read') return route.tenantARead === true && route.tenantBRead === true && route.crossTenantReadDenied === true;
+                if (route.operation === 'write') return route.tenantAWrite === true && route.tenantBWrite === true && route.crossTenantWriteDenied === true;
+                return false;
+              });
+              const signedRoutesOk = signedRoutes.schemaVersion === 'opscore.signed-tenant-context-production-coverage.v1'
+                && signedRoutes.environment === 'production' && signedRoutes.status === 'PASS'
+                && signedRoutes.databaseName === 'opscore_acceptance'
+                && Number(signedRoutes.expectedRouteCount) === 68
+                && Number(signedRoutes.coveredRouteCount) === 68
+                && Number(signedRoutes.failedRouteCount) === 0
+                && sourceCommitMatches(signedRoutes) && exactPipeline(signedRoutes)
+                && sourceBranchMatches(signedRoutes) && exactDeployment(signedRoutes)
+                && signedRoutes.evidenceRebind == null
+                && (signedRoutes.routeResultsValid == null || signedRoutes.routeResultsValid === true)
+                && routeAssertionsPass;
+
+              const requiredSessionChecks = [
+                'dualLogin','tenantPrincipalBinding','ownWorkOrderCreate','ownWorkOrderRead',
+                'tenantListIsolation','crossTenantWorkOrderReadDenied','ownWorkOrderUpdate',
+                'crossTenantWriteDenied','unauthenticatedDenied','cleanupComplete'
+              ];
+              const sessionChecksPass = requiredSessionChecks.every(key => session.checks && session.checks[key] === 'PASS');
+              const cleanupDetails = session.cleanup && session.cleanup.details || {};
+              const sessionCleanupPass = session.cleanup && session.cleanup.status === 'PASS'
+                && session.cleanup.retainedAuditPrincipalsDisabled === true
+                && Number(cleanupDetails.organizationsRetained) === 2
+                && Number(cleanupDetails.disabledUsers) === 2
+                && Number(cleanupDetails.sessionsRemaining) === 0
+                && Number(cleanupDetails.membershipsRemaining) === 0
+                && Number(cleanupDetails.workOrdersRemaining) === 0
+                && Number(cleanupDetails.assetsRemaining) === 0
+                && Number(cleanupDetails.assetEventsRemaining) === 0;
+              const sOk = session.schemaVersion === 'opscore.production-session-isolation.v3'
+                && session.status === 'PASS'
+                && session.environment === 'production'
+                && session.verificationScope === 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup'
+                && sessionChecksPass && sessionCleanupPass
+                && session.databaseName === 'opscore_acceptance'
+                && exactPipeline(session) && sourceCommitMatches(session)
+                && sourceBranchMatches(session) && exactDeployment(session) && noEvidenceRebind(session);
+
+              const rOk = recovery.schemaVersion === 'opscore.production-recovery-point.v4'
+                && recovery.status === 'PASS'
+                && recovery.verificationScope === 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts'
+                && recovery.databaseName === 'opscore_acceptance'
+                && Number(recovery.tableCountCompared) >= 130
+                && Number(recovery.mismatchCount) === 0
+                && recovery.contentIntegrity?.status === 'PASS'
+                && recovery.contentIntegrity?.algorithm === 'SHA-256'
+                && Number(recovery.contentIntegrity?.mismatchCount) === 0
+                && Number(recovery.contentIntegrity?.rowsCompared) > 0
+                && JSON.stringify(recovery.contentIntegrity?.rlsExceptionTables || []) === JSON.stringify(['spatial_ref_sys'])
+                && Number(recovery.contentIntegrity?.rlsPolicyTableCount) >= 135
+                && Number(recovery.contentIntegrity?.rlsPolicyMismatchCount) === 0
+                && Number(recovery.contentIntegrity?.forceRlsMismatchCount) === 0
+                && recovery.cleanup?.status === 'PASS'
+                && recovery.cleanup?.referenceBranchDeleted === true
+                && recovery.cleanup?.recoveryBranchDeleted === true
+                && exactPipeline(recovery) && sourceCommitMatches(recovery)
+                && sourceBranchMatches(recovery) && exactDeployment(recovery) && noEvidenceRebind(recovery);
+              return sOk && rOk && signedRoutesOk;
+            } catch (error) {
+              console.log('QUALIFICATION_EXCEPTION', String(error && error.message || error).slice(0, 500));
+              return false;
+            }
+          }
+          const ok = behavioralPass();
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, 'certified=' + (ok ? 'CERTIFIED' : 'NOT_CERTIFIED') + '\n', { mode: 0o600 });
+          fs.appendFileSync(out, 'behavioral=' + (ok ? 'true' : 'false') + '\n', { mode: 0o600 });
+          console.log('CANDIDATE_EVIDENCE_QUALIFICATION', ok ? 'PASS_NOT_PUBLISHED' : 'NOT_VERIFIED');
+          if (!ok) {
+            try {
+              const session = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_SESSION_ISOLATION.json'),'utf8'));
+              const recovery = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_RECOVERY_POINT.json'),'utf8'));
+              const signedRoutes = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json'),'utf8'));
+              console.log('QUALIFICATION_DEBUG', JSON.stringify({
+                expectedCommit: String(process.env.GITHUB_SHA||'').slice(0,12),
+                expectedPipeline: String(process.env.GITHUB_RUN_ID||''),
+                expectedDeployment: String(process.env.OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID||''),
+                expectedBranch: String(process.env.OPSC_PRODUCTION_NEON_BRANCH_ID||''),
+                session: {
+                  status: session.status,
+                  schemaVersion: session.schemaVersion,
+                  pipelineId: session.pipelineId,
+                  sourceCommitHint: session.sourceCommitHint,
+                  parentBranchId: session.parentBranchId,
+                  deploymentId: session.deploymentId,
+                  databaseName: session.databaseName,
+                  evidenceRebind: session.evidenceRebind,
+                  checks: session.checks,
+                  cleanup: session.cleanup
+                },
+                recovery: {
+                  status: recovery.status,
+                  schemaVersion: recovery.schemaVersion,
+                  pipelineId: recovery.pipelineId,
+                  sourceCommitHint: recovery.sourceCommitHint,
+                  parentBranchId: recovery.parentBranchId,
+                  deploymentId: recovery.deploymentId,
+                  databaseName: recovery.databaseName,
+                  temporaryBranch: recovery.temporaryBranch,
+                  tableCountCompared: recovery.tableCountCompared,
+                  mismatchCount: recovery.mismatchCount,
+                  coreTenantTableRowCountsMatch: recovery.coreTenantTableRowCountsMatch,
+                  cleanup: recovery.cleanup,
+                  evidenceRebind: recovery.evidenceRebind
+                },
+                signed: {
+                  status: signedRoutes.status,
+                  schemaVersion: signedRoutes.schemaVersion,
+                  pipelineId: signedRoutes.pipelineId,
+                  sourceCommitHint: signedRoutes.sourceCommitHint,
+                  parentBranchId: signedRoutes.parentBranchId,
+                  deploymentId: signedRoutes.deploymentId,
+                  coveredRouteCount: signedRoutes.coveredRouteCount,
+                  failedRouteCount: signedRoutes.failedRouteCount,
+                  routeResultsValid: signedRoutes.routeResultsValid,
+                  evidenceRebind: signedRoutes.evidenceRebind
+                }
+              }));
+            } catch (debugError) {
+              console.log('QUALIFICATION_DEBUG_FAILED', String(debugError && debugError.message || debugError).slice(0, 300));
+            }
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Require current-commit production evidence before creating staged deployment
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          ACCEPTANCE_SHA: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+          ISOLATION_CERT: ${{ steps.isolation_cert.outputs.certified }}
+          BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          [[ "$ACCEPTANCE_SHA" =~ ^[a-f0-9]{64}$ ]] || { echo "::error::PRODUCTION_ACCEPTANCE_EVIDENCE_MISSING_OR_INVALID"; exit 1; }
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::PRODUCTION_COMMIT_IDENTITY_INVALID"; exit 1; }
+          [[ "$CANDIDATE_DEPLOYMENT_ID" =~ ^dpl_[A-Za-z0-9]+$ ]] || { echo "::error::PRODUCTION_CANDIDATE_DEPLOYMENT_ID_MISSING"; exit 1; }
+          test "$ISOLATION_CERT" = "CERTIFIED" || { echo "::error::PRODUCTION_ISOLATION_NOT_CERTIFIED"; exit 1; }
+          test "$BEHAVIORAL_EVIDENCE" = "true" || { echo "::error::PRODUCTION_BEHAVIORAL_EVIDENCE_NOT_VERIFIED"; exit 1; }
+
+      - name: Request fresh scoped OIDC identity for held-candidate runtime identity preflight
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc_runtime_preflight
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Verify exact held-candidate runtime identity before publishing release flags
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: production_runtime
+        run: |
+          set -euo pipefail
+          node scripts/production-runtime-diagnostic.js --identity-preflight-only \
+            "${{ steps.candidate_deploy.outputs.url }}" "$GITHUB_SHA" "$GITHUB_RUN_ID" \
+            "${{ steps.candidate_deployment.outputs.id }}" \
+            | tee "$RUNNER_TEMP/production-runtime-identity-preflight.json"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_runtime_preflight.outputs.token }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+
+      - name: Upload held-candidate runtime identity preflight evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-runtime-identity-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/production-runtime-identity-preflight.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish exact certified release evidence and enable signed tenant context
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          ISOLATION_CERT: ${{ steps.isolation_cert.outputs.certified }}
+          BEHAVIORAL: ${{ steps.isolation_cert.outputs.behavioral }}
+        run: node scripts/production-candidate-environment.js publish
+
+      - name: Load dedicated release HMAC key from GitHub production environment secret
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '');
+          if (value.length < 32 || value !== value.trim() || /[\r\n]/.test(value)) {
+            throw new Error('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID');
+          }
+          if (!process.env.GITHUB_ENV) throw new Error('GITHUB_ENV_REQUIRED');
+          process.stdout.write('::add-mask::' + value + '\n');
+          fs.appendFileSync(process.env.GITHUB_ENV,
+            'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\n',
+            { mode: 0o600 });
+          process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=GITHUB_PRODUCTION_ENVIRONMENT_SECRET\n');
+          NODE
+
+      - name: Verify collector-produced full-data PITR evidence before embed
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_EXPECTED_COMMIT: ${{ github.sha }}
+          OPSC_EXPECTED_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_EXPECTED_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const file = 'backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json';
+          if (!fs.existsSync(file)) throw new Error('FULL_DATA_PITR_EVIDENCE_MISSING');
+          const evidence = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const expectedCommit = String(process.env.OPSC_EXPECTED_COMMIT || '').toLowerCase();
+          const expectedPipeline = String(process.env.OPSC_EXPECTED_PIPELINE_ID || '');
+          const expectedDeployment = String(process.env.OPSC_EXPECTED_PROBE_DEPLOYMENT_ID || '');
+          const { evidenceSha256, ...payload } = evidence;
+          const computed = crypto.createHash('sha256').update(JSON.stringify(payload), 'utf8').digest('hex');
+          if (evidence.schemaVersion !== 'opscore.production-native-pitr.v2' ||
+              evidence.status !== 'PASS' ||
+              evidence.environment !== 'production' ||
+              evidence.verificationScope !== 'production-root-historical-branch-full-data-content-hash-and-rls-match' ||
+              evidence.sourceCommit !== expectedCommit ||
+              String(evidence.pipelineId || '') !== expectedPipeline ||
+              String(evidence.deploymentId || '') !== expectedDeployment ||
+              evidence.sourceBranchId !== 'br-proud-salad-bcshhdap' ||
+              evidence.cleanup?.status !== 'PASS' ||
+              evidence.cleanup?.restoredBranchDeleted !== true ||
+              evidence.cleanup?.comparisonBranchDeleted !== true ||
+              !/^[a-f0-9]{64}$/.test(String(evidenceSha256 || '')) ||
+              evidenceSha256 !== computed ||
+              evidence.contentIntegrity?.status !== 'PASS' ||
+              evidence.contentIntegrity?.algorithm !== 'SHA-256' ||
+              Number(evidence.contentIntegrity?.tableCountCompared) < 130 ||
+              Number(evidence.contentIntegrity?.mismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.rowsCompared) <= 0 ||
+              JSON.stringify(evidence.contentIntegrity?.rlsExceptionTables || []) !== JSON.stringify(['spatial_ref_sys']) ||
+              Number(evidence.contentIntegrity?.rlsPolicyTableCount) < 135 ||
+              Number(evidence.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.forceRlsMismatchCount) !== 0) {
+            throw new Error('FULL_DATA_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          fs.copyFileSync(file, 'backend/src/embedded-evidence/PRODUCTION_NATIVE_PITR_EVIDENCE.json');
+          console.log('FULL_DATA_PITR_EVIDENCE=PASS schema=v2 tables=' + evidence.contentIntegrity.tableCountCompared);
+          NODE
+
+      - name: Install pinned Cosign for release package verification
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign and verify the exact source package with Sigstore
+        id: sigstore_attestation
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          RELEASE_ARCHIVE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+          SIGNATURE_BUNDLE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          test -s "$RELEASE_ARCHIVE"
+          cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"
+          test -s "$SIGNATURE_BUNDLE"
+
+          cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-source.tampered.zip"
+          cp "$RELEASE_ARCHIVE" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "TAMPERED_ARCHIVE_ACCEPTED"
             exit 1
           fi
+
+          if cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "UNTRUSTED_SIGNER_ACCEPTED"
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$SIGNATURE_BUNDLE" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+          echo "bundle_sha256=$bundle_sha" >> "$GITHUB_OUTPUT"
+          echo "certificate_identity=$EXPECTED_IDENTITY" >> "$GITHUB_OUTPUT"
+          echo "oidc_issuer=$EXPECTED_OIDC_ISSUER" >> "$GITHUB_OUTPUT"
+          echo "COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS"
+          echo "TAMPERED_ARCHIVE_REJECTION=PASS"
+          echo "WRONG_SIGNER_REJECTION=PASS"
+
+      - name: Preserve exact-run Sigstore bundle evidence
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.sigstore_attestation.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Materialize signed package attestation for embed
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_RELEASE_SIGSTORE_VERIFIED: ${{ steps.sigstore_attestation.outputs.verified }}
+          OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256: ${{ steps.sigstore_attestation.outputs.bundle_sha256 }}
+          OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY: ${{ steps.sigstore_attestation.outputs.certificate_identity }}
+          OPSC_RELEASE_SIGSTORE_OIDC_ISSUER: ${{ steps.sigstore_attestation.outputs.oidc_issuer }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const path = require('node:path');
+          const commit = String(process.env.GITHUB_SHA || '').toLowerCase();
+          const pipelineId = String(process.env.GITHUB_RUN_ID || '');
+          const sha256 = String(process.env.OPSC_RELEASE_PACKAGE_SHA256 || '').toLowerCase();
+          if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('ARCHIVE_ATTESTATION_COMMIT_INVALID');
+          if (!/^[1-9][0-9]{0,14}$/.test(pipelineId)) throw new Error('ARCHIVE_ATTESTATION_PIPELINE_INVALID');
+          if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error('ARCHIVE_ATTESTATION_PACKAGE_SHA_INVALID');
+          const keyMaterial = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
+          if (!keyMaterial) throw new Error('ARCHIVE_ATTESTATION_KEY_MISSING');
+          const expectedCertificateIdentity = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/.github/workflows/vercel-deploy.yml@refs/heads/main';
+          const expectedOidcIssuer = 'https://token.actions.githubusercontent.com';
+          const sigstoreBundleSha256 = String(process.env.OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256 || '').trim().toLowerCase();
+          const sigstoreCertificateIdentity = String(process.env.OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY || '').trim();
+          const sigstoreOidcIssuer = String(process.env.OPSC_RELEASE_SIGSTORE_OIDC_ISSUER || '').trim();
+          const signatureVerified = process.env.OPSC_RELEASE_SIGSTORE_VERIFIED === 'true' &&
+            /^[a-f0-9]{64}$/.test(sigstoreBundleSha256) &&
+            sigstoreCertificateIdentity === expectedCertificateIdentity &&
+            sigstoreOidcIssuer === expectedOidcIssuer;
+          if (!signatureVerified) throw new Error('ARCHIVE_COSIGN_VERIFICATION_NOT_PASS');
+          const signatureVerificationStatus = signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED';
+          const signatureVerificationMethod = signatureVerified ? 'COSIGN_VERIFY_BLOB' : '';
+          const signatureVerificationBundleSha256 = signatureVerified ? sigstoreBundleSha256 : '';
+          const signatureCertificateIdentity = signatureVerified ? sigstoreCertificateIdentity : '';
+          const signatureOidcIssuer = signatureVerified ? sigstoreOidcIssuer : '';
+          const payload = [
+            'opscore.release-archive-attestation.v2',
+            commit,
+            pipelineId,
+            sha256,
+            signatureVerified ? 'true' : 'false',
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureVerificationBundleSha256,
+            signatureCertificateIdentity,
+            signatureOidcIssuer
+          ].join('|');
+          const signature = crypto.createHmac('sha256', keyMaterial).update(payload).digest('hex');
+          const evidence = {
+            schemaVersion: 'opscore.release-archive-attestation.v2',
+            status: 'PASS',
+            sourceCommit: commit,
+            pipelineId: Number(pipelineId),
+            sha256,
+            signatureAlgorithm: 'HMAC-SHA256',
+            signature,
+            signatureVerified,
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureBundleSha256: signatureVerificationBundleSha256 || null,
+            signatureCertificateIdentity: signatureCertificateIdentity || null,
+            signatureOidcIssuer: signatureOidcIssuer || null,
+            attestedAt: new Date().toISOString(),
+            note: 'The source archive SHA-256 is bound to commit and pipeline by HMAC. signatureVerified is true only when this same authorized GitHub Actions run successfully signed and ran cosign verify-blob against the exact archive using the pinned vercel-deploy workflow identity and GitHub Actions OIDC issuer. The runtime independently verifies the HMAC over that result and its bundle digest; the detached bundle is retained as a same-run workflow artifact for independent inspection. This does not claim runtime re-verification of the Sigstore transparency proof or marketplace code-signing.'
+          };
+          const out = JSON.stringify(evidence, null, 2) + '\n';
+          for (const rel of [
+            'backend/docs/verification/RELEASE_ARCHIVE_ATTESTATION.json',
+            'backend/src/embedded-evidence/RELEASE_ARCHIVE_ATTESTATION.json'
+          ]) {
+            fs.mkdirSync(path.dirname(rel), { recursive: true });
+            fs.writeFileSync(rel, out);
+          }
+          process.stdout.write('RELEASE_ARCHIVE_ATTESTATION=PASS\n');
+          NODE
+
+      - name: Embed acceptance and behavioral evidence into serverless bundle
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          mkdir -p backend/src/embedded-evidence
+          for f in \
+            PRODUCTION_ACCEPTANCE_RESULT.json \
+            POSTGRES_HTTP_ACCEPTANCE_RESULT.json \
+            API_ROUTE_ACCEPTANCE_RESULT.json \
+            PRODUCTION_SESSION_ISOLATION.json \
+            PRODUCTION_RECOVERY_POINT.json \
+            PRODUCTION_NATIVE_PITR_EVIDENCE.json \
+            RELEASE_ARCHIVE_ATTESTATION.json
+          do
+            src="backend/docs/verification/$f"
+            if [ ! -s "$src" ]; then
+              case "$f" in
+                RELEASE_ARCHIVE_ATTESTATION.json)
+                  echo "OPTIONAL_EVIDENCE_MISSING:$f"
+                  continue
+                  ;;
+                *)
+                  echo "MISSING_EVIDENCE:$src" >&2
+                  exit 1
+                  ;;
+              esac
+            fi
+            cp "$src" "backend/src/embedded-evidence/$f"
+            echo "EMBEDDED $f"
+          done
+
+          signed_coverage="backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+          if [ -s "$signed_coverage" ]; then
+            cp "$signed_coverage" "backend/src/embedded-evidence/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+            echo "EMBEDDED SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+          else
+            echo "SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE=NOT_VERIFIED (no 68-route production evidence; no file synthesized)"
+          fi
+
+          cp backend/docs/API_INVENTORY.json backend/src/embedded-evidence/API_INVENTORY.json
+          echo "EMBEDDED API_INVENTORY.json"
+
+      - name: Re-pull Vercel production env after identity publish
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Build Vercel output
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          # CI-asserted release identity for CLI deploys (deployment-proof + release-proof).
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_CI_REF: ${{ github.ref_name }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          OPSC_RELEASE_VERIFIED: ${{ steps.generate_acceptance.outputs.evidence_sha != '' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' && 'true' || 'false' }}
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+      - name: Verify Vercel output contains the current release identity
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          identity_file="$(find .vercel/output -type f -name 'opscore-vercel-release-identity.json' 2>/dev/null | head -n 1 || true)"
+          if [ -z "${identity_file}" ]; then
+            identity_file="backend/src/opscore-vercel-release-identity.json"
+          fi
+          test -f "$identity_file"
+          echo "IDENTITY_FILE=$identity_file"
+          IDENTITY_FILE="$identity_file" node -e '
+            const fs = require("node:fs");
+            const identity = JSON.parse(fs.readFileSync(process.env.IDENTITY_FILE, "utf8"));
+            const expected = {
+              commitSha: process.env.GITHUB_SHA.toLowerCase(),
+              pipelineId: String(process.env.GITHUB_RUN_ID),
+              runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              ref: "main",
+              repository: process.env.GITHUB_REPOSITORY
+            };
+            for (const [key, value] of Object.entries(expected)) {
+              if (String(identity[key]) !== String(value)) {
+                throw new Error(`VERCEL_RELEASE_IDENTITY_MISMATCH:${key}:got=${identity[key]}:expected=${value}`);
+              }
+            }
+            console.log("VERCEL_RELEASE_IDENTITY_VERIFY=PASS");
+          '
+      - name: Verify deploy-workspace acceptance evidence matches release identity
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const evidencePath = path.join("backend", "docs", "verification", "POSTGRES_HTTP_ACCEPTANCE_RESULT.json");
+            const evidence = JSON.parse(fs.readFileSync(evidencePath, "utf8"));
+            const commit = String(evidence.commit || "").toLowerCase();
+            const pipelineId = String(evidence.pipelineId || "");
+            const expectedCommit = String(process.env.GITHUB_SHA || "").toLowerCase();
+            const expectedPipeline = String(process.env.GITHUB_RUN_ID || "");
+            if (evidence.status !== "PASS") throw new Error("acceptance_not_pass");
+            if (commit !== expectedCommit) throw new Error("acceptance_commit_mismatch");
+            if (pipelineId !== expectedPipeline) throw new Error("acceptance_pipeline_mismatch");
+            if (evidence.productionCertification === true) throw new Error("acceptance_must_not_claim_production_certification");
+            console.log("DEPLOY_WORKSPACE_ACCEPTANCE_BIND=PASS");
+          '
+      - name: Create staged production deployment without changing the live domain
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: staged_deploy
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/vercel-staged-deployment-url.txt"
+          vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }} > "$output"
+          deployment_url="$(cat "$output")"
+          test -n "$deployment_url"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "STAGED_PRODUCTION_DEPLOYMENT_CREATED"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_CI_REF: ${{ github.ref_name }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          OPSC_RELEASE_VERIFIED: ${{ steps.generate_acceptance.outputs.evidence_sha != '' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' && 'true' || 'false' }}
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+      - name: Request scoped GitHub Actions OIDC identity for Vercel Trusted Sources
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc
+        run: node scripts/request-vercel-trusted-oidc.js
+      # Runtime DB identity is checked on the exact held candidate before release flags
+      # are published. This final staged deployment is independently checked by the
+      # full release, database, security, and HTTP smoke contract below.
+      - name: Verify staged production HTTP, database, security and release proofs
+        id: production_smoke
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_runtime.outputs.allowed == 'true' }}
+        run: node scripts/production-deployment-smoke.js "${{ steps.staged_deploy.outputs.url }}" "$GITHUB_SHA"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc.outputs.token }}
+      - name: Promote only the verified staged deployment
+        id: production_promote
+        if: >-
+          github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' &&
+          steps.production_runtime.outputs.allowed == 'true' &&
+          steps.production_smoke.outcome == 'success'
+        run: |
+          set -euo pipefail
+          echo "PROMOTING_STAGED_URL=${{ steps.staged_deploy.outputs.url }}"
+          echo "RUNTIME_ALLOWED=${{ steps.production_runtime.outputs.allowed }}"
+          vercel promote "${{ steps.staged_deploy.outputs.url }}" --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Refresh GitHub Actions OIDC identity for public-domain verification
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc_domain
+        run: node scripts/request-vercel-trusted-oidc.js
+      - name: Verify production domain resolves to the exact promoted commit
+        id: production_domain_verify
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_promote.outcome == 'success' }}
+        run: node scripts/production-deployment-smoke.js "https://opscore-platform.vercel.app" "$GITHUB_SHA"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_domain.outputs.token }}
+
+
+      - name: Persist promoted-deployment release evidence (072 store, owner-only)
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_domain_verify.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node scripts/record-deployment-release-evidence.js RECORD_PROMOTED_DEPLOYMENT_RELEASE_EVIDENCE
+        working-directory: backend
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          # Owner (neondb_owner) connection for migration-072 evidence recording.
+          # Run 45187309089 failed with EVIDENCE_RECORDER_UNEXPECTED:ECONNREFUSED
+          # because this env was absent, so pg connected to an empty host.
+          OPSC_EVIDENCE_OWNER_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Fail unless production promotion and public-domain verification completed
+        id: final_gate
+        if: ${{ always() && !cancelled() && github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          RUNTIME_OUTCOME: ${{ steps.production_runtime.outcome }}
+          RUNTIME_ALLOWED: ${{ steps.production_runtime.outputs.allowed }}
+          SMOKE_OUTCOME: ${{ steps.production_smoke.outcome }}
+          PROMOTE_OUTCOME: ${{ steps.production_promote.outcome }}
+          DOMAIN_OUTCOME: ${{ steps.production_domain_verify.outcome }}
+        run: |
+          set -euo pipefail
+          test "$RUNTIME_OUTCOME" = "success"
+          test "$RUNTIME_ALLOWED" = "true"
+          test "$SMOKE_OUTCOME" = "success"
+          test "$PROMOTE_OUTCOME" = "success"
+          test "$DOMAIN_OUTCOME" = "success"
+          echo "PRODUCTION_PROMOTION_AND_PUBLIC_DOMAIN_VERIFICATION=PASS"
+      - name: Restore Production environment baseline after any failed candidate or release gate
+        id: restore_candidate_env
+        if: ${{ always() && steps.prepare_candidate_env.outputs.snapshot_path != '' && steps.final_gate.outcome != 'success' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/production-candidate-environment.js restore
+
+      - name: Re-pull restored Production environment after candidate cleanup
+        id: pull_restored_candidate_env
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' }}
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Remove local-only keys absent from the Production snapshot before restore verification
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' && steps.pull_restored_candidate_env.outcome == 'success' }}
+        run: node scripts/production-candidate-environment.js sanitize-restored-pull
+
+      - name: Verify restored Production environment against the pre-run snapshot
+        id: verify_candidate_env_restore
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' && steps.pull_restored_candidate_env.outcome == 'success' }}
+        run: node scripts/production-candidate-environment.js verify-restored
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Write candidate-only evidence manifest after environment restoration
+        id: candidate_only_manifest
+        if: ${{ github.event.inputs.run_mode == 'CANDIDATE_EVIDENCE_ONLY' && steps.verify_candidate_env_restore.outcome == 'success' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' }}
+        env:
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+          CANDIDATE_PIPELINE_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const path = require('node:path');
+          const expected = {
+            commit: String(process.env.CANDIDATE_COMMIT || '').toLowerCase(),
+            pipelineId: String(process.env.CANDIDATE_PIPELINE_ID || ''),
+            deploymentId: String(process.env.CANDIDATE_DEPLOYMENT_ID || ''),
+            parentBranchId: 'br-proud-salad-bcshhdap',
+            databaseName: 'opscore_acceptance'
+          };
+          if (!/^[a-f0-9]{40}$/.test(expected.commit) ||
+              !/^[1-9][0-9]{0,14}$/.test(expected.pipelineId) ||
+              !/^dpl_[A-Za-z0-9]+$/.test(expected.deploymentId)) {
+            throw new Error('CANDIDATE_EVIDENCE_MANIFEST_IDENTITY_INVALID');
+          }
+          const evidenceFiles = {
+            signedTenantRoutes: 'backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json',
+            sessionIsolation: 'backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json',
+            recoveryPoint: 'backend/docs/verification/PRODUCTION_RECOVERY_POINT.json',
+            nativePitr: 'backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json',
+            apiRouteProbeAcceptance: 'backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json'
+          };
+          const hashes = {};
+          const read = name => JSON.parse(fs.readFileSync(evidenceFiles[name], 'utf8'));
+          const exact = value =>
+            String(value.sourceCommitHint || '').toLowerCase() === expected.commit &&
+            String(value.pipelineId || '') === expected.pipelineId &&
+            String(value.deploymentId || '') === expected.deploymentId &&
+            String(value.parentBranchId || '') === expected.parentBranchId &&
+            value.databaseName === expected.databaseName &&
+            value.evidenceRebind == null;
+          const routes = read('signedTenantRoutes');
+          const session = read('sessionIsolation');
+          const recovery = read('recoveryPoint');
+          const nativePitr = read('nativePitr');
+          const apiRoutes = read('apiRouteProbeAcceptance');
+          if (routes.schemaVersion !== 'opscore.signed-tenant-context-production-coverage.v1' ||
+              routes.status !== 'PASS' || routes.environment !== 'production' ||
+              Number(routes.expectedRouteCount) !== 68 || Number(routes.coveredRouteCount) !== 68 ||
+              Number(routes.failedRouteCount) !== 0 || routes.manifestComplete !== true || !exact(routes)) {
+            throw new Error('CANDIDATE_SIGNED_TENANT_ROUTE_EVIDENCE_INVALID');
+          }
+          if (session.schemaVersion !== 'opscore.production-session-isolation.v3' ||
+              session.status !== 'PASS' || session.cleanup?.status !== 'PASS' || !exact(session)) {
+            throw new Error('CANDIDATE_SESSION_ISOLATION_EVIDENCE_INVALID');
+          }
+          if (recovery.schemaVersion !== 'opscore.production-recovery-point.v4' ||
+              recovery.status !== 'PASS' ||
+              recovery.verificationScope !== 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts' ||
+              recovery.contentIntegrity?.status !== 'PASS' ||
+              recovery.contentIntegrity?.algorithm !== 'SHA-256' ||
+              Number(recovery.contentIntegrity?.mismatchCount) !== 0 ||
+              JSON.stringify(recovery.contentIntegrity?.rlsExceptionTables || []) !== JSON.stringify(['spatial_ref_sys']) ||
+              Number(recovery.contentIntegrity?.rlsPolicyTableCount) < 135 ||
+              Number(recovery.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
+              Number(recovery.contentIntegrity?.forceRlsMismatchCount) !== 0 ||
+              recovery.cleanup?.status !== 'PASS' ||
+              recovery.cleanup?.referenceBranchDeleted !== true ||
+              recovery.cleanup?.recoveryBranchDeleted !== true || !exact(recovery)) {
+            throw new Error('CANDIDATE_RECOVERY_POINT_EVIDENCE_INVALID');
+          }
+
+          // Reuse the production release-proof validator for the full-data PITR v2
+          // record. Candidate evidence is accepted only when the exact commit,
+          // pipeline, deployment, root branch, database, content hashes, RLS
+          // inventory, restore timing, and deletion of both temporary branches
+          // are independently verified. The legacy v1 catalog-only probe is not
+          // eligible for this manifest.
+          const { readProductionNativePitrEvidence } = require('./backend/src/release-proof');
+          const nativePitrValidation = readProductionNativePitrEvidence(evidenceFiles.nativePitr, {
+            OPSC_RELEASE_CI_COMMIT: expected.commit,
+            OPSC_RELEASE_CI_PIPELINE_ID: expected.pipelineId,
+            OPSC_PRODUCTION_NEON_BRANCH_ID: expected.parentBranchId,
+            OPSC_PRODUCTION_DATABASE_NAME: expected.databaseName,
+            OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: expected.deploymentId
+          });
+          if (nativePitrValidation.status !== 'PASS') {
+            throw new Error('CANDIDATE_NATIVE_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          const nativePitrBytes = fs.readFileSync(evidenceFiles.nativePitr);
+          const nativePitrSidecar = fs.readFileSync(evidenceFiles.nativePitr + '.sha256', 'utf8');
+          const nativePitrSidecarExpected = crypto.createHash('sha256').update(nativePitrBytes).digest('hex')
+            + '  PRODUCTION_NATIVE_PITR_EVIDENCE.json\n';
+          if (nativePitrSidecar !== nativePitrSidecarExpected) {
+            throw new Error('CANDIDATE_NATIVE_PITR_SIDECAR_DIGEST_MISMATCH');
+          }
+
+          // Keep the 358-route HTTP probe distinct from functional acceptance.
+          // The evidence is useful for route inventory and boundary checks, but
+          // anonymous-denial probes do not prove authenticated behavior for every
+          // route. The 3 independently exercised business flows remain explicit.
+          const apiRouteRows = Array.isArray(apiRoutes.routes) ? apiRoutes.routes : [];
+          const apiRouteKeys = apiRouteRows.map(row =>
+            String(row && row.method || '').toUpperCase() + ' ' + String(row && row.route || '')
+          );
+          const apiRouteKeySet = new Set(apiRouteKeys);
+          const businessFlows = apiRoutes.businessFlowCoverage || {};
+          const businessFlowRows = Array.isArray(businessFlows.flows) ? businessFlows.flows : [];
+          const residue = apiRoutes.cleanup && apiRoutes.cleanup.candidateResidue || {};
+          const residueIsZero = Object.keys(residue).length > 0
+            && Object.values(residue).every(value => Number.isFinite(Number(value)) && Number(value) === 0);
+          if (apiRoutes.schemaVersion !== 'opscore.api-route-acceptance.v2' ||
+              apiRoutes.engine !== 'postgres' ||
+              apiRoutes.environment !== 'production' ||
+              apiRoutes.verificationScope !== 'PRODUCTION_POSTGRESQL_HTTP_FULL_ROUTE_AND_BUSINESS_FLOW_INVENTORY' ||
+              apiRoutes.status !== 'PASS' ||
+              String(apiRoutes.commitSha || '').toLowerCase() !== expected.commit ||
+              String(apiRoutes.pipelineId || '') !== expected.pipelineId ||
+              String(apiRoutes.deploymentId || '') !== expected.deploymentId ||
+              apiRoutes.databaseName !== expected.databaseName ||
+              apiRoutes.databaseBranchId !== expected.parentBranchId ||
+              !Number.isSafeInteger(Number(apiRoutes.inventoryRouteCount)) ||
+              Number(apiRoutes.inventoryRouteCount) < 1 ||
+              Number(apiRoutes.testedRoutes) !== Number(apiRoutes.inventoryRouteCount) ||
+              Number(apiRoutes.passed) !== Number(apiRoutes.testedRoutes) ||
+              Number(apiRoutes.failed) !== 0 ||
+              apiRouteRows.length !== Number(apiRoutes.inventoryRouteCount) ||
+              apiRouteKeySet.size !== apiRouteRows.length ||
+              apiRouteRows.some(row => !row ||
+                !/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(String(row.method || '').toUpperCase()) ||
+                !String(row.route || '').startsWith('/api/') && String(row.route || '') !== '/metrics' ||
+                row.verdict !== 'PASS' || !String(row.probeContract || '')) ||
+              businessFlows.status !== 'PASS' ||
+              Number(businessFlows.testedFlows) !== Number(businessFlows.inventoryFlowCount) ||
+              Number(businessFlows.passed) !== Number(businessFlows.inventoryFlowCount) ||
+              Number(businessFlows.failed) !== 0 ||
+              businessFlowRows.length !== Number(businessFlows.inventoryFlowCount) ||
+              businessFlowRows.some(flow => !flow || flow.status !== 'PASS' ||
+                flow.tenantAStatus !== 'PASS' || flow.tenantBStatus !== 'PASS' ||
+                flow.crossTenantDenialStatus !== 'PASS' || flow.cleanupStatus !== 'PASS') ||
+              apiRoutes.cleanup?.status !== 'PASS' ||
+              apiRoutes.cleanup?.candidateFixtureCleanup !== 'PASS' ||
+              apiRoutes.cleanup?.productionSessionCleanup !== 'PASS' ||
+              apiRoutes.cleanup?.mutableSessionResidueZero !== true ||
+              apiRoutes.cleanup?.mutableAssetResidueZero !== true ||
+              !residueIsZero) {
+            throw new Error('CANDIDATE_API_ROUTE_PROBE_EVIDENCE_INVALID');
+          }
+
+          for (const [name, file] of Object.entries(evidenceFiles)) {
+            const bytes = fs.readFileSync(file);
+            hashes[name] = crypto.createHash('sha256').update(bytes).digest('hex');
+          }
+          const manifest = {
+            schemaVersion: 'opscore.production-candidate-evidence-only.v1',
+            status: 'PASS',
+            mode: 'CANDIDATE_EVIDENCE_ONLY',
+            productionCertification: false,
+            productionPromotionPerformed: false,
+            productionEnvironmentRestored: true,
+            generatedAt: new Date().toISOString(),
+            ...expected,
+            routeCoverage: { expected: 68, covered: 68, failed: 0 },
+            apiRouteProbeCoverage: {
+              status: 'PASS',
+              scope: 'inventory-aligned HTTP probes and business-flow checks; not full authenticated functional acceptance for every route',
+              expected: Number(apiRoutes.inventoryRouteCount),
+              probed: Number(apiRoutes.testedRoutes),
+              passed: Number(apiRoutes.passed),
+              failed: Number(apiRoutes.failed),
+              businessFlowsPassed: Number(businessFlows.passed),
+              functionalRouteAcceptance: 'NOT_VERIFIED'
+            },
+            nativePitr: {
+              status: nativePitrValidation.status,
+              verificationScope: nativePitrValidation.verificationScope,
+              tableCountCompared: nativePitrValidation.contentIntegrity.tableCountCompared,
+              rowsCompared: nativePitrValidation.contentIntegrity.rowsCompared,
+              restoreDurationMs: nativePitrValidation.restoreDurationMs,
+              targetPointAgeAtCompletionMs: nativePitrValidation.targetPointAgeAtCompletionMs,
+              cleanupVerified: nativePitrValidation.cleanupVerified
+            },
+            evidenceSha256: hashes
+          };
+          const output = 'backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json';
+          const body = JSON.stringify(manifest, null, 2) + '\n';
+          fs.writeFileSync(output, body, { flag: 'wx', mode: 0o600 });
+          const digest = crypto.createHash('sha256').update(body).digest('hex');
+          fs.writeFileSync(output + '.sha256', digest + '  PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json\n', { flag: 'wx', mode: 0o600 });
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'manifest_sha256=' + digest + '\n', { mode: 0o600 });
+          console.log('CANDIDATE_EVIDENCE_ONLY_MANIFEST=PASS');
+          NODE
+      - name: Upload candidate-only evidence after verified Production environment restoration
+        if: ${{ steps.candidate_only_manifest.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-candidate-evidence-${{ github.run_id }}
+          path: |
+            backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json
+            backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json.sha256
+            backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json
+            backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json
+            backend/docs/verification/PRODUCTION_RECOVERY_POINT.json
+            backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json.sha256
+            backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+            backend/docs/verification/PRODUCTION_ACCEPTANCE_RESULT.json
+            backend/docs/verification/POSTGRES_HTTP_ACCEPTANCE_RESULT.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Discard successful Production environment rollback snapshot
+        if: ${{ steps.final_gate.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          snapshot="${RUNNER_TEMP}/opscore-production-env-baseline.json"
+          if [ -f "$snapshot" ]; then rm -f "$snapshot"; fi
+          echo "PRODUCTION_ENV_BASELINE_SNAPSHOT_DISCARDED"
+
+
+  release-sigstore-pr-acceptance:
+    name: keyless-Cosign-PR-signature-acceptance
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Cosign for non-production OIDC acceptance
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+      - name: Sign and verify exact PR commit archive with GitHub OIDC
+        shell: bash
+        env:
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.zip"
+          bundle="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.sigstore.json"
+          git archive --format=zip --output="$archive" "$GITHUB_SHA"
+          test -s "$archive"
+
+          cosign sign-blob --yes "$archive" --bundle "$bundle"
+          test -s "$bundle"
+          cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-pr-source-tampered.zip"
+          cp "$archive" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_TAMPERED_ARCHIVE_ACCEPTED'
+            exit 1
+          fi
+
+          if cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_UNTRUSTED_SIGNER_ACCEPTED'
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+          archive_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$archive_sha" =~ ^[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/opscore-pr-sigstore-evidence"
+          cp "$archive" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.zip"
+          cp "$bundle" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.sigstore.json"
+          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" "$archive_sha" <<'NODE'
+          const fs = require('node:fs');
+          const [output, bundleSha256, certificateIdentity, oidcIssuer, archiveSha256] = process.argv.slice(2);
+          const report = {
+            schemaVersion: 'opscore.release-pr-cosign-acceptance.v1',
+            status: 'PASS',
+            mode: 'NON_PRODUCTION_PR_ONLY',
+            signatureVerificationMethod: 'COSIGN_VERIFY_BLOB',
+            signatureVerificationStatus: 'PASS_CI_VERIFIED',
+            sourceCommit: process.env.GITHUB_SHA,
+            pipelineId: Number(process.env.GITHUB_RUN_ID),
+            archiveFile: 'source.zip',
+            archiveSha256,
+            bundleFile: 'source.sigstore.json',
+            bundleSha256,
+            certificateIdentity,
+            oidcIssuer,
+            tamperedArchiveRejected: true,
+            untrustedSignerRejected: true,
+            productionReleasePerformed: false
+          };
+          fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+          NODE
+          echo 'PR_COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS'
+          echo 'PR_COSIGN_TAMPER_REJECTION=PASS'
+          echo 'PR_COSIGN_UNTRUSTED_SIGNER_REJECTION=PASS'
+      - name: Preserve non-production PR Sigstore evidence
+        if: ${{ success() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-pr-cosign-acceptance-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-pr-sigstore-evidence/
+          if-no-files-found: error
+          retention-days: 14
+\n'*|*
+          if printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
+            :
+          else
+            if ! printf '%s' "$key_value" | grep -Eq '^[A-Za-z0-9+/]+=*$'; then
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:charset" >&2
+              exit 1
+            fi
+            decoded_len=$(printf '%s' "$key_value" | base64 -d 2>/dev/null | wc -c || echo 0)
+            [ "$decoded_len" -ge 32 ] || { echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT" >&2; exit 1; }
+          fi
+          # Never allow the key to appear in logs if Actions echoes step outputs.
+          echo "::add-mask::$key_value"
+          {
+            echo "fp_key=$key_value"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          OPSC_TOKEN_FP_KEY_SECRET: ${{ secrets.OPSC_TOKEN_FP_KEY }}
+
+      - name: Build held Production candidate without release certification
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_RELEASE_CI_REF: main
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: NOT_CERTIFIED
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: 'false'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+
+      - name: Create held staged Production candidate without changing the live domain
+        id: candidate_deploy
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/vercel-candidate-deployment-url.txt"
+          vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }} > "$output"
+          deployment_url="$(cat "$output" | tail -n 1 | tr -d '\r')"
+          [[ "$deployment_url" =~ ^https://opscore-platform-[a-z0-9-]+-fiber-nexus\.vercel\.app$ ]] || {
+            echo "CANDIDATE_DEPLOYMENT_URL_NOT_UNALIASED" >&2; exit 1;
+          }
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "HELD_CANDIDATE_DEPLOYMENT_CREATED"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Resolve exact held candidate Deployment ID from Vercel
+        id: candidate_deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          CANDIDATE_URL: ${{ steps.candidate_deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          (async () => {
+            const url = new URL(process.env.CANDIDATE_URL || '');
+            if (url.protocol !== 'https:' ||
+                !/^opscore-platform-[a-z0-9-]+-fiber-nexus\.vercel\.app$/.test(url.hostname)) {
+              throw new Error('CANDIDATE_DEPLOYMENT_HOST_NOT_APPROVED');
+            }
+            const teamId = String(process.env.VERCEL_ORG_ID || '').trim();
+            const endpoint = 'https://api.vercel.com/v13/deployments/' +
+              encodeURIComponent(url.hostname) + '?teamId=' + encodeURIComponent(teamId);
+            const response = await fetch(endpoint, {
+              headers: { authorization: 'Bearer ' + process.env.VERCEL_TOKEN, accept: 'application/json' },
+              redirect: 'manual',
+              signal: AbortSignal.timeout(30000)
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok ||
+                !/^dpl_[A-Za-z0-9]+$/.test(String(payload.id || '')) ||
+                payload.readyState !== 'READY' ||
+                String(payload.target || '').toLowerCase() !== 'production' ||
+                String(payload.url || '').toLowerCase() !== url.hostname.toLowerCase()) {
+              throw new Error('CANDIDATE_DEPLOYMENT_IDENTITY_NOT_READY');
+            }
+            require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,
+              'id=' + payload.id + '\n', { encoding: 'utf8', mode: 0o600 });
+            process.stdout.write('CANDIDATE_DEPLOYMENT_ID_RESOLVED=PASS\n');
+          })().catch(error => {
+            process.stderr.write(String(error && error.message || 'CANDIDATE_DEPLOYMENT_LOOKUP_FAILED') + '\n');
+            process.exitCode = 1;
+          });
+          NODE
+
+      - name: Request scoped OIDC identity for 68-route candidate probes
+        id: vercel_oidc_candidate
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Run signed-tenant candidate collector for all 68 routes
+        env:
+          CI: 'true'
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ENV: production
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_MODE: 'true'
+          OPSC_TOKEN_FP_KEY: ${{ steps.candidate_fp_key.outputs.fp_key }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_HTTP_ORIGIN: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_candidate.outputs.token }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node backend/scripts/signed-tenant-context-postgres-gate.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = fs.readFileSync('SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json', 'utf8').replace(/^\uFEFF/, '');
+          // Prefer a complete JSON document (gate writes JSON.stringify(finalReport)).
+          // Only fall back to outermost-object extraction if the file has log noise.
+          let candidate;
+          try {
+            candidate = JSON.parse(raw);
+          } catch (_) {
+            const start = raw.indexOf('{');
+            const end = raw.lastIndexOf('}');
+            if (start < 0 || end <= start) throw new Error('CANDIDATE_RESULT_JSON_MISSING');
+            candidate = JSON.parse(raw.slice(start, end + 1));
+          }
+          const identity = candidate.candidateRuntimeIdentity || {};
+          const coverage = candidate.signedTenantRouteCoverage || {};
+          const expectedDeployment = process.env.CANDIDATE_DEPLOYMENT_ID;
+          const residue = candidate.cleanup && candidate.cleanup.residue;
+          const zeroResidue = candidate.cleanup?.status === 'PASS' &&
+            residue && typeof residue === 'object' &&
+            Object.values(residue).every(value => Number.isFinite(Number(value)) && Number(value) === 0);
+          const mismatches = [];
+          if (candidate.status !== 'PASS') mismatches.push('status=' + String(candidate.status));
+          if (!zeroResidue) mismatches.push('cleanupResidue');
+          if (identity.deploymentId !== expectedDeployment) mismatches.push('identity.deploymentId');
+          if (String(identity.sourceCommit || '').toLowerCase() !== String(process.env.GITHUB_SHA || '').toLowerCase()) mismatches.push('identity.sourceCommit');
+          if (String(identity.pipelineId || '') !== String(process.env.GITHUB_RUN_ID || '')) mismatches.push('identity.pipelineId');
+          if (identity.sourceRef !== 'main') mismatches.push('identity.sourceRef');
+          if (identity.environment !== 'production') mismatches.push('identity.environment');
+          if (identity.databaseName !== 'opscore_acceptance') mismatches.push('identity.databaseName');
+          if (coverage.status !== 'PASS') mismatches.push('coverage.status');
+          if (coverage.coveredRouteCount !== 68) mismatches.push('coverage.coveredRouteCount=' + String(coverage.coveredRouteCount));
+          if (coverage.failedRouteCount !== 0) mismatches.push('coverage.failedRouteCount');
+          if (coverage.deploymentId !== expectedDeployment) mismatches.push('coverage.deploymentId');
+          if (coverage.evidenceRebind !== null && coverage.evidenceRebind !== undefined) mismatches.push('coverage.evidenceRebind');
+          if (mismatches.length) {
+            throw new Error('CANDIDATE_68_ROUTE_EVIDENCE_NOT_EXACT:' + mismatches.join(','));
+          }
+          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_68_OF_68=PASS');
+          NODE
+
+      - name: Install PostgreSQL client for candidate session and recovery collectors
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client
+
+      - name: Request fresh scoped OIDC identity for session-isolation collector
+        id: vercel_oidc_session
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment Production session-isolation evidence
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_session.outputs.token }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_OWNER_ROLE: neondb_owner
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-session-isolation.js
+
+      - name: Request fresh scoped OIDC identity for recovery-point collector
+        id: vercel_oidc_recovery
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment Production recovery-point evidence
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_recovery.outputs.token }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_OWNER_ROLE: neondb_owner
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_NEON_BRANCH_LIMIT: ${{ vars.OPSC_NEON_BRANCH_LIMIT || '10' }}
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-recovery-point.js
+
+      - name: Finalize signed-tenant 68-route Production coverage with exact deployment binding
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+        run: |
+          set -euo pipefail
+          node backend/scripts/finalize-signed-tenant-context-production-coverage.js \
+            --input SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json \
+            --output backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json \
+            --parent-branch-id br-proud-salad-bcshhdap \
+            --deployment-id "${{ steps.candidate_deployment.outputs.id }}" \
+            --commit "${{ github.sha }}" \
+            --pipeline-id "${{ github.run_id }}" \
+            --database-name opscore_acceptance
+
+      - name: Bind signed-tenant candidate proof to the route collector workspace
+        run: |
+          set -euo pipefail
+          source="$GITHUB_WORKSPACE/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json"
+          destination="backend/docs/verification/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json"
+          test -s "$source" || { echo "SIGNED_TENANT_CANDIDATE_SOURCE_MISSING" >&2; exit 1; }
+          mkdir -p "$(dirname "$destination")"
+          install -m 600 "$source" "$destination"
+          node -e '
+            const fs = require("node:fs");
+            const p = "backend/docs/verification/SIGNED_TENANT_CONTEXT_CANDIDATE_RESULT.json";
+            const d = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (d.schemaVersion !== "opscore.signed-tenant-context-ci-proof.v1" ||
+                d.status !== "PASS" ||
+                d.candidateRuntimeIdentity?.sourceCommit !== process.env.GITHUB_SHA ||
+                String(d.candidateRuntimeIdentity?.pipelineId) !== process.env.GITHUB_RUN_ID ||
+                Number(d.signedTenantRouteCoverage?.coveredRouteCount) !== 68 ||
+                Number(d.signedTenantRouteCoverage?.failedRouteCount) !== 0 ||
+                d.cleanup?.status !== "PASS") {
+              throw new Error("SIGNED_TENANT_CANDIDATE_COPY_IDENTITY_OR_COVERAGE_INVALID");
+            }
+            console.log("SIGNED_TENANT_CANDIDATE_EVIDENCE_PATH_BIND=PASS");
+          '
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+
+      - name: Request fresh scoped OIDC identity for full API route acceptance
+        id: vercel_oidc_api_routes
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Collect exact-deployment 358-route Production PostgreSQL HTTP acceptance
+        id: api_route_acceptance
+        env:
+          VERCEL_ENV: production
+          OPSC_PRODUCTION_CANDIDATE_MODE: 'true'
+          OPSC_PRODUCTION_HTTP_BASE: ${{ steps.candidate_deploy.outputs.url }}
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_PRODUCTION_HOLD: 'true'
+          OPSC_RELEASE_VERIFIED: 'false'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_ENABLED: 'true'
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_api_routes.outputs.token }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_EXPECTED_PRODUCTION_COMMIT_SHA: ${{ github.sha }}
+          OPSC_API_ROUTE_PROBE_SPACING_MS: '1000'
+          OPSC_API_ROUTE_ACCEPTANCE_RESULT_FILE: backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/scripts/collect-production-api-route-acceptance.js
+
+      - name: Upload exact candidate API route acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-api-route-acceptance-${{ github.run_id }}
+          path: backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Resolve production isolation certification from exact candidate evidence
+        id: isolation_cert
+        env:
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          function behavioralPass() {
+            try {
+              const session = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_SESSION_ISOLATION.json'),'utf8'));
+              const recovery = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_RECOVERY_POINT.json'),'utf8'));
+              const signedRoutes = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json'),'utf8'));
+              const expectedCommit = String(process.env.GITHUB_SHA || '').trim().toLowerCase();
+              const expectedBranch = String(process.env.OPSC_PRODUCTION_NEON_BRANCH_ID || '').trim();
+              const expectedDeployment = String(process.env.OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID || '').trim();
+              const expectedPipeline = String(process.env.GITHUB_RUN_ID || '').trim();
+              const exactDeployment = value => /^dpl_[A-Za-z0-9]+$/.test(expectedDeployment)
+                && String(value.deploymentId || '') === expectedDeployment;
+              const exactPipeline = value => String(value.pipelineId || '') === expectedPipeline;
+              const sourceCommitMatches = value => expectedCommit.length === 40
+                && String(value.sourceCommitHint || '').trim().toLowerCase() === expectedCommit;
+              const sourceBranchMatches = value => Boolean(expectedBranch)
+                && String(value.parentBranchId || '').trim() === expectedBranch;
+              const noEvidenceRebind = value => value.evidenceRebind == null;
+
+              const routeRows = Array.isArray(signedRoutes.routes) ? signedRoutes.routes : [];
+              const routeKeys = new Set(routeRows.map(route => route && String(route.method || '').toUpperCase() + ' ' + String(route.path || '')));
+              const routeAssertionsPass = routeRows.length === 68 && routeKeys.size === 68 && routeRows.every(route => {
+                if (!route || !['GET','POST','PUT','PATCH','DELETE'].includes(String(route.method || '').toUpperCase())
+                    || !String(route.path || '').startsWith('/api/') || String(route.path || '').includes('?')
+                    || route.status !== 'PASS' || route.signedContextBound !== true || route.sessionBound !== true
+                    || route.transactionBound !== true || route.rawGucTamperDenied !== true) return false;
+                if (route.operation === 'read') return route.tenantARead === true && route.tenantBRead === true && route.crossTenantReadDenied === true;
+                if (route.operation === 'write') return route.tenantAWrite === true && route.tenantBWrite === true && route.crossTenantWriteDenied === true;
+                return false;
+              });
+              const signedRoutesOk = signedRoutes.schemaVersion === 'opscore.signed-tenant-context-production-coverage.v1'
+                && signedRoutes.environment === 'production' && signedRoutes.status === 'PASS'
+                && signedRoutes.databaseName === 'opscore_acceptance'
+                && Number(signedRoutes.expectedRouteCount) === 68
+                && Number(signedRoutes.coveredRouteCount) === 68
+                && Number(signedRoutes.failedRouteCount) === 0
+                && sourceCommitMatches(signedRoutes) && exactPipeline(signedRoutes)
+                && sourceBranchMatches(signedRoutes) && exactDeployment(signedRoutes)
+                && signedRoutes.evidenceRebind == null
+                && (signedRoutes.routeResultsValid == null || signedRoutes.routeResultsValid === true)
+                && routeAssertionsPass;
+
+              const requiredSessionChecks = [
+                'dualLogin','tenantPrincipalBinding','ownWorkOrderCreate','ownWorkOrderRead',
+                'tenantListIsolation','crossTenantWorkOrderReadDenied','ownWorkOrderUpdate',
+                'crossTenantWriteDenied','unauthenticatedDenied','cleanupComplete'
+              ];
+              const sessionChecksPass = requiredSessionChecks.every(key => session.checks && session.checks[key] === 'PASS');
+              const cleanupDetails = session.cleanup && session.cleanup.details || {};
+              const sessionCleanupPass = session.cleanup && session.cleanup.status === 'PASS'
+                && session.cleanup.retainedAuditPrincipalsDisabled === true
+                && Number(cleanupDetails.organizationsRetained) === 2
+                && Number(cleanupDetails.disabledUsers) === 2
+                && Number(cleanupDetails.sessionsRemaining) === 0
+                && Number(cleanupDetails.membershipsRemaining) === 0
+                && Number(cleanupDetails.workOrdersRemaining) === 0
+                && Number(cleanupDetails.assetsRemaining) === 0
+                && Number(cleanupDetails.assetEventsRemaining) === 0;
+              const sOk = session.schemaVersion === 'opscore.production-session-isolation.v3'
+                && session.status === 'PASS'
+                && session.environment === 'production'
+                && session.verificationScope === 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup'
+                && sessionChecksPass && sessionCleanupPass
+                && session.databaseName === 'opscore_acceptance'
+                && exactPipeline(session) && sourceCommitMatches(session)
+                && sourceBranchMatches(session) && exactDeployment(session) && noEvidenceRebind(session);
+
+              const rOk = recovery.schemaVersion === 'opscore.production-recovery-point.v4'
+                && recovery.status === 'PASS'
+                && recovery.verificationScope === 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts'
+                && recovery.databaseName === 'opscore_acceptance'
+                && Number(recovery.tableCountCompared) >= 130
+                && Number(recovery.mismatchCount) === 0
+                && recovery.contentIntegrity?.status === 'PASS'
+                && recovery.contentIntegrity?.algorithm === 'SHA-256'
+                && Number(recovery.contentIntegrity?.mismatchCount) === 0
+                && Number(recovery.contentIntegrity?.rowsCompared) > 0
+                && JSON.stringify(recovery.contentIntegrity?.rlsExceptionTables || []) === JSON.stringify(['spatial_ref_sys'])
+                && Number(recovery.contentIntegrity?.rlsPolicyTableCount) >= 135
+                && Number(recovery.contentIntegrity?.rlsPolicyMismatchCount) === 0
+                && Number(recovery.contentIntegrity?.forceRlsMismatchCount) === 0
+                && recovery.cleanup?.status === 'PASS'
+                && recovery.cleanup?.referenceBranchDeleted === true
+                && recovery.cleanup?.recoveryBranchDeleted === true
+                && exactPipeline(recovery) && sourceCommitMatches(recovery)
+                && sourceBranchMatches(recovery) && exactDeployment(recovery) && noEvidenceRebind(recovery);
+              return sOk && rOk && signedRoutesOk;
+            } catch (error) {
+              console.log('QUALIFICATION_EXCEPTION', String(error && error.message || error).slice(0, 500));
+              return false;
+            }
+          }
+          const ok = behavioralPass();
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, 'certified=' + (ok ? 'CERTIFIED' : 'NOT_CERTIFIED') + '\n', { mode: 0o600 });
+          fs.appendFileSync(out, 'behavioral=' + (ok ? 'true' : 'false') + '\n', { mode: 0o600 });
+          console.log('CANDIDATE_EVIDENCE_QUALIFICATION', ok ? 'PASS_NOT_PUBLISHED' : 'NOT_VERIFIED');
+          if (!ok) {
+            try {
+              const session = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_SESSION_ISOLATION.json'),'utf8'));
+              const recovery = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','PRODUCTION_RECOVERY_POINT.json'),'utf8'));
+              const signedRoutes = JSON.parse(fs.readFileSync(path.join('backend','docs','verification','SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json'),'utf8'));
+              console.log('QUALIFICATION_DEBUG', JSON.stringify({
+                expectedCommit: String(process.env.GITHUB_SHA||'').slice(0,12),
+                expectedPipeline: String(process.env.GITHUB_RUN_ID||''),
+                expectedDeployment: String(process.env.OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID||''),
+                expectedBranch: String(process.env.OPSC_PRODUCTION_NEON_BRANCH_ID||''),
+                session: {
+                  status: session.status,
+                  schemaVersion: session.schemaVersion,
+                  pipelineId: session.pipelineId,
+                  sourceCommitHint: session.sourceCommitHint,
+                  parentBranchId: session.parentBranchId,
+                  deploymentId: session.deploymentId,
+                  databaseName: session.databaseName,
+                  evidenceRebind: session.evidenceRebind,
+                  checks: session.checks,
+                  cleanup: session.cleanup
+                },
+                recovery: {
+                  status: recovery.status,
+                  schemaVersion: recovery.schemaVersion,
+                  pipelineId: recovery.pipelineId,
+                  sourceCommitHint: recovery.sourceCommitHint,
+                  parentBranchId: recovery.parentBranchId,
+                  deploymentId: recovery.deploymentId,
+                  databaseName: recovery.databaseName,
+                  temporaryBranch: recovery.temporaryBranch,
+                  tableCountCompared: recovery.tableCountCompared,
+                  mismatchCount: recovery.mismatchCount,
+                  coreTenantTableRowCountsMatch: recovery.coreTenantTableRowCountsMatch,
+                  cleanup: recovery.cleanup,
+                  evidenceRebind: recovery.evidenceRebind
+                },
+                signed: {
+                  status: signedRoutes.status,
+                  schemaVersion: signedRoutes.schemaVersion,
+                  pipelineId: signedRoutes.pipelineId,
+                  sourceCommitHint: signedRoutes.sourceCommitHint,
+                  parentBranchId: signedRoutes.parentBranchId,
+                  deploymentId: signedRoutes.deploymentId,
+                  coveredRouteCount: signedRoutes.coveredRouteCount,
+                  failedRouteCount: signedRoutes.failedRouteCount,
+                  routeResultsValid: signedRoutes.routeResultsValid,
+                  evidenceRebind: signedRoutes.evidenceRebind
+                }
+              }));
+            } catch (debugError) {
+              console.log('QUALIFICATION_DEBUG_FAILED', String(debugError && debugError.message || debugError).slice(0, 300));
+            }
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Require current-commit production evidence before creating staged deployment
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          ACCEPTANCE_SHA: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+          ISOLATION_CERT: ${{ steps.isolation_cert.outputs.certified }}
+          BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          [[ "$ACCEPTANCE_SHA" =~ ^[a-f0-9]{64}$ ]] || { echo "::error::PRODUCTION_ACCEPTANCE_EVIDENCE_MISSING_OR_INVALID"; exit 1; }
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::PRODUCTION_COMMIT_IDENTITY_INVALID"; exit 1; }
+          [[ "$CANDIDATE_DEPLOYMENT_ID" =~ ^dpl_[A-Za-z0-9]+$ ]] || { echo "::error::PRODUCTION_CANDIDATE_DEPLOYMENT_ID_MISSING"; exit 1; }
+          test "$ISOLATION_CERT" = "CERTIFIED" || { echo "::error::PRODUCTION_ISOLATION_NOT_CERTIFIED"; exit 1; }
+          test "$BEHAVIORAL_EVIDENCE" = "true" || { echo "::error::PRODUCTION_BEHAVIORAL_EVIDENCE_NOT_VERIFIED"; exit 1; }
+
+      - name: Request fresh scoped OIDC identity for held-candidate runtime identity preflight
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc_runtime_preflight
+        run: node scripts/request-vercel-trusted-oidc.js
+
+      - name: Verify exact held-candidate runtime identity before publishing release flags
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: production_runtime
+        run: |
+          set -euo pipefail
+          node scripts/production-runtime-diagnostic.js --identity-preflight-only \
+            "${{ steps.candidate_deploy.outputs.url }}" "$GITHUB_SHA" "$GITHUB_RUN_ID" \
+            "${{ steps.candidate_deployment.outputs.id }}" \
+            | tee "$RUNNER_TEMP/production-runtime-identity-preflight.json"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_runtime_preflight.outputs.token }}
+          OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
+
+      - name: Upload held-candidate runtime identity preflight evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-runtime-identity-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/production-runtime-identity-preflight.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish exact certified release evidence and enable signed tenant context
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_DATABASE_NAME: opscore_acceptance
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          ISOLATION_CERT: ${{ steps.isolation_cert.outputs.certified }}
+          BEHAVIORAL: ${{ steps.isolation_cert.outputs.behavioral }}
+        run: node scripts/production-candidate-environment.js publish
+
+      - name: Load dedicated release HMAC key from GitHub production environment secret
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '');
+          if (value.length < 32 || value !== value.trim() || /[\r\n]/.test(value)) {
+            throw new Error('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID');
+          }
+          if (!process.env.GITHUB_ENV) throw new Error('GITHUB_ENV_REQUIRED');
+          process.stdout.write('::add-mask::' + value + '\n');
+          fs.appendFileSync(process.env.GITHUB_ENV,
+            'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\n',
+            { mode: 0o600 });
+          process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=GITHUB_PRODUCTION_ENVIRONMENT_SECRET\n');
+          NODE
+
+      - name: Verify collector-produced full-data PITR evidence before embed
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_EXPECTED_COMMIT: ${{ github.sha }}
+          OPSC_EXPECTED_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_EXPECTED_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const file = 'backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json';
+          if (!fs.existsSync(file)) throw new Error('FULL_DATA_PITR_EVIDENCE_MISSING');
+          const evidence = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const expectedCommit = String(process.env.OPSC_EXPECTED_COMMIT || '').toLowerCase();
+          const expectedPipeline = String(process.env.OPSC_EXPECTED_PIPELINE_ID || '');
+          const expectedDeployment = String(process.env.OPSC_EXPECTED_PROBE_DEPLOYMENT_ID || '');
+          const { evidenceSha256, ...payload } = evidence;
+          const computed = crypto.createHash('sha256').update(JSON.stringify(payload), 'utf8').digest('hex');
+          if (evidence.schemaVersion !== 'opscore.production-native-pitr.v2' ||
+              evidence.status !== 'PASS' ||
+              evidence.environment !== 'production' ||
+              evidence.verificationScope !== 'production-root-historical-branch-full-data-content-hash-and-rls-match' ||
+              evidence.sourceCommit !== expectedCommit ||
+              String(evidence.pipelineId || '') !== expectedPipeline ||
+              String(evidence.deploymentId || '') !== expectedDeployment ||
+              evidence.sourceBranchId !== 'br-proud-salad-bcshhdap' ||
+              evidence.cleanup?.status !== 'PASS' ||
+              evidence.cleanup?.restoredBranchDeleted !== true ||
+              evidence.cleanup?.comparisonBranchDeleted !== true ||
+              !/^[a-f0-9]{64}$/.test(String(evidenceSha256 || '')) ||
+              evidenceSha256 !== computed ||
+              evidence.contentIntegrity?.status !== 'PASS' ||
+              evidence.contentIntegrity?.algorithm !== 'SHA-256' ||
+              Number(evidence.contentIntegrity?.tableCountCompared) < 130 ||
+              Number(evidence.contentIntegrity?.mismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.rowsCompared) <= 0 ||
+              JSON.stringify(evidence.contentIntegrity?.rlsExceptionTables || []) !== JSON.stringify(['spatial_ref_sys']) ||
+              Number(evidence.contentIntegrity?.rlsPolicyTableCount) < 135 ||
+              Number(evidence.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.forceRlsMismatchCount) !== 0) {
+            throw new Error('FULL_DATA_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          fs.copyFileSync(file, 'backend/src/embedded-evidence/PRODUCTION_NATIVE_PITR_EVIDENCE.json');
+          console.log('FULL_DATA_PITR_EVIDENCE=PASS schema=v2 tables=' + evidence.contentIntegrity.tableCountCompared);
+          NODE
+
+      - name: Install pinned Cosign for release package verification
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign and verify the exact source package with Sigstore
+        id: sigstore_attestation
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          RELEASE_ARCHIVE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+          SIGNATURE_BUNDLE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          test -s "$RELEASE_ARCHIVE"
+          cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"
+          test -s "$SIGNATURE_BUNDLE"
+
+          cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-source.tampered.zip"
+          cp "$RELEASE_ARCHIVE" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "TAMPERED_ARCHIVE_ACCEPTED"
+            exit 1
+          fi
+
+          if cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "UNTRUSTED_SIGNER_ACCEPTED"
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$SIGNATURE_BUNDLE" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+          echo "bundle_sha256=$bundle_sha" >> "$GITHUB_OUTPUT"
+          echo "certificate_identity=$EXPECTED_IDENTITY" >> "$GITHUB_OUTPUT"
+          echo "oidc_issuer=$EXPECTED_OIDC_ISSUER" >> "$GITHUB_OUTPUT"
+          echo "COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS"
+          echo "TAMPERED_ARCHIVE_REJECTION=PASS"
+          echo "WRONG_SIGNER_REJECTION=PASS"
+
+      - name: Preserve exact-run Sigstore bundle evidence
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.sigstore_attestation.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Materialize signed package attestation for embed
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_RELEASE_SIGSTORE_VERIFIED: ${{ steps.sigstore_attestation.outputs.verified }}
+          OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256: ${{ steps.sigstore_attestation.outputs.bundle_sha256 }}
+          OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY: ${{ steps.sigstore_attestation.outputs.certificate_identity }}
+          OPSC_RELEASE_SIGSTORE_OIDC_ISSUER: ${{ steps.sigstore_attestation.outputs.oidc_issuer }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const path = require('node:path');
+          const commit = String(process.env.GITHUB_SHA || '').toLowerCase();
+          const pipelineId = String(process.env.GITHUB_RUN_ID || '');
+          const sha256 = String(process.env.OPSC_RELEASE_PACKAGE_SHA256 || '').toLowerCase();
+          if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('ARCHIVE_ATTESTATION_COMMIT_INVALID');
+          if (!/^[1-9][0-9]{0,14}$/.test(pipelineId)) throw new Error('ARCHIVE_ATTESTATION_PIPELINE_INVALID');
+          if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error('ARCHIVE_ATTESTATION_PACKAGE_SHA_INVALID');
+          const keyMaterial = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
+          if (!keyMaterial) throw new Error('ARCHIVE_ATTESTATION_KEY_MISSING');
+          const expectedCertificateIdentity = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/.github/workflows/vercel-deploy.yml@refs/heads/main';
+          const expectedOidcIssuer = 'https://token.actions.githubusercontent.com';
+          const sigstoreBundleSha256 = String(process.env.OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256 || '').trim().toLowerCase();
+          const sigstoreCertificateIdentity = String(process.env.OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY || '').trim();
+          const sigstoreOidcIssuer = String(process.env.OPSC_RELEASE_SIGSTORE_OIDC_ISSUER || '').trim();
+          const signatureVerified = process.env.OPSC_RELEASE_SIGSTORE_VERIFIED === 'true' &&
+            /^[a-f0-9]{64}$/.test(sigstoreBundleSha256) &&
+            sigstoreCertificateIdentity === expectedCertificateIdentity &&
+            sigstoreOidcIssuer === expectedOidcIssuer;
+          if (!signatureVerified) throw new Error('ARCHIVE_COSIGN_VERIFICATION_NOT_PASS');
+          const signatureVerificationStatus = signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED';
+          const signatureVerificationMethod = signatureVerified ? 'COSIGN_VERIFY_BLOB' : '';
+          const signatureVerificationBundleSha256 = signatureVerified ? sigstoreBundleSha256 : '';
+          const signatureCertificateIdentity = signatureVerified ? sigstoreCertificateIdentity : '';
+          const signatureOidcIssuer = signatureVerified ? sigstoreOidcIssuer : '';
+          const payload = [
+            'opscore.release-archive-attestation.v2',
+            commit,
+            pipelineId,
+            sha256,
+            signatureVerified ? 'true' : 'false',
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureVerificationBundleSha256,
+            signatureCertificateIdentity,
+            signatureOidcIssuer
+          ].join('|');
+          const signature = crypto.createHmac('sha256', keyMaterial).update(payload).digest('hex');
+          const evidence = {
+            schemaVersion: 'opscore.release-archive-attestation.v2',
+            status: 'PASS',
+            sourceCommit: commit,
+            pipelineId: Number(pipelineId),
+            sha256,
+            signatureAlgorithm: 'HMAC-SHA256',
+            signature,
+            signatureVerified,
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureBundleSha256: signatureVerificationBundleSha256 || null,
+            signatureCertificateIdentity: signatureCertificateIdentity || null,
+            signatureOidcIssuer: signatureOidcIssuer || null,
+            attestedAt: new Date().toISOString(),
+            note: 'The source archive SHA-256 is bound to commit and pipeline by HMAC. signatureVerified is true only when this same authorized GitHub Actions run successfully signed and ran cosign verify-blob against the exact archive using the pinned vercel-deploy workflow identity and GitHub Actions OIDC issuer. The runtime independently verifies the HMAC over that result and its bundle digest; the detached bundle is retained as a same-run workflow artifact for independent inspection. This does not claim runtime re-verification of the Sigstore transparency proof or marketplace code-signing.'
+          };
+          const out = JSON.stringify(evidence, null, 2) + '\n';
+          for (const rel of [
+            'backend/docs/verification/RELEASE_ARCHIVE_ATTESTATION.json',
+            'backend/src/embedded-evidence/RELEASE_ARCHIVE_ATTESTATION.json'
+          ]) {
+            fs.mkdirSync(path.dirname(rel), { recursive: true });
+            fs.writeFileSync(rel, out);
+          }
+          process.stdout.write('RELEASE_ARCHIVE_ATTESTATION=PASS\n');
+          NODE
+
+      - name: Embed acceptance and behavioral evidence into serverless bundle
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          mkdir -p backend/src/embedded-evidence
+          for f in \
+            PRODUCTION_ACCEPTANCE_RESULT.json \
+            POSTGRES_HTTP_ACCEPTANCE_RESULT.json \
+            API_ROUTE_ACCEPTANCE_RESULT.json \
+            PRODUCTION_SESSION_ISOLATION.json \
+            PRODUCTION_RECOVERY_POINT.json \
+            PRODUCTION_NATIVE_PITR_EVIDENCE.json \
+            RELEASE_ARCHIVE_ATTESTATION.json
+          do
+            src="backend/docs/verification/$f"
+            if [ ! -s "$src" ]; then
+              case "$f" in
+                RELEASE_ARCHIVE_ATTESTATION.json)
+                  echo "OPTIONAL_EVIDENCE_MISSING:$f"
+                  continue
+                  ;;
+                *)
+                  echo "MISSING_EVIDENCE:$src" >&2
+                  exit 1
+                  ;;
+              esac
+            fi
+            cp "$src" "backend/src/embedded-evidence/$f"
+            echo "EMBEDDED $f"
+          done
+
+          signed_coverage="backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+          if [ -s "$signed_coverage" ]; then
+            cp "$signed_coverage" "backend/src/embedded-evidence/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+            echo "EMBEDDED SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
+          else
+            echo "SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE=NOT_VERIFIED (no 68-route production evidence; no file synthesized)"
+          fi
+
+          cp backend/docs/API_INVENTORY.json backend/src/embedded-evidence/API_INVENTORY.json
+          echo "EMBEDDED API_INVENTORY.json"
+
+      - name: Re-pull Vercel production env after identity publish
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Build Vercel output
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          # CI-asserted release identity for CLI deploys (deployment-proof + release-proof).
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_CI_REF: ${{ github.ref_name }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          OPSC_RELEASE_VERIFIED: ${{ steps.generate_acceptance.outputs.evidence_sha != '' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' && 'true' || 'false' }}
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+      - name: Verify Vercel output contains the current release identity
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          identity_file="$(find .vercel/output -type f -name 'opscore-vercel-release-identity.json' 2>/dev/null | head -n 1 || true)"
+          if [ -z "${identity_file}" ]; then
+            identity_file="backend/src/opscore-vercel-release-identity.json"
+          fi
+          test -f "$identity_file"
+          echo "IDENTITY_FILE=$identity_file"
+          IDENTITY_FILE="$identity_file" node -e '
+            const fs = require("node:fs");
+            const identity = JSON.parse(fs.readFileSync(process.env.IDENTITY_FILE, "utf8"));
+            const expected = {
+              commitSha: process.env.GITHUB_SHA.toLowerCase(),
+              pipelineId: String(process.env.GITHUB_RUN_ID),
+              runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              ref: "main",
+              repository: process.env.GITHUB_REPOSITORY
+            };
+            for (const [key, value] of Object.entries(expected)) {
+              if (String(identity[key]) !== String(value)) {
+                throw new Error(`VERCEL_RELEASE_IDENTITY_MISMATCH:${key}:got=${identity[key]}:expected=${value}`);
+              }
+            }
+            console.log("VERCEL_RELEASE_IDENTITY_VERIFY=PASS");
+          '
+      - name: Verify deploy-workspace acceptance evidence matches release identity
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const evidencePath = path.join("backend", "docs", "verification", "POSTGRES_HTTP_ACCEPTANCE_RESULT.json");
+            const evidence = JSON.parse(fs.readFileSync(evidencePath, "utf8"));
+            const commit = String(evidence.commit || "").toLowerCase();
+            const pipelineId = String(evidence.pipelineId || "");
+            const expectedCommit = String(process.env.GITHUB_SHA || "").toLowerCase();
+            const expectedPipeline = String(process.env.GITHUB_RUN_ID || "");
+            if (evidence.status !== "PASS") throw new Error("acceptance_not_pass");
+            if (commit !== expectedCommit) throw new Error("acceptance_commit_mismatch");
+            if (pipelineId !== expectedPipeline) throw new Error("acceptance_pipeline_mismatch");
+            if (evidence.productionCertification === true) throw new Error("acceptance_must_not_claim_production_certification");
+            console.log("DEPLOY_WORKSPACE_ACCEPTANCE_BIND=PASS");
+          '
+      - name: Create staged production deployment without changing the live domain
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: staged_deploy
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/vercel-staged-deployment-url.txt"
+          vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }} > "$output"
+          deployment_url="$(cat "$output")"
+          test -n "$deployment_url"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "STAGED_PRODUCTION_DEPLOYMENT_CREATED"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          OPSC_RELEASE_DEPLOYMENT_SOURCE: github-actions-cli
+          OPSC_RELEASE_CI_COMMIT: ${{ github.sha }}
+          OPSC_RELEASE_CI_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_SOURCE_COMMIT_SHA: ${{ github.sha }}
+          OPSC_RELEASE_CI_REF: ${{ github.ref_name }}
+          OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
+          OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
+          OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}
+          OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE: ${{ steps.isolation_cert.outputs.behavioral }}
+          OPSC_RELEASE_VERIFIED: ${{ steps.generate_acceptance.outputs.evidence_sha != '' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' && 'true' || 'false' }}
+          OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256: ${{ steps.generate_acceptance.outputs.evidence_sha }}
+      - name: Request scoped GitHub Actions OIDC identity for Vercel Trusted Sources
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc
+        run: node scripts/request-vercel-trusted-oidc.js
+      # Runtime DB identity is checked on the exact held candidate before release flags
+      # are published. This final staged deployment is independently checked by the
+      # full release, database, security, and HTTP smoke contract below.
+      - name: Verify staged production HTTP, database, security and release proofs
+        id: production_smoke
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_runtime.outputs.allowed == 'true' }}
+        run: node scripts/production-deployment-smoke.js "${{ steps.staged_deploy.outputs.url }}" "$GITHUB_SHA"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc.outputs.token }}
+      - name: Promote only the verified staged deployment
+        id: production_promote
+        if: >-
+          github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' &&
+          steps.production_runtime.outputs.allowed == 'true' &&
+          steps.production_smoke.outcome == 'success'
+        run: |
+          set -euo pipefail
+          echo "PROMOTING_STAGED_URL=${{ steps.staged_deploy.outputs.url }}"
+          echo "RUNTIME_ALLOWED=${{ steps.production_runtime.outputs.allowed }}"
+          vercel promote "${{ steps.staged_deploy.outputs.url }}" --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Refresh GitHub Actions OIDC identity for public-domain verification
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        id: vercel_oidc_domain
+        run: node scripts/request-vercel-trusted-oidc.js
+      - name: Verify production domain resolves to the exact promoted commit
+        id: production_domain_verify
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_promote.outcome == 'success' }}
+        run: node scripts/production-deployment-smoke.js "https://opscore-platform.vercel.app" "$GITHUB_SHA"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_SCOPE: fiber-nexus
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_domain.outputs.token }}
+
+
+      - name: Persist promoted-deployment release evidence (072 store, owner-only)
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_domain_verify.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node scripts/record-deployment-release-evidence.js RECORD_PROMOTED_DEPLOYMENT_RELEASE_EVIDENCE
+        working-directory: backend
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          # Owner (neondb_owner) connection for migration-072 evidence recording.
+          # Run 45187309089 failed with EVIDENCE_RECORDER_UNEXPECTED:ECONNREFUSED
+          # because this env was absent, so pg connected to an empty host.
+          OPSC_EVIDENCE_OWNER_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Fail unless production promotion and public-domain verification completed
+        id: final_gate
+        if: ${{ always() && !cancelled() && github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          RUNTIME_OUTCOME: ${{ steps.production_runtime.outcome }}
+          RUNTIME_ALLOWED: ${{ steps.production_runtime.outputs.allowed }}
+          SMOKE_OUTCOME: ${{ steps.production_smoke.outcome }}
+          PROMOTE_OUTCOME: ${{ steps.production_promote.outcome }}
+          DOMAIN_OUTCOME: ${{ steps.production_domain_verify.outcome }}
+        run: |
+          set -euo pipefail
+          test "$RUNTIME_OUTCOME" = "success"
+          test "$RUNTIME_ALLOWED" = "true"
+          test "$SMOKE_OUTCOME" = "success"
+          test "$PROMOTE_OUTCOME" = "success"
+          test "$DOMAIN_OUTCOME" = "success"
+          echo "PRODUCTION_PROMOTION_AND_PUBLIC_DOMAIN_VERIFICATION=PASS"
+      - name: Restore Production environment baseline after any failed candidate or release gate
+        id: restore_candidate_env
+        if: ${{ always() && steps.prepare_candidate_env.outputs.snapshot_path != '' && steps.final_gate.outcome != 'success' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/production-candidate-environment.js restore
+
+      - name: Re-pull restored Production environment after candidate cleanup
+        id: pull_restored_candidate_env
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' }}
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Remove local-only keys absent from the Production snapshot before restore verification
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' && steps.pull_restored_candidate_env.outcome == 'success' }}
+        run: node scripts/production-candidate-environment.js sanitize-restored-pull
+
+      - name: Verify restored Production environment against the pre-run snapshot
+        id: verify_candidate_env_restore
+        if: ${{ always() && steps.restore_candidate_env.outcome == 'success' && steps.pull_restored_candidate_env.outcome == 'success' }}
+        run: node scripts/production-candidate-environment.js verify-restored
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Write candidate-only evidence manifest after environment restoration
+        id: candidate_only_manifest
+        if: ${{ github.event.inputs.run_mode == 'CANDIDATE_EVIDENCE_ONLY' && steps.verify_candidate_env_restore.outcome == 'success' && steps.isolation_cert.outputs.certified == 'CERTIFIED' && steps.isolation_cert.outputs.behavioral == 'true' }}
+        env:
+          CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+          CANDIDATE_PIPELINE_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const path = require('node:path');
+          const expected = {
+            commit: String(process.env.CANDIDATE_COMMIT || '').toLowerCase(),
+            pipelineId: String(process.env.CANDIDATE_PIPELINE_ID || ''),
+            deploymentId: String(process.env.CANDIDATE_DEPLOYMENT_ID || ''),
+            parentBranchId: 'br-proud-salad-bcshhdap',
+            databaseName: 'opscore_acceptance'
+          };
+          if (!/^[a-f0-9]{40}$/.test(expected.commit) ||
+              !/^[1-9][0-9]{0,14}$/.test(expected.pipelineId) ||
+              !/^dpl_[A-Za-z0-9]+$/.test(expected.deploymentId)) {
+            throw new Error('CANDIDATE_EVIDENCE_MANIFEST_IDENTITY_INVALID');
+          }
+          const evidenceFiles = {
+            signedTenantRoutes: 'backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json',
+            sessionIsolation: 'backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json',
+            recoveryPoint: 'backend/docs/verification/PRODUCTION_RECOVERY_POINT.json',
+            nativePitr: 'backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json',
+            apiRouteProbeAcceptance: 'backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json'
+          };
+          const hashes = {};
+          const read = name => JSON.parse(fs.readFileSync(evidenceFiles[name], 'utf8'));
+          const exact = value =>
+            String(value.sourceCommitHint || '').toLowerCase() === expected.commit &&
+            String(value.pipelineId || '') === expected.pipelineId &&
+            String(value.deploymentId || '') === expected.deploymentId &&
+            String(value.parentBranchId || '') === expected.parentBranchId &&
+            value.databaseName === expected.databaseName &&
+            value.evidenceRebind == null;
+          const routes = read('signedTenantRoutes');
+          const session = read('sessionIsolation');
+          const recovery = read('recoveryPoint');
+          const nativePitr = read('nativePitr');
+          const apiRoutes = read('apiRouteProbeAcceptance');
+          if (routes.schemaVersion !== 'opscore.signed-tenant-context-production-coverage.v1' ||
+              routes.status !== 'PASS' || routes.environment !== 'production' ||
+              Number(routes.expectedRouteCount) !== 68 || Number(routes.coveredRouteCount) !== 68 ||
+              Number(routes.failedRouteCount) !== 0 || routes.manifestComplete !== true || !exact(routes)) {
+            throw new Error('CANDIDATE_SIGNED_TENANT_ROUTE_EVIDENCE_INVALID');
+          }
+          if (session.schemaVersion !== 'opscore.production-session-isolation.v3' ||
+              session.status !== 'PASS' || session.cleanup?.status !== 'PASS' || !exact(session)) {
+            throw new Error('CANDIDATE_SESSION_ISOLATION_EVIDENCE_INVALID');
+          }
+          if (recovery.schemaVersion !== 'opscore.production-recovery-point.v4' ||
+              recovery.status !== 'PASS' ||
+              recovery.verificationScope !== 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts' ||
+              recovery.contentIntegrity?.status !== 'PASS' ||
+              recovery.contentIntegrity?.algorithm !== 'SHA-256' ||
+              Number(recovery.contentIntegrity?.mismatchCount) !== 0 ||
+              JSON.stringify(recovery.contentIntegrity?.rlsExceptionTables || []) !== JSON.stringify(['spatial_ref_sys']) ||
+              Number(recovery.contentIntegrity?.rlsPolicyTableCount) < 135 ||
+              Number(recovery.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
+              Number(recovery.contentIntegrity?.forceRlsMismatchCount) !== 0 ||
+              recovery.cleanup?.status !== 'PASS' ||
+              recovery.cleanup?.referenceBranchDeleted !== true ||
+              recovery.cleanup?.recoveryBranchDeleted !== true || !exact(recovery)) {
+            throw new Error('CANDIDATE_RECOVERY_POINT_EVIDENCE_INVALID');
+          }
+
+          // Reuse the production release-proof validator for the full-data PITR v2
+          // record. Candidate evidence is accepted only when the exact commit,
+          // pipeline, deployment, root branch, database, content hashes, RLS
+          // inventory, restore timing, and deletion of both temporary branches
+          // are independently verified. The legacy v1 catalog-only probe is not
+          // eligible for this manifest.
+          const { readProductionNativePitrEvidence } = require('./backend/src/release-proof');
+          const nativePitrValidation = readProductionNativePitrEvidence(evidenceFiles.nativePitr, {
+            OPSC_RELEASE_CI_COMMIT: expected.commit,
+            OPSC_RELEASE_CI_PIPELINE_ID: expected.pipelineId,
+            OPSC_PRODUCTION_NEON_BRANCH_ID: expected.parentBranchId,
+            OPSC_PRODUCTION_DATABASE_NAME: expected.databaseName,
+            OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: expected.deploymentId
+          });
+          if (nativePitrValidation.status !== 'PASS') {
+            throw new Error('CANDIDATE_NATIVE_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          const nativePitrBytes = fs.readFileSync(evidenceFiles.nativePitr);
+          const nativePitrSidecar = fs.readFileSync(evidenceFiles.nativePitr + '.sha256', 'utf8');
+          const nativePitrSidecarExpected = crypto.createHash('sha256').update(nativePitrBytes).digest('hex')
+            + '  PRODUCTION_NATIVE_PITR_EVIDENCE.json\n';
+          if (nativePitrSidecar !== nativePitrSidecarExpected) {
+            throw new Error('CANDIDATE_NATIVE_PITR_SIDECAR_DIGEST_MISMATCH');
+          }
+
+          // Keep the 358-route HTTP probe distinct from functional acceptance.
+          // The evidence is useful for route inventory and boundary checks, but
+          // anonymous-denial probes do not prove authenticated behavior for every
+          // route. The 3 independently exercised business flows remain explicit.
+          const apiRouteRows = Array.isArray(apiRoutes.routes) ? apiRoutes.routes : [];
+          const apiRouteKeys = apiRouteRows.map(row =>
+            String(row && row.method || '').toUpperCase() + ' ' + String(row && row.route || '')
+          );
+          const apiRouteKeySet = new Set(apiRouteKeys);
+          const businessFlows = apiRoutes.businessFlowCoverage || {};
+          const businessFlowRows = Array.isArray(businessFlows.flows) ? businessFlows.flows : [];
+          const residue = apiRoutes.cleanup && apiRoutes.cleanup.candidateResidue || {};
+          const residueIsZero = Object.keys(residue).length > 0
+            && Object.values(residue).every(value => Number.isFinite(Number(value)) && Number(value) === 0);
+          if (apiRoutes.schemaVersion !== 'opscore.api-route-acceptance.v2' ||
+              apiRoutes.engine !== 'postgres' ||
+              apiRoutes.environment !== 'production' ||
+              apiRoutes.verificationScope !== 'PRODUCTION_POSTGRESQL_HTTP_FULL_ROUTE_AND_BUSINESS_FLOW_INVENTORY' ||
+              apiRoutes.status !== 'PASS' ||
+              String(apiRoutes.commitSha || '').toLowerCase() !== expected.commit ||
+              String(apiRoutes.pipelineId || '') !== expected.pipelineId ||
+              String(apiRoutes.deploymentId || '') !== expected.deploymentId ||
+              apiRoutes.databaseName !== expected.databaseName ||
+              apiRoutes.databaseBranchId !== expected.parentBranchId ||
+              !Number.isSafeInteger(Number(apiRoutes.inventoryRouteCount)) ||
+              Number(apiRoutes.inventoryRouteCount) < 1 ||
+              Number(apiRoutes.testedRoutes) !== Number(apiRoutes.inventoryRouteCount) ||
+              Number(apiRoutes.passed) !== Number(apiRoutes.testedRoutes) ||
+              Number(apiRoutes.failed) !== 0 ||
+              apiRouteRows.length !== Number(apiRoutes.inventoryRouteCount) ||
+              apiRouteKeySet.size !== apiRouteRows.length ||
+              apiRouteRows.some(row => !row ||
+                !/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(String(row.method || '').toUpperCase()) ||
+                !String(row.route || '').startsWith('/api/') && String(row.route || '') !== '/metrics' ||
+                row.verdict !== 'PASS' || !String(row.probeContract || '')) ||
+              businessFlows.status !== 'PASS' ||
+              Number(businessFlows.testedFlows) !== Number(businessFlows.inventoryFlowCount) ||
+              Number(businessFlows.passed) !== Number(businessFlows.inventoryFlowCount) ||
+              Number(businessFlows.failed) !== 0 ||
+              businessFlowRows.length !== Number(businessFlows.inventoryFlowCount) ||
+              businessFlowRows.some(flow => !flow || flow.status !== 'PASS' ||
+                flow.tenantAStatus !== 'PASS' || flow.tenantBStatus !== 'PASS' ||
+                flow.crossTenantDenialStatus !== 'PASS' || flow.cleanupStatus !== 'PASS') ||
+              apiRoutes.cleanup?.status !== 'PASS' ||
+              apiRoutes.cleanup?.candidateFixtureCleanup !== 'PASS' ||
+              apiRoutes.cleanup?.productionSessionCleanup !== 'PASS' ||
+              apiRoutes.cleanup?.mutableSessionResidueZero !== true ||
+              apiRoutes.cleanup?.mutableAssetResidueZero !== true ||
+              !residueIsZero) {
+            throw new Error('CANDIDATE_API_ROUTE_PROBE_EVIDENCE_INVALID');
+          }
+
+          for (const [name, file] of Object.entries(evidenceFiles)) {
+            const bytes = fs.readFileSync(file);
+            hashes[name] = crypto.createHash('sha256').update(bytes).digest('hex');
+          }
+          const manifest = {
+            schemaVersion: 'opscore.production-candidate-evidence-only.v1',
+            status: 'PASS',
+            mode: 'CANDIDATE_EVIDENCE_ONLY',
+            productionCertification: false,
+            productionPromotionPerformed: false,
+            productionEnvironmentRestored: true,
+            generatedAt: new Date().toISOString(),
+            ...expected,
+            routeCoverage: { expected: 68, covered: 68, failed: 0 },
+            apiRouteProbeCoverage: {
+              status: 'PASS',
+              scope: 'inventory-aligned HTTP probes and business-flow checks; not full authenticated functional acceptance for every route',
+              expected: Number(apiRoutes.inventoryRouteCount),
+              probed: Number(apiRoutes.testedRoutes),
+              passed: Number(apiRoutes.passed),
+              failed: Number(apiRoutes.failed),
+              businessFlowsPassed: Number(businessFlows.passed),
+              functionalRouteAcceptance: 'NOT_VERIFIED'
+            },
+            nativePitr: {
+              status: nativePitrValidation.status,
+              verificationScope: nativePitrValidation.verificationScope,
+              tableCountCompared: nativePitrValidation.contentIntegrity.tableCountCompared,
+              rowsCompared: nativePitrValidation.contentIntegrity.rowsCompared,
+              restoreDurationMs: nativePitrValidation.restoreDurationMs,
+              targetPointAgeAtCompletionMs: nativePitrValidation.targetPointAgeAtCompletionMs,
+              cleanupVerified: nativePitrValidation.cleanupVerified
+            },
+            evidenceSha256: hashes
+          };
+          const output = 'backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json';
+          const body = JSON.stringify(manifest, null, 2) + '\n';
+          fs.writeFileSync(output, body, { flag: 'wx', mode: 0o600 });
+          const digest = crypto.createHash('sha256').update(body).digest('hex');
+          fs.writeFileSync(output + '.sha256', digest + '  PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json\n', { flag: 'wx', mode: 0o600 });
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'manifest_sha256=' + digest + '\n', { mode: 0o600 });
+          console.log('CANDIDATE_EVIDENCE_ONLY_MANIFEST=PASS');
+          NODE
+      - name: Upload candidate-only evidence after verified Production environment restoration
+        if: ${{ steps.candidate_only_manifest.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-candidate-evidence-${{ github.run_id }}
+          path: |
+            backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json
+            backend/docs/verification/PRODUCTION_CANDIDATE_EVIDENCE_ONLY_RESULT.json.sha256
+            backend/docs/verification/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json
+            backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json
+            backend/docs/verification/PRODUCTION_RECOVERY_POINT.json
+            backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json.sha256
+            backend/docs/verification/API_ROUTE_ACCEPTANCE_RESULT.json
+            backend/docs/verification/PRODUCTION_ACCEPTANCE_RESULT.json
+            backend/docs/verification/POSTGRES_HTTP_ACCEPTANCE_RESULT.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Discard successful Production environment rollback snapshot
+        if: ${{ steps.final_gate.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          snapshot="${RUNNER_TEMP}/opscore-production-env-baseline.json"
+          if [ -f "$snapshot" ]; then rm -f "$snapshot"; fi
+          echo "PRODUCTION_ENV_BASELINE_SNAPSHOT_DISCARDED"
+
+
+  release-sigstore-pr-acceptance:
+    name: keyless-Cosign-PR-signature-acceptance
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Cosign for non-production OIDC acceptance
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+      - name: Sign and verify exact PR commit archive with GitHub OIDC
+        shell: bash
+        env:
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.zip"
+          bundle="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.sigstore.json"
+          git archive --format=zip --output="$archive" "$GITHUB_SHA"
+          test -s "$archive"
+
+          cosign sign-blob --yes "$archive" --bundle "$bundle"
+          test -s "$bundle"
+          cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-pr-source-tampered.zip"
+          cp "$archive" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_TAMPERED_ARCHIVE_ACCEPTED'
+            exit 1
+          fi
+
+          if cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_UNTRUSTED_SIGNER_ACCEPTED'
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+          archive_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$archive_sha" =~ ^[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/opscore-pr-sigstore-evidence"
+          cp "$archive" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.zip"
+          cp "$bundle" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.sigstore.json"
+          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" "$archive_sha" <<'NODE'
+          const fs = require('node:fs');
+          const [output, bundleSha256, certificateIdentity, oidcIssuer, archiveSha256] = process.argv.slice(2);
+          const report = {
+            schemaVersion: 'opscore.release-pr-cosign-acceptance.v1',
+            status: 'PASS',
+            mode: 'NON_PRODUCTION_PR_ONLY',
+            signatureVerificationMethod: 'COSIGN_VERIFY_BLOB',
+            signatureVerificationStatus: 'PASS_CI_VERIFIED',
+            sourceCommit: process.env.GITHUB_SHA,
+            pipelineId: Number(process.env.GITHUB_RUN_ID),
+            archiveFile: 'source.zip',
+            archiveSha256,
+            bundleFile: 'source.sigstore.json',
+            bundleSha256,
+            certificateIdentity,
+            oidcIssuer,
+            tamperedArchiveRejected: true,
+            untrustedSignerRejected: true,
+            productionReleasePerformed: false
+          };
+          fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+          NODE
+          echo 'PR_COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS'
+          echo 'PR_COSIGN_TAMPER_REJECTION=PASS'
+          echo 'PR_COSIGN_UNTRUSTED_SIGNER_REJECTION=PASS'
+      - name: Preserve non-production PR Sigstore evidence
+        if: ${{ success() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-pr-cosign-acceptance-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-pr-sigstore-evidence/
+          if-no-files-found: error
+          retention-days: 14
+\r'*)
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
+              exit 1
+              ;;
+          esac
           if printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
             :
           else
