@@ -458,6 +458,33 @@ jobs:
             || { echo "CANDIDATE_PROBE_NOT_ENABLED_AFTER_PREPARE" >&2; exit 1; }
           echo "CANDIDATE_ENV_PULL_PROBE_FLAGS=PASS"
 
+      - name: Align candidate session token fingerprint key (fail closed)
+        id: candidate_fp_key
+        run: |
+          set -euo pipefail
+          env_file=".vercel/.env.production.local"
+          key_value=""
+          if [ -s "$env_file" ]; then
+            key_value=$(grep -E '^OPSC_TOKEN_FP_KEY=' "$env_file" | tail -1 | cut -d= -f2- | tr -d '"' || true)
+          fi
+          if [ -n "$key_value" ]; then
+            echo "CANDIDATE_TOKEN_FP_KEY_SOURCE=vercel_env_pull"
+          elif [ -n "${OPSC_TOKEN_FP_KEY_SECRET:-}" ]; then
+            key_value="$OPSC_TOKEN_FP_KEY_SECRET"
+            echo "CANDIDATE_TOKEN_FP_KEY_SOURCE=github_secret"
+          else
+            echo "CANDIDATE_TOKEN_FP_KEY_UNAVAILABLE: add GitHub secret OPSC_TOKEN_FP_KEY equal to the Vercel production value (or unmask the Vercel var for env pull)" >&2
+            exit 1
+          fi
+          # Local format pre-check; the gate re-validates and fails closed on any drift.
+          if ! printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
+            decoded_len=$(printf '%s' "$key_value" | base64 -d 2>/dev/null | wc -c || echo 0)
+            [ "$decoded_len" -ge 32 ] || { echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT" >&2; exit 1; }
+          fi
+          echo "fp_key=$key_value" >> "$GITHUB_OUTPUT"
+        env:
+          OPSC_TOKEN_FP_KEY_SECRET: ${{ secrets.OPSC_TOKEN_FP_KEY }}
+
       - name: Build held Production candidate without release certification
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
         env:
@@ -550,6 +577,7 @@ jobs:
           VERCEL_ENV: production
           CANDIDATE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
           OPSC_SIGNED_CONTEXT_CANDIDATE_MODE: 'true'
+          OPSC_TOKEN_FP_KEY: ${{ steps.candidate_fp_key.outputs.fp_key }}
           OPSC_SIGNED_CONTEXT_CANDIDATE_HTTP_ORIGIN: ${{ steps.candidate_deploy.outputs.url }}
           OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN: ${{ steps.prepare_candidate_env.outputs.probe_token }}
           VERCEL_TRUSTED_OIDC_TOKEN: ${{ steps.vercel_oidc_candidate.outputs.token }}
