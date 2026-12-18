@@ -1,0 +1,70 @@
+# Team 03 — Signing and build evidence (Android / iOS)
+
+**Date:** 2026-12-18
+**Main SHA:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
+**Verdict: no commercial artifact exists. Android = OWNER_REQUIRED, iOS = OWNER_REQUIRED.**
+
+## 1. Android
+
+**Workflow:** `.github/workflows/mobile-android-commercial-release.yml`
+
+Two jobs, and only one of them ran on main:
+
+| Job | Trigger | Result on `1dbfc51e` (run 50246666287) |
+|---|---|---|
+| `candidate-validation` | pull_request, workflow_dispatch, push to main | **success** |
+| `commercial-release` | `push` of a tag matching `opscore-mobile-v*` | **skipped** |
+
+The candidate job explicitly builds with a one-run ephemeral test certificate and uploads it under the step name *"Upload ephemeral Release evidence (not a commercial artifact)"*. It is a compile/sign-mechanics proof, **not** a distributable APK/AAB and **not** commercial signing.
+
+The commercial job fails closed unless all of the following exist. Measured on 2026-12-18:
+
+| Required input | Kind | Measured state |
+|---|---|---|
+| `ANDROID_RELEASE_KEYSTORE_BASE64` | secret | **absent** from `gh secret list` (30 secret names, none `ANDROID_RELEASE_*`) |
+| `ANDROID_RELEASE_KEY_ALIAS` | secret | **absent** |
+| `ANDROID_RELEASE_KEY_PASSWORD` | secret | **absent** |
+| `ANDROID_RELEASE_STORE_PASSWORD` | secret | **absent** |
+| `ANDROID_RELEASE_KEYSTORE_TYPE` (`JKS` or `PKCS12`) | variable | **absent** from `gh variable list` (6 vars, none `ANDROID_*`) |
+| `ANDROID_RELEASE_CERT_SHA256` | variable | **absent** |
+| `ANDROID_TEST_CERT_SHA256` | variable | **absent** |
+| `ANDROID_MIN_VERSION_CODE` | variable | **absent** |
+
+The workflow also enforces: tag commit must be an ancestor of `main`; `versionCode` must be strictly greater than `ANDROID_MIN_VERSION_CODE`; release and test certificate fingerprints must differ (64 hex each).
+
+**Owner action to produce a signed APK/AAB:** create the keystore, push the four secrets and four variables above, then dispatch a release by pushing a tag `opscore-mobile-v<version>` on a commit that is on `main`.
+
+## 2. iOS
+
+| Item | State on `1dbfc51e` |
+|---|---|
+| Unsigned native archive validation (`.github/workflows/mobile-ios-archive-validation.yml`, macos-26, Xcode 26.4.1) | **success** — run 50246666294 |
+| Commercial distribution workflow | **not on main** — exists only inside draft PR #1130 (`head 0b7cabf577406c4c43a25d1f435eb9cea268cd2d`, 2 files, +248/+0 and +39/+0) |
+| PR #1130 gate state | mergeable=true, `mergeable_state=behind` (base `313fb739`, main has moved), checks 23 success / 8 skipped |
+| Commercial signing inputs | **none present**: no `.p12`, no `.mobileprovision`, no Distribution certificate, no App Store Connect key in the sandbox; `~/.apple` empty |
+
+Per its own specification, `mobile-ios-commercial-release.yml` emits a signed IPA only when **all** hold: the ref is an `opscore-mobile-v*` tag whose commit is an ancestor of `main`; input `run_mode = signed-ipa`; the caller types `I_AUTHORIZE_IOS_DISTRIBUTION_SIGNING`; the protected environment `ios-distribution` approves; and these environment secrets exist:
+
+- `IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64`
+- `IOS_DISTRIBUTION_CERTIFICATE_PASSWORD`
+- `IOS_DISTRIBUTION_PROFILE_BASE64`
+- `IOS_TEAM_ID`
+
+It verifies profile team, bundle id `com.opscore.mobile`, expiry, distribution entitlement, code signature, embedded profile and IPA SHA-256, and removes the temporary keychain at job end. It deliberately does not submit to App Store Connect — so TestFlight/App Store remain a separate, owner-driven step even after a signed IPA exists.
+
+**Owner action for iOS:** create the protected `ios-distribution` environment with required reviewers, add the four environment secrets, then rebase/review PR #1130 (it is behind main) and run the workflow on a tag that is on `main`.
+
+## 3. Build evidence actually produced in this session
+
+| Artifact | Produced? | Evidence |
+|---|---|---|
+| Signed APK / AAB | **no** | no keystore, no `javac`, no `gradle`, no `ANDROID_HOME` in this host |
+| Signed IPA | **no** | Linux host, no `xcodebuild`, no certificate |
+| Device install | **no** | no device, no `adb` |
+| Local JS test suite on clean main | **yes** | `cd mobile && npm run verify` → 107 tests, 106 pass, 1 fail, 1327 ms; the single failure is D-01 (missing `ruby` binary in this host) |
+| CI candidate validation on main | **yes** | run 50246666287 (`candidate-validation` success) |
+| CI unsigned iOS archive on main | **yes** | run 50246666294 (success) |
+
+## 4. Scope guards respected
+
+No change to backend, PostgreSQL, SQL migrations, Neon, Vercel or B2. No production deployment. No edit to the central closure ledger. No merge into `main`.
