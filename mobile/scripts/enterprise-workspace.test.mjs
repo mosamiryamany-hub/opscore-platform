@@ -180,3 +180,13 @@ test('Customer Access Administration is owner/admin-only and issues one-time sco
   assert.ok(workspace.includes('Share one-time invitation'));
   assert.ok(workspace.includes('token is held only in this screen state'));
 });
+
+
+test('Native Release & Trust workspace reads release, deployment, database-security and health proofs without certifying them',()=>{
+  for(const name of ['verifyReleaseProof','verifyDeploymentProof','verifyDatabaseSecurityProof','runtimeHealthProof']) assert.ok(api.includes(name),'missing '+name);
+  for(const endpoint of ['/api/verify/release','/api/verify/deployment','/api/verify/database-security','/api/health']) assert.ok(api.includes(endpoint),'missing verification endpoint '+endpoint);
+  assert.ok(workspace.includes("['verification','Release & Trust']"));
+  assert.ok(workspace.includes('function VerificationWorkspace()'));
+  assert.ok(workspace.includes('UNVERIFIED'));
+  assert.ok(workspace.includes('Read-only proof responses are not a release certification'));
+});
