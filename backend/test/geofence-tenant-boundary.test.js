@@ -79,6 +79,11 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     const ownerB = store.login('transition-b@geofence.test', 'Owner-strong-pass-2026');
     const geometry = { type:'Polygon', coordinates:[[[31.2,30.0],[31.3,30.0],[31.3,30.1],[31.2,30.1],[31.2,30.0]]] };
     const fence = store.createGeofence(ownerA, { name:'Transition zone', geometry });
+    assert.throws(()=>store.createGeofence(ownerA,{name:'Invalid transition policy',geometry,transitionConfig:{enterBufferM:30,exitBufferM:10}}),/GEOFENCE_TRANSITION_CONFIG_INVALID/);
+    const customFence=store.createGeofence(ownerA,{name:'Custom transition zone',geometry,transitionConfig:{enterBufferM:25,exitBufferM:40,debounceSamples:3,debounceMs:1500,dwellMs:10000,replayWindow:512}});
+    assert.equal(customFence.transitionConfig.enterBufferM,25);
+    assert.equal(store.listGeofences(ownerA).find(item=>item.id===customFence.id).transitionConfig.exitBufferM,40);
+
     const observe = (eventId, observedAt) => {
       const payload={geofenceId:fence.id,eventId,observedAt,longitude:31.25,latitude:30.05};
       return store.idempotentWrite(ownerA,'geofence_observation',eventId,payload,()=>store.recordGeofenceObservation(ownerA,payload)).payload;
