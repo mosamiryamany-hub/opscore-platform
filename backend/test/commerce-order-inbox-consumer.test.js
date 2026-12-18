@@ -220,3 +220,29 @@ test('shipment notification migration enforces tenant RLS and customer/event ide
   assert.match(pg, /FOREIGN KEY \(organization_id,customer_id\)/);
   assert.match(sq, /UNIQUE\(organization_id,event_id\)/);
 });
+
+
+test('shipment notification and inbox commit atomically when the timeline write fails', () => {
+  const f = fixture();
+  try {
+    const { order } = seedOrder(f, 'INB-SHIP-002', 'SO-INB-SHIP-002');
+    const t = new Date().toISOString();
+    f.db.prepare("UPDATE sc_customer_orders SET status='shipped',updated_at=? WHERE id=? AND organization_id=?").run(t, order.id, 'org-a');
+    f.db.prepare("INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,'in_transit',?,NULL,?,?,?)")
+      .run('shipment-b', 'org-a', order.id, 'DHL', 'DHL-TRACK-002', null, t, 'user-org-a', t, t);
+    const eventKey = 'commerce.order.shipped:' + order.id;
+    const payload = { eventType: 'commerce.order.shipped.v1', organizationId: 'org-a', orderId: order.id, customerId: 'customer-org-a', status: 'shipped', correlationId: 'corr-atomic-002' };
+    f.db.prepare("INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?, 'queued',0,NULL,?,?,NULL)")
+      .run('out-shipped-b', 'org-a', eventKey, 'commerce.order.shipped.v1', 'customer_order', order.id, 'user-org-a', JSON.stringify(payload), t, t);
+    f.db.exec("CREATE TRIGGER fail_shipment_timeline BEFORE INSERT ON sc_customer_order_events WHEN NEW.event_type='shipment_notification_created' BEGIN SELECT RAISE(ABORT,'SHIPMENT_TIMELINE_FAIL'); END");
+    const failed = f.consumer.consumeShippingOne(f.worker, 'out-shipped-b');
+    assert.equal(failed.outcome, 'retry_scheduled');
+    assert.match(failed.error, /SHIPMENT_TIMELINE_FAIL/);
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_portal_notifications WHERE organization_id=? AND order_id=?').get('org-a', order.id).n, 0);
+    assert.equal(f.db.prepare('SELECT status FROM integration_outbox WHERE id=?').get('out-shipped-b').status, 'failed');
+    assert.equal(f.db.prepare("SELECT status FROM integration_inbox WHERE organization_id=? AND dedupe_key=?").get('org-a', eventKey).status, 'failed');
+    f.db.exec('DROP TRIGGER fail_shipment_timeline');
+    assert.equal(f.consumer.consumeShippingOne(f.worker, 'out-shipped-b').outcome, 'processed');
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_portal_notifications WHERE organization_id=? AND order_id=?').get('org-a', order.id).n, 1);
+  } finally { f.db.close(); }
+});
