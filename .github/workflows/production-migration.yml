@@ -47,19 +47,32 @@ jobs:
       - name: Install backend
         working-directory: backend
         run: npm ci --ignore-scripts
-      - name: Guard explicit authorization
-        run: test "${{ inputs.confirm_primary_migration }}" = "I_AUTHORIZE_PRIMARY_MIGRATION"
+      - name: Guard explicit authorization and exact Production identity
+        env:
+          CONFIRM_PRIMARY_MIGRATION: ${{ inputs.confirm_primary_migration }}
+          EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          EXPECTED_DATABASE: ${{ inputs.database }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_PRIMARY_MIGRATION" = "I_AUTHORIZE_PRIMARY_MIGRATION"
+          test "$EXPECTED_PROJECT_ID" = "summer-leaf-18448271"
+          test "$EXPECTED_BRANCH_ID" = "br-proud-salad-bcshhdap"
+          test "$EXPECTED_DATABASE" = "opscore_acceptance"
+          echo "AUTHORIZED_PRIMARY_IDENTITY=PASS"
       - name: Create rollback point (snapshot or disposable branch)
         id: snap
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
         run: |
           set -euo pipefail
           AUTH=(-H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json" -H "Content-Type: application/json")
-          API="https://console.neon.tech/api/v2/projects/${{ inputs.expected_project_id }}"
+          API="https://console.neon.tech/api/v2/projects/${EXPECTED_PROJECT_ID}"
           code=$(curl -sS -o "$RUNNER_TEMP/snap.json" -w "%{http_code}" -X POST "${AUTH[@]}" \
             "$API/snapshots" \
-            -d '{"source_branch_id":"${{ inputs.expected_branch_id }}"}' || true)
+            -d "{\"source_branch_id\":\"$EXPECTED_BRANCH_ID\"}" || true)
           sid=$(node -e "let d=null;try{d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))}catch{};const o=(d&&(d.snapshot||d.data))||d||{};console.log(o.id||'')" "$RUNNER_TEMP/snap.json")
           if [ -n "$sid" ] && { [ "$code" = "200" ] || [ "$code" = "201" ]; }; then
             echo "snapshot_id=$sid" >> "$GITHUB_OUTPUT"
@@ -70,7 +83,7 @@ jobs:
           echo "SNAPSHOT_UNAVAILABLE http=$code body=$(head -c 300 "$RUNNER_TEMP/snap.json" || true)"
           # Prune previous disposable pre-migration rollback branches (never primary/default/protected).
           curl -sS "${AUTH[@]}" "$API/branches" > "$RUNNER_TEMP/branches.json"
-          export PRIMARY_BRANCH_ID="${{ inputs.expected_branch_id }}"
+          export PRIMARY_BRANCH_ID="$EXPECTED_BRANCH_ID"
           python3 - <<'PY' > "$RUNNER_TEMP/prune.sh"
           import json, os
           data=json.load(open(os.environ["RUNNER_TEMP"]+"/branches.json"))
@@ -98,7 +111,7 @@ jobs:
           sleep 3
           BRANCH_NAME="opscore-pre-mig-rollback-${GITHUB_RUN_ID}"
           export BRANCH_NAME
-          export PARENT_BRANCH_ID="${{ inputs.expected_branch_id }}"
+          export PARENT_BRANCH_ID="$EXPECTED_BRANCH_ID"
           # Create without a dedicated endpoint to avoid free-tier read_only endpoint limits.
           python3 -c 'import json,os; print(json.dumps({"branch":{"name":os.environ["BRANCH_NAME"],"parent_id":os.environ["PARENT_BRANCH_ID"]}}))' > "$RUNNER_TEMP/br-req.json"
           code2=$(curl -sS -o "$RUNNER_TEMP/br.json" -w "%{http_code}" -X POST "${AUTH[@]}" \
@@ -116,14 +129,17 @@ jobs:
         id: uri
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          EXPECTED_DATABASE: ${{ inputs.database }}
         run: |
           set -euo pipefail
           resp=$(curl -sSf -G -H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json" \
-            --data-urlencode "branch_id=${{ inputs.expected_branch_id }}" \
-            --data-urlencode "database_name=${{ inputs.database }}" \
+            --data-urlencode "branch_id=${EXPECTED_BRANCH_ID}" \
+            --data-urlencode "database_name=${EXPECTED_DATABASE}" \
             --data-urlencode "role_name=neondb_owner" \
             --data-urlencode "pooled=false" \
-            "https://console.neon.tech/api/v2/projects/${{ inputs.expected_project_id }}/connection_uri")
+            "https://console.neon.tech/api/v2/projects/${EXPECTED_PROJECT_ID}/connection_uri")
           uri=$(node -e "let d=null;try{d=JSON.parse(process.argv[1])}catch{};const u=(d&&d.uri)||process.argv[1];if(!/^postgres(ql)?:\/\//.test(u||''))process.exit(1);console.log(u)" "$resp")
           echo "::add-mask::$uri"
           {
@@ -164,12 +180,12 @@ jobs:
           pending=$(node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/dry.json','utf8')); const p=d.pending||[]; console.log(p.map(x=>typeof x==='string'?x:x.filename).filter(Boolean).join(','))")
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           echo "DRY_RUN_OK pending=$pending"
-          expected='088_financial_amounts_numeric.sql,089_foreign_key_covering_indexes_complete.sql,090_supply_chain_customer_marketplace.sql,091_supply_chain_ledger_reservations_serials.sql,092_supply_chain_force_rls_all.sql,093_supply_chain_parent_integrity.sql,094_persisted_sector_site_authorization.sql,095_supply_warehouse_site_binding.sql,096_sector_site_authorization_fk_indexes.sql,097_wms_legacy_parts_mappings.sql,098_commerce_order_inbox.sql'
+          expected='099_customer_portal_shipment_notifications.sql'
           if [ "$pending" != "$expected" ]; then
             echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=$expected" >&2
             exit 1
           fi
-          echo "PRODUCTION_PENDING_SET_088_098=EXACT"
+          echo "PRODUCTION_PENDING_SET_099=EXACT"
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
               echo "MIGRATION_068_REQUIRES_SEPARATE_AUTHORIZED_WINDOW (app-role privilege repair must be scheduled deliberately)"; exit 1;;
@@ -195,14 +211,17 @@ jobs:
         id: uri
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          EXPECTED_DATABASE: ${{ inputs.database }}
         run: |
           set -euo pipefail
           resp=$(curl -sSf -G -H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json" \
-            --data-urlencode "branch_id=${{ inputs.expected_branch_id }}" \
-            --data-urlencode "database_name=${{ inputs.database }}" \
+            --data-urlencode "branch_id=${EXPECTED_BRANCH_ID}" \
+            --data-urlencode "database_name=${EXPECTED_DATABASE}" \
             --data-urlencode "role_name=neondb_owner" \
             --data-urlencode "pooled=false" \
-            "https://console.neon.tech/api/v2/projects/${{ inputs.expected_project_id }}/connection_uri")
+            "https://console.neon.tech/api/v2/projects/${EXPECTED_PROJECT_ID}/connection_uri")
           uri=$(node -e "let d=null;try{d=JSON.parse(process.argv[1])}catch{};const u=(d&&d.uri)||process.argv[1];if(!/^postgres(ql)?:\/\//.test(u||''))process.exit(1);console.log(u)" "$resp")
           echo "::add-mask::$uri"
           {
@@ -212,7 +231,7 @@ jobs:
             echo "host=$(node -e "const u=new URL(process.argv[1]); if(!u.hostname) process.exit(1); console.log(u.hostname)" "$uri")"
           } >> "$GITHUB_OUTPUT"
           echo "URI_HOST_SET=PASS"
-      - name: Apply exact pending migrations 088–098 (068 excluded by design)
+      - name: Apply exact pending migration 099 (088–098 already verified on Primary)
         working-directory: backend
         env:
           OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
@@ -271,16 +290,42 @@ jobs:
               else if(actual.sha256!==expected)bad.push(filename+':sha256-mismatch');
             }
             if(rows088.length!==need088.length || bad.length)throw new Error('PRODUCTION_MIGRATION_088_098_LEDGER_MISMATCH:'+bad.join(','));
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v2',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,verified:true};
+            const need099=['099_customer_portal_shipment_notifications.sql'];
+            const rows099=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[need099])).rows;
+            const source099=fs.readFileSync('sql/postgres/'+need099[0]);
+            const expected099=crypto.createHash('sha256').update(source099).digest('hex');
+            if(rows099.length!==1 || rows099[0].sha256!==expected099)throw new Error('PRODUCTION_MIGRATION_099_LEDGER_MISMATCH');
+            const portal=(await c.query(`
+              SELECT
+                c.relrowsecurity AS rls_enabled,
+                c.relforcerowsecurity AS force_rls,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid AND p.polname='opscore_tenant_isolation' AND p.polpermissive) AS permissive_tenant_policy,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid AND p.polname='opscore_tenant_boundary_guard' AND NOT p.polpermissive) AS restrictive_tenant_guard,
+                to_regclass('public.idx_sc_portal_notifications_customer_created') IS NOT NULL AS customer_created_index,
+                to_regclass('public.idx_sc_portal_notifications_order') IS NOT NULL AS order_index,
+                (SELECT count(*)::int FROM pg_catalog.pg_constraint f WHERE f.conrelid=c.oid AND f.contype='f') AS foreign_key_count,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') AS runtime_role_exists,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'SELECT') ELSE false END AS runtime_select,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'INSERT') ELSE false END AS runtime_insert,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'UPDATE') ELSE false END AS runtime_update,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'DELETE') ELSE false END AS runtime_delete
+              FROM pg_catalog.pg_class c
+              WHERE c.oid=to_regclass('public.sc_customer_portal_notifications')
+            `)).rows[0];
+            if(!portal || !portal.rls_enabled || !portal.force_rls || !portal.permissive_tenant_policy || !portal.restrictive_tenant_guard || !portal.customer_created_index || !portal.order_index || Number(portal.foreign_key_count)<2 || !portal.runtime_role_exists || !portal.runtime_select || !portal.runtime_insert || !portal.runtime_update || portal.runtime_delete)throw new Error('PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED');
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v3',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_099_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             console.log('MIGRATION_LEDGER_088_098_VERIFIED',rows088.length);
+            console.log('MIGRATION_LEDGER_099_VERIFIED',rows099.length);
             console.log('MIGRATION_LEDGER_VERIFIED',have.join(','));
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
       - name: Seed production HMAC key (32 bytes, masked)
+        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql'
         id: hmac
         working-directory: backend
         env:
@@ -306,6 +351,7 @@ jobs:
           echo "key_id=$KEY_ID" >> "$GITHUB_OUTPUT"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
       - name: Publish HMAC env to Vercel production
+        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -324,5 +370,6 @@ jobs:
           path: |
             backend/docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json
             backend/docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_MIGRATION_099_EVIDENCE.json
           if-no-files-found: error
           retention-days: 30

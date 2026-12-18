@@ -1,0 +1,83 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..', '..');
+const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'production-migration.yml'), 'utf8');
+
+function shellRunBlocks(source) {
+  const lines = source.split(/\r?\n/);
+  const blocks = [];
+  let active = false;
+  let indent = 0;
+  let current = [];
+  for (const line of lines) {
+    if (/^\s+run:\s*\|/.test(line)) {
+      if (active) blocks.push(current.join('\n'));
+      active = true;
+      indent = line.match(/^\s*/)[0].length;
+      current = [];
+      continue;
+    }
+    if (active && line.trim() && line.match(/^\s*/)[0].length <= indent) {
+      blocks.push(current.join('\n'));
+      active = false;
+      current = [];
+    }
+    if (active) current.push(line);
+  }
+  if (active) blocks.push(current.join('\n'));
+  return blocks;
+}
+
+test('production migration is manual, explicitly authorized and pinned to the approved Neon Primary identity', () => {
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /I_AUTHORIZE_PRIMARY_MIGRATION/);
+  assert.match(workflow, /CONFIRM_PRIMARY_MIGRATION: \$\{\{ inputs\.confirm_primary_migration \}\}/);
+  assert.match(workflow, /EXPECTED_PROJECT_ID: \$\{\{ inputs\.expected_project_id \}\}/);
+  assert.match(workflow, /EXPECTED_BRANCH_ID: \$\{\{ inputs\.expected_branch_id \}\}/);
+  assert.match(workflow, /EXPECTED_DATABASE: \$\{\{ inputs\.database \}\}/);
+  assert.match(workflow, /test "\$EXPECTED_PROJECT_ID" = "summer-leaf-18448271"/);
+  assert.match(workflow, /test "\$EXPECTED_BRANCH_ID" = "br-proud-salad-bcshhdap"/);
+  assert.match(workflow, /test "\$EXPECTED_DATABASE" = "opscore_acceptance"/);
+  assert.match(workflow, /environment: production-neon/);
+});
+
+test('untrusted workflow_dispatch values are never interpolated directly into shell scripts', () => {
+  for (const block of shellRunBlocks(workflow)) {
+    assert.doesNotMatch(block, /\$\{\{\s*inputs\./);
+  }
+  assert.match(workflow, /API="https:\/\/console\.neon\.tech\/api\/v2\/projects\/\$\{EXPECTED_PROJECT_ID\}"/);
+  assert.match(workflow, /branch_id=\$\{EXPECTED_BRANCH_ID\}/);
+  assert.match(workflow, /database_name=\$\{EXPECTED_DATABASE\}/);
+});
+
+test('production migration accepts only the currently pending shipment-notification migration', () => {
+  assert.match(workflow, /expected='099_customer_portal_shipment_notifications\.sql'/);
+  assert.match(workflow, /PRODUCTION_PENDING_SET_099=EXACT/);
+  assert.doesNotMatch(workflow, /PRODUCTION_PENDING_SET_088_098=EXACT/);
+});
+
+test('migration 099 is checksum-verified and its catalog/RLS contract is included in evidence', () => {
+  assert.match(workflow, /need099=\['099_customer_portal_shipment_notifications\.sql'\]/);
+  assert.match(workflow, /PRODUCTION_MIGRATION_099_LEDGER_MISMATCH/);
+  assert.match(workflow, /PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED/);
+  assert.match(workflow, /force_rls/);
+  assert.match(workflow, /restrictive_tenant_guard/);
+  assert.match(workflow, /runtime_delete/);
+  assert.match(workflow, /MIGRATION_LEDGER_099_VERIFIED/);
+  assert.match(workflow, /PRODUCTION_MIGRATION_099_EVIDENCE\.json/);
+});
+
+test('schema-only migration 099 does not rotate HMAC material or mutate Vercel environment values', () => {
+  const guardedSteps = workflow.split(/\n      - name: /);
+  const hmac = guardedSteps.find(step => step.startsWith('Seed production HMAC key'));
+  const vercel = guardedSteps.find(step => step.startsWith('Publish HMAC env to Vercel production'));
+  assert.ok(hmac);
+  assert.ok(vercel);
+  assert.match(hmac, /if: needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
+  assert.match(vercel, /if: needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
+});
