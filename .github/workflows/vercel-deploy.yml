@@ -480,8 +480,12 @@ jobs:
           fi
           # Local format pre-check; the gate re-validates and fails closed on any drift.
           # Bash case matching correctly detects embedded LF/CR without grep empty-line semantics.
+          # Detect embedded CR/LF without grep patterns that can match empty lines.
+          lf="$(printf '\nx')"; lf="${lf%x}"
+          cr="$(printf '\rx')"; cr="${cr%x}"
           case "$key_value" in
-            * >&2
+            *"$lf"*|*"$cr"*)
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
               exit 1
               ;;
           esac
