@@ -139,6 +139,7 @@ if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
    'mobile/docs/M1_DEVICE_ACCEPTANCE.md',
    'mobile/package.json',
    'mobile/package-lock.json',
+   'mobile/app.json',
    'mobile/scripts/native-oidc.test.js',
    'backend/src/server.js',
    'docs/sbom/opscore-v0.11.62.cyclonedx.json',
@@ -156,15 +157,21 @@ if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
     fs.copyFileSync(source,target);
    }
    assert.equal(fs.existsSync(path.join(archiveRoot,'.git')),false,'buyer archive fixture must not contain Git metadata');
+   // Strip parent node:test worker context so the child process actually executes
+   // the suite instead of exiting with only a recursive-run warning.
+   const childEnv={...process.env,OPSCORE_GITLESS_ARCHIVE_CHILD:'1'};
+   for (const key of Object.keys(childEnv)) {
+    if (/^NODE_TEST/i.test(key) || key === 'TAP') delete childEnv[key];
+   }
    const child=spawnSync(process.execPath,['--test','mobile/scripts/native-oidc.test.js'],{
     cwd:archiveRoot,
     encoding:'utf8',
-    env:{...process.env,OPSCORE_GITLESS_ARCHIVE_CHILD:'1'}
+    env:childEnv
    });
    assert.equal(child.status,0,'gitless extracted archive test suite failed:\\n'+child.stdout+'\\n'+child.stderr);
    const output=child.stdout+'\n'+child.stderr;
-   assert.match(output,/# fail 0/);
-   assert.match(output,/# pass [1-9]/);
+   assert.match(output,/(?:^|\n)(?:#|ℹ)\s*fail 0(?:\n|$)/m);
+   assert.match(output,/(?:^|\n)(?:#|ℹ)\s*pass [1-9]/m);
   }finally{
    fs.rmSync(archiveRoot,{recursive:true,force:true});
   }
