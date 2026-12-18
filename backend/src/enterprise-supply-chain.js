@@ -1187,6 +1187,10 @@ class EnterpriseSupplyChain {
   }
 
   _enqueueOrderShipped(ctx,order,shipmentMetadata,t) {
+    const pickingEvent=this.db.prepare("SELECT metadata_json FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' ORDER BY created_at DESC, id DESC LIMIT 1").get(ctx.organizationId,order.id);
+    let pickingMetadata={};
+    try { pickingMetadata=JSON.parse(pickingEvent?.metadata_json||'{}'); } catch { pickingMetadata={}; }
+    const correlationId=String(pickingMetadata.correlationId||order.id);
     const eventType='commerce.order.shipped.v1';
     const eventKey='commerce.order.shipped:'+order.id;
     const existing=this.db.prepare('SELECT id FROM integration_outbox WHERE organization_id=? AND event_key=? LIMIT 1').get(ctx.organizationId,eventKey);
@@ -1199,14 +1203,14 @@ class EnterpriseSupplyChain {
       orderId:order.id,
       customerId:order.customer_id||null,
       status:'shipped',
-      correlationId:order.id,
+      correlationId,
       shipment:shipmentMetadata||null,
       occurredAt:t
     };
     this.db.prepare("INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .run(outboxId,ctx.organizationId,eventKey,eventType,'customer_order',order.id,ctx.userId,JSON.stringify(payload),'queued',0,null,t,t,null);
     this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-      .run(makeId('ordevt'),ctx.organizationId,order.id,'portal_notified','ready_to_ship','shipped','system',ctx.userId,'shipment_outbox_queued',json({outboxId,eventType,correlationId:order.id}),t);
+      .run(makeId('ordevt'),ctx.organizationId,order.id,'shipment_notification_queued','ready_to_ship','shipped','system',ctx.userId,'shipment_outbox_queued',json({outboxId,eventType,correlationId}),t);
     return outboxId;
   }
 
