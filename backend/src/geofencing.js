@@ -34,8 +34,8 @@ p.recordGeofenceObservation=function(ctx,d={}){
   if(!Number.isFinite(longitude)||!Number.isFinite(latitude)||longitude<-180||longitude>180||latitude<-90||latitude>90)throw new Error('GEOFENCE_POINT_INVALID');
   if(subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
   if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw new Error('GEOFENCE_SAMPLE_TIME_INVALID');
-  const db=this.db,postgres=db.engine==='postgres';
-  db.exec(postgres?'BEGIN':'BEGIN IMMEDIATE');
+  const db=this.db,postgres=db.engine==='postgres',ownsTransaction=!(Number(this._txDepth)>0);
+  if(ownsTransaction)db.exec(postgres?'BEGIN':'BEGIN IMMEDIATE');
   try{
     if(postgres)db.prepare('SELECT pg_advisory_xact_lock(hashtextextended(?,0))').get([ctx.organizationId,geofenceId,subjectId].join(':'));
     const fence=db.prepare('SELECT geometry_json FROM geofences WHERE id=? AND organization_id=? AND enabled=TRUE').get(geofenceId,ctx.organizationId);
@@ -60,9 +60,9 @@ p.recordGeofenceObservation=function(ctx,d={}){
           .run(event.eventId,ctx.organizationId,geofenceId,subjectId,sourceEventId,event.type,event.observedAt,payloadJson,payloadSha256,timestamp);
       }
     }
-    db.exec('COMMIT');
+    if(ownsTransaction)db.exec('COMMIT');
     return {schemaVersion:'opscore.geofence-transition-result.v1',organizationId:ctx.organizationId,geofenceId,subjectId,inside,replayed:reduced.replayed,state:reduced.state,events:reduced.events};
-  }catch(error){try{db.exec('ROLLBACK')}catch(_){}throw error}
+  }catch(error){if(ownsTransaction){try{db.exec('ROLLBACK')}catch(_){}}throw error}
 };
 p.listGeofenceTransitionEvents=function(ctx,d={}){
   requireRole(ctx.role,'read');

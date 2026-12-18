@@ -79,14 +79,17 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     const ownerB = store.login('transition-b@geofence.test', 'Owner-strong-pass-2026');
     const geometry = { type:'Polygon', coordinates:[[[31.2,30.0],[31.3,30.0],[31.3,30.1],[31.2,30.1],[31.2,30.0]]] };
     const fence = store.createGeofence(ownerA, { name:'Transition zone', geometry });
-    const observe = (eventId, observedAt) => store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId,observedAt,longitude:31.25,latitude:30.05});
+    const observe = (eventId, observedAt) => {
+      const payload={geofenceId:fence.id,eventId,observedAt,longitude:31.25,latitude:30.05};
+      return store.idempotentWrite(ownerA,'geofence_observation',eventId,payload,()=>store.recordGeofenceObservation(ownerA,payload)).payload;
+    };
     assert.deepEqual(observe('sample-1','2026-12-18T10:00:00.000Z').events,[]);
     assert.deepEqual(observe('sample-2','2026-12-18T10:00:00.500Z').events,[]);
     const entered=observe('sample-3','2026-12-18T10:00:01.000Z');
     assert.equal(entered.events.length,1);
     assert.equal(entered.events[0].type,'enter');
     assert.equal(entered.state.inside,true);
-    const replay=observe('sample-3','2026-12-18T10:00:01.000Z');
+    const replay=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-3',observedAt:'2026-12-18T10:00:01.000Z',longitude:31.25,latitude:30.05});
     assert.equal(replay.replayed,true);
     assert.deepEqual(replay.events,[]);
     const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
