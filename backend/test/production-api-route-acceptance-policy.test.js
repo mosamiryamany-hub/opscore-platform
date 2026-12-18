@@ -26,6 +26,14 @@ function passingObservation(route) {
   if (contract.kind === 'public') {
     output.statusCode = 200;
     output.responseCode = null;
+  } else if (contract.id === 'oidc-callback-without-state') {
+    output.statusCode = 303;
+    output.responseCode = null;
+    output.oidcCallbackFailClosed = true;
+  } else if (contract.id === 'oidc-config-disabled-or-safe') {
+    output.statusCode = 200;
+    output.responseCode = null;
+    output.oidcConfigDisabled = true;
   } else if (contract.id === 'logout-without-session-noop') {
     output.statusCode = 200;
     output.responseCode = null;
@@ -243,6 +251,28 @@ test('scoped write probes require their exact no-token guard rather than arbitra
   };
   assert.deepEqual(policy.evaluateRouteObservation(route, good, UNKNOWN), { ok: true, reason: null });
   assert.equal(policy.evaluateRouteObservation(route, { ...good, responseCode: 'NOT_FOUND' }, UNKNOWN).ok, false);
+});
+
+
+test('OIDC callback anonymous probe accepts only the generic fail-closed redirect with state-cookie clearing', () => {
+  const route = inventory.routes.find(row => row.method === 'GET' && row.route === '/api/v1/auth/oidc/callback');
+  assert.ok(route);
+  const good = passingObservation(route);
+  assert.deepEqual(policy.evaluateRouteObservation(route, good, UNKNOWN), { ok: true, reason: null });
+  assert.equal(policy.evaluateRouteObservation(route, { ...good, oidcCallbackFailClosed: false }, UNKNOWN).reason,
+    'OIDC_CALLBACK_DID_NOT_FAIL_CLOSED_WITH_STATE_COOKIE_CLEAR');
+  assert.equal(policy.evaluateRouteObservation(route, { ...good, statusCode: 400 }, UNKNOWN).ok, false);
+  assert.equal(policy.evaluateRouteObservation(route, { ...good, statusCode: 303, responseCode: 'OIDC_STATE_COOKIE_MISSING' }, UNKNOWN).ok, false);
+});
+
+test('OIDC config anonymous probe requires an explicit disabled response, not a bare HTTP 200', () => {
+  const route = inventory.routes.find(row => row.method === 'GET' && row.route === '/api/v1/auth/oidc/config');
+  assert.ok(route);
+  const good = passingObservation(route);
+  assert.deepEqual(policy.evaluateRouteObservation(route, good, UNKNOWN), { ok: true, reason: null });
+  assert.equal(policy.evaluateRouteObservation(route, { ...good, oidcConfigDisabled: false }, UNKNOWN).reason,
+    'OIDC_CONFIG_NOT_EXPLICITLY_DISABLED');
+  assert.equal(policy.evaluateRouteObservation(route, { ...good, statusCode: 400 }, UNKNOWN).ok, false);
 });
 
 test('full evidence accepts exactly the complete real route inventory and exact flow inventory', () => {
