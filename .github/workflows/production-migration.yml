@@ -48,12 +48,17 @@ jobs:
         working-directory: backend
         run: npm ci --ignore-scripts
       - name: Guard explicit authorization and exact Production identity
+        env:
+          CONFIRM_PRIMARY_MIGRATION: ${{ inputs.confirm_primary_migration }}
+          EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          EXPECTED_DATABASE: ${{ inputs.database }}
         run: |
           set -euo pipefail
-          test "${{ inputs.confirm_primary_migration }}" = "I_AUTHORIZE_PRIMARY_MIGRATION"
-          test "${{ inputs.expected_project_id }}" = "summer-leaf-18448271"
-          test "${{ inputs.expected_branch_id }}" = "br-proud-salad-bcshhdap"
-          test "${{ inputs.database }}" = "opscore_acceptance"
+          test "$CONFIRM_PRIMARY_MIGRATION" = "I_AUTHORIZE_PRIMARY_MIGRATION"
+          test "$EXPECTED_PROJECT_ID" = "summer-leaf-18448271"
+          test "$EXPECTED_BRANCH_ID" = "br-proud-salad-bcshhdap"
+          test "$EXPECTED_DATABASE" = "opscore_acceptance"
           echo "AUTHORIZED_PRIMARY_IDENTITY=PASS"
       - name: Create rollback point (snapshot or disposable branch)
         id: snap
@@ -282,7 +287,25 @@ jobs:
             const source099=fs.readFileSync('sql/postgres/'+need099[0]);
             const expected099=crypto.createHash('sha256').update(source099).digest('hex');
             if(rows099.length!==1 || rows099[0].sha256!==expected099)throw new Error('PRODUCTION_MIGRATION_099_LEDGER_MISMATCH');
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v3',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,verified:true};
+            const portal=(await c.query(`
+              SELECT
+                c.relrowsecurity AS rls_enabled,
+                c.relforcerowsecurity AS force_rls,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid AND p.polname='opscore_tenant_isolation' AND p.polpermissive) AS permissive_tenant_policy,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid AND p.polname='opscore_tenant_boundary_guard' AND NOT p.polpermissive) AS restrictive_tenant_guard,
+                to_regclass('public.idx_sc_portal_notifications_customer_created') IS NOT NULL AS customer_created_index,
+                to_regclass('public.idx_sc_portal_notifications_order') IS NOT NULL AS order_index,
+                (SELECT count(*)::int FROM pg_catalog.pg_constraint f WHERE f.conrelid=c.oid AND f.contype='f') AS foreign_key_count,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') AS runtime_role_exists,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'SELECT') ELSE false END AS runtime_select,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'INSERT') ELSE false END AS runtime_insert,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'UPDATE') ELSE false END AS runtime_update,
+                CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'DELETE') ELSE false END AS runtime_delete
+              FROM pg_catalog.pg_class c
+              WHERE c.oid=to_regclass('public.sc_customer_portal_notifications')
+            `)).rows[0];
+            if(!portal || !portal.rls_enabled || !portal.force_rls || !portal.permissive_tenant_policy || !portal.restrictive_tenant_guard || !portal.customer_created_index || !portal.order_index || Number(portal.foreign_key_count)<2 || !portal.runtime_role_exists || !portal.runtime_select || !portal.runtime_insert || !portal.runtime_update || portal.runtime_delete)throw new Error('PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED');
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v3',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
