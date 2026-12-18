@@ -180,12 +180,15 @@ jobs:
           pending=$(node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/dry.json','utf8')); const p=d.pending||[]; console.log(p.map(x=>typeof x==='string'?x:x.filename).filter(Boolean).join(','))")
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           echo "DRY_RUN_OK pending=$pending"
-          expected='099_customer_portal_shipment_notifications.sql'
-          if [ "$pending" != "$expected" ]; then
-            echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=$expected" >&2
-            exit 1
-          fi
-          echo "PRODUCTION_PENDING_SET_099=EXACT"
+          case "$pending" in
+            '099_customer_portal_shipment_notifications.sql'|'100_repair_portal_notifications_rls.sql'|'')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              ;;
+            *)
+              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_empty" >&2
+              exit 1
+              ;;
+          esac
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
               echo "MIGRATION_068_REQUIRES_SEPARATE_AUTHORIZED_WINDOW (app-role privilege repair must be scheduled deliberately)"; exit 1;;
@@ -303,6 +306,8 @@ jobs:
                 EXISTS(SELECT 1 FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid AND p.polname='opscore_tenant_boundary_guard' AND NOT p.polpermissive) AS restrictive_tenant_guard,
                 to_regclass('public.idx_sc_portal_notifications_customer_created') IS NOT NULL AS customer_created_index,
                 to_regclass('public.idx_sc_portal_notifications_order') IS NOT NULL AS order_index,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_constraint f WHERE f.conrelid=c.oid AND f.contype='f' AND f.confrelid='public.customers'::regclass AND f.convalidated AND f.confdeltype='c' AND f.conkey=ARRAY[(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid=c.oid AND a.attname='organization_id' AND NOT a.attisdropped),(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid=c.oid AND a.attname='customer_id' AND NOT a.attisdropped)]::smallint[] AND f.confkey=ARRAY[(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.customers'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.customers'::regclass AND a.attname='id' AND NOT a.attisdropped)]::smallint[]) AS customer_tenant_fk,
+                EXISTS(SELECT 1 FROM pg_catalog.pg_constraint f WHERE f.conrelid=c.oid AND f.contype='f' AND f.confrelid='public.sc_customer_orders'::regclass AND f.convalidated AND f.confdeltype='c' AND f.conkey=ARRAY[(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid=c.oid AND a.attname='organization_id' AND NOT a.attisdropped),(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid=c.oid AND a.attname='order_id' AND NOT a.attisdropped)]::smallint[] AND f.confkey=ARRAY[(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_orders'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),(SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_orders'::regclass AND a.attname='id' AND NOT a.attisdropped)]::smallint[]) AS order_tenant_fk,
                 (SELECT count(*)::int FROM pg_catalog.pg_constraint f WHERE f.conrelid=c.oid AND f.contype='f') AS foreign_key_count,
                 EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') AS runtime_role_exists,
                 CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN has_table_privilege('opscore_runtime',c.oid,'SELECT') ELSE false END AS runtime_select,
@@ -312,8 +317,17 @@ jobs:
               FROM pg_catalog.pg_class c
               WHERE c.oid=to_regclass('public.sc_customer_portal_notifications')
             `)).rows[0];
-            if(!portal || !portal.rls_enabled || !portal.force_rls || !portal.permissive_tenant_policy || !portal.restrictive_tenant_guard || !portal.customer_created_index || !portal.order_index || Number(portal.foreign_key_count)<2 || !portal.runtime_role_exists || !portal.runtime_select || !portal.runtime_insert || !portal.runtime_update || portal.runtime_delete)throw new Error('PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED');
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v3',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,shipmentNotificationsCatalog:portal,verified:true};
+            if(!portal || !portal.rls_enabled || !portal.force_rls || !portal.permissive_tenant_policy || !portal.restrictive_tenant_guard || !portal.customer_created_index || !portal.order_index || Number(portal.foreign_key_count)<2 || !portal.customer_tenant_fk || !portal.order_tenant_fk || !portal.runtime_role_exists || !portal.runtime_select || !portal.runtime_insert || !portal.runtime_update || portal.runtime_delete){
+              console.error('PORTAL_CATALOG_SNAPSHOT', JSON.stringify(portal));
+              throw new Error('PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED');
+            }
+            const need100=['100_repair_portal_notifications_rls.sql'];
+            const rows100=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[need100])).rows;
+            if(rows100.length!==1) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISSING');
+            const expected100=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+need100[0])).digest('hex');
+            if(rows100[0].sha256!==expected100) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISMATCH');
+            console.log('MIGRATION_LEDGER_100_VERIFIED',rows100.length);
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
@@ -325,7 +339,7 @@ jobs:
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
       - name: Seed production HMAC key (32 bytes, masked)
-        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql'
+        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql' && needs.rehearse.outputs.pending != '100_repair_portal_notifications_rls.sql'
         id: hmac
         working-directory: backend
         env:
@@ -351,7 +365,7 @@ jobs:
           echo "key_id=$KEY_ID" >> "$GITHUB_OUTPUT"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
       - name: Publish HMAC env to Vercel production
-        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql'
+        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql' && needs.rehearse.outputs.pending != '100_repair_portal_notifications_rls.sql'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
