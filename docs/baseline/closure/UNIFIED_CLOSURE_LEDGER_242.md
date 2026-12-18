@@ -1,19 +1,12 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-17 (canonical JSON projection): JSON is authoritative.
+> Updated 2026-12-18 (canonical JSON projection): JSON is authoritative.
 **Generated (UTC):** 2026-12-18T03:10:00.000Z
 **Main pointer after closure-ledger rebind:** 0a1388b89230fd6e6c57925b6ecd7718e771b8b0
 **Current-main pointer:** 0a1388b89230fd6e6c57925b6ecd7718e771b8b0
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
-
-
-## Post-#1125 exact-main evidence — 2026-12-18
-
-- PR #1125 merged to `main` at `0a1388b89230fd6e6c57925b6ecd7718e771b8b0` after scanner authorization and identity fixes. Main-push runs for OpsCore CI, CodeQL, closure/security gates, observability, iOS unsigned archive validation, Android candidate validation, self-hosted Docker acceptance and disaster-recovery operational acceptance completed successfully.
-- Scope is repository/CI and self-hosted acceptance only. Android commercial signing was skipped; iOS archive is unsigned. Neon production PITR, B2 paired off-site restore, production Vercel evidence binding/deployment, physical-device acceptance, buyer acceptance and external-provider/legal sign-offs remain unverified or owner-dependent.
-- This is a metadata-only pointer rebind. All 242 item status fields and the declared 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED counts are unchanged. No new item is promoted by this note.
 
 ## Post-#1099 pointer refresh — 2026-12-16
 
