@@ -117,3 +117,55 @@ test('mobile build/check workflows retain history needed for committed SBOM prov
   for(const block of blocks)assert.match(block.split(/\n      -/)[0],/fetch-depth: 0/,name+' must fetch provenance commit objects');
  }
 });
+
+
+// Execute the provenance suite from a real extracted buyer-archive fixture. The
+// fixture deliberately omits .git; this catches accidental Git-only assumptions
+// instead of merely testing the conditional branch in the source checkout.
+if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
+ test('extracted gitless buyer archive executes native OIDC and SBOM provenance suite',()=>{
+  const os=require('node:os');
+  const {spawnSync}=require('node:child_process');
+  const repoRoot=path.resolve(__dirname,'../..');
+  const archiveRoot=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-buyer-gitless-'));
+  const requiredFiles=[
+   'mobile/src/components/LoginGate.js',
+   'mobile/src/local-crypto.js',
+   'mobile/src/db.js',
+   'mobile/src/id.js',
+   'mobile/src/sync.js',
+   'mobile/src/api.js',
+   'mobile/App.js',
+   'mobile/docs/M1_DEVICE_ACCEPTANCE.md',
+   'mobile/package.json',
+   'mobile/package-lock.json',
+   'mobile/scripts/native-oidc.test.js',
+   'backend/src/server.js',
+   'docs/sbom/opscore-v0.11.62.cyclonedx.json',
+   'docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json',
+   '.github/workflows/mobile-ios-archive-validation.yml',
+   '.github/workflows/mobile-android-commercial-release.yml',
+   '.github/workflows/mobile-android-preview-apk.yml',
+   '.github/workflows/mobile-team3-acceptance.yml'
+  ];
+  try{
+   for(const relative of requiredFiles){
+    const source=path.join(repoRoot,relative);
+    const target=path.join(archiveRoot,relative);
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.copyFileSync(source,target);
+   }
+   assert.equal(fs.existsSync(path.join(archiveRoot,'.git')),false,'buyer archive fixture must not contain Git metadata');
+   const child=spawnSync(process.execPath,['--test','mobile/scripts/native-oidc.test.js'],{
+    cwd:archiveRoot,
+    encoding:'utf8',
+    env:{...process.env,OPSCORE_GITLESS_ARCHIVE_CHILD:'1'}
+   });
+   assert.equal(child.status,0,'gitless extracted archive test suite failed:\\n'+child.stdout+'\\n'+child.stderr);
+   assert.match(child.stdout,/# fail 0/);
+   assert.match(child.stdout,/# pass [1-9]/);
+  }finally{
+   fs.rmSync(archiveRoot,{recursive:true,force:true});
+  }
+ });
+}
