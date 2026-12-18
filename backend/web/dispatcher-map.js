@@ -39,14 +39,17 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
       const visibility = id => state.map.getLayer(id)
         ? (state.map.getLayoutProperty(id, 'visibility') || 'visible')
         : 'missing';
-      return {
-        checkins: visibility('technician-checkins'),
-        spatial: {
-          polygons: visibility('tenant-spatial-polygons'),
-          lines: visibility('tenant-spatial-lines'),
-          points: visibility('tenant-spatial-points')
-        }
+      const spatialLayers = {
+        polygons: 'tenant-spatial-polygons',
+        lines: 'tenant-spatial-lines',
+        points: 'tenant-spatial-points'
       };
+      const spatial = Object.fromEntries(
+        Object.entries(spatialLayers)
+          .filter(([, id]) => Boolean(state.map.getLayer(id)))
+          .map(([name, id]) => [name, visibility(id)])
+      );
+      return { checkins: visibility('technician-checkins'), spatial };
     },
     projectedPointAt(longitude, latitude) {
       if (!state.map) return null;

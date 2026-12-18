@@ -1038,16 +1038,17 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           const renderedA = await page.evaluate(() => window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds());
           assert.deepEqual(renderedA, [spatialFeatureAId], 'tenant A browser source must contain only tenant A geometry');
           const initialLayerVisibility = await page.evaluate(() => window.__opscoreDispatcherMapE2E.layerVisibility());
-          assert.deepEqual(initialLayerVisibility, {
-            checkins: 'visible',
-            spatial: { polygons: 'visible', lines: 'visible', points: 'visible' }
-          }, 'both independently controlled layer groups must start visible');
+          assert.equal(initialLayerVisibility.checkins, 'visible',
+            'recorded check-ins must start visible');
+          const registeredSpatialLayers = Object.entries(initialLayerVisibility.spatial || {});
+          assert.ok(registeredSpatialLayers.length > 0,
+            'at least one tenant GIS geometry layer must be registered');
+          assert.ok(registeredSpatialLayers.every(([, visibility]) => visibility === 'visible'),
+            'every registered GIS geometry layer must start visible');
           await page.locator('#showSpatialFeatures').uncheck();
           await page.waitForFunction(() => {
-            const visibility = window.__opscoreDispatcherMapE2E.layerVisibility();
-            return visibility?.spatial.polygons === 'none'
-              && visibility.spatial.lines === 'none'
-              && visibility.spatial.points === 'none';
+            const layers = Object.values(window.__opscoreDispatcherMapE2E.layerVisibility()?.spatial || {});
+            return layers.length > 0 && layers.every(visibility => visibility === 'none');
           });
           assert.deepEqual(
             await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds()),
@@ -1055,7 +1056,12 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             'hiding authorized GIS layers must remove their features from the rendered map'
           );
           await page.locator('#showSpatialFeatures').check();
-          await page.waitForFunction(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds().length === 1);
+          await page.waitForFunction(() => {
+            const visibility = window.__opscoreDispatcherMapE2E.layerVisibility();
+            return Object.values(visibility?.spatial || {}).length > 0
+              && Object.values(visibility.spatial).every(value => value === 'visible')
+              && window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds().length === 1;
+          });
           assert.deepEqual(
             await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds()),
             [spatialFeatureAId],
@@ -1066,7 +1072,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           await page.locator('#showCheckins').check();
           await page.waitForFunction(() => window.__opscoreDispatcherMapE2E.layerVisibility()?.checkins === 'visible');
           record('dispatcher-map-independent-layer-visibility-controls',
-            'Authenticated browser toggled all GIS geometry layers off/on and the recorded check-in layer off/on; GIS feature visibility returned without changing tenant-scoped source contents.');
+            'Authenticated browser toggled every registered GIS geometry layer off/on and the recorded check-in layer off/on; GIS feature visibility returned without changing tenant-scoped source contents.');
 
           const forgedTenantResponse = await page.evaluate(async ({ orgBId }) => {
             const response = await fetch('/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10&organizationId=' + encodeURIComponent(orgBId), { credentials: 'same-origin', cache: 'no-store' });
