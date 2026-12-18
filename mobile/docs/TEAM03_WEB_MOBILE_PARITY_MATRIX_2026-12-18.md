@@ -65,3 +65,12 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - It does not claim functional equivalence. Every row above is PARTIAL or OPEN by construction.
 - It does not claim that a shared React Native source implies parity between Android and iOS behaviour; each platform needs its own run.
 - It does not claim any store, signing or device result. Those live in `TEAM03_SIGNING_AND_BUILD_EVIDENCE_2026-12-18.md`.
+
+
+## Native Executive Command increment — 18 December 2026
+
+- Added an Android/iOS shared React Native **Executive Command** workspace in `mobile/src/components/EnterpriseWorkspace.js`.
+- Added an authenticated, independent source reader in `mobile/src/api.js` for the same 12 source endpoints used by `backend/web/executive-command-room.js`: dispatch, Contact Center, Digital Twin, financial portfolio, security, workflow registry, evidence, evidence integrity, safety contract, guardrails, organization governance and domain isolation.
+- Each source fails independently. HTTP 401 and 403 remain explicit; unavailable sources are not replaced with sample values. Record counts are displayed only when the response contains an explicit array; governance/twin objects do not receive invented counts.
+- Added a regression contract to `mobile/scripts/enterprise-workspace.test.mjs` covering the workspace, all 12 endpoint paths and no-fallback behavior.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** The PR-head CI verification is pending. No Android/iOS runtime, physical-device, accessibility, tenant-substitution or production endpoint acceptance is claimed. The implementation is read-only and introduces no backend/API/SQL changes.
