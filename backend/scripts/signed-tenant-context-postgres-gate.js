@@ -1744,7 +1744,7 @@ async function main() {
           || own.body?.status !== 'matched' || own.body?.entityType !== 'asset' || own.body?.asset?.id !== ownId
           || foreign.status !== 200 || foreign.headers?.['x-opscore-signed-tenant-context'] !== 'verified'
           || foreign.body?.status !== 'not_found' || foreign.body?.asset || foreign.body?.part) {
-        throw new Error('SIGNED_OPERATIONAL_CODE_TENANT_ISOLATION_FAILED:' + label + ':' + own.status + ':' + foreign.status);
+        throw new Error('SIGNED_OPERATIONAL_CODE_TENANT_ISOLATION_FAILED:' + JSON.stringify({ label, ownStatus: own.status, ownBody: own.body, ownSignedHeader: own.headers?.['x-opscore-signed-tenant-context'] || null, foreignStatus: foreign.status, foreignBody: foreign.body, foreignSignedHeader: foreign.headers?.['x-opscore-signed-tenant-context'] || null, serverOutput: serverOutput.slice(-5000) }));
       }
       signedSessionAutobindHttpProof['operationalCode' + label] = 'PASS';
     }
