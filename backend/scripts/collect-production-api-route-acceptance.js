@@ -393,6 +393,10 @@ async function runCollector(options = {}) {
       contentType: observation.contentType,
       responseCode: observation.responseCode,
       bodyAssertion: observation.bodyAssertion,
+      // Persist flags required by validateRouteEvidenceRows → evaluateRouteObservation.
+      // Collection-time PASS is not enough; release-proof revalidates from stored rows only.
+      oidcCallbackFailClosed: observation.oidcCallbackFailClosed === true,
+      oidcConfigDisabled: observation.oidcConfigDisabled === true,
       testedAt: now().toISOString(),
       verdict: verdict.ok ? 'PASS' : 'FAIL',
       reason: verdict.reason
