@@ -5,7 +5,7 @@ These gates require customer/owner credentials, external-provider access, or phy
 ## OWNER_REQUIRED
 | Gate | Required input/action |
 |---|---|
-| Production migrations 088–098 | Authorize the protected `production-migration.yml` run, confirm project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`, provide a working Neon API credential through GitHub Actions secrets, and complete preflight/rollback/post-apply verification. |
+| Production migration 099 (shipment-to-portal notifications) | After 088–098 checksum reconciliation, authorize the protected `production-migration.yml` run for project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`; provide the Neon API credential through GitHub Actions secrets and complete rollback/preflight/post-apply SHA-256 and RLS verification. |
 | Production release proof | Correctly bind the release proof to the current deployment ID and approved commit; obtain the required exact-deployment behavioural evidence, archive HMAC attestation and same-run Cosign verification. |
 | Vercel native Git integration | Grant the Vercel GitHub App repository access to `mosamiryamany-hub/opscore-platform` and reconnect the existing Vercel project. Current Vercel context still reports no linked project/origin connection. |
 | Android commercial release | Existing commercial keystore, alias, passwords, and Play Console service account with release permission, entered through protected secret settings. |
