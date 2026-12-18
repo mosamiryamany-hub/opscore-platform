@@ -5,4 +5,8 @@ function migrate40(db,storedVersion){
  if(storedVersion>=40)return;
  db.exec(fs.readFileSync(path.resolve(__dirname,'../sql/sqlite/101_geofence_transition_persistence.sql'),'utf8'));
 }
-module.exports={migrate40};
+function migrate41(db,storedVersion){
+ if(storedVersion>=41)return;
+ db.exec(fs.readFileSync(path.resolve(__dirname,'../sql/sqlite/102_geofence_transition_tenant_guards.sql'),'utf8'));
+}
+module.exports={migrate40,migrate41};

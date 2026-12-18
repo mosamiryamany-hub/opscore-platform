@@ -102,6 +102,7 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     const exited=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-far-outside-2',observedAt:'2026-12-18T10:00:04.000Z',longitude:31.1997,latitude:30.05});
     assert.equal(exited.inside,false);
     assert.equal(exited.events.some(event=>event.type==='exit'),true);
+    assert.throws(()=>db.prepare('INSERT INTO geofence_transition_states (organization_id,geofence_id,subject_id,state_json,state_sha256,version,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(ownerA.organizationId,fence.id,ownerB.userId,'{}','a'.repeat(64),1,stamp,stamp),/GEOFENCE_TRANSITION_TENANT_MEMBERSHIP_REQUIRED/);
     const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
     assert.equal(eventsA.count,2);
     assert.deepEqual(eventsA.events.map(event=>event.event_type).sort(),['enter','exit']);
