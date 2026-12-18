@@ -348,6 +348,36 @@ function validateCandidateProbeEnvironment(env = process.env) {
   return origin;
 }
 
+function validateCandidateTokenFingerprintKey(env = process.env) {
+  // Candidate sessions are inserted by this gate with token fingerprints keyed by
+  // OPSC_TOKEN_FP_KEY. The candidate deployment resolves presented Bearer tokens
+  // with ITS OWN OPSC_TOKEN_FP_KEY (mandatory in production). If the two keys
+  // differ, the deployment cannot resolve the gate-created sessions and every
+  // manifest-route probe fails 401 UNAUTHENTICATED — which must fail loudly and
+  // precisely, never be confused with a GUC-tamper outcome. No security weakening:
+  // the key is used only for fingerprint computation, exactly like the deployment.
+  const raw = String(env.OPSC_TOKEN_FP_KEY || '').trim();
+  if (!raw) {
+    throw new Error('CANDIDATE_TOKEN_FP_KEY_REQUIRED: gate must receive the candidate deployment OPSC_TOKEN_FP_KEY (via vercel env pull alignment step or the OPSC_TOKEN_FP_KEY GitHub secret)');
+  }
+  if (/^[a-fA-F0-9]{64}$/.test(raw)) return Buffer.from(raw, 'hex');
+  const decoded = Buffer.from(raw, 'base64');
+  if (decoded.length >= 32) return decoded;
+  throw new Error('CANDIDATE_TOKEN_FP_KEY_INVALID');
+}
+
+function classifyCandidateProbeManifestFailure(method, pathname, status, parsed, observedHeader) {
+  const observed = String(observedHeader || 'missing');
+  const errorCode = String(parsed && parsed.error && parsed.error.code || '').trim();
+  if (Number(status) === 401 && errorCode === 'UNAUTHENTICATED') {
+    return 'CANDIDATE_SESSION_UNRESOLVED_FINGERPRINT_KEY_MISMATCH:' + method + ' ' + pathname
+      + ': gate OPSC_TOKEN_FP_KEY does not match the candidate deployment key; gate-created sessions cannot be resolved (401 UNAUTHENTICATED)';
+  }
+  const denial = String(parsed && parsed.candidateProbeDenial || '').trim();
+  const detail = denial ? 'denied_' + denial : errorCode ? 'error_' + errorCode : 'body_unclassified';
+  return 'CANDIDATE_GUC_TAMPER_NOT_CONFIRMED:' + method + ' ' + pathname + ':' + observed + ':http_' + status + ':' + detail;
+}
+
 function validateCandidateRuntimeProofs(deploymentResponse, databaseResponse, env = process.env) {
   const expectedCommit = String(env.GITHUB_SHA || env.OPSC_RELEASE_CI_COMMIT || '').trim().toLowerCase();
   const expectedPipelineId = String(env.GITHUB_RUN_ID || env.OPSC_RELEASE_CI_PIPELINE_ID || '').trim();
@@ -580,12 +610,7 @@ async function queryHttp(port, route, token, options = {}) {
     const manifestRoute = findSignedTenantManifestRoute(method, target.pathname);
     if (manifestRoute
         && String(responseHeaders['x-opscore-candidate-guc-tamper'] || '') !== 'applied') {
-      const observed = String(responseHeaders['x-opscore-candidate-guc-tamper'] || 'missing');
-      const denial = String(parsed && parsed.candidateProbeDenial || '').trim();
-      const errorCode = String(parsed && parsed.error && parsed.error.code || '').trim();
-      const detail = denial ? 'denied_' + denial : errorCode ? 'error_' + errorCode : 'body_unclassified';
-      throw new Error('CANDIDATE_GUC_TAMPER_NOT_CONFIRMED:' + method + ' ' + target.pathname
-        + ':' + observed + ':http_' + response.status + ':' + detail);
+      throw new Error(classifyCandidateProbeManifestFailure(method, target.pathname, response.status, parsed, responseHeaders['x-opscore-candidate-guc-tamper']));
     }
     const result = { status: response.status, headers: responseHeaders, body: parsed };
     if (candidateModeForObservations) recordCandidateRouteObservation(manifestRoute, token, result);
@@ -729,6 +754,7 @@ async function tamperRawGucs(client, otherTenant) {
 async function main() {
   if (process.env.CI !== 'true') throw new Error('SIGNED_CONTEXT_POSTGRES_GATE_CI_ONLY');
   const candidateMode = String(process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_MODE || '').trim().toLowerCase() === 'true';
+  if (candidateMode) validateCandidateTokenFingerprintKey(process.env);
   resetCandidateRouteObservations();
   candidateModeForObservations = candidateMode;
   let ownerUrl = process.env.OPSC_TENANT_CONTEXT_OWNER_URL;
@@ -5735,6 +5761,8 @@ module.exports = {
   getCandidateRouteObservations,
   recordCandidateRouteObservation,
   validateCandidateProbeEnvironment,
+  validateCandidateTokenFingerprintKey,
+  classifyCandidateProbeManifestFailure,
   requireLocalAcceptanceUrl,
   queryHttp,
   candidateDatabaseUrl,
