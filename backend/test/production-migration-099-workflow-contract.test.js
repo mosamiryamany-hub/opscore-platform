@@ -55,16 +55,20 @@ test('untrusted workflow_dispatch values are never interpolated directly into sh
   assert.match(workflow, /database_name=\$\{EXPECTED_DATABASE\}/);
 });
 
-test('production migration accepts only the currently pending shipment-notification migration', () => {
-  assert.match(workflow, /expected='099_customer_portal_shipment_notifications\.sql'/);
-  assert.match(workflow, /PRODUCTION_PENDING_SET_099=EXACT/);
+test('production migration accepts only the known pending 099, repair 100, or empty migration set', () => {
+  assert.match(workflow, /'099_customer_portal_shipment_notifications\.sql'\|'100_repair_portal_notifications_rls\.sql'\|''/);
+  assert.match(workflow, /PRODUCTION_PENDING_SET_OK=/);
+  assert.match(workflow, /UNEXPECTED_PRODUCTION_PENDING_SET/);
   assert.doesNotMatch(workflow, /PRODUCTION_PENDING_SET_088_098=EXACT/);
 });
 
-test('migration 099 is checksum-verified and its catalog/RLS contract is included in evidence', () => {
+test('migrations 099 and 100 are checksum-verified and portal catalog/RLS postconditions are enforced', () => {
   assert.match(workflow, /need099=\['099_customer_portal_shipment_notifications\.sql'\]/);
   assert.match(workflow, /PRODUCTION_MIGRATION_099_LEDGER_MISMATCH/);
   assert.match(workflow, /PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED/);
+  assert.match(workflow, /need100=\['100_repair_portal_notifications_rls\.sql'\]/);
+  assert.match(workflow, /PRODUCTION_MIGRATION_100_LEDGER_MISMATCH/);
+  assert.match(workflow, /MIGRATION_LEDGER_100_VERIFIED/);
   assert.match(workflow, /force_rls/);
   assert.match(workflow, /restrictive_tenant_guard/);
   assert.match(workflow, /runtime_delete/);
@@ -72,12 +76,14 @@ test('migration 099 is checksum-verified and its catalog/RLS contract is include
   assert.match(workflow, /PRODUCTION_MIGRATION_099_EVIDENCE\.json/);
 });
 
-test('schema-only migration 099 does not rotate HMAC material or mutate Vercel environment values', () => {
+test('schema-only migrations 099 and 100 do not rotate HMAC material or mutate Vercel environment values', () => {
   const guardedSteps = workflow.split(/\n      - name: /);
   const hmac = guardedSteps.find(step => step.startsWith('Seed production HMAC key'));
   const vercel = guardedSteps.find(step => step.startsWith('Publish HMAC env to Vercel production'));
   assert.ok(hmac);
   assert.ok(vercel);
-  assert.match(hmac, /if: needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
-  assert.match(vercel, /if: needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
+  for (const step of [hmac, vercel]) {
+    assert.match(step, /needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
+    assert.match(step, /needs\.rehearse\.outputs\.pending != '100_repair_portal_notifications_rls\.sql'/);
+  }
 });
