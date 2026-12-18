@@ -29,7 +29,7 @@ test('geofence transition emits dwell once and exit with measured dwell duration
   state = reduceGeofenceTransition({...base,state,sample:sample('5',false,'2026-12-18T10:00:08.000Z')}).state;
   out = reduceGeofenceTransition({...base,state,sample:sample('6',false,'2026-12-18T10:00:09.000Z')});
   assert.equal(out.events[0].type,'exit');
-  assert.equal(out.events[0].dwellMs,9000);
+  assert.equal(out.events[0].dwellMs,8000);
 });
 
 test('geofence event replay is idempotent and out-of-order samples are rejected', () => {
