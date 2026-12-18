@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS geofence_transition_states (
  geofence_id TEXT NOT NULL REFERENCES geofences(id) ON DELETE CASCADE,
  subject_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  state_json TEXT NOT NULL,
- state_sha256 TEXT NOT NULL CHECK(length(state_sha256)=64),
+ state_sha256 TEXT NOT NULL CHECK(length(state_sha256)=64 AND state_sha256 NOT GLOB '*[^a-f0-9]*'),
  version INTEGER NOT NULL DEFAULT 1 CHECK(version>0),
  created_at TEXT NOT NULL,
  updated_at TEXT NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS geofence_transition_events (
  event_type TEXT NOT NULL CHECK(event_type IN ('enter','exit','dwell')),
  observed_at TEXT NOT NULL,
  payload_json TEXT NOT NULL,
- payload_sha256 TEXT NOT NULL CHECK(length(payload_sha256)=64),
+ payload_sha256 TEXT NOT NULL CHECK(length(payload_sha256)=64 AND payload_sha256 NOT GLOB '*[^a-f0-9]*'),
  created_at TEXT NOT NULL,
  UNIQUE(organization_id,id)
 );

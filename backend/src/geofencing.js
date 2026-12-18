@@ -48,7 +48,7 @@ p.recordGeofenceObservation=function(ctx,d={}){
   requireRole(ctx.role,'write');
   const geofenceId=clean(d.geofenceId),subjectId=clean(d.subjectId||ctx.userId),sourceEventId=clean(d.eventId||d.sourceEventId);
   const longitude=Number(d.longitude),latitude=Number(d.latitude),observedAt=clean(d.observedAt||d.observed_at);
-  if(!geofenceId||!subjectId||!sourceEventId||sourceEventId.length>200)throw new Error('GEOFENCE_OBSERVATION_IDENTITY_INVALID');
+  if(!geofenceId||!subjectId||!sourceEventId||sourceEventId.length>200||/[\\u0000-\\u001f\\u007f]/.test(sourceEventId))throw new Error('GEOFENCE_OBSERVATION_IDENTITY_INVALID');
   if(!Number.isFinite(longitude)||!Number.isFinite(latitude)||longitude<-180||longitude>180||latitude<-90||latitude>90)throw new Error('GEOFENCE_POINT_INVALID');
   if(subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
   if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw new Error('GEOFENCE_SAMPLE_TIME_INVALID');
@@ -62,9 +62,9 @@ p.recordGeofenceObservation=function(ctx,d={}){
     if(!member)throw new Error('TECHNICIAN_NOT_FOUND');
     const geometry=JSON.parse(fence.geometry_json),point=[longitude,latitude];
     const rawInside=coversPoint(geometry,point),boundaryDistanceM=geofenceBoundaryDistanceMeters(geometry,point);
-    const prior=db.prepare('SELECT state_json FROM geofence_transition_states WHERE organization_id=? AND geofence_id=? AND subject_id=?').get(ctx.organizationId,geofenceId,subjectId);
+    const prior=db.prepare('SELECT state_json,state_sha256 FROM geofence_transition_states WHERE organization_id=? AND geofence_id=? AND subject_id=?').get(ctx.organizationId,geofenceId,subjectId);
     let state={};
-    if(prior){try{state=JSON.parse(prior.state_json)}catch(_){throw new Error('GEOFENCE_TRANSITION_STATE_CORRUPT')}}
+    if(prior){const digest=crypto.createHash('sha256').update(prior.state_json).digest('hex');if(digest!==prior.state_sha256)throw new Error('GEOFENCE_TRANSITION_STATE_HASH_MISMATCH');try{state=JSON.parse(prior.state_json)}catch(_){throw new Error('GEOFENCE_TRANSITION_STATE_CORRUPT')}}
     // Real geometric hysteresis: enter only after clearing the inner buffer;
     // once inside, do not exit until outside beyond the larger outer buffer.
     const enterBufferM=10,exitBufferM=15;
@@ -91,15 +91,18 @@ p.recordGeofenceObservation=function(ctx,d={}){
 };
 p.listGeofenceTransitionEvents=function(ctx,d={}){
   requireRole(ctx.role,'read');
-  const geofenceId=clean(d.geofenceId),subjectId=clean(d.subjectId||'');
+  const geofenceId=clean(d.geofenceId);
+  const privileged=['owner','admin','manager'].includes(ctx.role);
+  let subjectId=clean(d.subjectId||'');
   if(!geofenceId)throw new Error('GEOFENCE_ID_REQUIRED');
-  if(subjectId&&subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
+  if(!privileged){if(subjectId&&subjectId!==ctx.userId)throw new Error('FORBIDDEN');subjectId=ctx.userId;}
   if(!this.db.prepare('SELECT id FROM geofences WHERE id=? AND organization_id=?').get(geofenceId,ctx.organizationId))throw new Error('GEOFENCE_NOT_FOUND');
   const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);
   const rows=subjectId
     ? this.db.prepare('SELECT id,event_type,subject_id,source_event_id,observed_at,payload_json,payload_sha256,created_at FROM geofence_transition_events WHERE organization_id=? AND geofence_id=? AND subject_id=? ORDER BY observed_at DESC LIMIT ?').all(ctx.organizationId,geofenceId,subjectId,limit)
     : this.db.prepare('SELECT id,event_type,subject_id,source_event_id,observed_at,payload_json,payload_sha256,created_at FROM geofence_transition_events WHERE organization_id=? AND geofence_id=? ORDER BY observed_at DESC LIMIT ?').all(ctx.organizationId,geofenceId,limit);
-  return {schemaVersion:'opscore.geofence-transition-events.v1',organizationId:ctx.organizationId,geofenceId,count:rows.length,events:rows.map(row=>({...row,payload:JSON.parse(row.payload_json)}))};
+  const events=rows.map(row=>{const digest=crypto.createHash('sha256').update(row.payload_json).digest('hex');if(digest!==row.payload_sha256)throw new Error('GEOFENCE_TRANSITION_EVENT_HASH_MISMATCH');let payload;try{payload=JSON.parse(row.payload_json)}catch(_){throw new Error('GEOFENCE_TRANSITION_EVENT_CORRUPT')}return {...row,payload}});
+  return {schemaVersion:'opscore.geofence-transition-events.v1',organizationId:ctx.organizationId,geofenceId,count:events.length,events};
 };
 
 /** Technician breadcrumb trail — org-scoped GPS points for field path (multi-sector). */
