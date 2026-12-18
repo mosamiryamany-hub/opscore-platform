@@ -62,3 +62,11 @@ test('PostgreSQL 104 removes legacy single-column references and indexes tenant-
   assert.match(sql, /idx_geofence_transition_events_subject_org\s+ON public\.geofence_transition_events\(subject_id, organization_id\)/);
   assert.match(sql.trim(), /^--[\s\S]*BEGIN;[\s\S]*COMMIT;$/);
 });
+
+
+test('Digital Twin PostgreSQL fixture includes the geofence transition relation queried by platformTwin', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const gate = fs.readFileSync(path.resolve(__dirname, '../scripts/twin-concurrency-postgis-gate.js'), 'utf8');
+  assert.match(gate, /CREATE TEMP TABLE geofence_transition_events \(id text PRIMARY KEY, organization_id text NOT NULL, event_type text NOT NULL\)/);
+});

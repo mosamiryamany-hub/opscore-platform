@@ -163,6 +163,7 @@ async function main() {
           'CREATE TEMP TABLE integration_outbox (id text, organization_id text, status text) ON COMMIT PRESERVE ROWS',
           'CREATE TEMP TABLE maintenance_plans (id text, organization_id text, active integer, next_due_at text) ON COMMIT PRESERVE ROWS',
           'CREATE TEMP TABLE asset_events (id text, organization_id text, event_type text, occurred_at text) ON COMMIT PRESERVE ROWS',
+          'CREATE TEMP TABLE geofence_transition_events (id text PRIMARY KEY, organization_id text NOT NULL, event_type text NOT NULL) ON COMMIT PRESERVE ROWS',
           'CREATE TEMP TABLE technician_profiles (id text, organization_id text, active integer) ON COMMIT PRESERVE ROWS',
           'CREATE TEMP TABLE operational_twin_snapshots (id text PRIMARY KEY, organization_id text NOT NULL, snapshot_kind text NOT NULL, state_json text NOT NULL, state_sha256 text NOT NULL, source_counts_json text NOT NULL, created_by text NOT NULL, created_at timestamptz NOT NULL) ON COMMIT PRESERVE ROWS',
           'CREATE TEMP TABLE operational_twin_chain_events (id text PRIMARY KEY, organization_id text NOT NULL, sequence_no bigint NOT NULL, event_type text NOT NULL, snapshot_id text NOT NULL, previous_hash text NOT NULL, event_json text NOT NULL, event_hash text NOT NULL, created_by text NOT NULL, created_at timestamptz NOT NULL, UNIQUE(organization_id, sequence_no), UNIQUE(organization_id, snapshot_id)) ON COMMIT PRESERVE ROWS'
