@@ -1,6 +1,6 @@
 # إغلاق تكامل OpsCore — فريق 01
 
-**النتيجة: غير مغلق.** نجحت رحلة Store → Order → Outbox → Inbox على PostgreSQL 18.7، ونجحت أدلة RLS ومصفوفة عزل المسارات في تشغيل CI المعزول. تفشل معايير الإغلاق لأن Picking غير مطبق، ولا يوجد ربط تلقائي بين الشحن وإشعار العميل، كما لم يثبت اختبار استرداد العامل بعد إعادة التشغيل.
+**النتيجة: غير مغلق.** نجحت رحلة Store → Order → Outbox → Inbox على PostgreSQL 18.7، ونجحت أدلة RLS ومصفوفة عزل المسارات في تشغيل CI المعزول. **تصحيح 2026-12-18 (مراجعة على main 7b54ef63):** عبارة «Picking غير مطبق ولا يوجد ربط تلقائي بين الشحن وإشعار العميل» لم تعد صحيحة؛ الكود موجود الآن على main: `completeOrderPicking` وبوابة `PICKING_NOT_COMPLETE` قبل `ready_to_ship/shipped`، والمسار `POST /api/v1/marketplace/orders/:id/picking/complete`، وجداول `public.sc_customer_portal_notifications` (هجرة 099) التي يكتبها `commerce-order-inbox-consumer.js` عند حدث `commerce.order.shipped.v1` مع حدث `shipment_notification_created`. المتبقي الفعلي هو إثبات الرحلة الكاملة على PostgreSQL 18 (Picking → Shipping → إشعار Portal)، واسترداد العامل بعد إعادة التشغيل، واستمرار Correlation ID حتى الإشعار.
 
 ## النطاق والبيئة
 
@@ -13,8 +13,8 @@
 | الرحلة | النتيجة | دليل التنفيذ |
 |---|---|---|
 | Store → Order → Outbox → Inbox | PASS | اختبار `commerce-order-inbox-worker-postgres-acceptance.test.js` على PostgreSQL 18.7 محليًا: 2/2. العامل استهلك الحدث مرة، وتحقق الاختبار من الحالة والـoutbox والـinbox والحجز، ومن عدم تعديل مستأجر آخر. |
-| Inbox → WMS → Reservation → Picking | FAIL | الاختبار الحالي ينشئ حجزًا فعالًا فقط. لا يوجد كيان أو عملية Picking في Backend؛ مسار الشحن يستهلك الحجز مباشرة. لذلك لا توجد رحلة Picking يمكن قبولها. |
-| Shipping → Customer Portal → Notifications | FAIL | انتقالات الشحن وقراءة تفاصيل الطلب عبر Portal موجودة منفردة، لكن الانتقال لا ينشئ إشعارًا للمستخدم. لم يوجد اختبار PG18 يجمع الشحن وعرض Portal والإشعار في رحلة واحدة. |
+| Inbox → WMS → Reservation → Picking | PARTIAL (تصحيح 2026-12-18) | كان الحكم FAIL لأن الاختبار ينشئ حجزًا فعالًا فقط. الآن `completeOrderPicking` وبوابة `PICKING_NOT_COMPLETE` موجودتان على main (من #1140)، لكن لا يوجد بعد اختبار PG18 يقبل الرحلة من الحجز حتى `picking_completed` ثم الشحن في مسار واحد. |
+| Shipping → Customer Portal → Notifications | PARTIAL (تصحيح 2026-12-18) | الهجرة 099 وجدول `sc_customer_portal_notifications` ومستهلك Inbox الذي ينشئ الإشعار وحدث `shipment_notification_created` موجودة على main. لم يوجد بعد اختبار PG18 واحد يجمع الشحن وعرض Portal والإشعار في رحلة واحدة. |
 
 ## نتائج الضوابط
 
@@ -41,8 +41,8 @@
 
 ## العيوب المتبقية
 
-1. تنفيذ Picking فعلي في WMS وربطه بالـReservation قبل السماح بالشحن، ثم إضافة قبول PG18 قابل لإعادة التنفيذ.
-2. ربط انتقالات الشحن بإشعار Portal in-app، وإثبات وصوله وعزل مستأجره في اختبار تكامل PG18. التسليم الخارجي للبريد أو SMS يتطلب إعدادات عميل ولا يُدّعى هنا.
+1. أربط Picking الحالي (`completeOrderPicking`) باختبار قبول PG18 قابل لإعادة التنفيذ: Reservations → picking_completed → ready_to_ship → shipped.
+2. إثبات إشعار Portal in-app (هجرة 099 + مستهلك Inbox) وعزله عن مستأجر آخر في اختبار تكامل PG18 واحد. التسليم الخارجي للبريد أو SMS يتطلب إعدادات عميل ولا يُدّعى هنا.
 3. إضافة اختبار restart recovery واختبار استمرار correlation ID من الحدث إلى Inbox ثم الإشعار.
 4. إكمال Item 41 ببيانات workload ممثلة وخطط استعلام فعلية؛ لا تُرقّى النتيجة باستخدام حجم اصطناعي وحده.
 5. أدلة CI الكاملة محدودة الصلاحية الزمنية وفق احتفاظ GitHub Actions. مصفوفة المصدر المنقحة ونتائج DB/Query Plans محفوظة في هذا الفرع، لكن لا توجد شهادة Production.
