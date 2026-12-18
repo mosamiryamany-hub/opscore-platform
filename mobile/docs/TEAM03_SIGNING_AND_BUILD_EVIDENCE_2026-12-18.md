@@ -68,3 +68,18 @@ It verifies profile team, bundle id `com.opscore.mobile`, expiry, distribution e
 ## 4. Scope guards respected
 
 No change to backend, PostgreSQL, SQL migrations, Neon, Vercel or B2. No production deployment. No edit to the central closure ledger. No merge into `main`.
+
+
+## 5. Re-measurement against current main and current PR head (2026-12-18)
+
+- Current `main` was re-read through the GitHub commit endpoint: `1dbfc51e7d29fe8fa39234b999999197894c8ed9`. It matches PR #1134's declared base SHA; no baseline drift was observed during this execution.
+- PR #1134 head: `d993e8fd9e833fe894848f006e792e514629e70e`.
+- Current PR-triggered Android commercial workflow run `50250885935`: `candidate-validation=success`; `commercial-release=skipped`. The candidate build uses a one-run ephemeral test certificate and is explicitly not a commercial release.
+- Current Android preview run `50250885980`: `android-preview=success`; artifact `opscore-mobile-android-preview`, GitHub artifact ZIP digest `sha256:e1b32de5a636a9e3f6fb20efaa2bdad9a84130323bf6b35c43c708f30ce146d5`. This is a preview APK, not a commercial signed artifact.
+- Current iOS archive run `50250885976`: `ios-unsigned-archive=success`; artifact `opscore-ios-unsigned-archive-50250885976-d993e8fd9e833fe894848f006e792e514629e70e`, ZIP digest `sha256:4761e458df4547d220b164b1b84a95e5870c4ed1f8567831cbf25a69d4e56275`. This is explicitly unsigned.
+- Current Team 03 acceptance run `50250885987`: source acceptance and reproducibility jobs passed; deployed-release identity recording was skipped because this is a PR, not a merged release commit.
+- Current Section 7 residual acceptance run `50250885997`: contract and deterministic PWA checks passed. Neither run proves physical-device acceptance.
+- The prior iOS commercial workflow PR #1130 static guard passed (run `50244889133`), but its signed-IPA job was skipped. The workflow has now been recreated from the current main baseline in draft PR #1138; its fresh checks are running. No signed IPA exists.
+- GitHub artifact ZIP digests above identify the downloaded artifact archives, not the inner APK/IPA file hashes. Do not substitute them for APK/AAB/IPA SHA-256 evidence.
+
+**Current release verdict remains unchanged:** no owner-signed Android APK/AAB, no signed iOS IPA, no physical-device execution, and no store distribution acceptance have been demonstrated.
