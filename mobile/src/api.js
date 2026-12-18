@@ -256,6 +256,8 @@ export const api = {
   approveAutopilotProposal: id => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/approve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
   rejectAutopilotProposal: (id,reason) => request('/api/v1/autopilot/proposals/'+encodeURIComponent(id)+'/reject',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
 
+  customerDirectory: () => request('/api/v1/customers'),
+  issueCustomerPortalAccess: (customerId,ttlHours) => request('/api/v1/portal/access',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({customerId,ttlHours})}),
   // Customer portal uses its own HttpOnly cookie session; never attach employee auth.
   portalExchange: token => request('/api/v1/portal/exchange', {
     method: 'POST', authSnapshot: { token: '' }, portalSession: true,
