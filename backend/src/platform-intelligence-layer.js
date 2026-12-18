@@ -26,7 +26,48 @@ CREATE INDEX IF NOT EXISTS idx_capacity_plans_org_date ON capacity_plans(organiz
 `);}
 function techHasSkill(db,orgId,userId,skill,minLevel){const row=db.prepare('SELECT level FROM technician_skills WHERE organization_id=? AND user_id=? AND skill=?').get(orgId,userId,skill);return Boolean(row&&Number(row.level)>=minLevel);}
 function certValid(db,orgId,userId,skill){const rows=db.prepare("SELECT expires_at FROM skill_certifications WHERE organization_id=? AND user_id=? AND skill=? AND status='active'").all(orgId,userId,skill);if(!rows.length)return true;const t=Date.now();return rows.some(r=>!r.expires_at||new Date(r.expires_at).getTime()>=t);}
+
+function worldNode(type,row,attributes={}){
+ return {id:type+':'+String(row.id),type,sourceId:String(row.id),attributes};
+}
 function install(Store){const p=Store.prototype;p._platformEnsure=function(){ensureSchema(this.db)};
+p.worldModelGraph=function(ctx,opts={}){
+ requireRole(ctx.role,'read');
+ this._platformEnsure();
+ const raw=Number(opts.limit??100),limit=Number.isInteger(raw)?Math.min(250,Math.max(1,raw)):100;
+ const fetch=(sql)=>{const rows=sql.all(ctx.organizationId,limit+1);return {rows:rows.slice(0,limit),truncated:rows.length>limit};};
+ const customers=fetch(this.db.prepare('SELECT id,name,status FROM customers WHERE organization_id=? ORDER BY id LIMIT ?'));
+ const sites=fetch(this.db.prepare('SELECT id,name,customer_id FROM sites WHERE organization_id=? ORDER BY id LIMIT ?'));
+ const assets=fetch(this.db.prepare('SELECT id,name,asset_type,status,site_id FROM assets WHERE organization_id=? ORDER BY id LIMIT ?'));
+ const workOrders=fetch(this.db.prepare('SELECT id,number,title,status,priority,customer_id,site_id,asset_id,assigned_to FROM work_orders WHERE organization_id=? ORDER BY id LIMIT ?'));
+ const users=fetch(this.db.prepare('SELECT u.id FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.organization_id=? ORDER BY u.id LIMIT ?'));
+ const geofences=fetch(this.db.prepare('SELECT id,name,enabled FROM geofences WHERE organization_id=? ORDER BY id LIMIT ?'));
+ const nodes=[],edges=[],nodeSet=new Set(),edgeSet=new Set();
+ const addNode=(type,row,attributes)=>{const node=worldNode(type,row,attributes);if(!nodeSet.has(node.id)){nodeSet.add(node.id);nodes.push(node);}return node.id;};
+ const addEdge=(type,from,to)=>{if(!from||!to||!nodeSet.has(from)||!nodeSet.has(to))return;const key=type+':'+from+':'+to;if(edgeSet.has(key))return;edgeSet.add(key);edges.push({id:key,type,from,to});};
+ const customerIds=new Map(customers.rows.map(r=>[r.id,addNode('customer',r,{name:r.name,status:r.status})]));
+ const siteIds=new Map(sites.rows.map(r=>[r.id,addNode('site',r,{name:r.name})]));
+ const assetIds=new Map(assets.rows.map(r=>[r.id,addNode('asset',r,{name:r.name,assetType:r.asset_type,status:r.status})]));
+ const workOrderIds=new Map(workOrders.rows.map(r=>[r.id,addNode('work_order',r,{number:r.number,title:r.title,status:r.status,priority:r.priority})]));
+ const userIds=new Map(users.rows.map(r=>[r.id,addNode('user',r,{role:null})]));
+ const geofenceIds=new Map(geofences.rows.map(r=>[r.id,addNode('geofence',r,{name:r.name,enabled:Boolean(r.enabled)})]));
+ for(const row of sites.rows)addEdge('site_for_customer',siteIds.get(row.id),customerIds.get(row.customer_id));
+ for(const row of assets.rows)addEdge('asset_located_at_site',assetIds.get(row.id),siteIds.get(row.site_id));
+ for(const row of workOrders.rows){
+  const id=workOrderIds.get(row.id);
+  addEdge('work_order_for_customer',id,customerIds.get(row.customer_id));
+  addEdge('work_order_at_site',id,siteIds.get(row.site_id));
+  addEdge('work_order_for_asset',id,assetIds.get(row.asset_id));
+  addEdge('work_order_assigned_to',id,userIds.get(row.assigned_to));
+ }
+ const assignments=this.db.prepare('SELECT geofence_id,technician_id FROM technician_geofences WHERE organization_id=? ORDER BY geofence_id,technician_id LIMIT ?').all(ctx.organizationId,limit*2+1);
+ for(const row of assignments.slice(0,limit*2))addEdge('geofence_assigned_to',geofenceIds.get(row.geofence_id),userIds.get(row.technician_id));
+ const truncated=customers.truncated||sites.truncated||assets.truncated||workOrders.truncated||users.truncated||geofences.truncated||assignments.length>limit*2;
+ return {schemaVersion:'opscore.world-model.graph.v1',organizationId:ctx.organizationId,generatedAt:now(),
+  sourceOfTruth:'existing tenant domain tables; this is a bounded read projection, not a parallel entity store',
+  counts:{nodes:nodes.length,edges:edges.length,customers:customers.rows.length,sites:sites.rows.length,assets:assets.rows.length,workOrders:workOrders.rows.length,users:users.rows.length,geofences:geofences.rows.length,geofenceAssignments:Math.min(assignments.length,limit*2)},
+  truncated,nodes,edges};
+};
 p.platformTwin=function(ctx,opts={}){
  requireRole(ctx.role,'read');this._platformEnsure();
  const counts={
