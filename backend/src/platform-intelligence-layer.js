@@ -46,6 +46,10 @@ p.platformTwin=function(ctx,opts={}){
  counts.maintenancePlans.active=Number(this.db.prepare('SELECT COUNT(*) n FROM maintenance_plans WHERE organization_id=? AND active=1').get(ctx.organizationId).n||0);
  counts.maintenancePlans.overdue=Number(this.db.prepare('SELECT COUNT(*) n FROM maintenance_plans WHERE organization_id=? AND active=1 AND next_due_at<?').get(ctx.organizationId,now()).n||0);
  const eventGroups=this.db.prepare('SELECT event_type,COUNT(*) n FROM asset_events WHERE organization_id=? GROUP BY event_type ORDER BY event_type').all(ctx.organizationId);
+ const geofenceTransitionGroups=this.db.prepare('SELECT event_type,COUNT(*) n FROM geofence_transition_events WHERE organization_id=? GROUP BY event_type').all(ctx.organizationId);
+ const geofenceTransitions={enter:0,exit:0,dwell:0};
+ for(const row of geofenceTransitionGroups)if(Object.prototype.hasOwnProperty.call(geofenceTransitions,row.event_type))geofenceTransitions[row.event_type]=Number(row.n);
+ counts.geofenceTransitions=geofenceTransitions;
  const thirtyDaysAgo=new Date(Date.now()-30*86400000).toISOString();
  counts.assetEvents={total:Number(this.db.prepare('SELECT COUNT(*) n FROM asset_events WHERE organization_id=?').get(ctx.organizationId).n||0),failuresLast30d:Number(this.db.prepare("SELECT COUNT(*) n FROM asset_events WHERE organization_id=? AND event_type='failure' AND occurred_at>=?").get(ctx.organizationId,thirtyDaysAgo).n||0),byType:eventGroups.map(r=>({eventType:r.event_type,count:Number(r.n)}))};
  const distributions={
@@ -59,6 +63,9 @@ p.platformTwin=function(ctx,opts={}){
   criticalWorkOrders:Number(this.db.prepare("SELECT COUNT(*) n FROM work_orders WHERE organization_id=? AND priority='urgent' AND status IN ('open','in_progress','blocked')").get(ctx.organizationId).n||0),
   overdueMaintenancePlans:counts.maintenancePlans.overdue,
   recentAssetFailures:counts.assetEvents.failuresLast30d,
+  geofenceEnterEvents:counts.geofenceTransitions.enter,
+  geofenceExitEvents:counts.geofenceTransitions.exit,
+  geofenceDwellEvents:counts.geofenceTransitions.dwell,
   failedIntegrationDeliveries:counts.integrationOutbox.failed,
   overdueInvoices:counts.invoices.overdue,
   openInvoiceCount:counts.invoices.issued+counts.invoices.partially_paid+counts.invoices.overdue

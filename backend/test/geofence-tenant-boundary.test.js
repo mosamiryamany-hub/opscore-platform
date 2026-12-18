@@ -106,6 +106,12 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
     assert.equal(eventsA.count,2);
     assert.deepEqual(eventsA.events.map(event=>event.event_type).sort(),['enter','exit']);
+    const twin=store.platformTwin(ownerA,{persist:false});
+    assert.equal(twin.counts.geofenceTransitions.enter,1);
+    assert.equal(twin.counts.geofenceTransitions.exit,1);
+    assert.equal(twin.signals.geofenceEnterEvents,1);
+    assert.equal(twin.signals.geofenceExitEvents,1);
+
     db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('usr_transition_member','transition-member@geofence.test',hashPassword('Member-strong-pass-2026'),'active',stamp);
     db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('usr_transition_member',ownerA.organizationId,'member',stamp);
     const memberA=store.login('transition-member@geofence.test','Member-strong-pass-2026');
