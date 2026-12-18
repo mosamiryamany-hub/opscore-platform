@@ -320,16 +320,12 @@ jobs:
               throw new Error('PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED');
             }
             const need100=['100_repair_portal_notifications_rls.sql'];
-            if (fs.existsSync('sql/postgres/'+need100[0])) {
-              const rows100=(await c.query('SELECT filename,lower(sha256) AS sha256 FROM public.schema_migrations WHERE filename = ANY($1::text[])',[need100])).rows;
-              // 100 may be the migration just applied in this run or still pending on a prior failure of catalog-only checks after 099.
-              if(rows100.length===1){
-                const expected100=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+need100[0])).digest('hex');
-                if(rows100[0].sha256!==expected100) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISMATCH');
-                console.log('MIGRATION_LEDGER_100_VERIFIED',1);
-              }
-            }
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v3',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,shipmentNotificationsCatalog:portal,verified:true};
+            const rows100=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[need100])).rows;
+            if(rows100.length!==1) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISSING');
+            const expected100=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+need100[0])).digest('hex');
+            if(rows100[0].sha256!==expected100) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISMATCH');
+            console.log('MIGRATION_LEDGER_100_VERIFIED',rows100.length);
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\\/\\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
