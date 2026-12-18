@@ -18,6 +18,7 @@ test('world model graph is a bounded tenant read projection over existing source
   db.prepare('INSERT INTO assets(id,organization_id,name,asset_type,status,site_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run('asset_a',a.orgId,'Pump A','pump','active','site_a',stamp,stamp);
   db.prepare('INSERT INTO assets(id,organization_id,name,asset_type,status,site_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run('asset_a2',a.orgId,'Pump A2','pump','active','site_a',stamp,stamp);
   db.prepare('INSERT INTO work_orders(id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,asset_id,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run('wo_a',a.orgId,'WO-A','Inspect pump','', 'open','high','cust_a','site_a',a.userId,'asset_a',a.userId,stamp,stamp);
+  db.prepare('INSERT INTO appointments(id,organization_id,work_order_id,technician_id,start_at,end_at,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)').run('appt_a',a.orgId,'wo_a',a.userId,'2026-12-18T11:00:00.000Z','2026-12-18T12:00:00.000Z','scheduled',a.userId,stamp,stamp);
   const bOrg='org_world_b',bUser='usr_world_b';
   db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run(bOrg,'World B',stamp);
   db.prepare('INSERT INTO users(id,email,password_hash,status,created_at) VALUES(?,?,?,?,?)').run(bUser,'world-b@example.test',require('../src/security').hashPassword('another-long-secure-password'),'active',stamp);
@@ -29,6 +30,9 @@ test('world model graph is a bounded tenant read projection over existing source
   assert.equal(graphA.sourceOfTruth,'existing tenant domain tables; this is a bounded read projection, not a parallel entity store');
   assert.ok(graphA.nodes.some(n=>n.id==='asset:asset_a'));
   assert.ok(graphA.nodes.some(n=>n.id==='work_order:wo_a'));
+  assert.ok(graphA.nodes.some(n=>n.id==='appointment:appt_a'));
+  assert.ok(graphA.edges.some(e=>e.type==='appointment_for_work_order'));
+  assert.ok(graphA.edges.some(e=>e.type==='appointment_assigned_to'));
   assert.ok(graphA.nodes.some(n=>n.id==='geofence:'+fence.id));
   assert.ok(graphA.edges.some(e=>e.type==='asset_located_at_site'));
   assert.ok(graphA.edges.some(e=>e.type==='work_order_for_asset'));

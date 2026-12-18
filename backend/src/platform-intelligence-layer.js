@@ -41,6 +41,7 @@ p.worldModelGraph=function(ctx,opts={}){
  const assets=fetch(this.db.prepare('SELECT id,name,asset_type,status,site_id FROM assets WHERE organization_id=? ORDER BY id LIMIT ?'));
  const workOrders=fetch(this.db.prepare('SELECT id,number,title,status,priority,customer_id,site_id,asset_id,assigned_to FROM work_orders WHERE organization_id=? ORDER BY id LIMIT ?'));
  const users=fetch(this.db.prepare('SELECT u.id FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.organization_id=? ORDER BY u.id LIMIT ?'));
+ const appointments=fetch(this.db.prepare('SELECT id,work_order_id,technician_id,status,start_at,end_at FROM appointments WHERE organization_id=? ORDER BY id LIMIT ?'));
  const geofences=fetch(this.db.prepare('SELECT id,name,enabled FROM geofences WHERE organization_id=? ORDER BY id LIMIT ?'));
  const nodes=[],edges=[],nodeSet=new Set(),edgeSet=new Set();
  const addNode=(type,row,attributes)=>{const node=worldNode(type,row,attributes);if(!nodeSet.has(node.id)){nodeSet.add(node.id);nodes.push(node);}return node.id;};
@@ -50,6 +51,7 @@ p.worldModelGraph=function(ctx,opts={}){
  const assetIds=new Map(assets.rows.map(r=>[r.id,addNode('asset',r,{name:r.name,assetType:r.asset_type,status:r.status})]));
  const workOrderIds=new Map(workOrders.rows.map(r=>[r.id,addNode('work_order',r,{number:r.number,title:r.title,status:r.status,priority:r.priority})]));
  const userIds=new Map(users.rows.map(r=>[r.id,addNode('user',r,{role:null})]));
+ const appointmentIds=new Map(appointments.rows.map(r=>[r.id,addNode('appointment',r,{status:r.status,startAt:r.start_at,endAt:r.end_at})]));
  const geofenceIds=new Map(geofences.rows.map(r=>[r.id,addNode('geofence',r,{name:r.name,enabled:Boolean(r.enabled)})]));
  for(const row of sites.rows)addEdge('site_for_customer',siteIds.get(row.id),customerIds.get(row.customer_id));
  for(const row of assets.rows)addEdge('asset_located_at_site',assetIds.get(row.id),siteIds.get(row.site_id));
@@ -60,12 +62,17 @@ p.worldModelGraph=function(ctx,opts={}){
   addEdge('work_order_for_asset',id,assetIds.get(row.asset_id));
   addEdge('work_order_assigned_to',id,userIds.get(row.assigned_to));
  }
+ for(const row of appointments.rows){
+  const id=appointmentIds.get(row.id);
+  addEdge('appointment_for_work_order',id,workOrderIds.get(row.work_order_id));
+  addEdge('appointment_assigned_to',id,userIds.get(row.technician_id));
+ }
  const assignments=this.db.prepare('SELECT geofence_id,technician_id FROM technician_geofences WHERE organization_id=? ORDER BY geofence_id,technician_id LIMIT ?').all(ctx.organizationId,limit*2+1);
  for(const row of assignments.slice(0,limit*2))addEdge('geofence_assigned_to',geofenceIds.get(row.geofence_id),userIds.get(row.technician_id));
- const truncated=customers.truncated||sites.truncated||assets.truncated||workOrders.truncated||users.truncated||geofences.truncated||assignments.length>limit*2;
+ const truncated=customers.truncated||sites.truncated||assets.truncated||workOrders.truncated||users.truncated||appointments.truncated||geofences.truncated||assignments.length>limit*2;
  return {schemaVersion:'opscore.world-model.graph.v1',organizationId:ctx.organizationId,generatedAt:now(),
   sourceOfTruth:'existing tenant domain tables; this is a bounded read projection, not a parallel entity store',
-  counts:{nodes:nodes.length,edges:edges.length,customers:customers.rows.length,sites:sites.rows.length,assets:assets.rows.length,workOrders:workOrders.rows.length,users:users.rows.length,geofences:geofences.rows.length,geofenceAssignments:Math.min(assignments.length,limit*2)},
+  counts:{nodes:nodes.length,edges:edges.length,customers:customers.rows.length,sites:sites.rows.length,assets:assets.rows.length,workOrders:workOrders.rows.length,users:users.rows.length,appointments:appointments.rows.length,geofences:geofences.rows.length,geofenceAssignments:Math.min(assignments.length,limit*2)},
   truncated,nodes,edges};
 };
 p.platformTwin=function(ctx,opts={}){
