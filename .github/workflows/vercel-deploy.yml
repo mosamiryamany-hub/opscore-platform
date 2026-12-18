@@ -477,11 +477,26 @@ jobs:
             exit 1
           fi
           # Local format pre-check; the gate re-validates and fails closed on any drift.
-          if ! printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
+          # Reject newlines / CR and require either 64-hex or strict Base64 decoding to >=32 bytes.
+          if printf '%s' "$key_value" | grep -q $'\n\|\r'; then
+            echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
+            exit 1
+          fi
+          if printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
+            :
+          else
+            if ! printf '%s' "$key_value" | grep -Eq '^[A-Za-z0-9+/]+=*$'; then
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:charset" >&2
+              exit 1
+            fi
             decoded_len=$(printf '%s' "$key_value" | base64 -d 2>/dev/null | wc -c || echo 0)
             [ "$decoded_len" -ge 32 ] || { echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT" >&2; exit 1; }
           fi
-          echo "fp_key=$key_value" >> "$GITHUB_OUTPUT"
+          # Never allow the key to appear in logs if Actions echoes step outputs.
+          echo "::add-mask::$key_value"
+          {
+            echo "fp_key=$key_value"
+          } >> "$GITHUB_OUTPUT"
         env:
           OPSC_TOKEN_FP_KEY_SECRET: ${{ secrets.OPSC_TOKEN_FP_KEY }}
 
