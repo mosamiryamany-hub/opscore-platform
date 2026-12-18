@@ -240,9 +240,18 @@ test('shipment notification and inbox commit atomically when the timeline write 
     assert.match(failed.error, /SHIPMENT_TIMELINE_FAIL/);
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_portal_notifications WHERE organization_id=? AND order_id=?').get('org-a', order.id).n, 0);
     assert.equal(f.db.prepare('SELECT status FROM integration_outbox WHERE id=?').get('out-shipped-b').status, 'failed');
-    assert.equal(f.db.prepare("SELECT status FROM integration_inbox WHERE organization_id=? AND dedupe_key=?").get('org-a', eventKey).status, 'failed');
+    const failedInbox = f.db.prepare("SELECT status,attempts,last_error FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?")
+      .get('org-a', 'commerce-order-shipped-v1.portal', eventKey);
+    assert.equal(failedInbox.status, 'failed');
+    assert.equal(failedInbox.attempts, 1);
+    assert.match(failedInbox.last_error, /SHIPMENT_TIMELINE_FAIL/);
     f.db.exec('DROP TRIGGER fail_shipment_timeline');
     assert.equal(f.consumer.consumeShippingOne(f.worker, 'out-shipped-b').outcome, 'processed');
+    const recoveredInbox = f.db.prepare("SELECT status,attempts,last_error FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?")
+      .get('org-a', 'commerce-order-shipped-v1.portal', eventKey);
+    assert.equal(recoveredInbox.status, 'processed');
+    assert.equal(recoveredInbox.attempts, 2);
+    assert.equal(recoveredInbox.last_error, null);
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_portal_notifications WHERE organization_id=? AND order_id=?').get('org-a', order.id).n, 1);
   } finally { f.db.close(); }
 });
