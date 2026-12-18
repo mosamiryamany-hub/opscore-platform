@@ -191,13 +191,16 @@ class CommerceOrderInboxConsumer {
       if (!row) throw new Error('OUTBOX_NOT_FOUND');
       if (row.event_type !== 'commerce.order.shipped.v1') return { outboxId: row.id, outcome: 'ignored', reason: 'EVENT_TYPE_NOT_SUBSCRIBED' };
       if (row.status === 'delivered') return { outboxId: row.id, outcome: 'already_delivered' };
+      const consumer = 'commerce-order-shipped-v1.portal';
+      const dedupeKey = String(row.event_key);
+      const priorInbox = this.db.prepare('SELECT id,status,aggregate_id FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?')
+        .get(ctx.organizationId, consumer, dedupeKey);
+      if (priorInbox && priorInbox.status === 'dead_letter') return { outboxId: row.id, inboxId: priorInbox.id, outcome: 'dead_letter', orderId: priorInbox.aggregate_id };
       const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
       const claimed = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND (status IN ('queued','failed') OR (status='processing' AND updated_at<?))")
         .run(stamp(), row.id, ctx.organizationId, staleBefore);
       if (claimed.changes !== 1) return { outboxId: row.id, outcome: 'not_claimable' };
       const t = stamp();
-      const consumer = 'commerce-order-shipped-v1.portal';
-      const dedupeKey = String(row.event_key);
       let inbox = this.db.prepare('SELECT * FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?')
         .get(ctx.organizationId, consumer, dedupeKey) || null;
       if (inbox && inbox.status === 'processed') {
@@ -237,7 +240,7 @@ class CommerceOrderInboxConsumer {
         this.db.prepare("UPDATE integration_outbox SET status='delivered', delivered_at=?, updated_at=?, last_error=NULL WHERE id=? AND organization_id=?")
           .run(t, t, row.id, ctx.organizationId);
         this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-          .run(makeId('ordevt'), ctx.organizationId, order.id, 'shipment_notification_created', 'ready_to_ship', order.status, 'system', null,
+          .run(makeId('ordevt'), ctx.organizationId, order.id, 'shipment_notification_created', null, null, 'system', null,
             'customer_portal_notification_created', JSON.stringify({ notificationId, eventId: dedupeKey, correlationId: String(envelope.correlationId || order.id) }), t);
         this.db.exec('RELEASE SAVEPOINT shipped_notification_apply');
         return { outboxId: row.id, inboxId: inbox.id, notificationId, outcome: 'processed', orderId: order.id };
