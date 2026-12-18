@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api } from '../api';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { api, apiBase } from '../api';
 
 const C={bg:'#04060F',panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',red:'#FF6B8A',line:'#26334A'};
-const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
+const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['contact','Contact Center'],['control','Control Plane'],['customerAdmin','Customer Access'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
 function Action({label,onPress,secondary=false,disabled=false}){return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[S.action,secondary&&S.secondary,disabled&&{opacity:.45}]}><Text style={[S.actionText,secondary&&{color:C.text}]}>{label}</Text></TouchableOpacity>}
 function Card({title,children}){return <View style={S.card}><Text style={S.cardTitle}>{title}</Text>{children}</View>}
 function Line({title,subtitle,meta,action}){return <View style={S.line}><View style={{flex:1}}><Text style={S.lineTitle}>{title||'Unnamed record'}</Text>{subtitle?<Text style={S.sub}>{subtitle}</Text>:null}{meta?<Text style={S.meta}>{meta}</Text>:null}</View>{action||null}</View>}
@@ -99,6 +99,50 @@ const EXECUTIVE_SOURCES=[
  ['governance','Organization governance'],
  ['isolation','Domain isolation']
 ];
+
+function CustomerAccessWorkspace(){
+ const [identity,setIdentity]=useState(null),[customers,setCustomers]=useState([]),[selectedCustomerId,setSelectedCustomerId]=useState(''),[ttlHours,setTtlHours]=useState(72),[invite,setInvite]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const roleAllowed=['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase());
+ const load=useCallback(async()=>{
+  setBusy(true);setError('');setInvite(null);
+  try{
+   const me=await api.me();setIdentity(me);
+   if(!['owner','admin'].includes(String(me?.role||me?.user?.role||'').toLowerCase()))throw new Error('CUSTOMER_ACCESS_ADMIN_ROLE_REQUIRED');
+   const rows=await api.customerDirectory();setCustomers(Array.isArray(rows)?rows:[]);
+  }catch(e){setCustomers([]);setError(e.message||'Customer directory unavailable');}
+  finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const issue=async()=>{
+  if(!roleAllowed||!selectedCustomerId)return;
+  setBusy(true);setError('');setInvite(null);
+  try{
+   const result=await api.issueCustomerPortalAccess(selectedCustomerId,ttlHours);
+   if(!result?.token||!result?.expiresAt)throw new Error('INVITATION_RESPONSE_INCOMPLETE');
+   const link=apiBase()+'/portal.html?token='+encodeURIComponent(result.token);
+   setInvite({link,expiresAt:result.expiresAt});
+  }catch(e){setError(e.message||'Customer invitation was not issued');}
+  finally{setBusy(false);}
+ };
+ const share=async()=>{if(!invite?.link)return;try{await Share.share({message:invite.link});}catch(e){setError(e.message||'Secure share sheet unavailable');}};
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Customer Access Administration">
+   <Text style={S.copy}>Owner/admin-only customer access. Invitations are single-use, expire at the selected time and are returned once. The token is held only in this screen state; it is never written to local storage or logs.</Text>
+   <Text style={S.meta}>Role: {identity?.role||identity?.user?.role||'Not confirmed'} · {roleAllowed?'Administrator access confirmed':'Owner/admin access required'}</Text>
+   <Action label="Refresh customer directory" secondary onPress={load} disabled={busy}/>
+  </Card>
+  {roleAllowed?<Card title="Issue single-use customer invitation">
+   {customers.map(customer=><Line key={customer.id} title={customer.name||'Customer'} subtitle={customer.email||'No email on file'} meta={'ID '+customer.id} action={<Action label={selectedCustomerId===String(customer.id)?'Selected':'Select'} secondary={selectedCustomerId!==String(customer.id)} onPress={()=>{setSelectedCustomerId(String(customer.id));setInvite(null);}}/>}/>)}
+   {!customers.length&&!busy?<Text style={S.sub}>No customer accounts were returned for this organization.</Text>:null}
+   <Text style={S.sub}>Invitation validity</Text>
+   <View style={S.tabs}>{[[24,'24 hours'],[72,'72 hours'],[168,'7 days'],[720,'30 days']].map(([value,label])=><Action key={value} label={label} secondary={ttlHours!==value} onPress={()=>{setTtlHours(value);setInvite(null);}}/>)}</View>
+   <Action label={busy?'Issuing…':'Issue single-use invitation'} onPress={issue} disabled={busy||!selectedCustomerId}/>
+   {invite?<View style={{marginTop:12}}><Text style={S.copy}>Invitation created · expires {new Date(invite.expiresAt).toLocaleString()}</Text><Text selectable style={S.meta}>{invite.link}</Text><Action label="Share one-time invitation" onPress={share}/><Action label="Clear invitation from screen" secondary onPress={()=>setInvite(null)}/></View>:null}
+  </Card>:<Card title="Access restricted"><Text style={S.error}>CUSTOMER_ACCESS_ADMIN_ROLE_REQUIRED · The server also enforces the admin scope on invitation issuance.</Text></Card>}
+  {error?<Text style={S.error}>{error}</Text>:null}
+ </ScrollView>;
+}
+
 function ExecutiveCommandWorkspace(){
  const [results,setResults]=useState(null),[identity,setIdentity]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=useCallback(async()=>{
@@ -170,7 +214,7 @@ function AgentWorkspace(){
 export default function EnterpriseWorkspace({initialTab='warehouse',standalone=false,onExit}){
  const [tab,setTab]=useState(initialTab);
  const visibleTabs=standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs;
- return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
+ return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='customerAdmin'?<CustomerAccessWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
 }
 const S=StyleSheet.create({
  root:{flex:1,backgroundColor:C.bg},wrap:{padding:14,paddingBottom:28},tabs:{flexDirection:'row',flexWrap:'wrap',gap:7,padding:10},card:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line,borderRadius:15,padding:14,marginBottom:10},cardTitle:{fontSize:16,fontWeight:'900',color:C.text},copy:{fontSize:11,lineHeight:17,color:'#A8B8CE',marginTop:7},input:{minHeight:48,borderRadius:11,borderWidth:1,borderColor:C.line,backgroundColor:'#07101E',color:C.text,paddingHorizontal:12,marginTop:10},action:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:C.cyan,marginTop:8},secondary:{backgroundColor:'#101B2E',borderWidth:1,borderColor:C.line},actionText:{fontSize:10,fontWeight:'900',color:'#04101C'},line:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.line},lineTitle:{fontSize:12,fontWeight:'800',color:C.text},sub:{fontSize:10,color:C.muted,marginTop:4},meta:{fontSize:9,color:C.cyan,marginTop:4},error:{fontSize:10,color:C.red,marginTop:10},row:{flexDirection:'row',gap:8},qty:{flexDirection:'row',alignItems:'center',gap:5},qtyText:{color:C.text,fontWeight:'900',minWidth:16,textAlign:'center'}
