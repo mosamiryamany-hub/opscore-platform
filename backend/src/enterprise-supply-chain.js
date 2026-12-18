@@ -1256,7 +1256,10 @@ class EnterpriseSupplyChain {
   portalOrderDetails(raw,orderId) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw new Error('ORDER_NOT_FOUND');
-    return this.orderDetails({organizationId:p.organizationId,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},orderId,p.customerId,p.sectorCodes);
+    const details=this.orderDetails({organizationId:p.organizationId,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},orderId,p.customerId,p.sectorCodes);
+    details.notifications=this.db.prepare('SELECT id,event_type,title,body,correlation_id,created_at,read_at FROM sc_customer_portal_notifications WHERE organization_id=? AND customer_id=? AND order_id=? ORDER BY created_at DESC,id DESC LIMIT 50')
+      .all(p.organizationId,p.customerId,orderId);
+    return details;
   }
   portalCatalog(raw,filters={}) {
     const p=this._portalScope(raw);
