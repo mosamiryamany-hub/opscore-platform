@@ -1,5 +1,75 @@
 # Production Database Acceptance — migrations 088–098
 
+> **Current live state (2026-12-18) supersedes the historical 87-row / 11-pending measurement below.** The sections after this addendum preserve the pre-apply history and must not be read as the current migration state.
+
+## Current live reconciliation — 2026-12-18
+
+**Current status:** Production migrations are **98/98 APPLIED_AND_VERIFIED**. Full production database acceptance remains **OPEN** for backup/PITR operational proof, RPO/RTO certification, and representative workload/query-plan acceptance.
+
+### Source and migration ledger
+
+- Current `main`: `a81315b0bac59e6a5ed06c372ab1b291ba906c1b`.
+- Protected production migration run: [50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157), executed at `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`.
+- The run commit is an ancestor of current `main`; current `main` is six commits ahead; none of those six commits changed PostgreSQL migration files.
+- Live read-only query on Neon project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`: `public.schema_migrations` contains **98 rows**, latest `098_commerce_order_inbox.sql`.
+- Migrations 088–098 have **11/11 exact SHA-256 matches** against the repository release checksum manifest.
+- Full manifest comparison found 85 exact historical checksum matches and 13 historical checksum drifts. The protected migration run explicitly reconciled all 13 through `legacy-checksum-drift-catalog-equivalence-verified` or `legacy-checksum-drift-forward-repair-verified`; its log ends with `APPLY_OK status=APPLIED_AND_VERIFIED`. These are not permission to rewrite old migration files or manually alter the ledger.
+
+### Current production catalog
+
+Read-only execution of the exact migration-089 foreign-key coverage predicate returned **400/400 covered, 0 uncovered**.
+
+- Public regular tables: **166**.
+- RLS enabled and FORCE RLS enabled: **165/165**.
+- Public RLS policies: **339**.
+- RLS-enabled public tables without a policy: **0**.
+- The sole public regular table without RLS is `spatial_ref_sys`, owned by `cloud_admin` and confirmed as a PostGIS extension member; it is not an application tenant-data table.
+
+### PITR and backup boundary
+
+- The Production-source PITR branch probe `br-red-tooth-bcly41c9` remains READY; it was created from the primary branch at `2026-12-17T15:26:59Z`. The earlier probe verified branch-level PostgreSQL/schema/security state.
+- This is **not** a full application/data restore acceptance, proof of restored ownership/ACLs across the application, or production RPO/RTO certification.
+- The primary branch has no configured snapshot schedule in the current schedule inspection. The latest manual snapshot visible in the project inventory is dated 2026-12-10.
+- Preserve the no-compute pre-migration rollback branch `br-soft-paper-bcpy8flr`; do not delete or repurpose it.
+- No snapshots or Neon branches were deleted, and no production DDL or data was changed during this 2026-12-18 audit.
+
+### PITR branch restore — read-only data/security comparison (2026-12-18)
+
+The existing PITR branch `br-red-tooth-bcly41c9` was inspected directly. Neon reports it was created from primary branch `br-proud-salad-bcshhdap` at parent timestamp `2026-12-17T15:26:59Z`, and reached READY at `2026-12-17T15:45:52Z` (18m53s from the selected recovery point to branch readiness).
+
+Read-only comparison of `opscore_acceptance` on the primary and restored branch found:
+
+| Measure | Primary (current) | PITR branch |
+|---|---:|---:|
+| Migration rows | 98 | 87 |
+| Public tables | 166 | 139 |
+| Public policies | 339 | 285 |
+| Tables with RLS + FORCE RLS | 165 | 138 |
+| Organizations | 194 | 194 |
+| Users | 194 | 194 |
+| Integration outbox rows | 254 | 254 |
+| Audit log rows | 304 | 304 |
+
+- All 285 policies on the PITR branch exist on current primary with identical definitions; current primary has 54 additional policies from the later migrations.
+- The roles `neondb_owner`, `opscore_runtime`, and `opscore_auth_definer` exist on both branches with matching inspected role flags.
+- The `opscore_security` schema owner is `opscore_auth_definer` on both; `public` is owned by `pg_database_owner`.
+- The inspected `organizations`, `users`, `integration_outbox`, `audit_log`, and `schema_migrations` tables have matching owners, RLS/FORCE RLS flags, and ACLs across both branches.
+
+This is real Neon PITR branch recovery with preserved data counts and the inspected security/ACL state. It is **not** a full application restore into a new project, an independent B2 restore, or a current-schema migration acceptance: the PITR branch correctly represents the earlier 87-migration recovery point. The 18m53s measurement is branch readiness only, not application RTO. RPO certification remains unmeasured because no incident cutoff/approved recovery objective was supplied.
+
+### Representative workload and query-plan boundary
+
+- `pg_stat_statements` / `pg_stat_monitor` are not installed, so there is no production query-history evidence for representative workload ranking.
+- Database size is approximately **33 MB**. Current row counts include: organizations 194, users 194, work orders 0, supply-chain items 0, purchase orders 0, purchase-order lines 0, integration outbox 254, audit log 304.
+- Read-only `EXPLAIN (FORMAT JSON)` probes showed: `work_orders` uses a sequential scan plus sort; `sc_items` uses `idx_sc_items_catalog`; `sc_purchase_orders` uses `idx_sc_po_org_status`; `integration_outbox` uses `idx_integration_outbox_status_created`.
+- These plans are diagnostic only: the core operational tables are empty and no representative production workload was available. No `EXPLAIN ANALYZE`, load test, or production write was run. Item 41 therefore remains **PARTIAL**.
+
+### CI evidence is not production certification
+
+Main-push run [50212195727](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50212195727) reported `CALLER_BOUND_TENANT_MATRIX=PASS routes=384` and `CALLER_BOUND_LOGICAL_RESTORE=PASS tables=167`; the same log explicitly reports `PRODUCTION_TENANT_AND_NEON_PITR_CERTIFICATION=false`. These are isolated CI acceptance results, not a substitute for the production restore and workload evidence above.
+
+---
+
 Status: **REHEARSAL PASS / PRODUCTION NOT ACCEPTED**.
 
 ## Live Production measurement
