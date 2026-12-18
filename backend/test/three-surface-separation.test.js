@@ -30,6 +30,8 @@ test('commerce store owns catalogue, basket and customer order presentation', ()
   assert.match(js, /\/api\/v1\/portal\/catalog/);
   assert.match(js, /\/api\/v1\/portal\/orders/);
   assert.match(js, /Idempotency-Key/);
+  assert.match(js, /data\.notifications/);
+  assert.match(js, /Shipment notifications/);
   assert.doesNotMatch(js, /\/api\/v1\/supply\//);
 });
 
