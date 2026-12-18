@@ -26,6 +26,10 @@ test('production migration accepts only the currently pending shipment-notificat
 test('migration 099 is checksum-verified and included in the uploaded evidence artifact', () => {
   assert.match(workflow, /need099=\['099_customer_portal_shipment_notifications\.sql'\]/);
   assert.match(workflow, /PRODUCTION_MIGRATION_099_LEDGER_MISMATCH/);
+  assert.match(workflow, /PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED/);
+  assert.match(workflow, /force_rls/);
+  assert.match(workflow, /restrictive_tenant_guard/);
+  assert.match(workflow, /runtime_delete/);
   assert.match(workflow, /MIGRATION_LEDGER_099_VERIFIED/);
   assert.match(workflow, /PRODUCTION_MIGRATION_099_EVIDENCE\.json/);
 });
