@@ -162,8 +162,9 @@ if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
     env:{...process.env,OPSCORE_GITLESS_ARCHIVE_CHILD:'1'}
    });
    assert.equal(child.status,0,'gitless extracted archive test suite failed:\\n'+child.stdout+'\\n'+child.stderr);
-   assert.match(child.stdout,/# fail 0/);
-   assert.match(child.stdout,/# pass [1-9]/);
+   const output=child.stdout+'\n'+child.stderr;
+   assert.match(output,/# fail 0/);
+   assert.match(output,/# pass [1-9]/);
   }finally{
    fs.rmSync(archiveRoot,{recursive:true,force:true});
   }
