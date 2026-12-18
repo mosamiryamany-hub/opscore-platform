@@ -18,3 +18,5 @@ CREATE TABLE IF NOT EXISTS sc_customer_portal_notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_sc_portal_notifications_customer_created
  ON sc_customer_portal_notifications(organization_id,customer_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_sc_portal_notifications_order
+ ON sc_customer_portal_notifications(organization_id,order_id);
