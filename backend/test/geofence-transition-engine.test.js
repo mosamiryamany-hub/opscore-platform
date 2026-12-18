@@ -44,3 +44,21 @@ test('geofence transitions reject malformed configuration and sample identity', 
   assert.throws(() => reduceGeofenceTransition({...base,config:{debounceSamples:0},sample:sample('x',true,'2026-12-18T10:00:00Z')}),/GEOFENCE_TRANSITION_CONFIG_INVALID/);
   assert.throws(() => reduceGeofenceTransition({...base,sample:sample('',true,'2026-12-18T10:00:00Z')}),/GEOFENCE_SAMPLE_ID_INVALID/);
 });
+
+
+test('PostgreSQL 104 removes legacy single-column references and indexes tenant-composite FKs', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const sql = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/104_geofence_transition_tenant_fk_indexes.sql'), 'utf8');
+  for (const constraint of [
+    'geofence_transition_states_geofence_id_fkey',
+    'geofence_transition_states_subject_id_fkey',
+    'geofence_transition_events_geofence_id_fkey',
+    'geofence_transition_events_subject_id_fkey'
+  ]) assert.match(sql, new RegExp('DROP CONSTRAINT IF EXISTS ' + constraint));
+  assert.match(sql, /FOREIGN KEY \(organization_id, geofence_id\)\s+REFERENCES public\.geofences\(organization_id, id\)/);
+  assert.match(sql, /FOREIGN KEY \(subject_id, organization_id\)\s+REFERENCES public\.memberships\(user_id, organization_id\)/);
+  assert.match(sql, /idx_geofence_transition_states_subject_org\s+ON public\.geofence_transition_states\(subject_id, organization_id\)/);
+  assert.match(sql, /idx_geofence_transition_events_subject_org\s+ON public\.geofence_transition_events\(subject_id, organization_id\)/);
+  assert.match(sql.trim(), /^--[\s\S]*BEGIN;[\s\S]*COMMIT;$/);
+});
