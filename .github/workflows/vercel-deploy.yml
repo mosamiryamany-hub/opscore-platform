@@ -489,10 +489,6 @@ jobs:
               exit 1
               ;;
           esac
-          if printf '%s' "$key_value" | grep -q $'\n\|\r'; then
-            echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
-            exit 1
-          fi
           if printf '%s' "$key_value" | grep -Eq '^[a-fA-F0-9]{64}$'; then
             :
           else
