@@ -68,7 +68,7 @@ test('migrations 099 and 100 are checksum-verified and portal catalog/RLS postco
   assert.match(workflow, /PRODUCTION_MIGRATION_099_CATALOG_POSTCONDITION_FAILED/);
   assert.match(workflow, /need100=\['100_repair_portal_notifications_rls\.sql'\]/);
   assert.match(workflow, /PRODUCTION_MIGRATION_100_LEDGER_MISSING/);
-  assert.match(workflow, /rows100\\.length!==1/);
+  assert.match(workflow, /rows100\.length!==1/);
   assert.match(workflow, /PRODUCTION_MIGRATION_100_LEDGER_MISMATCH/);
   assert.match(workflow, /MIGRATION_LEDGER_100_VERIFIED/);
   assert.match(workflow, /migrations100:rows100/);
