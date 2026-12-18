@@ -67,3 +67,15 @@ node --test test/commerce-order-inbox-worker-postgres-acceptance.test.js
 ```
 
 الاختبار يرفض التشغيل بلا قاعدة PostgreSQL فعلية ولا يعتبر SQLite إثباتًا لنجاح PG18. لا يشمل الأمر تطبيق migrations على أي قاعدة غير disposable.
+
+## سجل مراجع SHA (حالي مقابل تاريخي)
+
+المرجع الحالي للتوحيد هو رأس `main` أعلاه. كل SHA آخر في هذا الملف هو سجل تاريخي للجولة التي جرى فيها القياس، ولا يُقرأ كحالة حالية ولا كدليل على الرأس الحالي.
+
+| SHA | السياق | التصنيف |
+|---|---|---|
+| `6d25fcc64687677bfa150a988df036c3cfaa4eba` | main head at reconciliation (current baseline) | CURRENT |
+| `6d25fcc64687` | main head at reconciliation (current baseline) | CURRENT |
+| `7b54ef63` | line 5: **النتيجة: غير مغلق.** نجحت رحلة Store → Order → Outbox → Inbox على PostgreSQL 18.7، ونجحت أدلة RLS ومصفوفة عزل المسارات في تشغيل CI المعزول. **تصحيح  | HISTORICAL |
+| `1dbfc51e7d29fe8fa39234b999999197894c8ed9` | line 9: الفرع بدأ من `main` عند `1dbfc51e7d29fe8fa39234b999999197894c8ed9`. لم تُجرَ أي كتابة إلى Production أو Neon. شُغّل اختبار العامل أيضًا على PostgreSQL | HISTORICAL |
+| `069cf73d4fad68dc921ac78be0291075a616065c` | line 11: مرجع قبول CI السابق هو PR #1133، commit `069cf73d4fad68dc921ac78be0291075a616065c`، والتشغيل [50246945330](https://github.com/mosamiryamany-hub/opscor | HISTORICAL |

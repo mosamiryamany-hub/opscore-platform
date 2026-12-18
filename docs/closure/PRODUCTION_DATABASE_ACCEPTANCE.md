@@ -217,3 +217,17 @@ This section records the required evidence **only after** the protected Producti
 - Read-only post-apply catalog confirmation (expected 99 rows).
 
 Until then: migrations 088–098 = APPLIED_AND_VERIFIED; migration 099 = PENDING; the shipment-to-portal notification production path = NOT ACCEPTED.
+
+## سجل مراجع SHA (حالي مقابل تاريخي)
+
+رأس `main` المرجعي عند هذه المطابقة هو `6d25fcc64687677bfa150a988df036c3cfaa4eba`. كل SHA آخر في هذا الملف هو سجل تاريخي للتشغيل أو النشر الذي أنتجه، ولا يُقرأ كحالة حالية.
+
+| SHA | السياق | التصنيف |
+|---|---|---|
+| `6d25fcc64687677bfa150a988df036c3cfaa4eba` | main head at reconciliation (current baseline) | CURRENT |
+| `6d25fcc64687` | main head at reconciliation (current baseline) | CURRENT |
+| `0b44ee0d6298dab2e455c54d49ffc24369a7772a` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
+| `696fec4a9a35359346a3c21da6b9605d6dba8ec3` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
+| `313fb739f68e35c6501ae68db82a86140e908176` | line 26: - Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9`  | HISTORICAL |
+| `1dbfc51e7d29fe8fa39234b999999197894c8ed9` | line 26: - Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9`  | HISTORICAL |
+| `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e` | line 27: - Protected production migration run: [50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157), executed at `c9cb | HISTORICAL |

@@ -166,5 +166,16 @@
     "migration099": "backend/sql/postgres/099_customer_portal_shipment_notifications.sql (+ sqlite mirror)",
     "portalNotificationsConsumer": "backend/src/commerce-order-inbox-consumer.js (commerce.order.shipped.v1, shipment_notification_created)",
     "sourceCommitChecked": "6d25fcc64687677bfa150a988df036c3cfaa4eba"
+  },
+  "shaReferenceRegister": {
+    "currentBaselineMain": "6d25fcc64687677bfa150a988df036c3cfaa4eba",
+    "currentBaselineClassification": "CURRENT",
+    "historical": {
+      "7b54ef63": "main head at the earlier 2026-12-18 review (HISTORICAL)",
+      "1dbfc51e7d29fe8fa39234b999999197894c8ed9": "Team 01 branch base commit (HISTORICAL)",
+      "069cf73d4fad68dc921ac78be0291075a616065c": "PR #1133 acceptance commit (HISTORICAL)",
+      "b0c20b8089c51df8e587d25ee99c959f000ff0f7": "sourceCommit of isolated CI tenant matrix run (HISTORICAL)"
+    },
+    "note": "Any SHA other than shaReferenceRegister.currentBaselineMain is a historical reference from the run that produced the evidence; it is not a statement about the current head."
   }
 }
