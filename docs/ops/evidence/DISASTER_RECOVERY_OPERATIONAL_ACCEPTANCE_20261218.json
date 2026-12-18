@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "opscore.disaster-recovery.operational-acceptance.v1",
+  "result": "PASS_LOCAL_DOCKER_POSTGRESQL_SYSTEMD_RECOVERY_ACCEPTANCE",
+  "workflowRunId": 50246373361,
+  "sourceCommit": "ed13135253907852fa07af1a635a54ca9084ccf2",
+  "sourceBranch": "docs/neon-current-schema-pitr-acceptance-20261218",
+  "completedAtUtc": "2026-12-18T07:14:29Z",
+  "runner": "GitHub-hosted Ubuntu runner with real Docker daemon, Docker Compose, PostgreSQL 18 container and systemd test environment",
+  "nodeRecoveryTests": {
+    "passed": 43,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptedScenarios": [
+    "Docker daemon and Compose named-volume contract",
+    "Attachment bytes and hashes survive named-volume container recreation",
+    "Real PostgreSQL dump plus attachment volume packaged into authenticated recovery bundle",
+    "Clean restore matches database fixture and every attachment SHA-256",
+    "Wrong-key and checksum/authentication failure leave active pointer and previous generation unchanged",
+    "Backup systemd service failure triggers matching alert unit and fake HTTPS receiver",
+    "Backup watchdog failure triggers matching alert unit",
+    "Real systemd service, checkpoint retention, watchdog alert and flock concurrency"
+  ],
+  "overall": "DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS",
+  "artifact": {
+    "id": 17203882075,
+    "name": "opscore-disaster-recovery-acceptance-50246373361-fddf872a1f971d2e40ed218b110390d7ad3c007c",
+    "sizeBytes": 4163,
+    "sha256": "900a658ce011ee4ac2caa3ed079f2c60fc0557e0b1f0561f90d8734e8323817a",
+    "expiresAtUtc": "2027-01-17T07:14:28Z"
+  },
+  "externalB2": {
+    "credentialedUploadReadbackRestore": "SKIPPED",
+    "reason": "Workflow skipped external B2 steps; owner authorization and remote credentials were not exercised.",
+    "productionBackup": "NOT_RUN"
+  },
+  "limitations": [
+    "Isolated CI acceptance, not a production backup or restore.",
+    "Restore target was a disposable PostgreSQL fixture and local Docker named volume, not Neon Production.",
+    "External Backblaze B2 upload/readback/restore was skipped.",
+    "Production RPO/RTO is not certified.",
+    "No production database writes, B2 writes, or production service changes were performed."
+  ]
+}
