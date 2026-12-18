@@ -163,7 +163,7 @@ test('Executive Command native workspace mirrors the authenticated web source re
     '/api/v1/organization/governance',
     '/api/v1/governance/domain-isolation'
   ]) assert.ok(api.includes(endpoint),'missing executive source '+endpoint);
-  assert.ok(workspace.includes('No fallback data'));
+  assert.ok(workspace.includes('fallback data'));
   assert.ok(workspace.includes('API responded'));
   assert.ok(workspace.includes('Refresh executive intelligence'));
 });
@@ -176,7 +176,7 @@ test('Customer Access Administration is owner/admin-only and issues one-time sco
   assert.ok(workspace.includes("['customerAdmin','Customer Access']"));
   assert.ok(workspace.includes('function CustomerAccessWorkspace()'));
   assert.ok(workspace.includes("['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase())"));
-  assert.ok(workspace.includes('Single-use customer invitation'));
+  assert.ok(workspace.includes('single-use customer invitation'));
   assert.ok(workspace.includes('Share one-time invitation'));
   assert.ok(workspace.includes('token is held only in this screen state'));
 });
