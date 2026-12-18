@@ -340,6 +340,10 @@ export const api = {
     }));
     return Object.fromEntries(entries);
   },
+  verifyReleaseProof: () => request('/api/verify/release'),
+  verifyDeploymentProof: () => request('/api/verify/deployment'),
+  verifyDatabaseSecurityProof: () => request('/api/verify/database-security'),
+  runtimeHealthProof: () => request('/api/health'),
   executiveCommandSummary: results => {
     const recordKeys = {
       dispatch: ['appointments','unassigned','items','rows','workOrders'],
