@@ -1037,6 +1037,37 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           assert.equal(await page.locator('#spatialFeatureCount').textContent(), '1 authorized GIS features');
           const renderedA = await page.evaluate(() => window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds());
           assert.deepEqual(renderedA, [spatialFeatureAId], 'tenant A browser source must contain only tenant A geometry');
+          const initialLayerVisibility = await page.evaluate(() => window.__opscoreDispatcherMapE2E.layerVisibility());
+          assert.deepEqual(initialLayerVisibility, {
+            checkins: 'visible',
+            spatial: { polygons: 'visible', lines: 'visible', points: 'visible' }
+          }, 'both independently controlled layer groups must start visible');
+          await page.locator('#showSpatialFeatures').uncheck();
+          await page.waitForFunction(() => {
+            const visibility = window.__opscoreDispatcherMapE2E.layerVisibility();
+            return visibility?.spatial.polygons === 'none'
+              && visibility.spatial.lines === 'none'
+              && visibility.spatial.points === 'none';
+          });
+          assert.deepEqual(
+            await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds()),
+            [],
+            'hiding authorized GIS layers must remove their features from the rendered map'
+          );
+          await page.locator('#showSpatialFeatures').check();
+          await page.waitForFunction(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds().length === 1);
+          assert.deepEqual(
+            await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds()),
+            [spatialFeatureAId],
+            'restoring authorized GIS layers must render only the authenticated tenant feature'
+          );
+          await page.locator('#showCheckins').uncheck();
+          await page.waitForFunction(() => window.__opscoreDispatcherMapE2E.layerVisibility()?.checkins === 'none');
+          await page.locator('#showCheckins').check();
+          await page.waitForFunction(() => window.__opscoreDispatcherMapE2E.layerVisibility()?.checkins === 'visible');
+          record('dispatcher-map-independent-layer-visibility-controls',
+            'Authenticated browser toggled all GIS geometry layers off/on and the recorded check-in layer off/on; GIS feature visibility returned without changing tenant-scoped source contents.');
+
           const forgedTenantResponse = await page.evaluate(async ({ orgBId }) => {
             const response = await fetch('/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10&organizationId=' + encodeURIComponent(orgBId), { credentials: 'same-origin', cache: 'no-store' });
             return { status: response.status, body: await response.json() };
@@ -1210,6 +1241,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             viewports: responsiveChecks,
             rtlDesktopAndMobile: { desktop: 'PASS', mobile: rtlMobileLayout, initialMobileRtl: rtlMobile },
             tenantFeatureCount: 1,
+            layerVisibilityControls: 'PASS',
             tenantBrowserIsolation: { tenantA: renderedA, tenantB: renderedB, status: 'PASS' },
             webglRenderedPixels: { tenantA: renderedPixelsA, tenantB: renderedPixelsB, diagnosticsA: renderedDiagnosticsA, diagnosticsB: renderedDiagnosticsB },
             viewportDebounce: { burstEvents: 3, requests: viewportRequestsAfterBurst - viewportRequestsBeforeBurst, status: 'PASS' },

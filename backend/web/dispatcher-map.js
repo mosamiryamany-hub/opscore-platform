@@ -34,6 +34,20 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         .filter(feature => feature.source === 'tenant-spatial-features' && layers.has(feature.layer?.id))
         .map(feature => String(feature.properties?.featureId ?? feature.id ?? '')).filter(Boolean).sort();
     },
+    layerVisibility() {
+      if (!state.map) return null;
+      const visibility = id => state.map.getLayer(id)
+        ? (state.map.getLayoutProperty(id, 'visibility') || 'visible')
+        : 'missing';
+      return {
+        checkins: visibility('technician-checkins'),
+        spatial: {
+          polygons: visibility('tenant-spatial-polygons'),
+          lines: visibility('tenant-spatial-lines'),
+          points: visibility('tenant-spatial-points')
+        }
+      };
+    },
     projectedPointAt(longitude, latitude) {
       if (!state.map) return null;
       const canvas = state.map.getCanvas();
