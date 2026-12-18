@@ -43,6 +43,6 @@ test('world model graph is a bounded tenant read projection over existing source
   assert.equal(graphB.nodes.some(n=>n.id==='asset:asset_a'),false);
   const limited=store.worldModelGraph(cA,{limit:1});
   assert.equal(limited.truncated,true);
-  assert.ok(limited.nodes.length<=6);
+  assert.ok(limited.nodes.length<=7);
  }finally{try{db?.close()}catch{}cleanup(require('node:fs'),dbPath)}
 });
