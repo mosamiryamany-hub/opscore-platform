@@ -3089,6 +3089,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if (req.method === 'POST' && url.pathname === '/api/v1/platform/twin/snapshots') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'write');}catch(e){return fail(res,e);} return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'platform_twin_snapshot',idempotencyKey(req),b,()=>{const snapshot=store.platformTwin(c,{persist:true});return{...snapshot,integrity:store.verifyPlatformTwinSnapshot(c,snapshot.snapshotId)};}),201)).catch(e=>fail(res,e)); }
   const twinVerify=url.pathname.match(/^\/api\/v1\/platform\/twin\/snapshots\/([^/]+)\/verify$/); if(twinVerify&&req.method==='GET'){const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'read');return json(res,200,store.verifyPlatformTwinSnapshot(c,decodeURIComponent(twinVerify[1])));}catch(e){return fail(res,e);}}
   if(req.method==='GET'&&url.pathname==='/api/v1/world-model/graph'){
+    const c=requireCtx(req,res);if(!c)return;
     try{requireScope(c,'read');return json(res,200,store.worldModelGraph(c,{limit:url.searchParams.get('limit')}));}catch(e){return fail(res,e)}
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/platform/twin') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'read');return json(res,200,store.platformTwin(c,{persist:false}));}catch(e){return fail(res,e);} }
