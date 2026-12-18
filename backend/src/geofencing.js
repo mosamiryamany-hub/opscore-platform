@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const {id,now}=require('./security');
 const {requireRole}=require('./rbac');
+const {reduceGeofenceTransition}=require('./geofence-transition-engine');
 function clean(v){return String(v??'').trim()}
 function parseGeoJsonValue(v){if(v==null)return null;if(typeof v==='string')return JSON.parse(v);if(Buffer.isBuffer(v))return JSON.parse(v.toString('utf8'));return v}
 function pointOnSegment(point,a,b){const [x,y]=point,[x1,y1]=a,[x2,y2]=b;const cross=(x-x1)*(y2-y1)-(y-y1)*(x2-x1);if(Math.abs(cross)>1e-12)return false;return x>=Math.min(x1,x2)-1e-12&&x<=Math.max(x1,x2)+1e-12&&y>=Math.min(y1,y2)-1e-12&&y<=Math.max(y1,y2)+1e-12;}
@@ -20,6 +21,62 @@ p.evaluateGeofences=function(ctx,d={}){requireRole(ctx.role,'read');const lng=Nu
 p.assignTechnicianToGeofence=function(ctx,d={}){requireRole(ctx.role,'write');const geofenceId=clean(d.geofenceId),technicianId=clean(d.technicianId);if(!geofenceId||!technicianId)throw new Error('GEOFENCE_ASSIGNMENT_INPUT_INVALID');const g=this.db.prepare('SELECT id FROM geofences WHERE id=? AND organization_id=? AND enabled=TRUE').get(geofenceId,ctx.organizationId);if(!g)throw new Error('GEOFENCE_NOT_FOUND');const u=this.db.prepare('SELECT u.id FROM users u WHERE u.id=? AND EXISTS (SELECT 1 FROM memberships m WHERE m.user_id=u.id AND m.organization_id=? )').get(technicianId,ctx.organizationId);if(!u)throw new Error('TECHNICIAN_NOT_FOUND');this.db.prepare('INSERT OR IGNORE INTO technician_geofences(organization_id,geofence_id,technician_id,created_by,created_at) VALUES(?,?,?,?,?)').run(ctx.organizationId,geofenceId,technicianId,ctx.userId,now());return this.listTechnicianGeofences(ctx,technicianId)};
 p.listTechnicianGeofences=function(ctx,technicianId){requireRole(ctx.role,'read');const tid=clean(technicianId||ctx.userId);return this.db.prepare('SELECT g.id,g.name,g.geometry_json FROM technician_geofences tg JOIN geofences g ON g.id=tg.geofence_id AND g.organization_id=tg.organization_id WHERE tg.organization_id=? AND tg.technician_id=? AND g.enabled=TRUE ORDER BY g.name').all(ctx.organizationId,tid).map(r=>({...r,geometry:JSON.parse(r.geometry_json)}))};
 p.checkTechnicianWithinGeofence=function(ctx,d={}){requireRole(ctx.role,'read');const technicianId=clean(d.technicianId||ctx.userId);const lng=Number(d.longitude),lat=Number(d.latitude);if(!Number.isFinite(lng)||!Number.isFinite(lat))throw new Error('GEOFENCE_POINT_INVALID');const rows=this.listTechnicianGeofences(ctx,technicianId);const matches=rows.filter(g=>coversPoint(g.geometry,[lng,lat])).map(g=>({id:g.id,name:g.name,inside:true}));return {schemaVersion:'opscore.technician-geofence.v1',organizationId:ctx.organizationId,technicianId,point:{longitude:lng,latitude:lat},matches,insideAny:matches.length>0}};
+
+/**
+ * Persist a geofence observation and resulting transitions atomically.
+ * Geometry is evaluated server-side; clients cannot assert inside/outside.
+ */
+p.recordGeofenceObservation=function(ctx,d={}){
+  requireRole(ctx.role,'write');
+  const geofenceId=clean(d.geofenceId),subjectId=clean(d.subjectId||ctx.userId),sourceEventId=clean(d.eventId||d.sourceEventId);
+  const longitude=Number(d.longitude),latitude=Number(d.latitude),observedAt=clean(d.observedAt||d.observed_at);
+  if(!geofenceId||!subjectId||!sourceEventId||sourceEventId.length>200)throw new Error('GEOFENCE_OBSERVATION_IDENTITY_INVALID');
+  if(!Number.isFinite(longitude)||!Number.isFinite(latitude)||longitude<-180||longitude>180||latitude<-90||latitude>90)throw new Error('GEOFENCE_POINT_INVALID');
+  if(subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
+  if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw new Error('GEOFENCE_SAMPLE_TIME_INVALID');
+  const db=this.db,postgres=db.engine==='postgres';
+  db.exec(postgres?'BEGIN':'BEGIN IMMEDIATE');
+  try{
+    if(postgres)db.prepare('SELECT pg_advisory_xact_lock(hashtextextended(?,0))').get([ctx.organizationId,geofenceId,subjectId].join(':'));
+    const fence=db.prepare('SELECT geometry_json FROM geofences WHERE id=? AND organization_id=? AND enabled=TRUE').get(geofenceId,ctx.organizationId);
+    if(!fence)throw new Error('GEOFENCE_NOT_FOUND');
+    const member=db.prepare('SELECT 1 AS present FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,subjectId);
+    if(!member)throw new Error('TECHNICIAN_NOT_FOUND');
+    const inside=coversPoint(JSON.parse(fence.geometry_json),[longitude,latitude]);
+    const prior=db.prepare('SELECT state_json FROM geofence_transition_states WHERE organization_id=? AND geofence_id=? AND subject_id=?').get(ctx.organizationId,geofenceId,subjectId);
+    let state={};
+    if(prior){try{state=JSON.parse(prior.state_json)}catch(_){throw new Error('GEOFENCE_TRANSITION_STATE_CORRUPT')}}
+    const reduced=reduceGeofenceTransition({organizationId:ctx.organizationId,geofenceId,subjectId,state,
+      config:{debounceSamples:2,debounceMs:1000,dwellMs:5000,replayWindow:256},
+      sample:{eventId:sourceEventId,inside,observedAt}});
+    if(!reduced.replayed){
+      const stateJson=JSON.stringify(reduced.state),stateSha256=crypto.createHash('sha256').update(stateJson).digest('hex'),timestamp=new Date().toISOString();
+      db.prepare('INSERT INTO geofence_transition_states (organization_id,geofence_id,subject_id,state_json,state_sha256,version,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(organization_id,geofence_id,subject_id) DO UPDATE SET state_json=excluded.state_json,state_sha256=excluded.state_sha256,version=geofence_transition_states.version+1,updated_at=excluded.updated_at')
+        .run(ctx.organizationId,geofenceId,subjectId,stateJson,stateSha256,timestamp,timestamp);
+      for(const event of reduced.events){
+        const payloadJson=JSON.stringify({...event,sourceEventId,point:{longitude,latitude}});
+        const payloadSha256=crypto.createHash('sha256').update(payloadJson).digest('hex');
+        db.prepare('INSERT INTO geofence_transition_events (id,organization_id,geofence_id,subject_id,source_event_id,event_type,observed_at,payload_json,payload_sha256,created_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(organization_id,id) DO NOTHING')
+          .run(event.eventId,ctx.organizationId,geofenceId,subjectId,sourceEventId,event.type,event.observedAt,payloadJson,payloadSha256,timestamp);
+      }
+    }
+    db.exec('COMMIT');
+    return {schemaVersion:'opscore.geofence-transition-result.v1',organizationId:ctx.organizationId,geofenceId,subjectId,inside,replayed:reduced.replayed,state:reduced.state,events:reduced.events};
+  }catch(error){try{db.exec('ROLLBACK')}catch(_){}throw error}
+};
+p.listGeofenceTransitionEvents=function(ctx,d={}){
+  requireRole(ctx.role,'read');
+  const geofenceId=clean(d.geofenceId),subjectId=clean(d.subjectId||'');
+  if(!geofenceId)throw new Error('GEOFENCE_ID_REQUIRED');
+  if(subjectId&&subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
+  if(!this.db.prepare('SELECT id FROM geofences WHERE id=? AND organization_id=?').get(geofenceId,ctx.organizationId))throw new Error('GEOFENCE_NOT_FOUND');
+  const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);
+  const rows=subjectId
+    ? this.db.prepare('SELECT id,event_type,subject_id,source_event_id,observed_at,payload_json,payload_sha256,created_at FROM geofence_transition_events WHERE organization_id=? AND geofence_id=? AND subject_id=? ORDER BY observed_at DESC LIMIT ?').all(ctx.organizationId,geofenceId,subjectId,limit)
+    : this.db.prepare('SELECT id,event_type,subject_id,source_event_id,observed_at,payload_json,payload_sha256,created_at FROM geofence_transition_events WHERE organization_id=? AND geofence_id=? ORDER BY observed_at DESC LIMIT ?').all(ctx.organizationId,geofenceId,limit);
+  return {schemaVersion:'opscore.geofence-transition-events.v1',organizationId:ctx.organizationId,geofenceId,count:rows.length,events:rows.map(row=>({...row,payload:JSON.parse(row.payload_json)}))};
+};
+
 /** Technician breadcrumb trail — org-scoped GPS points for field path (multi-sector). */
 function ensureTrailTable(db){
   if (db.engine === 'postgres') {

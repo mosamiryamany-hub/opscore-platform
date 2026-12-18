@@ -64,3 +64,34 @@ test('geofence persistence, evaluation and assignment remain isolated by organiz
     }), /GEOFENCE_RING_SELF_INTERSECTION/);
   } finally { close(f); }
 });
+
+ 
+test('persisted transition events are tenant scoped, replay safe and emitted after debounce', () => {
+  const f = fixture();
+  try {
+    const { store, db } = f;
+    store.bootstrap({ orgName: 'Transition Tenant A', email: 'transition-a@geofence.test', password: 'Owner-strong-pass-2026' });
+    const ownerA = store.login('transition-a@geofence.test', 'Owner-strong-pass-2026');
+    const stamp = new Date().toISOString();
+    db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org_transition_b', 'Transition Tenant B', stamp);
+    db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('usr_transition_b', 'transition-b@geofence.test', hashPassword('Owner-strong-pass-2026'), 'active', stamp);
+    db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('usr_transition_b', 'org_transition_b', 'owner', stamp);
+    const ownerB = store.login('transition-b@geofence.test', 'Owner-strong-pass-2026');
+    const geometry = { type:'Polygon', coordinates:[[[31.2,30.0],[31.3,30.0],[31.3,30.1],[31.2,30.1],[31.2,30.0]]] };
+    const fence = store.createGeofence(ownerA, { name:'Transition zone', geometry });
+    const observe = (eventId, observedAt) => store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId,observedAt,longitude:31.25,latitude:30.05});
+    assert.deepEqual(observe('sample-1','2026-12-18T10:00:00.000Z').events,[]);
+    assert.deepEqual(observe('sample-2','2026-12-18T10:00:00.500Z').events,[]);
+    const entered=observe('sample-3','2026-12-18T10:00:01.000Z');
+    assert.equal(entered.events.length,1);
+    assert.equal(entered.events[0].type,'enter');
+    assert.equal(entered.state.inside,true);
+    const replay=observe('sample-3','2026-12-18T10:00:01.000Z');
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.events,[]);
+    const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
+    assert.equal(eventsA.count,1);
+    assert.equal(eventsA.events[0].event_type,'enter');
+    assert.throws(()=>store.listGeofenceTransitionEvents(ownerB,{geofenceId:fence.id}),/GEOFENCE_NOT_FOUND/);
+  } finally { close(f); }
+});

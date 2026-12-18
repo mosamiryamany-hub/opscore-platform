@@ -4074,6 +4074,13 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   const fb=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/field-invoice$/);
   if(fb&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'field_invoice',idempotencyKey(req),{...b,workOrderId:fb[1]},()=>store.createFieldInvoiceFromWork(c,{...b,workOrderId:fb[1]})),201)).catch(e=>fail(res,e));}
   if(req.method==='GET'&&url.pathname==='/api/v1/field/live-snapshot'){try{requireScope(c,'read');return json(res,200,store.liveFieldOperationsSnapshot(c));}catch(e){return fail(res,e)}}
+  if(req.method==='POST'&&url.pathname==='/api/v1/geofences/observe'){
+    try{requireScope(c,'write')}catch(e){return fail(res,e)}
+    return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'geofence_observation',idempotencyKey(req)||String(b.eventId||b.sourceEventId||''),b,()=>store.recordGeofenceObservation(c,b)),201)).catch(e=>fail(res,e));
+  }
+  if(req.method==='GET'&&url.pathname==='/api/v1/geofences/transitions'){
+    try{requireScope(c,'read');return json(res,200,store.listGeofenceTransitionEvents(c,{geofenceId:url.searchParams.get('geofenceId'),subjectId:url.searchParams.get('subjectId'),limit:url.searchParams.get('limit')}));}catch(e){return fail(res,e)}
+  }
   if(req.method==='POST'&&url.pathname==='/api/v1/geofences/evaluate'){
     try{requireScope(c,'read')}catch(e){return fail(res,e)}
     return body(req).then(b=>sendWorkOrderRead(req,res,c,()=>store.evaluateGeofences(c,b))).catch(e=>fail(res,e));
