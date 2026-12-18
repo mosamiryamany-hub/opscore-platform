@@ -103,8 +103,15 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     assert.equal(exited.inside,false);
     assert.equal(exited.events.some(event=>event.type==='exit'),true);
     const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
-    assert.equal(eventsA.count,1);
-    assert.equal(eventsA.events[0].event_type,'enter');
+    assert.equal(eventsA.count,2);
+    assert.deepEqual(eventsA.events.map(event=>event.event_type).sort(),['enter','exit']);
+    db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('usr_transition_member','transition-member@geofence.test',hashPassword('Member-strong-pass-2026'),'active',stamp);
+    db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('usr_transition_member',ownerA.organizationId,'member',stamp);
+    const memberA=store.login('transition-member@geofence.test','Member-strong-pass-2026');
+    assert.equal(store.listGeofenceTransitionEvents(memberA,{geofenceId:fence.id}).count,0);
+    assert.throws(()=>store.listGeofenceTransitionEvents(memberA,{geofenceId:fence.id,subjectId:ownerA.userId}),/FORBIDDEN/);
     assert.throws(()=>store.listGeofenceTransitionEvents(ownerB,{geofenceId:fence.id}),/GEOFENCE_NOT_FOUND/);
+    db.prepare('UPDATE geofence_transition_events SET payload_json=? WHERE id=?').run('{}',eventsA.events[0].id);
+    assert.throws(()=>store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id}),/GEOFENCE_TRANSITION_EVENT_HASH_MISMATCH/);
   } finally { close(f); }
 });

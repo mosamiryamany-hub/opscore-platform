@@ -48,7 +48,7 @@ p.recordGeofenceObservation=function(ctx,d={}){
   requireRole(ctx.role,'write');
   const geofenceId=clean(d.geofenceId),subjectId=clean(d.subjectId||ctx.userId),sourceEventId=clean(d.eventId||d.sourceEventId);
   const longitude=Number(d.longitude),latitude=Number(d.latitude),observedAt=clean(d.observedAt||d.observed_at);
-  if(!geofenceId||!subjectId||!sourceEventId||sourceEventId.length>200||/[\\u0000-\\u001f\\u007f]/.test(sourceEventId))throw new Error('GEOFENCE_OBSERVATION_IDENTITY_INVALID');
+  if(!geofenceId||!subjectId||!sourceEventId||sourceEventId.length>200||[...sourceEventId].some(character=>{const code=character.charCodeAt(0);return code<32||code===127}))throw new Error('GEOFENCE_OBSERVATION_IDENTITY_INVALID');
   if(!Number.isFinite(longitude)||!Number.isFinite(latitude)||longitude<-180||longitude>180||latitude<-90||latitude>90)throw new Error('GEOFENCE_POINT_INVALID');
   if(subjectId!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
   if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw new Error('GEOFENCE_SAMPLE_TIME_INVALID');

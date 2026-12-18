@@ -37,8 +37,8 @@ BEGIN
   EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.%I FROM PUBLIC',t);
  END LOOP;
  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN
-  GRANT SELECT,INSERT,UPDATE ON public.geofence_transition_states TO opscore_runtime;
-  GRANT SELECT,INSERT ON public.geofence_transition_events TO opscore_runtime;
+  EXECUTE 'GRANT SELECT,INSERT,UPDATE ON public.geofence_transition_states TO opscore_runtime';
+  EXECUTE 'GRANT SELECT,INSERT ON public.geofence_transition_events TO opscore_runtime';
  END IF;
 END $rls$;
 COMMIT;
