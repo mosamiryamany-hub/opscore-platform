@@ -235,7 +235,9 @@ class CommerceOrderInboxConsumer {
           const inboxId = makeId('inb');
           this.db.prepare('INSERT INTO integration_inbox (id,organization_id,consumer,event_id,event_type,aggregate_type,aggregate_id,dedupe_key,payload_sha256,payload_json,status,attempts,last_error,replay_count,first_received_at,last_attempt_at,processed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
             .run(inboxId, ctx.organizationId, consumer, dedupeKey, row.event_type, row.aggregate_type, order.id, dedupeKey, payloadSha, row.payload_json, 'processed', 1, null, 0, t, t, t);
-          inbox = { id: inboxId };
+          // Do not publish the new inbox identity to the outer retry handler until
+          // the SAVEPOINT commits: a later timeline failure rolls this insert back.
+          inbox = { id: inboxId, _pendingSavepointInsert: true };
         }
         this.db.prepare("UPDATE integration_outbox SET status='delivered', delivered_at=?, updated_at=?, last_error=NULL WHERE id=? AND organization_id=?")
           .run(t, t, row.id, ctx.organizationId);
@@ -247,6 +249,10 @@ class CommerceOrderInboxConsumer {
       } catch (error) {
         try { this.db.exec('ROLLBACK TO SAVEPOINT shipped_notification_apply'); this.db.exec('RELEASE SAVEPOINT shipped_notification_apply'); } catch { /* preserve the original delivery error */ }
         const code = errorCode(error);
+        // The SAVEPOINT rollback may have removed an inbox row inserted by this
+        // attempt. Re-read durable state instead of trusting an in-memory ID.
+        inbox = this.db.prepare('SELECT * FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?')
+          .get(ctx.organizationId, consumer, dedupeKey) || null;
         const attempts = Number(inbox?.attempts || 0) + 1;
         const permanent = new Set(['EVENT_PAYLOAD_INVALID','EVENT_TYPE_UNSUPPORTED','EVENT_TENANT_MISMATCH','EVENT_AGGREGATE_MISMATCH','EVENT_CUSTOMER_MISMATCH','SHIPMENT_NOT_FOUND']);
         const dead = permanent.has(code) || attempts >= MAX_ATTEMPTS;
