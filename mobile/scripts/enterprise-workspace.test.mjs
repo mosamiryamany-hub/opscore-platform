@@ -167,3 +167,16 @@ test('Executive Command native workspace mirrors the authenticated web source re
   assert.ok(workspace.includes('API responded'));
   assert.ok(workspace.includes('Refresh executive intelligence'));
 });
+
+
+test('Customer Access Administration is owner/admin-only and issues one-time scoped portal invitations',()=>{
+  for(const name of ['customerDirectory','issueCustomerPortalAccess']) assert.ok(api.includes(name),'missing '+name);
+  assert.ok(api.includes("'/api/v1/customers'"));
+  assert.ok(api.includes("'/api/v1/portal/access'"));
+  assert.ok(workspace.includes("['customerAdmin','Customer Access']"));
+  assert.ok(workspace.includes('function CustomerAccessWorkspace()'));
+  assert.ok(workspace.includes("['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase())"));
+  assert.ok(workspace.includes('Single-use customer invitation'));
+  assert.ok(workspace.includes('Share one-time invitation'));
+  assert.ok(workspace.includes('token is held only in this screen state'));
+});
