@@ -104,5 +104,14 @@
     "No production RPO/RTO certification was performed; no approved recovery objective or incident cutoff was supplied.",
     "Representative workload/query-plan acceptance remains PARTIAL because work_orders, supply_chain_items, purchase_orders, and purchase_order_lines contain no rows."
   ],
-  "evidenceRetention": "Preserve restored branch br-floral-term-bcjo5axp until independent restore evidence has been accepted."
+  "evidenceRetention": "Preserve restored branch br-floral-term-bcjo5axp until independent restore evidence has been accepted.",
+  "linkedAcceptanceDocument": "docs/closure/PRODUCTION_DATABASE_ACCEPTANCE.md",
+  "scope": "neon_branch_level_pitr_and_read_only_parity_only",
+  "boundaries": {
+    "isFullApplicationRestore": false,
+    "independentB2Restore": false,
+    "b2Evidence": false,
+    "rpoRtoCertified": false,
+    "rpoRtoMeasurement": "unmeasured_no_approved_objective_or_incident_cutoff"
+  }
 }

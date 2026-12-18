@@ -1,5 +1,7 @@
 # إغلاق تكامل OpsCore — فريق 01
 
+**مرجع التوحيد:** `main` عند `6d25fcc64687677bfa150a988df036c3cfaa4eba` (تصحيح 2026-12-18: وُحّدت حالات Picking وShipping→Customer Portal مع ملف JSON إلى `PARTIAL`).
+
 **النتيجة: غير مغلق.** نجحت رحلة Store → Order → Outbox → Inbox على PostgreSQL 18.7، ونجحت أدلة RLS ومصفوفة عزل المسارات في تشغيل CI المعزول. **تصحيح 2026-12-18 (مراجعة على main 7b54ef63):** عبارة «Picking غير مطبق ولا يوجد ربط تلقائي بين الشحن وإشعار العميل» لم تعد صحيحة؛ الكود موجود الآن على main: `completeOrderPicking` وبوابة `PICKING_NOT_COMPLETE` قبل `ready_to_ship/shipped`، والمسار `POST /api/v1/marketplace/orders/:id/picking/complete`، وجداول `public.sc_customer_portal_notifications` (هجرة 099) التي يكتبها `commerce-order-inbox-consumer.js` عند حدث `commerce.order.shipped.v1` مع حدث `shipment_notification_created`. المتبقي الفعلي هو إثبات الرحلة الكاملة على PostgreSQL 18 (Picking → Shipping → إشعار Portal)، واسترداد العامل بعد إعادة التشغيل، واستمرار Correlation ID حتى الإشعار.
 
 ## النطاق والبيئة

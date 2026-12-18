@@ -4,7 +4,8 @@
   "overallStatus": "NOT_CLOSED",
   "base": {
     "branch": "main",
-    "commit": "1dbfc51e7d29fe8fa39234b999999197894c8ed9"
+    "commit": "1dbfc51e7d29fe8fa39234b999999197894c8ed9",
+    "reconciledAgainstMain": "6d25fcc64687677bfa150a988df036c3cfaa4eba"
   },
   "referenceCi": {
     "pullRequest": 1133,
@@ -34,19 +35,33 @@
       "name": "Store -> Order -> Outbox -> Inbox",
       "status": "PASS",
       "evidence": "Local live PostgreSQL 18.7 acceptance and CI worker acceptance",
-      "assertions": ["tenant-scoped outbox event", "single processing", "duplicate suppression", "no cross-tenant mutation"]
+      "assertions": [
+        "tenant-scoped outbox event",
+        "single processing",
+        "duplicate suppression",
+        "no cross-tenant mutation"
+      ]
     },
     {
       "name": "Inbox -> WMS -> Reservation -> Picking",
-      "status": "FAIL",
-      "evidence": "Existing worker test reaches active WMS reservation only; no backend Picking entity/operation exists",
-      "assertions": ["reservation verified", "picking not implemented"]
+      "status": "PARTIAL",
+      "evidence": "completeOrderPicking and the PICKING_NOT_COMPLETE shipment gate exist on main (enterprise-supply-chain.js, route POST /api/v1/marketplace/orders/:id/picking/complete); no single PostgreSQL 18 acceptance test yet covers Reservations -> picking_completed -> ready_to_ship -> shipped.",
+      "assertions": [
+        "reservation verified",
+        "completeOrderPicking exposed on main",
+        "PICKING_NOT_COMPLETE blocks ready_to_ship/shipped before picking completion",
+        "no single PG18 acceptance test covers reservation through picking_completed to shipped"
+      ]
     },
     {
       "name": "Shipping -> Customer Portal -> Notifications",
-      "status": "FAIL",
-      "evidence": "Shipping transition and Portal projection exist separately; shipping transition does not create a user notification; no integrated PG18 acceptance test exists",
-      "assertions": ["shipment-to-portal-notification integration absent"]
+      "status": "PARTIAL",
+      "evidence": "Migration 099 (sc_customer_portal_notifications), the shipped-event inbox consumer that writes a portal notification and emits shipment_notification_created exist on main; no single PostgreSQL 18 acceptance test yet covers shipping -> Portal projection -> notification.",
+      "assertions": [
+        "migration 099 and portal notifications table present on main",
+        "inbox consumer handles commerce.order.shipped.v1",
+        "no integrated PG18 acceptance test for shipping -> portal -> notification"
+      ]
     }
   ],
   "controls": {
@@ -58,9 +73,21 @@
     "tenantIsolationAndRls": "PASS_IN_DISPOSABLE_CI",
     "sourceDerivedRouteMatrix": {
       "status": "PASS",
-      "tenantDataRoutes": {"checks": 384, "pass": 384, "fail": 0},
-      "foreignIdProbe": {"checks": 110, "pass": 110, "fail": 0},
-      "crossTenantFixture": {"checks": 17, "pass": 17, "fail": 0},
+      "tenantDataRoutes": {
+        "checks": 384,
+        "pass": 384,
+        "fail": 0
+      },
+      "foreignIdProbe": {
+        "checks": 110,
+        "pass": 110,
+        "fail": 0
+      },
+      "crossTenantFixture": {
+        "checks": 17,
+        "pass": 17,
+        "fail": 0
+      },
       "skipped": 0,
       "cleanupErrors": 0,
       "isolationCertification": "NOT_CERTIFIED",
@@ -110,10 +137,10 @@
     "tapSha256": "b1515076949cf7dcb3fa8a546108222fa3d32ad3a94178d31cadffb2e476ab98"
   },
   "remainingDefects": [
-    "WMS Picking is not implemented or covered after reservation.",
-    "Shipping status changes are not connected to customer Portal notifications.",
+    "Picking completion and the PICKING_NOT_COMPLETE shipment gate exist on main; a single PostgreSQL 18 acceptance test covering Reservations -> picking_completed -> ready_to_ship -> shipped is still missing.",
+    "Migration 099, the portal notifications table and the shipped-event inbox consumer exist on main; a single PostgreSQL 18 acceptance test covering shipping -> Portal -> notification is still missing.",
     "Worker restart recovery is not covered by an executable acceptance test.",
-    "Correlation ID is not proven end-to-end through inbox and notification processing.",
+    "Correlation ID is partially proven; persistence through Inbox to Portal/Notification is not proven end to end.",
     "Item 41 lacks representative workload/query history and remains PARTIAL."
   ],
   "scopeRestrictions": {
@@ -125,5 +152,19 @@
     "devopsWorkflowChanges": false,
     "mergedToMain": false
   },
-  "evidenceDirectory": "backend/docs/verification/team01-pg18-20261218/"
+  "evidenceDirectory": "backend/docs/verification/team01-pg18-20261218/",
+  "reconciliation": {
+    "date": "2026-12-18",
+    "reconciledAgainstMain": "6d25fcc64687677bfa150a988df036c3cfaa4eba",
+    "note": "JSON reconciled to the Markdown report TEAM01_PG18_INTEGRATION_CLOSURE_20261218.md; stale FAIL claims for Picking and Portal notifications removed because the code exists on main."
+  },
+  "fullPg18EndToEndAcceptance": "PARTIAL",
+  "verifiedInTree": {
+    "completeOrderPicking": "backend/src/enterprise-supply-chain.js",
+    "pickingCompletionRoute": "POST /api/v1/marketplace/orders/:id/picking/complete (backend/src/server.js)",
+    "shipmentPickingGate": "PICKING_NOT_COMPLETE (backend/src/enterprise-supply-chain.js)",
+    "migration099": "backend/sql/postgres/099_customer_portal_shipment_notifications.sql (+ sqlite mirror)",
+    "portalNotificationsConsumer": "backend/src/commerce-order-inbox-consumer.js (commerce.order.shipped.v1, shipment_notification_created)",
+    "sourceCommitChecked": "6d25fcc64687677bfa150a988df036c3cfaa4eba"
+  }
 }
