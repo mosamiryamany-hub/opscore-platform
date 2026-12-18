@@ -108,7 +108,7 @@ p.recordGeofenceObservation=function(ctx,d={}){
     }
     if(ownsTransaction)db.exec('COMMIT');
     return {schemaVersion:'opscore.geofence-transition-result.v1',organizationId:ctx.organizationId,geofenceId,subjectId,inside,rawInside,boundaryDistanceM,enterBufferM,exitBufferM,replayed:reduced.replayed,state:reduced.state,events:reduced.events};
-  }catch(error){if(ownsTransaction){try{db.exec('ROLLBACK')}catch(_){}}throw error}
+  }catch(error){if(ownsTransaction){try{db.exec('ROLLBACK')}catch(rollbackError){if(error&&typeof error==='object')error.rollbackError=rollbackError;}}throw error}
 };
 p.listGeofenceTransitionEvents=function(ctx,d={}){
   requireRole(ctx.role,'read');
