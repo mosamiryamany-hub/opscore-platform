@@ -98,10 +98,17 @@
           '</b><span>' + esc(String(data.shipment.shipment_status).replaceAll('_', ' ')) + '</span>' +
           (data.shipment.tracking_url ? '<a href="' + esc(data.shipment.tracking_url) + '" target="_blank" rel="noopener noreferrer">Track shipment</a>' : '') + '</div>'
         : '<p class="muted">Shipment details will appear here after dispatch.</p>';
+      const notifications = (data.notifications || []).map(notification =>
+        '<li class="portal-notification"><strong>' + esc(notification.title) + '</strong><p>' + esc(notification.body) +
+        '</p><time>' + new Date(notification.created_at).toLocaleString() + '</time></li>'
+      ).join('');
+      const notificationPanel = notifications
+        ? '<h4>Shipment notifications</h4><ul class="portal-notification-list">' + notifications + '</ul>'
+        : '';
       root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>' +
         esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
         '</strong></div><div class="order-lines">' + lines + '</div><h4>Delivery & tracking</h4>' + shipment +
-        '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
+        notificationPanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) { root.textContent = error.message; }
   }
