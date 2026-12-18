@@ -1,5 +1,20 @@
 # Production Database Acceptance — migrations 088–098
 
+> **2026-12-18 post-merge delta:** Main now includes migration 099, `099_customer_portal_shipment_notifications.sql`, introduced with the shipment-to-portal notification feature. The prior 98/98 reconciliation below predates that migration and is not evidence that the new feature's storage exists in Production.
+
+## Current 099 reconciliation — 2026-12-18
+
+- Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`.
+- Read-only Neon query against project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`: **98** migration rows; latest `098_commerce_order_inbox.sql`; migration 099 rows: **0**.
+- The shipped-event consumer and portal order-detail path depend on `public.sc_customer_portal_notifications`, created by migration 099. Until 099 is applied and its checksum/RLS/catalog postconditions are verified, the shipment-notification production path is **NOT ACCEPTED**.
+- The protected workflow contract is being amended to accept only the exact pending migration 099 on this already-reconciled Primary, while continuing to verify the 088–098 historical hashes. The workflow also validates the exact project, Primary branch and database before creating a rollback point.
+- No production DDL/data writes were performed during this reconciliation. Do not use raw SQL or run the previous 088–098-only workflow contract.
+
+**Current status:** 088–098 = VERIFIED; 099 = PENDING; full Production database acceptance = **OPEN**.
+
+---
+
+
 > **Current live state (2026-12-18) supersedes the historical 87-row / 11-pending measurement below.** The sections after this addendum preserve the pre-apply history and must not be read as the current migration state.
 
 ## Current live reconciliation — 2026-12-18
