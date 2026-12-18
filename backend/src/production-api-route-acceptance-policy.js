@@ -390,7 +390,7 @@ function evaluateRouteObservation(route, observation, unknownRouteProbe) {
   }
 
   if (contract.id === 'oidc-callback-without-state') {
-    return statusCode === 303 && actual.oidcCallbackFailClosed === true
+    return statusCode === 303 && responseCode === null && actual.oidcCallbackFailClosed === true
       ? { ok: true, reason: null }
       : { ok: false, reason: 'OIDC_CALLBACK_DID_NOT_FAIL_CLOSED_WITH_STATE_COOKIE_CLEAR' };
   }
