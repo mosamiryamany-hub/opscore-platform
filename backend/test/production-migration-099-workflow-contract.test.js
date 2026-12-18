@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'production-migration.yml'), 'utf8');
-const migration100 = fs.readFileSync(path.join(root, 'sql', 'postgres', '100_repair_portal_notifications_rls.sql'), 'utf8');
+const migration100 = fs.readFileSync(path.join(root, 'backend', 'sql', 'postgres', '100_repair_portal_notifications_rls.sql'), 'utf8');
 
 function shellRunBlocks(source) {
   const lines = source.split(/\r?\n/);
