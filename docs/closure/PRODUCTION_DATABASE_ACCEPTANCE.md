@@ -17,9 +17,9 @@
 
 > **Current live state (2026-12-18) supersedes the historical 87-row / 11-pending measurement below.** The sections after this addendum preserve the pre-apply history and must not be read as the current migration state.
 
-## Current live reconciliation — 2026-12-18
+## Migrations 088–098 applied-and-verified reconciliation — 2026-12-18 (historical detail; the current pending item is 099)
 
-**Current status:** Production migrations are **98/98 APPLIED_AND_VERIFIED**. Full production database acceptance remains **OPEN** for backup/PITR operational proof, RPO/RTO certification, and representative workload/query-plan acceptance.
+**Migrations 088–098 status:** **98/98 APPLIED_AND_VERIFIED** on Production through `098_commerce_order_inbox.sql`. Migration 099 is the single pending migration and is described at the top of this file. Full production database acceptance remains **OPEN** for backup/PITR operational proof, RPO/RTO certification, and representative workload/query-plan acceptance.
 
 ### Source and migration ledger
 
@@ -127,8 +127,8 @@ Status: **REHEARSAL PASS / PRODUCTION NOT ACCEPTED**.
 - Neon project: `summer-leaf-18448271` (`opscore-production`).
 - Primary branch: `br-proud-salad-bcshhdap`.
 - Application database: `opscore_acceptance`.
-- Production `public.schema_migrations`: **87 rows**, latest `087_technician_location_trail_fk_covering_indexes.sql`.
-- Repository `main` contains migrations 088–098; **11 migrations remain pending on Production**.
+- Historical (2026-12-17, superseded by the 2026-12-18 reconciliation): `public.schema_migrations` had 87 rows, latest `087_technician_location_trail_fk_covering_indexes.sql`.
+- Repository `main` contains migrations 088–098; **Historical (pre-apply, superseded): eleven migrations 088–098 were pending before run 50112295157. Current status: 088–098 APPLIED_AND_VERIFIED; only 099 is pending.**.
 
 ## Live Production catalogue audit — read-only
 
@@ -195,8 +195,39 @@ The isolated rehearsal does not substitute for the protected Production run. No 
 
 1. Run the protected workflow with the exact inputs above and obtain environment approval.
 2. Confirm the workflow reports successful application and postconditions for all pending migrations.
-3. Re-read Production `public.schema_migrations` and verify all 98 migrations and matching SHA-256 values.
+3. 088–098 are already applied and verified (98 rows). For migration 099: apply it through the protected Production workflow with owner approval, then re-read `public.schema_migrations` (expected 99 rows) and verify the 099 SHA-256 value.
 4. Verify the Production catalog: financial types, FK indexes, supply-chain and authorization tables, FORCE RLS policies, parent-integrity triggers, WMS mappings and commerce inbox.
 5. Run production health, release provenance, tenant isolation and recovery checks after deployment.
 
-Until those conditions pass, ledger items 38 and 41 remain PARTIAL and Production database acceptance remains **NOT ACCEPTED**.
+Migrations 088–098 are applied and verified (ledger item 38 is CLOSED for migration parity; item 41 remains PARTIAL for representative workload/query plans). Migration 099 and full Production database acceptance (backup/PITR operational proof, RPO/RTO, representative workload) remain open/not accepted.
+
+### Migration 099 verification result (record only after execution)
+
+**Status: PENDING — not executed.**
+
+Migration 099 (`backend/sql/postgres/099_customer_portal_shipment_notifications.sql`) has **not** been applied to Production. No verification result exists yet and none is claimed.
+
+This section records the required evidence **only after** the protected Production workflow runs with owner approval:
+
+- Applied-at commit SHA and workflow run ID.
+- SHA-256 of `099_customer_portal_shipment_notifications.sql` and the `schema_migrations` row value.
+- RLS/FORCE RLS flags and policies on `public.sc_customer_portal_notifications`.
+- Indexes created by 099 (names, uniqueness, leading columns).
+- Foreign-key relationships to the owning order/organization tables and their covered indexes.
+- Read-only post-apply catalog confirmation (expected 99 rows).
+
+Until then: migrations 088–098 = APPLIED_AND_VERIFIED; migration 099 = PENDING; the shipment-to-portal notification production path = NOT ACCEPTED.
+
+## سجل مراجع SHA (حالي مقابل تاريخي)
+
+رأس `main` المرجعي عند هذه المطابقة هو `6d25fcc64687677bfa150a988df036c3cfaa4eba`. كل SHA آخر في هذا الملف هو سجل تاريخي للتشغيل أو النشر الذي أنتجه، ولا يُقرأ كحالة حالية.
+
+| SHA | السياق | التصنيف |
+|---|---|---|
+| `6d25fcc64687677bfa150a988df036c3cfaa4eba` | main head at reconciliation (current baseline) | CURRENT |
+| `6d25fcc64687` | main head at reconciliation (current baseline) | CURRENT |
+| `0b44ee0d6298dab2e455c54d49ffc24369a7772a` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
+| `696fec4a9a35359346a3c21da6b9605d6dba8ec3` | line 7: - Main reference at audit: `0b44ee0d6298dab2e455c54d49ffc24369a7772a`; feature commit: `696fec4a9a35359346a3c21da6b9605d6dba8ec3`. | HISTORICAL |
+| `313fb739f68e35c6501ae68db82a86140e908176` | line 26: - Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9`  | HISTORICAL |
+| `1dbfc51e7d29fe8fa39234b999999197894c8ed9` | line 26: - Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9`  | HISTORICAL |
+| `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e` | line 27: - Protected production migration run: [50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157), executed at `c9cb | HISTORICAL |

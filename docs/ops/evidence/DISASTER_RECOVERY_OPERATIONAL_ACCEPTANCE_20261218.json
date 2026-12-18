@@ -32,7 +32,9 @@
   "externalB2": {
     "credentialedUploadReadbackRestore": "SKIPPED",
     "reason": "Workflow skipped external B2 steps; owner authorization and remote credentials were not exercised.",
-    "productionBackup": "NOT_RUN"
+    "productionBackup": "NOT_RUN",
+    "b2UploadReadbackRestorePerformed": false,
+    "productionBackupPerformed": false
   },
   "limitations": [
     "Isolated CI acceptance, not a production backup or restore.",
@@ -40,5 +42,12 @@
     "External Backblaze B2 upload/readback/restore was skipped.",
     "Production RPO/RTO is not certified.",
     "No production database writes, B2 writes, or production service changes were performed."
-  ]
+  ],
+  "linkedAcceptanceDocument": "docs/closure/PRODUCTION_DATABASE_ACCEPTANCE.md",
+  "boundaries": {
+    "localRecoveryTestsPass": true,
+    "b2UploadReadbackRestorePerformed": false,
+    "productionBackupPerformed": false,
+    "rpoRtoCertified": false
+  }
 }
