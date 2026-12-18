@@ -15,34 +15,50 @@ CREATE TABLE IF NOT EXISTS public.sc_customer_portal_notifications (
  UNIQUE (organization_id,id),
  UNIQUE (organization_id,event_id)
 );
--- Ensure tenant composite FKs exist (CREATE TABLE IF NOT EXISTS will not add them later).
+-- Locate tenant FKs by their actual catalog structure, not generated names (PostgreSQL truncates long identifiers).
 DO $fk$
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM pg_catalog.pg_constraint
-    WHERE conrelid='public.sc_customer_portal_notifications'::regclass
-      AND contype='f'
-      AND conname='sc_customer_portal_notifications_organization_id_customer_id_fkey'
+    SELECT 1
+    FROM pg_catalog.pg_constraint f
+    WHERE f.conrelid='public.sc_customer_portal_notifications'::regclass
+      AND f.contype='f'
+      AND f.confrelid='public.customers'::regclass
+      AND f.convalidated
+      AND f.confdeltype='c'
+      AND f.conkey=ARRAY[
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_portal_notifications'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_portal_notifications'::regclass AND a.attname='customer_id' AND NOT a.attisdropped)
+      ]::smallint[]
+      AND f.confkey=ARRAY[
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.customers'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.customers'::regclass AND a.attname='id' AND NOT a.attisdropped)
+      ]::smallint[]
   ) THEN
-    BEGIN
-      ALTER TABLE public.sc_customer_portal_notifications
-        ADD CONSTRAINT sc_customer_portal_notifications_organization_id_customer_id_fkey
-        FOREIGN KEY (organization_id,customer_id) REFERENCES public.customers(organization_id,id) ON DELETE CASCADE;
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END;
+    ALTER TABLE public.sc_customer_portal_notifications
+      ADD CONSTRAINT sc_portal_notifications_customer_tenant_fkey
+      FOREIGN KEY (organization_id,customer_id) REFERENCES public.customers(organization_id,id) ON DELETE CASCADE;
   END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM pg_catalog.pg_constraint
-    WHERE conrelid='public.sc_customer_portal_notifications'::regclass
-      AND contype='f'
-      AND conname='sc_customer_portal_notifications_organization_id_order_id_fkey'
+    SELECT 1
+    FROM pg_catalog.pg_constraint f
+    WHERE f.conrelid='public.sc_customer_portal_notifications'::regclass
+      AND f.contype='f'
+      AND f.confrelid='public.sc_customer_orders'::regclass
+      AND f.convalidated
+      AND f.confdeltype='c'
+      AND f.conkey=ARRAY[
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_portal_notifications'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_portal_notifications'::regclass AND a.attname='order_id' AND NOT a.attisdropped)
+      ]::smallint[]
+      AND f.confkey=ARRAY[
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_orders'::regclass AND a.attname='organization_id' AND NOT a.attisdropped),
+        (SELECT a.attnum FROM pg_catalog.pg_attribute a WHERE a.attrelid='public.sc_customer_orders'::regclass AND a.attname='id' AND NOT a.attisdropped)
+      ]::smallint[]
   ) THEN
-    BEGIN
-      ALTER TABLE public.sc_customer_portal_notifications
-        ADD CONSTRAINT sc_customer_portal_notifications_organization_id_order_id_fkey
-        FOREIGN KEY (organization_id,order_id) REFERENCES public.sc_customer_orders(organization_id,id) ON DELETE CASCADE;
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END;
+    ALTER TABLE public.sc_customer_portal_notifications
+      ADD CONSTRAINT sc_portal_notifications_order_tenant_fkey
+      FOREIGN KEY (organization_id,order_id) REFERENCES public.sc_customer_orders(organization_id,id) ON DELETE CASCADE;
   END IF;
 END $fk$;
 CREATE INDEX IF NOT EXISTS idx_sc_portal_notifications_customer_created
