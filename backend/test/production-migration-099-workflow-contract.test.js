@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'production-migration.yml'), 'utf8');
+const migration100 = fs.readFileSync(path.join(root, 'sql', 'postgres', '100_repair_portal_notifications_rls.sql'), 'utf8');
 
 function shellRunBlocks(source) {
   const lines = source.split(/\r?\n/);
@@ -72,11 +73,24 @@ test('migrations 099 and 100 are checksum-verified and portal catalog/RLS postco
   assert.match(workflow, /PRODUCTION_MIGRATION_100_LEDGER_MISMATCH/);
   assert.match(workflow, /MIGRATION_LEDGER_100_VERIFIED/);
   assert.match(workflow, /migrations100:rows100/);
+  assert.match(workflow, /customer_tenant_fk/);
+  assert.match(workflow, /order_tenant_fk/);
+  assert.match(workflow, /confrelid='public\\.customers'::regclass/);
+  assert.match(workflow, /confrelid='public\\.sc_customer_orders'::regclass/);
   assert.match(workflow, /force_rls/);
   assert.match(workflow, /restrictive_tenant_guard/);
   assert.match(workflow, /runtime_delete/);
   assert.match(workflow, /MIGRATION_LEDGER_099_VERIFIED/);
   assert.match(workflow, /PRODUCTION_MIGRATION_099_EVIDENCE\.json/);
+});
+
+test('migration 100 repairs tenant composite foreign keys by catalog structure rather than truncated names', () => {
+  assert.match(migration100, /confrelid='public\\.customers'::regclass/);
+  assert.match(migration100, /confrelid='public\\.sc_customer_orders'::regclass/);
+  assert.match(migration100, /convalidated/);
+  assert.match(migration100, /confdeltype='c'/);
+  assert.match(migration100, /sc_portal_notifications_customer_tenant_fkey/);
+  assert.match(migration100, /sc_portal_notifications_order_tenant_fkey/);
 });
 
 test('schema-only migrations 099 and 100 do not rotate HMAC material or mutate Vercel environment values', () => {
