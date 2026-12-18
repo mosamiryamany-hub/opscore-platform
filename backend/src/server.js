@@ -208,6 +208,9 @@ function fail(res, err) {
     PURCHASE_ORDER_NOT_APPROVABLE: [409, 'PURCHASE_ORDER_NOT_APPROVABLE'],
     RECEIPT_EXCEEDS_ORDER: [409, 'RECEIPT_EXCEEDS_ORDER'],
     INVALID_ORDER_TRANSITION: [409, 'INVALID_ORDER_TRANSITION'],
+    PICKING_NOT_COMPLETE: [409, 'PICKING_NOT_COMPLETE'],
+    PICKING_NO_ACTIVE_RESERVATIONS: [409, 'PICKING_NO_ACTIVE_RESERVATIONS'],
+    INVALID_PICKING_STATE: [409, 'INVALID_PICKING_STATE'],
     SHIPMENT_NOT_IN_TRANSIT: [409, 'SHIPMENT_NOT_IN_TRANSIT'],
     ORDER_STATE_CHANGED: [409, 'ORDER_STATE_CHANGED'],
     SUPPLIER_SELECTION_NOT_ALLOWED: [403, 'SUPPLIER_SELECTION_NOT_ALLOWED'],
@@ -3289,6 +3292,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
       const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
       if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
+      const marketplacePicking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picking\/complete$/);
+      if (req.method==='POST' && marketplacePicking) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_picking',{orderId:marketplacePicking[1],...b},()=>supplyApi.completeOrderPicking(c,decodeURIComponent(marketplacePicking[1]),b||{})))).catch(e=>fail(res,e)); }
       const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);
       if (req.method==='POST' && marketplaceTransition) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_transition',{orderId:marketplaceTransition[1],...b},()=>supplyApi.transitionOrder(c,decodeURIComponent(marketplaceTransition[1]),b)))).catch(e=>fail(res,e)); }
       if (req.method==='POST' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('marketplace_order_create',b,()=>supplyApi.createOrder(c,b,'marketplace')))).catch(e=>fail(res,e)); }

@@ -1146,6 +1146,70 @@ class EnterpriseSupplyChain {
       : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
     return {order,lines,shipment,events};
   }
+  _orderRequiresShipment(orderId,organizationId) {
+    const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,organizationId);
+    return lines.some(line=>!['service','digital'].includes(line.item_type));
+  }
+
+  _assertOrderPickingComplete(ctx,orderId) {
+    if(!this._orderRequiresShipment(orderId,ctx.organizationId)) return;
+    const done=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId);
+    if(!done) throw new Error('PICKING_NOT_COMPLETE');
+  }
+
+  completeOrderPicking(ctx,orderId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      this.orderDetails(ctx,orderId);
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order) throw new Error('ORDER_NOT_FOUND');
+      if(!['accepted','processing','ready_to_ship'].includes(order.status)) throw new Error('INVALID_PICKING_STATE');
+      const existing=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId);
+      if(existing) return this.orderDetails(ctx,orderId);
+      const t=stamp();
+      if(this._orderRequiresShipment(orderId,ctx.organizationId)) {
+        const reservations=this.db.prepare("SELECT id,item_id,quantity,warehouse_id,bin_id,lot_id FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
+        if(!reservations.length) throw new Error('PICKING_NO_ACTIVE_RESERVATIONS');
+        const meta={
+          reservationIds:reservations.map(r=>r.id),
+          lines:reservations.map(r=>({reservationId:r.id,itemId:r.item_id,quantity:Number(r.quantity),warehouseId:r.warehouse_id,binId:r.bin_id,lotId:r.lot_id})),
+          correlationId:String(d.correlationId||orderId),
+          note:String(d.note||'').slice(0,500)
+        };
+        this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+          .run(makeId('ordevt'),ctx.organizationId,orderId,'picking_completed',order.status,order.status,'staff',ctx.userId,meta.note,json(meta),t);
+      } else {
+        this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+          .run(makeId('ordevt'),ctx.organizationId,orderId,'picking_completed',order.status,order.status,'staff',ctx.userId,String(d.note||'digital_or_service').slice(0,500),json({correlationId:String(d.correlationId||orderId)}),t);
+      }
+      return this.orderDetails(ctx,orderId);
+    });
+  }
+
+  _enqueueOrderShipped(ctx,order,shipmentMetadata,t) {
+    const eventType='commerce.order.shipped.v1';
+    const eventKey='commerce.order.shipped:'+order.id;
+    const existing=this.db.prepare('SELECT id FROM integration_outbox WHERE organization_id=? AND event_key=? LIMIT 1').get(ctx.organizationId,eventKey);
+    if(existing) return existing.id;
+    const outboxId=makeId('out');
+    const payload={
+      schemaVersion:'commerce.order.shipped.v1',
+      eventType,
+      organizationId:ctx.organizationId,
+      orderId:order.id,
+      customerId:order.customer_id||null,
+      status:'shipped',
+      correlationId:order.id,
+      shipment:shipmentMetadata||null,
+      occurredAt:t
+    };
+    this.db.prepare("INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .run(outboxId,ctx.organizationId,eventKey,eventType,'customer_order',order.id,ctx.userId,JSON.stringify(payload),'queued',0,null,t,t,null);
+    this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(makeId('ordevt'),ctx.organizationId,order.id,'portal_notified','ready_to_ship','shipped','system',ctx.userId,'shipment_outbox_queued',json({outboxId,eventType,correlationId:order.id}),t);
+    return outboxId;
+  }
+
   transitionOrder(ctx,orderId,d) {
     requireRole(ctx.role,'write');
     return this._atomic(()=>{
@@ -1158,6 +1222,7 @@ class EnterpriseSupplyChain {
       const requiresShipment=lines.some(line=>!['service','digital'].includes(line.item_type));
       const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:requiresShipment?['shipped']:['delivered'],shipped:['delivered'],delivered:[],cancelled:[]};
       if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
+      if(target==='ready_to_ship' || target==='shipped') this._assertOrderPickingComplete(ctx,orderId);
       if(target==='accepted') this.reserveOrder(ctx,orderId);
       if(target==='cancelled') this.releaseOrderReservations(ctx,orderId);
       if(target==='shipped') this.consumeOrderReservations(ctx,orderId);
@@ -1170,7 +1235,8 @@ class EnterpriseSupplyChain {
         }
         this.db.prepare('INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,\'in_transit\',?,NULL,?,?,?)')
           .run(makeId('ship'),ctx.organizationId,orderId,carrier,trackingNumber,trackingUrl,t,ctx.userId,t,t);
-        shipmentMetadata={carrier,trackingNumber};
+        shipmentMetadata={carrier,trackingNumber,trackingUrl};
+        this._enqueueOrderShipped(ctx,order,shipmentMetadata,t);
       }
       if(target==='delivered'&&requiresShipment) {
         const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);

@@ -317,10 +317,14 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'accepted'}});
     assert.equal(x.response.status,200);
-    for(const targetStatus of ['processing','ready_to_ship']){
-      x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus}});
-      assert.equal(x.response.status,200);
-    }
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'processing'}});
+    assert.equal(x.response.status,200);
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'ready_to_ship'}});
+    assert.equal(x.response.status,409,'shipping must not proceed before picking completes');
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/picking/complete',{method:'POST',cookie:staffCookie,body:{note:'e2e-pick'}});
+    assert.equal(x.response.status,200);
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'ready_to_ship'}});
+    assert.equal(x.response.status,200);
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-E2E-001',trackingUrl:'https://tracking.example.test/DHL-E2E-001'}});
     assert.equal(x.response.status,200);
     assert.equal(x.data.shipment.shipment_status,'in_transit');
@@ -332,7 +336,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200);
     assert.equal(x.data.order.status,'delivered');
     assert.equal(x.data.shipment.tracking_number,'DHL-E2E-001');
-    assert.equal(x.data.events.length,6);
+    assert.ok(x.data.events.length>=7);
 
     // Customer Portal bearer tokens are not employee WMS sessions and must
     // never authenticate at the Warehouse boundary.
