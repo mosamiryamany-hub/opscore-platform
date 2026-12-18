@@ -467,17 +467,26 @@ jobs:
           if [ -s "$env_file" ]; then
             key_value=$(grep -E '^OPSC_TOKEN_FP_KEY=' "$env_file" | tail -1 | cut -d= -f2- | tr -d '"' || true)
           fi
-          if [ -n "$key_value" ]; then
+          # Vercel CLI redacts secrets it cannot pull as the literal [SENSITIVE].
+          # Never accept that marker as key material; use the matching GitHub secret.
+          if [ -n "$key_value" ] && [ "$key_value" != "[SENSITIVE]" ]; then
             echo "CANDIDATE_TOKEN_FP_KEY_SOURCE=vercel_env_pull"
-          elif [ -n "${OPSC_TOKEN_FP_KEY_SECRET:-}" ]; then
+          elif [ -n "${OPSC_TOKEN_FP_KEY_SECRET:-}" ] && [ "$OPSC_TOKEN_FP_KEY_SECRET" != "[SENSITIVE]" ]; then
             key_value="$OPSC_TOKEN_FP_KEY_SECRET"
             echo "CANDIDATE_TOKEN_FP_KEY_SOURCE=github_secret"
           else
-            echo "CANDIDATE_TOKEN_FP_KEY_UNAVAILABLE: add GitHub secret OPSC_TOKEN_FP_KEY equal to the Vercel production value (or unmask the Vercel var for env pull)" >&2
+            echo "CANDIDATE_TOKEN_FP_KEY_UNAVAILABLE: Vercel returned a redacted value and GitHub secret OPSC_TOKEN_FP_KEY is unavailable" >&2
             exit 1
           fi
-          # Local format pre-check; the gate re-validates and fails closed on any drift.
-          # Reject newlines / CR and require either 64-hex or strict Base64 decoding to >=32 bytes.
+          # Detect embedded CR/LF without grep patterns that can match empty lines.
+          lf="$(printf '\nx')"; lf="${lf%x}"
+          cr="$(printf '\rx')"; cr="${cr%x}"
+          case "$key_value" in
+            *"$lf"*|*"$cr"*)
+              echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
+              exit 1
+              ;;
+          esac
           if printf '%s' "$key_value" | grep -q $'\n\|\r'; then
             echo "CANDIDATE_TOKEN_FP_KEY_INVALID_FORMAT:newline" >&2
             exit 1
