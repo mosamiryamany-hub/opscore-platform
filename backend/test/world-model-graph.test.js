@@ -16,6 +16,7 @@ test('world model graph is a bounded tenant read projection over existing source
   db.prepare('INSERT INTO customers(id,organization_id,name,status,created_at,updated_at) VALUES(?,?,?,?,?,?)').run('cust_a',a.orgId,'Customer A','active',stamp,stamp);
   db.prepare('INSERT INTO sites(id,organization_id,customer_id,name,created_at,updated_at) VALUES(?,?,?,?,?,?)').run('site_a',a.orgId,'cust_a','Site A',stamp,stamp);
   db.prepare('INSERT INTO assets(id,organization_id,name,asset_type,status,site_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run('asset_a',a.orgId,'Pump A','pump','active','site_a',stamp,stamp);
+  db.prepare('INSERT INTO assets(id,organization_id,name,asset_type,status,site_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run('asset_a2',a.orgId,'Pump A2','pump','active','site_a',stamp,stamp);
   db.prepare('INSERT INTO work_orders(id,organization_id,number,title,description,status,priority,customer_id,site_id,assigned_to,asset_id,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run('wo_a',a.orgId,'WO-A','Inspect pump','', 'open','high','cust_a','site_a',a.userId,'asset_a',a.userId,stamp,stamp);
   const bOrg='org_world_b',bUser='usr_world_b';
   db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run(bOrg,'World B',stamp);
