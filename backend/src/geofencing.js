@@ -33,6 +33,7 @@ function geofenceBoundaryDistanceMeters(g,point){
   return minimum;
 }
 function normalizeTransitionConfig(input={}){
+  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('GEOFENCE_TRANSITION_CONFIG_INVALID');
   const config={
     debounceSamples:Number(input.debounceSamples??2),
     debounceMs:Number(input.debounceMs??1000),
