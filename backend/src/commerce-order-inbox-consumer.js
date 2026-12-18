@@ -202,8 +202,10 @@ class CommerceOrderInboxConsumer {
           .run(t, t, row.id, ctx.organizationId);
         return { outboxId: row.id, outcome: 'duplicate_suppressed', inboxId: inbox.id, orderId: inbox.aggregate_id };
       }
+      this.db.exec('SAVEPOINT shipped_notification_apply');
       try {
-        const envelope = JSON.parse(row.payload_json);
+        let envelope;
+        try { envelope = JSON.parse(row.payload_json); } catch { throw new Error('EVENT_PAYLOAD_INVALID'); }
         if (!envelope || envelope.eventType !== row.event_type || envelope.eventType !== 'commerce.order.shipped.v1') throw new Error('EVENT_TYPE_UNSUPPORTED');
         if (String(envelope.organizationId || '') !== String(ctx.organizationId) || String(row.organization_id) !== String(ctx.organizationId)) throw new Error('EVENT_TENANT_MISMATCH');
         if (!envelope.orderId || String(envelope.orderId) !== String(row.aggregate_id)) throw new Error('EVENT_AGGREGATE_MISMATCH');
@@ -234,11 +236,13 @@ class CommerceOrderInboxConsumer {
         this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
           .run(makeId('ordevt'), ctx.organizationId, order.id, 'shipment_notification_created', 'ready_to_ship', order.status, 'system', null,
             'customer_portal_notification_created', JSON.stringify({ notificationId, eventId: dedupeKey, correlationId: String(envelope.correlationId || order.id) }), t);
+        this.db.exec('RELEASE SAVEPOINT shipped_notification_apply');
         return { outboxId: row.id, inboxId: inbox.id, notificationId, outcome: 'processed', orderId: order.id };
       } catch (error) {
+        try { this.db.exec('ROLLBACK TO SAVEPOINT shipped_notification_apply'); this.db.exec('RELEASE SAVEPOINT shipped_notification_apply'); } catch { /* preserve the original delivery error */ }
         const code = errorCode(error);
         const attempts = Number(inbox?.attempts || 0) + 1;
-        const permanent = new Set(['EVENT_TYPE_UNSUPPORTED','EVENT_TENANT_MISMATCH','EVENT_AGGREGATE_MISMATCH','EVENT_CUSTOMER_MISMATCH','SHIPMENT_NOT_FOUND']);
+        const permanent = new Set(['EVENT_PAYLOAD_INVALID','EVENT_TYPE_UNSUPPORTED','EVENT_TENANT_MISMATCH','EVENT_AGGREGATE_MISMATCH','EVENT_CUSTOMER_MISMATCH','SHIPMENT_NOT_FOUND']);
         const dead = permanent.has(code) || attempts >= MAX_ATTEMPTS;
         if (inbox) {
           this.db.prepare('UPDATE integration_inbox SET status=?, attempts=?, last_error=?, last_attempt_at=? WHERE id=? AND organization_id=?')
