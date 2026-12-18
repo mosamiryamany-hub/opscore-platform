@@ -6,7 +6,7 @@ const {DatabaseSync} = require('node:sqlite');
 const { CURRENT_SCHEMA_VERSION } = require('./schema-version');
 const { migrate34, migrate35, migrate36, migrate37 } = require('./sector-authorization-migration');
 const { migrate39 } = require('./legacy-inventory-migration');
-const { migrate40 } = require('./geofence-transition-migration');
+const { migrate40, migrate41 } = require('./geofence-transition-migration');
 const config = require('./config');
 function ensureDir(file) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
