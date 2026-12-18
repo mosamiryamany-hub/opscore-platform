@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "opscore.team01-pg18-acceptance.v1",
+  "generatedAt": "2026-12-18T09:50:00+02:00",
+  "overallStatus": "NOT_CLOSED",
+  "base": {
+    "branch": "main",
+    "commit": "1dbfc51e7d29fe8fa39234b999999197894c8ed9"
+  },
+  "referenceCi": {
+    "pullRequest": 1133,
+    "url": "https://github.com/mosamiryamany-hub/opscore-platform/pull/1133",
+    "headCommit": "069cf73d4fad68dc921ac78be0291075a616065c",
+    "runId": "50246945330",
+    "runUrl": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50246945330",
+    "conclusion": "success",
+    "isolatedDatabase": true,
+    "productionCertification": false
+  },
+  "localReplay": {
+    "databaseEngine": "PostgreSQL",
+    "serverVersion": "18.7 (Ubuntu 18.7-1.pgdg24.04+5)",
+    "databaseClass": "sandbox-local-disposable",
+    "runtimeAndOwnerRolesSeparated": true,
+    "signedTenantContextKeyWasTemporary": true,
+    "test": "backend/test/commerce-order-inbox-worker-postgres-acceptance.test.js",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "tapSha256": "c6699cd1ee1eec60b1308457c387b5e21632399843de1a108754290fa8ad12b8"
+  },
+  "journeys": [
+    {
+      "name": "Store -> Order -> Outbox -> Inbox",
+      "status": "PASS",
+      "evidence": "Local live PostgreSQL 18.7 acceptance and CI worker acceptance",
+      "assertions": ["tenant-scoped outbox event", "single processing", "duplicate suppression", "no cross-tenant mutation"]
+    },
+    {
+      "name": "Inbox -> WMS -> Reservation -> Picking",
+      "status": "FAIL",
+      "evidence": "Existing worker test reaches active WMS reservation only; no backend Picking entity/operation exists",
+      "assertions": ["reservation verified", "picking not implemented"]
+    },
+    {
+      "name": "Shipping -> Customer Portal -> Notifications",
+      "status": "FAIL",
+      "evidence": "Shipping transition and Portal projection exist separately; shipping transition does not create a user notification; no integrated PG18 acceptance test exists",
+      "assertions": ["shipment-to-portal-notification integration absent"]
+    }
+  ],
+  "controls": {
+    "idempotencyAndDuplicateDelivery": "PASS",
+    "retryDlqReplay": "PASS",
+    "concurrentWorkers": "PASS",
+    "restartRecovery": "FAIL_NOT_TESTED",
+    "correlationIdEndToEnd": "PARTIAL",
+    "tenantIsolationAndRls": "PASS_IN_DISPOSABLE_CI",
+    "sourceDerivedRouteMatrix": {
+      "status": "PASS",
+      "tenantDataRoutes": {"checks": 384, "pass": 384, "fail": 0},
+      "foreignIdProbe": {"checks": 110, "pass": 110, "fail": 0},
+      "crossTenantFixture": {"checks": 17, "pass": 17, "fail": 0},
+      "skipped": 0,
+      "cleanupErrors": 0,
+      "isolationCertification": "NOT_CERTIFIED",
+      "productionCertification": false,
+      "sourceCommit": "b0c20b8089c51df8e587d25ee99c959f000ff0f7",
+      "pipelineId": "50246945330",
+      "sanitizedMatrixSha256": "aa5e659f5b5220ea36aa92942669ae6409ac69a6127bc8857b875c33e598d763"
+    },
+    "signedTenantContextRouteCoverage": {
+      "status": "PASS",
+      "checks": 68,
+      "pass": 68,
+      "fail": 0,
+      "artifactId": "17205075159",
+      "sha256": "68266dd123c8fd961c3253ee9a04b9c7d69958961a556ae0218fb720766709b4"
+    }
+  },
+  "postgresCatalog": {
+    "status": "PASS_IN_DISPOSABLE_CI",
+    "version": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "tables": 166,
+    "indexes": 764,
+    "foreignKeys": 400,
+    "validatedForeignKeys": 400,
+    "rlsPolicies": 340,
+    "rlsEnabledTables": 165,
+    "sourceCommit": "b0c20b8089c51df8e587d25ee99c959f000ff0f7",
+    "pipelineId": "50246945330",
+    "artifactId": "17204880740",
+    "reportSha256": "7fa7e153b08c6aa43416db2f93a4806733649d00305275d1fe1a2f80d4033519"
+  },
+  "queryPlans": {
+    "status": "PARTIAL",
+    "evidence": "Synthetic 1,000,000-row volume plan; bitmap heap scan and bitmap index scan",
+    "sourceCommit": "b0c20b8089c51df8e587d25ee99c959f000ff0f7",
+    "pipelineId": "50246945330",
+    "artifactId": "17204880740",
+    "sha256": "e6602525874a5d7e517d25bd2e58e125b069ab68ce51ef47802e68fed09a6435",
+    "remaining": "Representative Production workload/query history is absent; ledger item 41 remains PARTIAL"
+  },
+  "supplementalLocalTests": {
+    "runtime": "Node.js test runner; local SQLite/HTTP fixtures, not PostgreSQL acceptance",
+    "tests": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "tapSha256": "b1515076949cf7dcb3fa8a546108222fa3d32ad3a94178d31cadffb2e476ab98"
+  },
+  "remainingDefects": [
+    "WMS Picking is not implemented or covered after reservation.",
+    "Shipping status changes are not connected to customer Portal notifications.",
+    "Worker restart recovery is not covered by an executable acceptance test.",
+    "Correlation ID is not proven end-to-end through inbox and notification processing.",
+    "Item 41 lacks representative workload/query history and remains PARTIAL."
+  ],
+  "scopeRestrictions": {
+    "productionDatabaseWrites": false,
+    "productionDeployment": false,
+    "neonInfrastructureChanges": false,
+    "vercelInfrastructureChanges": false,
+    "mobileChanges": false,
+    "devopsWorkflowChanges": false,
+    "mergedToMain": false
+  },
+  "evidenceDirectory": "backend/docs/verification/team01-pg18-20261218/"
+}

@@ -23,7 +23,7 @@
 
 ### Source and migration ledger
 
-- Current `main`: `a81315b0bac59e6a5ed06c372ab1b291ba906c1b`.
+- Main SHA at live DB evidence capture: `313fb739f68e35c6501ae68db82a86140e908176` (subsequent main change `1dbfc51e7d29fe8fa39234b999999197894c8ed9` was ledger-only and did not alter application or database migration code).
 - Protected production migration run: [50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157), executed at `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`.
 - The run commit is an ancestor of current `main`; current `main` is six commits ahead; none of those six commits changed PostgreSQL migration files.
 - Live read-only query on Neon project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`: `public.schema_migrations` contains **98 rows**, latest `098_commerce_order_inbox.sql`.
@@ -71,6 +71,41 @@ Read-only comparison of `opscore_acceptance` on the primary and restored branch 
 - The inspected `organizations`, `users`, `integration_outbox`, `audit_log`, and `schema_migrations` tables have matching owners, RLS/FORCE RLS flags, and ACLs across both branches.
 
 This is real Neon PITR branch recovery with preserved data counts and the inspected security/ACL state. It is **not** a full application restore into a new project, an independent B2 restore, or a current-schema migration acceptance: the PITR branch correctly represents the earlier 87-migration recovery point. The 18m53s measurement is branch readiness only, not application RTO. RPO certification remains unmeasured because no incident cutoff/approved recovery objective was supplied.
+
+### Current-schema PITR restoration — read-only parity acceptance (2026-12-18)
+
+A new Production-source PITR branch was created and marked READY:
+
+- Restored branch: `opscore-current-schema-pitr-acceptance-20261218` (`br-floral-term-bcjo5axp`).
+- Neon-recorded effective parent timestamp: `2026-12-18T06:55:54Z`; parent LSN: `0/1C1C5A30`.
+- Branch reached READY at `2026-12-18T07:10:38Z`.
+- Neon selected `06:55:54Z`, earlier than the requested `07:01:51Z`; provider metadata is the source of truth.
+- Both primary and restored branches: 98 migrations, 166 public regular tables, 339 policies, 165 RLS+FORCE RLS tables.
+- SHA-256 hashes matched for all rows in `schema_migrations`, `organizations`, `users`, `integration_outbox`, and `audit_log`.
+- SHA-256 catalog fingerprints matched for public columns, indexes, constraints, policy definitions, and table owner/RLS/FORCE-RLS metadata.
+- Role attributes for `neondb_owner`, `opscore_runtime`, and `opscore_auth_definer` matched.
+- Operational workload tables `work_orders`, `sc_items`, `sc_purchase_orders`, and `sc_purchase_order_lines` have 0 rows in both branches.
+
+Machine evidence: [NEON_CURRENT_SCHEMA_PITR_ACCEPTANCE_20261218.json](../ops/evidence/NEON_CURRENT_SCHEMA_PITR_ACCEPTANCE_20261218.json).
+
+This closes current-schema Neon branch-level PITR parity only. It does not establish separate-project application restore, independent B2 restore, Production RPO/RTO, or representative workload/query-plan acceptance. Item 41 remains PARTIAL. Preserve this branch until independent restore evidence is accepted.
+
+### Disaster-recovery operational acceptance — isolated CI environment (2026-12-18)
+
+GitHub Actions run [50246373361](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50246373361) completed with `DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS` on a GitHub-hosted runner using a real Docker daemon, PostgreSQL 18 fixture, named volumes, and a disposable systemd test environment.
+
+- Node recovery suite: 43 passed, 0 failed, 0 skipped.
+- Named-volume attachment data and hashes survived container recreation.
+- A real PostgreSQL dump and attachment volume were packaged into an authenticated recovery bundle.
+- Restore matched the fixture and every attachment SHA-256.
+- Wrong-key and checksum/authentication failures preserved the active pointer and previous generation.
+- systemd backup failure and watchdog failure each invoked the matching alert unit and fake HTTPS receiver.
+- systemd service, checkpoint retention, watchdog, and flock-concurrency checks passed.
+- Evidence artifact ID: `17203882075`; SHA-256: `900a658ce011ee4ac2caa3ed079f2c60fc0557e0b1f0561f90d8734e8323817a`.
+
+Machine evidence: [DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE_20261218.json](../ops/evidence/DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE_20261218.json).
+
+**Boundary:** this is isolated CI acceptance, not a Production backup/restore. The workflow skipped external B2 upload/readback/restore, and no production RPO/RTO is certified. No production database or external B2 writes were made.
 
 ### Representative workload and query-plan boundary
 
