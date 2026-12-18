@@ -74,3 +74,23 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - Each source fails independently. HTTP 401 and 403 remain explicit; unavailable sources are not replaced with sample values. Record counts are displayed only when the response contains an explicit array; governance/twin objects do not receive invented counts.
 - Added a regression contract to `mobile/scripts/enterprise-workspace.test.mjs` covering the workspace, all 12 endpoint paths and no-fallback behavior.
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** The PR-head CI verification is pending. No Android/iOS runtime, physical-device, accessibility, tenant-substitution or production endpoint acceptance is claimed. The implementation is read-only and introduces no backend/API/SQL changes.
+
+
+## Native Customer Access and Release & Trust increments — 18 December 2026
+
+### Customer Access Administration — PARTIAL / SOURCE IMPLEMENTED
+
+- Added a native customer directory and one-time invitation flow to the shared Android/iOS workspace.
+- Uses existing `GET /api/v1/customers` and `POST /api/v1/portal/access`; the latter is server-gated by `requireScope(c, 'admin')`.
+- UI independently requires owner/admin role, supports the existing web validity windows (24h, 72h, 7d, 30d), and shares the one-time link via the operating-system share sheet.
+- Invitation token remains transient in screen state and is not persisted. The current web counterpart does not expose a revoke workflow; none is invented here.
+- Added source-contract regression assertions. No customer invitation was issued during this implementation.
+
+### Release & Trust Verification — PARTIAL / SOURCE IMPLEMENTED
+
+- Added native read-only proof surfaces for the three web verification pages: release, deployment identity and database security; also includes runtime health.
+- Uses existing `GET /api/verify/release`, `GET /api/verify/deployment`, `GET /api/verify/database-security` and `GET /api/health`.
+- Each endpoint is reported independently; 401/403/unavailable remain explicit. A successful HTTP response is not rendered as a release certification, and an `UNVERIFIED` payload remains unverified.
+- Added source-contract regression assertions. No deployment, database, release or security setting was changed.
+
+**Combined status:** PARTIAL / SOURCE IMPLEMENTED — CI is queued for the latest head. No device runtime, signed artifact, store, accessibility or physical-device acceptance is claimed.
