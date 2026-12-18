@@ -313,5 +313,53 @@ export const api = {
   supplyWorkOrderParts: id => request('/api/v1/work-orders/'+encodeURIComponent(id)+'/parts'),
   supplyConsumeWorkOrderPart: id => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/consume',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
   supplyReleaseWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/release',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
-  supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})})
+  supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+  // Executive Command mirrors the web source register with independent, fail-closed reads.
+  executiveCommandSources: async () => {
+    const sources = [
+      ['dispatch', () => request('/api/v1/dispatch-board')],
+      ['contact', () => request('/api/v1/contact-center/handoffs?status=open&limit=50')],
+      ['twin', () => request('/api/v1/platform/twin')],
+      ['finance', () => request('/api/v1/operations/cockpit?includeFinancialPortfolio=true')],
+      ['security', () => request('/api/v1/security-center')],
+      ['workflows', () => request('/api/v1/workflows')],
+      ['evidence', () => request('/api/v1/autopilot/evidence-center?limit=100')],
+      ['integrity', () => request('/api/v1/autopilot/evidence-integrity?limit=50')],
+      ['safety', () => request('/api/v1/autopilot/safety-contract?limit=100')],
+      ['guardrails', () => request('/api/v1/autopilot/guardrails')],
+      ['governance', () => request('/api/v1/organization/governance')],
+      ['isolation', () => request('/api/v1/governance/domain-isolation')]
+    ];
+    const entries = await Promise.all(sources.map(async ([key, load]) => {
+      try { return [key, { ok: true, data: await load() }]; }
+      catch (error) {
+        return [key, { ok: false, status: Number(error?.status) || 0, error: error?.message || 'Source unavailable' }];
+      }
+    }));
+    return Object.fromEntries(entries);
+  },
+  executiveCommandSummary: results => {
+    const recordKeys = {
+      dispatch: ['appointments','unassigned','items','rows','workOrders'],
+      contact: ['items','handoffs','rows'],
+      finance: ['rows','items'],
+      security: ['incidents','findings','items','rows','alerts'],
+      workflows: ['items','workflows','rows'],
+      evidence: ['items','entries','records','findings'],
+      integrity: ['items','entries','records','findings'],
+      safety: ['items','policies','records','results'],
+      guardrails: ['items','policies','rows']
+    };
+    return Object.fromEntries(Object.entries(results || {}).map(([key, result]) => {
+      if (!result?.ok) return [key, { ok: false, status: result?.status || 0, error: result?.error || 'Source unavailable', records: null }];
+      const data = result.data;
+      const keys = recordKeys[key] || [];
+      let records = Array.isArray(data) ? data.length : null;
+      if (records === null && data && typeof data === 'object') {
+        const field = keys.find(name => Array.isArray(data[name]));
+        if (field) records = data[field].length;
+      }
+      return [key, { ok: true, records, data }];
+    }));
+  }
 };
