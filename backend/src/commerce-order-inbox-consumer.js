@@ -174,6 +174,89 @@ class CommerceOrderInboxConsumer {
     });
   }
 
+  consumeShippingBatch(ctx, options = {}) {
+    requireRole(ctx.role, 'write');
+    const limit = Math.max(1, Math.min(Number(options.limit) || 25, 200));
+    const rows = this.db.prepare("SELECT id FROM integration_outbox WHERE organization_id=? AND event_type='commerce.order.shipped.v1' AND status IN ('queued','failed') ORDER BY created_at, id LIMIT ?")
+      .all(ctx.organizationId, limit);
+    return rows.map(row => this.consumeShippingOne(ctx, row.id));
+  }
+
+  consumeShippingOne(ctx, outboxId) {
+    requireRole(ctx.role, 'write');
+    return this._tx(() => {
+      const row = this.db.prepare('SELECT * FROM integration_outbox WHERE id=? AND organization_id=?').get(String(outboxId || ''), ctx.organizationId);
+      if (!row) throw new Error('OUTBOX_NOT_FOUND');
+      if (row.event_type !== 'commerce.order.shipped.v1') return { outboxId: row.id, outcome: 'ignored', reason: 'EVENT_TYPE_NOT_SUBSCRIBED' };
+      if (row.status === 'delivered') return { outboxId: row.id, outcome: 'already_delivered' };
+      const claimed = this.db.prepare("UPDATE integration_outbox SET status='processing', attempts=attempts+1, updated_at=? WHERE id=? AND organization_id=? AND status IN ('queued','failed')")
+        .run(stamp(), row.id, ctx.organizationId);
+      if (claimed.changes !== 1) return { outboxId: row.id, outcome: 'not_claimable' };
+      const t = stamp();
+      const consumer = 'commerce-order-shipped-v1.portal';
+      const dedupeKey = String(row.event_key);
+      let inbox = this.db.prepare('SELECT * FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?')
+        .get(ctx.organizationId, consumer, dedupeKey) || null;
+      if (inbox && inbox.status === 'processed') {
+        this.db.prepare("UPDATE integration_outbox SET status='delivered', delivered_at=?, updated_at=?, last_error=NULL WHERE id=? AND organization_id=?")
+          .run(t, t, row.id, ctx.organizationId);
+        return { outboxId: row.id, outcome: 'duplicate_suppressed', inboxId: inbox.id, orderId: inbox.aggregate_id };
+      }
+      try {
+        const envelope = JSON.parse(row.payload_json);
+        if (!envelope || envelope.eventType !== row.event_type || envelope.eventType !== 'commerce.order.shipped.v1') throw new Error('EVENT_TYPE_UNSUPPORTED');
+        if (String(envelope.organizationId || '') !== String(ctx.organizationId) || String(row.organization_id) !== String(ctx.organizationId)) throw new Error('EVENT_TENANT_MISMATCH');
+        if (!envelope.orderId || String(envelope.orderId) !== String(row.aggregate_id)) throw new Error('EVENT_AGGREGATE_MISMATCH');
+        const order = this.db.prepare('SELECT id,customer_id,status FROM sc_customer_orders WHERE id=? AND organization_id=?')
+          .get(String(envelope.orderId), ctx.organizationId);
+        if (!order || String(order.customer_id) !== String(envelope.customerId || '')) throw new Error('EVENT_CUSTOMER_MISMATCH');
+        if (!['shipped','delivered'].includes(String(order.status))) throw new Error('ORDER_NOT_SHIPPED');
+        const shipment = this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status FROM sc_shipments WHERE order_id=? AND organization_id=?')
+          .get(order.id, ctx.organizationId);
+        if (!shipment) throw new Error('SHIPMENT_NOT_FOUND');
+        const notificationId = makeId('cpn');
+        const tracking = shipment.tracking_number ? ' Tracking: ' + shipment.tracking_number + '.' : '';
+        const body = 'Your order has shipped with ' + shipment.carrier + '.' + tracking;
+        this.db.prepare('INSERT INTO sc_customer_portal_notifications (id,organization_id,customer_id,order_id,event_id,event_type,title,body,correlation_id,created_at,read_at) VALUES (?,?,?,?,?,?,?,?,?,?,NULL)')
+          .run(notificationId, ctx.organizationId, order.customer_id, order.id, dedupeKey, row.event_type, 'Your order has shipped', body, String(envelope.correlationId || order.id), t);
+        const payloadSha = sha256(row.payload_json);
+        if (inbox) {
+          this.db.prepare("UPDATE integration_inbox SET status='processed', attempts=attempts+1, last_error=NULL, processed_at=?, last_attempt_at=?, payload_sha256=? WHERE id=? AND organization_id=?")
+            .run(t, t, payloadSha, inbox.id, ctx.organizationId);
+        } else {
+          const inboxId = makeId('inb');
+          this.db.prepare('INSERT INTO integration_inbox (id,organization_id,consumer,event_id,event_type,aggregate_type,aggregate_id,dedupe_key,payload_sha256,payload_json,status,attempts,last_error,replay_count,first_received_at,last_attempt_at,processed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .run(inboxId, ctx.organizationId, consumer, dedupeKey, row.event_type, row.aggregate_type, order.id, dedupeKey, payloadSha, row.payload_json, 'processed', 1, null, 0, t, t, t);
+          inbox = { id: inboxId };
+        }
+        this.db.prepare("UPDATE integration_outbox SET status='delivered', delivered_at=?, updated_at=?, last_error=NULL WHERE id=? AND organization_id=?")
+          .run(t, t, row.id, ctx.organizationId);
+        this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+          .run(makeId('ordevt'), ctx.organizationId, order.id, 'shipment_notification_created', 'ready_to_ship', order.status, 'system', null,
+            'customer_portal_notification_created', JSON.stringify({ notificationId, eventId: dedupeKey, correlationId: String(envelope.correlationId || order.id) }), t);
+        return { outboxId: row.id, inboxId: inbox.id, notificationId, outcome: 'processed', orderId: order.id };
+      } catch (error) {
+        const code = errorCode(error);
+        const attempts = Number(inbox?.attempts || 0) + 1;
+        const permanent = new Set(['EVENT_TYPE_UNSUPPORTED','EVENT_TENANT_MISMATCH','EVENT_AGGREGATE_MISMATCH','EVENT_CUSTOMER_MISMATCH','SHIPMENT_NOT_FOUND']);
+        const dead = permanent.has(code) || attempts >= MAX_ATTEMPTS;
+        if (inbox) {
+          this.db.prepare('UPDATE integration_inbox SET status=?, attempts=?, last_error=?, last_attempt_at=? WHERE id=? AND organization_id=?')
+            .run(dead ? 'dead_letter' : 'failed', attempts, code, t, inbox.id, ctx.organizationId);
+        } else {
+          const inboxId = makeId('inb');
+          this.db.prepare('INSERT INTO integration_inbox (id,organization_id,consumer,event_id,event_type,aggregate_type,aggregate_id,dedupe_key,payload_sha256,payload_json,status,attempts,last_error,replay_count,first_received_at,last_attempt_at,processed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .run(inboxId, ctx.organizationId, consumer, dedupeKey, dedupeKey, row.event_type, row.aggregate_type, row.aggregate_id, dedupeKey, sha256(row.payload_json), row.payload_json, dead ? 'dead_letter' : 'failed', attempts, code, 0, t, t, null);
+        }
+        this.db.prepare("UPDATE integration_outbox SET status='failed', last_error=?, updated_at=? WHERE id=? AND organization_id=?")
+          .run(code, t, row.id, ctx.organizationId);
+        const after = this.db.prepare('SELECT id FROM integration_inbox WHERE organization_id=? AND consumer=? AND dedupe_key=?')
+          .get(ctx.organizationId, consumer, dedupeKey);
+        return { outboxId: row.id, inboxId: after?.id || null, outcome: dead ? 'dead_letter' : 'retry_scheduled', error: code, attempts };
+      }
+    });
+  }
+
   _validateEnvelope(row, ctx) {
     let envelope;
     try { envelope = JSON.parse(row.payload_json); } catch { throw new Error('EVENT_PAYLOAD_INVALID'); }
