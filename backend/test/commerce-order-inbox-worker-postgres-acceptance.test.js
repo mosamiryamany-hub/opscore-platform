@@ -260,7 +260,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     const first = runWorker(a.organizationId);
     assert.equal(first.report.length, 1);
     assert.equal(first.report[0].organizationId, a.organizationId);
-    assert.equal(first.report[0].outcomes[0].outcome, 'processed');
+    assert.equal(first.report[0].outcomes.submitted[0].outcome, 'processed');
 
     const aAfter = readTenant(a);
     const bAfter = readTenant(b);
@@ -293,11 +293,11 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         .run(a.outboxId, a.organizationId);
     });
     const duplicate = runWorker(a.organizationId);
-    assert.equal(duplicate.report[0].outcomes[0].outcome, 'duplicate_suppressed');
+    assert.equal(duplicate.report[0].outcomes.submitted[0].outcome, 'duplicate_suppressed');
     assert.equal(readTenant(a).acknowledgements, 1, 'redelivery must not acknowledge the order twice');
 
     const second = runWorker(b.organizationId);
-    assert.equal(second.report[0].outcomes[0].outcome, 'processed');
+    assert.equal(second.report[0].outcomes.submitted[0].outcome, 'processed');
     const bFinal = readTenant(b);
     assert.equal(bFinal.order.status, 'accepted');
     assert.equal(bFinal.outbox.status, 'delivered');
@@ -322,7 +322,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     await admin.query('CREATE TRIGGER opscore_inbox_acceptance_fail_ack BEFORE INSERT ON public.sc_customer_order_events FOR EACH ROW EXECUTE FUNCTION public.opscore_inbox_acceptance_fail_ack()');
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       const result = runWorker(c.organizationId);
-      const outcome = result.report[0].outcomes[0].outcome;
+      const outcome = result.report[0].outcomes.submitted[0].outcome;
       assert.equal(outcome, attempt === 5 ? 'dead_letter' : 'retry_scheduled');
     }
     const cDead = readTenant(c);
@@ -344,7 +344,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     await admin.query('DROP TRIGGER opscore_inbox_acceptance_fail_ack ON public.sc_customer_order_events');
     await admin.query('DROP FUNCTION public.opscore_inbox_acceptance_fail_ack()');
     const recovered = runWorker(c.organizationId);
-    assert.equal(recovered.report[0].outcomes[0].outcome, 'processed');
+    assert.equal(recovered.report[0].outcomes.submitted[0].outcome, 'processed');
     const cFinal = readTenant(c);
     assert.equal(cFinal.order.status, 'accepted');
     assert.equal(cFinal.inbox.status, 'processed');
