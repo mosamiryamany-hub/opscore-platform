@@ -325,7 +325,7 @@ jobs:
             const expected100=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+need100[0])).digest('hex');
             if(rows100[0].sha256!==expected100) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISMATCH');
             console.log('MIGRATION_LEDGER_100_VERIFIED',rows100.length);
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\\/\\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,shipmentNotificationsCatalog:portal,verified:true};
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
