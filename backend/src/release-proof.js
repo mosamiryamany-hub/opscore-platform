@@ -239,16 +239,17 @@ function readProductionSessionIsolationEvidence(filePath = embeddedEvidencePath(
   catch { return { status: 'NOT_VERIFIED', testedAt: null, checks: null }; }
 
   const checks = evidence.checks && typeof evidence.checks === 'object' ? evidence.checks : {};
+  // Align with collect-production-session-isolation.js (work-order probes; asset writes remain production-disabled).
   const required = [
-    'dualLogin', 'tenantPrincipalBinding', 'ownAssetCreate', 'ownAssetRead',
-    'tenantListIsolation', 'crossTenantAssetReadDenied', 'ownAssetEventWrite',
+    'dualLogin', 'tenantPrincipalBinding', 'ownWorkOrderCreate', 'ownWorkOrderRead',
+    'tenantListIsolation', 'crossTenantWorkOrderReadDenied', 'ownWorkOrderUpdate',
     'crossTenantWriteDenied', 'unauthenticatedDenied', 'cleanupComplete'
   ];
   const expectedDatabaseName = String(env.OPSC_PRODUCTION_DATABASE_NAME || '').trim();
   const scopeValid = Boolean(expectedDatabaseName)
     && evidence.schemaVersion === 'opscore.production-session-isolation.v3'
     && evidence.status === 'PASS'
-    && evidence.verificationScope === 'dual-tenant-http-asset-create-read-event-write-denial-and-cleanup'
+    && evidence.verificationScope === 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup'
     && evidence.databaseName === expectedDatabaseName
     && required.every(key => checks[key] === 'PASS');
   const expectedCommit = normalizedSha(env.OPSC_RELEASE_CI_COMMIT || env.CI_COMMIT_SHA || env.OPSC_SOURCE_COMMIT_SHA);
