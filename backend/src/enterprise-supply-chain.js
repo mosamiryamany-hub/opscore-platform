@@ -380,6 +380,9 @@ class EnterpriseSupplyChain {
 
     // Only exact, active site grants expose assets and stock at a site.
     // Sector-only grants expose catalogue identity, never stock at ungranted sites.
+    // The scanner may run inside a signed PostgreSQL READ ONLY transaction.
+    // Reject a context without a concrete user before binding SQL parameters.
+    if(!ctx||!ctx.organizationId||!ctx.userId) return {status:'not_found'};
     const exactSiteGrants=this.db.prepare(
       "SELECT DISTINCT g.sector_code,g.site_id FROM membership_sector_site_grants g "+
       "JOIN organization_sector_assignments osa ON osa.organization_id=g.organization_id AND osa.sector_code=g.sector_code AND osa.status='active' "+
@@ -387,11 +390,16 @@ class EnterpriseSupplyChain {
       "WHERE g.organization_id=? AND g.user_id=? AND g.status='active' AND g.site_id IS NOT NULL ORDER BY g.sector_code,g.site_id"
     ).all(ctx.organizationId,ctx.userId);
     const authorizedSiteIds=[...new Set(exactSiteGrants.map(row=>row.site_id))];
-    const authorizedSectorCodes=new Set(this._authorizedSectorCodes(ctx));
-    for(const grant of exactSiteGrants) {
-      this.store.authorizeSectorSite(ctx,{sectorCode:grant.sector_code,siteId:grant.site_id});
-      authorizedSectorCodes.add(grant.sector_code);
-    }
+    // Read-side catalogue scope is proven entirely from persisted active grants.
+    // Do not call authorizeSectorSite here: it writes an allow-decision row, which
+    // is forbidden inside this endpoint's signed READ ONLY database transaction.
+    const sectorLevelGrants=this.db.prepare(
+      "SELECT DISTINCT g.sector_code FROM membership_sector_site_grants g "+
+      "JOIN organization_sector_assignments osa ON osa.organization_id=g.organization_id AND osa.sector_code=g.sector_code AND osa.status='active' "+
+      "WHERE g.organization_id=? AND g.user_id=? AND g.status='active' AND g.site_id IS NULL ORDER BY g.sector_code"
+    ).all(ctx.organizationId,ctx.userId);
+    const authorizedSectorCodes=new Set(sectorLevelGrants.map(row=>row.sector_code));
+    for(const grant of exactSiteGrants) authorizedSectorCodes.add(grant.sector_code);
 
     const assets=authorizedSiteIds.length
       ? this.db.prepare(
@@ -419,7 +427,15 @@ class EnterpriseSupplyChain {
     if(assets.length===1) return {status:'matched',entityType:'asset',asset:assets[0]};
     if(items.length===1) {
       const item=items[0];
-      const warehouses=this._authorizedWarehouses(ctx).filter(row=>row.sector_code===item.sector_code);
+      // Only warehouses within the exact granted sector/site pairs can contribute
+      // stock. The grant proof above is reused without audit writes in this read.
+      const grantedSiteIds=[...new Set(exactSiteGrants
+        .filter(row=>row.sector_code===item.sector_code)
+        .map(row=>row.site_id))];
+      const warehouses=grantedSiteIds.length
+        ? this.db.prepare("SELECT id,sector_code,site_id,name FROM sc_warehouses WHERE organization_id=? AND sector_code=? AND status='active' AND site_id IN ("+grantedSiteIds.map(()=>'?').join(',')+") ORDER BY name")
+            .all(ctx.organizationId,item.sector_code,...grantedSiteIds)
+        : [];
       const stockByLocation=warehouses.length
         ? this.db.prepare(
             "SELECT CASE WHEN b.bin_id IS NULL THEN w.name ELSE w.name || ' / ' || bins.bin_code END location_name, "+
