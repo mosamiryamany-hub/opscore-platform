@@ -14,6 +14,24 @@ function validateRing(ring){if(!Array.isArray(ring)||ring.length<4)throw new Err
 function ringsIntersect(a,b){for(let i=0;i<a.length-1;i++)for(let j=0;j<b.length-1;j++)if(segmentsIntersect(a[i],a[i+1],b[j],b[j+1]))return true;return false;}
 function normalizeGeo(g){if(!g||g.type!=='Polygon'||!Array.isArray(g.coordinates)||!g.coordinates.length)throw new Error('GEOFENCE_GEOMETRY_INVALID');const coordinates=g.coordinates.map(validateRing),outer=coordinates[0];for(let i=1;i<coordinates.length;i++){const hole=coordinates[i];if(ringsIntersect(outer,hole)||!pointInRing(hole[0],outer))throw new Error('GEOFENCE_HOLE_OUTSIDE_EXTERIOR');for(let j=1;j<i;j++){if(ringsIntersect(coordinates[j],hole)||pointInRing(hole[0],coordinates[j])||pointInRing(coordinates[j][0],hole))throw new Error('GEOFENCE_HOLES_OVERLAP');}}return {type:'Polygon',coordinates};}
 function coversPoint(g,[lng,lat]){if(pointInRing([lng,lat],g.coordinates[0])){for(let i=1;i<g.coordinates.length;i++)if(pointInRing([lng,lat],g.coordinates[i]))return false;return true}return false}
+
+function longitudeDeltaDegrees(value){return ((value+540)%360)-180;}
+function pointSegmentDistanceMeters(point,a,b){
+  const originLat=point[1],cos=Math.max(0.01,Math.cos(originLat*Math.PI/180));
+  const xy=coord=>[longitudeDeltaDegrees(coord[0]-point[0])*111320*cos,(coord[1]-originLat)*110574];
+  const p=[0,0],v1=xy(a),v2=xy(b),dx=v2[0]-v1[0],dy=v2[1]-v1[1];
+  const lengthSquared=dx*dx+dy*dy;
+  const t=lengthSquared===0?0:Math.max(0,Math.min(1,((p[0]-v1[0])*dx+(p[1]-v1[1])*dy)/lengthSquared));
+  return Math.hypot(p[0]-(v1[0]+t*dx),p[1]-(v1[1]+t*dy));
+}
+function geofenceBoundaryDistanceMeters(g,point){
+  let minimum=Infinity;
+  for(const ring of g.coordinates)for(let i=0;i<ring.length-1;i++){
+    minimum=Math.min(minimum,pointSegmentDistanceMeters(point,ring[i],ring[i+1]));
+  }
+  if(!Number.isFinite(minimum))throw new Error('GEOFENCE_BOUNDARY_DISTANCE_INVALID');
+  return minimum;
+}
 function attach(Store){const p=Store.prototype;
 p.createGeofence=function(ctx,d={}){requireRole(ctx.role,'write');const name=clean(d.name);if(!name||name.length>120)throw new Error('GEOFENCE_NAME_INVALID');let g;try{g=normalizeGeo(typeof d.geometry==='string'?JSON.parse(d.geometry):d.geometry)}catch(e){if(String(e.message).startsWith('GEOFENCE_'))throw e;throw new Error('GEOFENCE_GEOMETRY_INVALID')}const t=now(),gid=id('geo'),canon=JSON.stringify(g);this.db.prepare('INSERT INTO geofences(id,organization_id,name,geometry_json,enabled,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(gid,ctx.organizationId,name,canon,d.enabled===false?0:1,ctx.userId,t,t);return {id:gid,organizationId:ctx.organizationId,name,enabled:d.enabled!==false,geometry:g,geometrySha256:crypto.createHash('sha256').update(canon).digest('hex'),createdAt:t}};
 p.listGeofences=function(ctx){requireRole(ctx.role,'read');return this.db.prepare('SELECT id,name,geometry_json,enabled,created_at,updated_at FROM geofences WHERE organization_id=? ORDER BY name').all(ctx.organizationId).map(r=>({...r,geometry:JSON.parse(r.geometry_json)}))};
@@ -42,10 +60,17 @@ p.recordGeofenceObservation=function(ctx,d={}){
     if(!fence)throw new Error('GEOFENCE_NOT_FOUND');
     const member=db.prepare('SELECT 1 AS present FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,subjectId);
     if(!member)throw new Error('TECHNICIAN_NOT_FOUND');
-    const inside=coversPoint(JSON.parse(fence.geometry_json),[longitude,latitude]);
+    const geometry=JSON.parse(fence.geometry_json),point=[longitude,latitude];
+    const rawInside=coversPoint(geometry,point),boundaryDistanceM=geofenceBoundaryDistanceMeters(geometry,point);
     const prior=db.prepare('SELECT state_json FROM geofence_transition_states WHERE organization_id=? AND geofence_id=? AND subject_id=?').get(ctx.organizationId,geofenceId,subjectId);
     let state={};
     if(prior){try{state=JSON.parse(prior.state_json)}catch(_){throw new Error('GEOFENCE_TRANSITION_STATE_CORRUPT')}}
+    // Real geometric hysteresis: enter only after clearing the inner buffer;
+    // once inside, do not exit until outside beyond the larger outer buffer.
+    const enterBufferM=10,exitBufferM=15;
+    const inside=state.inside===true
+      ? (rawInside||boundaryDistanceM<=exitBufferM)
+      : (rawInside&&boundaryDistanceM>=enterBufferM);
     const reduced=reduceGeofenceTransition({organizationId:ctx.organizationId,geofenceId,subjectId,state,
       config:{debounceSamples:2,debounceMs:1000,dwellMs:5000,replayWindow:256},
       sample:{eventId:sourceEventId,inside,observedAt}});
@@ -54,14 +79,14 @@ p.recordGeofenceObservation=function(ctx,d={}){
       db.prepare('INSERT INTO geofence_transition_states (organization_id,geofence_id,subject_id,state_json,state_sha256,version,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(organization_id,geofence_id,subject_id) DO UPDATE SET state_json=excluded.state_json,state_sha256=excluded.state_sha256,version=geofence_transition_states.version+1,updated_at=excluded.updated_at')
         .run(ctx.organizationId,geofenceId,subjectId,stateJson,stateSha256,timestamp,timestamp);
       for(const event of reduced.events){
-        const payloadJson=JSON.stringify({...event,sourceEventId,point:{longitude,latitude}});
+        const payloadJson=JSON.stringify({...event,sourceEventId,point:{longitude,latitude},rawInside,boundaryDistanceM,enterBufferM:10,exitBufferM:15});
         const payloadSha256=crypto.createHash('sha256').update(payloadJson).digest('hex');
         db.prepare('INSERT INTO geofence_transition_events (id,organization_id,geofence_id,subject_id,source_event_id,event_type,observed_at,payload_json,payload_sha256,created_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(organization_id,id) DO NOTHING')
           .run(event.eventId,ctx.organizationId,geofenceId,subjectId,sourceEventId,event.type,event.observedAt,payloadJson,payloadSha256,timestamp);
       }
     }
     if(ownsTransaction)db.exec('COMMIT');
-    return {schemaVersion:'opscore.geofence-transition-result.v1',organizationId:ctx.organizationId,geofenceId,subjectId,inside,replayed:reduced.replayed,state:reduced.state,events:reduced.events};
+    return {schemaVersion:'opscore.geofence-transition-result.v1',organizationId:ctx.organizationId,geofenceId,subjectId,inside,rawInside,boundaryDistanceM,enterBufferM:10,exitBufferM:15,replayed:reduced.replayed,state:reduced.state,events:reduced.events};
   }catch(error){if(ownsTransaction){try{db.exec('ROLLBACK')}catch(_){}}throw error}
 };
 p.listGeofenceTransitionEvents=function(ctx,d={}){

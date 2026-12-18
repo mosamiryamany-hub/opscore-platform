@@ -92,6 +92,16 @@ test('persisted transition events are tenant scoped, replay safe and emitted aft
     const replay=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-3',observedAt:'2026-12-18T10:00:01.000Z',longitude:31.25,latitude:30.05});
     assert.equal(replay.replayed,true);
     assert.deepEqual(replay.events,[]);
+    const nearBoundary=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-near-inside',observedAt:'2026-12-18T10:00:01.100Z',longitude:31.20005,latitude:30.05});
+    assert.equal(nearBoundary.rawInside,true);
+    assert.equal(nearBoundary.inside,true);
+    const justOutside=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-just-outside',observedAt:'2026-12-18T10:00:02.000Z',longitude:31.19995,latitude:30.05});
+    assert.equal(justOutside.rawInside,false);
+    assert.equal(justOutside.inside,true);
+    store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-far-outside-1',observedAt:'2026-12-18T10:00:03.000Z',longitude:31.1997,latitude:30.05});
+    const exited=store.recordGeofenceObservation(ownerA,{geofenceId:fence.id,eventId:'sample-far-outside-2',observedAt:'2026-12-18T10:00:04.000Z',longitude:31.1997,latitude:30.05});
+    assert.equal(exited.inside,false);
+    assert.equal(exited.events.some(event=>event.type==='exit'),true);
     const eventsA=store.listGeofenceTransitionEvents(ownerA,{geofenceId:fence.id});
     assert.equal(eventsA.count,1);
     assert.equal(eventsA.events[0].event_type,'enter');
