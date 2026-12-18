@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Operator entry point: drains integration_outbox events of type
-// commerce.order.submitted.v1 through the idempotent inbox consumer.
+// Operator entry point: drains submitted and shipped commerce events through
+// tenant-pinned, idempotent inbox consumers.
 //   node scripts/commerce-order-inbox-worker.js --once --organization=<id>
 //
 // Engines:
@@ -61,9 +61,10 @@ function organizationsWithPendingEvents() {
     // enumerate tenants through a broad background credential.
     throw new Error('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED');
   }
+  const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   return db.prepare(
-    "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
-  ).all().map(r => r.organization_id);
+    "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type IN ('commerce.order.submitted.v1','commerce.order.shipped.v1') AND (status IN ('queued','failed') OR (status='processing' AND updated_at<?))"
+  ).all(staleBefore).map(r => r.organization_id);
 }
 
 function drain() {
@@ -72,7 +73,10 @@ function drain() {
   for (const organizationId of organizations) {
     const outcomes = withTenantScope(organizationId, () => {
       const ctx = systemContext(organizationId);
-      return consumer.consumeBatch(ctx, { limit });
+      return {
+        submitted: consumer.consumeBatch(ctx, { limit }),
+        shipped: consumer.consumeShippingBatch(ctx, { limit })
+      };
     });
     report.push({ organizationId, outcomes, engine: opened.engine });
   }

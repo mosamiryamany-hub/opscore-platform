@@ -134,7 +134,11 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/work-order-parts/{id}/consume',
     'GET /api/v1/work-orders/{id}/parts',
     // Reviewed portal logout revokes its scoped token and clears the browser cookie.
-    'POST /api/v1/portal/logout'
+    'POST /api/v1/portal/logout',
+    // PR #1140: staff-authenticated, tenant-scoped WMS picking write. It is intentionally
+    // outside the 68 signed-operational-route manifest: the Preview signed-context policy
+    // does not admit marketplace order routes, so do not claim signed-route coverage for it.
+    'POST /api/v1/marketplace/orders/{id}/picking/complete'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],
