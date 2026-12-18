@@ -72,4 +72,17 @@ jobs:
           probe('GetBucketVersioning', lambda: cl.get_bucket_versioning(Bucket=bucket))
           probe('GetObjectLockConfiguration', lambda: cl.get_object_lock_configuration(Bucket=bucket))
           probe('ListObjectsV2', lambda: cl.list_objects_v2(Bucket=bucket, MaxKeys=1))
+          try:
+              oc = cl.get_object_lock_configuration(Bucket=bucket)
+              cfg = oc.get('ObjectLockConfiguration', {})
+              print('OBJECT_LOCK_ENABLED=' + str(cfg.get('ObjectLockEnabled')))
+              print('OBJECT_LOCK_DEFAULT_RULE=' + json.dumps(cfg.get('Rule', {}))[:300])
+          except ClientError as e:
+              print('OBJECT_LOCK_CONFIG_ERROR=' + str(e.response['ResponseMetadata']['HTTPStatusCode']) + ' ' + str(e.response['Error']['Code']))
+          try:
+              vr = cl.get_bucket_versioning(Bucket=bucket)
+              print('VERSIONING_BODY=' + json.dumps(vr.get('Status')))
+          except ClientError as e:
+              print('VERSIONING_BODY_ERROR=' + str(e.response['ResponseMetadata']['HTTPStatusCode']) + ' ' + str(e.response['Error']['Code']))
+          print('BUCKET_NAME_LEN=' + str(len(bucket)) + ' BUCKET_TAIL=' + bucket[-18:])
           PY
