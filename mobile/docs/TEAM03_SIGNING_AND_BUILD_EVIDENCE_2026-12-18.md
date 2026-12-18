@@ -61,7 +61,7 @@ It verifies profile team, bundle id `com.opscore.mobile`, expiry, distribution e
 | Signed APK / AAB | **no** | no keystore, no `javac`, no `gradle`, no `ANDROID_HOME` in this host |
 | Signed IPA | **no** | Linux host, no `xcodebuild`, no certificate |
 | Device install | **no** | no device, no `adb` |
-| Local JS test suite on clean main | **yes** | `cd mobile && npm run verify` → 107 tests, 106 pass, 1 fail, 1327 ms; the single failure is D-01 (missing `ruby` binary in this host) |
+| Local JS test suite on clean main | **yes** | `cd mobile && npm run verify` → **107 tests, 107 pass, 0 fail** (`VERIFY_RC=0`) once `ruby` 3.2.3 is present; the earlier 106/1 run was an ENOENT on the missing interpreter (D-01, resolved) |
 | CI candidate validation on main | **yes** | run 50246666287 (`candidate-validation` success) |
 | CI unsigned iOS archive on main | **yes** | run 50246666294 (success) |
 

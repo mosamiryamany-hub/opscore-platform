@@ -2,29 +2,28 @@
 
 **Date:** 2026-12-18
 **Main SHA:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
-**Counts: 1 reproducible source/harness defect · 9 parity gaps · 3 evidence/process defects · 20 device-required rows.**
+**Counts: 0 reproducible source defects (D-01 resolved by host provisioning) · 9 parity gaps · 3 evidence/process defects · 20 device-required rows.**
 
 ---
 
-## D-01 (SEV-3, reproducible) — local mobile verify suite depends on a `ruby` binary
+## D-01 — RESOLVED (was host provisioning, never a product defect)
 
 **File:** `mobile/scripts/ios-podfile-swift6-location-guard.test.js:74`
 **Test name:** `actual Ruby hook evaluation changes ExpoLocation configurations only`
 
-Reproduction:
+Original observation (2026-12-18, first run): `npm run verify` → 107 tests, 106 pass, 1 fail with `spawnSync ruby ENOENT`. That was the sandbox missing the `ruby` interpreter, not a source defect.
+
+**Re-measured after installing ruby 3.2.3 in the same sandbox:**
 
 ```
-cd mobile
-node --test scripts/ios-podfile-swift6-location-guard.test.js
-# -> not ok 51 ...
-#    Error: spawnSync ruby ENOENT   (assertion expected 0, actual null)
+ruby -v                       -> ruby 3.2.3 (2024-01-18 revision 52bb2ac0a6) [x86_64-linux-gnu]
+npm run verify                -> VERIFY_RC=0   tests 107   pass 107   fail 0   skipped 0
+node --test scripts/ios-podfile-swift6-location-guard.test.js -> tests 9 pass 9 fail 0
 ```
 
-Full-suite reproduction on a clean `1dbfc51e` checkout: `npm run verify` → tests 107, pass 106, **fail 1**.
+`pod` is still absent, so `pod install` cannot run here, but `pod install` requires macOS anyway (it shells out to `xcodebuild -showsdks`); on the CI macOS runner both `pod` and `ruby` exist and the suite is green.
 
-**Cause:** the test shells out to the `ruby` interpreter to evaluate the Podfile hook. On a host without Ruby the test fails for an environmental reason rather than a source reason. CI on `main` passes the same suite (macOS/ubuntu runners ship Ruby), so the failure is host-dependent, not a product regression.
-
-**Why it was not changed here:** any edit that silently turns this into a skip would weaken a real guard, and the mandate forbids test weakening. Recommended fix (needs its own reviewed PR): replace the `ruby` invocation with a Node evaluation of the same hook, or add an explicit, named preflight that fails with a specific reason code rather than an unhandled `ENOENT`.
+No test was skipped, weakened or edited to reach this result. The guard still evaluates the real Ruby hook.
 
 ---
 

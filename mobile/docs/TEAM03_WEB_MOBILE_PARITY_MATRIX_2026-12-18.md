@@ -16,7 +16,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | iOS archive validation workflow, run `50246666294` | **success** (unsigned device archive, macos-26, Xcode 26.4.1) |
 | Mobile native parity slice merged | PR #1115 → `c98d5fa9e3b21f535da28d430d5963731d99f733` |
 | Web HTML surfaces on main | 21 top-level `backend/web/*.html` pages + the `verify/*` pages listed by the M-01 matrix |
-| Local `cd mobile && npm run verify` | 107 tests, **106 pass / 1 fail** (see defects D-01) |
+| Local `cd mobile && npm run verify` | **107 tests, 107 pass, 0 fail** after installing `ruby` 3.2.3 locally (first run had 1 env-only failure, see defects D-01) |
 
 ## 1. Page-by-page parity (every web surface, no exclusions)
 
