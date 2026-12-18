@@ -256,7 +256,7 @@ class CommerceOrderInboxConsumer {
         } else {
           const inboxId = makeId('inb');
           this.db.prepare('INSERT INTO integration_inbox (id,organization_id,consumer,event_id,event_type,aggregate_type,aggregate_id,dedupe_key,payload_sha256,payload_json,status,attempts,last_error,replay_count,first_received_at,last_attempt_at,processed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-            .run(inboxId, ctx.organizationId, consumer, dedupeKey, dedupeKey, row.event_type, row.aggregate_type, row.aggregate_id, dedupeKey, sha256(row.payload_json), row.payload_json, dead ? 'dead_letter' : 'failed', attempts, code, 0, t, t, null);
+            .run(inboxId, ctx.organizationId, consumer, dedupeKey, row.event_type, row.aggregate_type, row.aggregate_id, dedupeKey, sha256(row.payload_json), row.payload_json, dead ? 'dead_letter' : 'failed', attempts, code, 0, t, t, null);
         }
         this.db.prepare("UPDATE integration_outbox SET status='failed', last_error=?, updated_at=? WHERE id=? AND organization_id=?")
           .run(code, t, row.id, ctx.organizationId);
