@@ -126,12 +126,12 @@ function validateCandidateEvidence(candidate, signedCoverage, session, expected)
       || String(signedCoverage.pipelineId || '') !== expected.pipelineId
       || signedCoverage.parentBranchId !== expected.parentBranchId
       || signedCoverage.deploymentId !== expected.deploymentId
-      || Number(signedCoverage.expectedRouteCount) !== 67
-      || Number(signedCoverage.coveredRouteCount) !== 67
+      || Number(signedCoverage.expectedRouteCount) !== 68
+      || Number(signedCoverage.coveredRouteCount) !== 68
       || Number(signedCoverage.failedRouteCount) !== 0
       || signedCoverage.evidenceRebind != null
       || !Array.isArray(signedCoverage.routes)
-      || signedCoverage.routes.length !== 67) {
+      || signedCoverage.routes.length !== 68) {
     fail('API_ROUTE_ACCEPTANCE_SIGNED_ROUTE_COVERAGE_IDENTITY_INVALID');
   }
 
