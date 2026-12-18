@@ -90,12 +90,20 @@ test('Expo Crypto lock integrity and committed CycloneDX provenance match exact 
  assert.match(inventory.source.commit,/^[a-f0-9]{40}$/);
  const {execFileSync}=require('node:child_process');
  const repoRoot=path.resolve(__dirname,'../..');
- const headBlob=execFileSync('git',['rev-parse','HEAD:docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'}).trim();
- assert.equal(headBlob,gitBlobSha,'current mainline must contain the exact SBOM blob');
- // Squash-merging the SBOM repair preserves the content-addressed provenance, not its original commit ancestry.
- // If the historical source commit is present in this checkout, verify its blob; otherwise HEAD binding is authoritative.
- const sourceBlobResult=require('node:child_process').spawnSync('git',['rev-parse',inventory.source.commit+':docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'});
- if(sourceBlobResult.status===0)assert.equal(sourceBlobResult.stdout.trim(),gitBlobSha,'historical source commit must contain the exact SBOM blob');
+ const gitDir=path.join(repoRoot,'.git');
+ if(fs.existsSync(gitDir)){
+  const headBlob=execFileSync('git',['rev-parse','HEAD:docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'}).trim();
+  assert.equal(headBlob,gitBlobSha,'current mainline must contain the exact SBOM blob');
+  // Squash-merging the SBOM repair preserves the content-addressed provenance, not its original commit ancestry.
+  // If the historical source commit is present in this checkout, verify its blob; otherwise HEAD binding is authoritative.
+  const sourceBlobResult=require('node:child_process').spawnSync('git',['rev-parse',inventory.source.commit+':docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'});
+  if(sourceBlobResult.status===0)assert.equal(sourceBlobResult.stdout.trim(),gitBlobSha,'historical source commit must contain the exact SBOM blob');
+ }else{
+  // Customer archives intentionally omit .git. Their source provenance remains verifiable
+  // against the content-addressed Git blob recorded in the signed-off inventory, while the
+  // archive manifest independently verifies the exact shipped bytes.
+  assert.equal(gitBlobSha,inventory.source.committedSbomBlobSha,'gitless archive must preserve the committed SBOM blob');
+ }
  assert.equal(inventory.source.components,sbom.components.length);
 });
 
@@ -109,3 +117,63 @@ test('mobile build/check workflows retain history needed for committed SBOM prov
   for(const block of blocks)assert.match(block.split(/\n      -/)[0],/fetch-depth: 0/,name+' must fetch provenance commit objects');
  }
 });
+
+
+// Execute the provenance suite from a real extracted buyer-archive fixture. The
+// fixture deliberately omits .git; this catches accidental Git-only assumptions
+// instead of merely testing the conditional branch in the source checkout.
+if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
+ test('extracted gitless buyer archive executes native OIDC and SBOM provenance suite',()=>{
+  const os=require('node:os');
+  const {spawnSync}=require('node:child_process');
+  const repoRoot=path.resolve(__dirname,'../..');
+  const archiveRoot=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-buyer-gitless-'));
+  const requiredFiles=[
+   'mobile/src/components/LoginGate.js',
+   'mobile/src/local-crypto.js',
+   'mobile/src/db.js',
+   'mobile/src/id.js',
+   'mobile/src/sync.js',
+   'mobile/src/api.js',
+   'mobile/App.js',
+   'mobile/docs/M1_DEVICE_ACCEPTANCE.md',
+   'mobile/package.json',
+   'mobile/package-lock.json',
+   'mobile/app.json',
+   'mobile/scripts/native-oidc.test.js',
+   'backend/src/server.js',
+   'docs/sbom/opscore-v0.11.62.cyclonedx.json',
+   'docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json',
+   '.github/workflows/mobile-ios-archive-validation.yml',
+   '.github/workflows/mobile-android-commercial-release.yml',
+   '.github/workflows/mobile-android-preview-apk.yml',
+   '.github/workflows/mobile-team3-acceptance.yml'
+  ];
+  try{
+   for(const relative of requiredFiles){
+    const source=path.join(repoRoot,relative);
+    const target=path.join(archiveRoot,relative);
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.copyFileSync(source,target);
+   }
+   assert.equal(fs.existsSync(path.join(archiveRoot,'.git')),false,'buyer archive fixture must not contain Git metadata');
+   // Strip parent node:test worker context so the child process actually executes
+   // the suite instead of exiting with only a recursive-run warning.
+   const childEnv={...process.env,OPSCORE_GITLESS_ARCHIVE_CHILD:'1'};
+   for (const key of Object.keys(childEnv)) {
+    if (/^NODE_TEST/i.test(key) || key === 'TAP') delete childEnv[key];
+   }
+   const child=spawnSync(process.execPath,['--test','mobile/scripts/native-oidc.test.js'],{
+    cwd:archiveRoot,
+    encoding:'utf8',
+    env:childEnv
+   });
+   assert.equal(child.status,0,'gitless extracted archive test suite failed:\\n'+child.stdout+'\\n'+child.stderr);
+   const output=child.stdout+'\n'+child.stderr;
+   assert.match(output,/(?:^|\n)(?:#|ℹ)\s*fail 0(?:\n|$)/m);
+   assert.match(output,/(?:^|\n)(?:#|ℹ)\s*pass [1-9]/m);
+  }finally{
+   fs.rmSync(archiveRoot,{recursive:true,force:true});
+  }
+ });
+}
