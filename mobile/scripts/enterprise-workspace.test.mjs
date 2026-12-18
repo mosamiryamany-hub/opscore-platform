@@ -173,6 +173,9 @@ test('Customer Access Administration is owner/admin-only and issues one-time sco
   for(const name of ['customerDirectory','issueCustomerPortalAccess']) assert.ok(api.includes(name),'missing '+name);
   assert.ok(api.includes("'/api/v1/customers'"));
   assert.ok(api.includes("'/api/v1/portal/access'"));
+  assert.ok(server.includes("if (req.method === 'GET' && url.pathname === '/api/v1/customers')"));
+  const portalAccessRoute=server.slice(server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/portal/access')"));
+  assert.ok(portalAccessRoute.includes("requireScope(c, 'admin')"),'server must enforce admin scope for invitation issuance');
   assert.ok(workspace.includes("['customerAdmin','Customer Access']"));
   assert.ok(workspace.includes('function CustomerAccessWorkspace()'));
   assert.ok(workspace.includes("['owner','admin'].includes(String(identity?.role||identity?.user?.role||'').toLowerCase())"));
