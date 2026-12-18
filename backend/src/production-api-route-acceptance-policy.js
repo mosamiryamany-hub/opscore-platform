@@ -158,16 +158,16 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
   'GET /api/v1/auth/oidc/callback': Object.freeze({
     id: 'oidc-callback-without-state',
     body: null,
-    statusCodes: [400, 401, 403],
-    responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_CALLBACK_INVALID', 'OIDC_STATE_COOKIE_MISSING', 'OIDC_SERVER_CONFIGURATION_REQUIRED'],
-    bodyAssertion: null
+    statusCodes: [303],
+    responseCodes: [],
+    bodyAssertion: 'oidcCallbackFailClosed'
   }),
   'GET /api/v1/auth/oidc/config': Object.freeze({
     id: 'oidc-config-disabled-or-safe',
     body: null,
-    statusCodes: [200, 400, 401, 403],
-    responseCodes: ['OIDC_SERVER_CONFIGURATION_REQUIRED'],
-    bodyAssertion: null
+    statusCodes: [200],
+    responseCodes: [],
+    bodyAssertion: 'oidcConfigDisabled'
   }),
   'GET /api/v1/auth/oidc/start': Object.freeze({
     id: 'oidc-start-without-config',
@@ -387,6 +387,18 @@ function evaluateRouteObservation(route, observation, unknownRouteProbe) {
     return statusCode === 200 && actual.bodyAssertion === true
       ? { ok: true, reason: null }
       : { ok: false, reason: 'LOGOUT_WITHOUT_SESSION_NOT_CONFIRMED_NOOP' };
+  }
+
+  if (contract.id === 'oidc-callback-without-state') {
+    return statusCode === 303 && actual.oidcCallbackFailClosed === true
+      ? { ok: true, reason: null }
+      : { ok: false, reason: 'OIDC_CALLBACK_DID_NOT_FAIL_CLOSED_WITH_STATE_COOKIE_CLEAR' };
+  }
+
+  if (contract.id === 'oidc-config-disabled-or-safe') {
+    return statusCode === 200 && actual.oidcConfigDisabled === true
+      ? { ok: true, reason: null }
+      : { ok: false, reason: 'OIDC_CONFIG_NOT_EXPLICITLY_DISABLED' };
   }
 
   const expectedStatus = contract.statusCodes || [];
