@@ -13,14 +13,14 @@ The existing geofence APIs evaluate polygons, but a durable enter/exit/dwell lif
 ## Decision 1 — World Model identity
 
 1. Existing domain tables remain authoritative. No parallel world-entity table is introduced by this increment.
-2. The World Model graph endpoint is a bounded, authenticated read projection over existing customer, site, asset, work-order, appointment, user, geofence and technician-assignment records.
+2. The World Model graph is exposed as an optional bounded projection on the existing authenticated `GET /api/v1/platform/twin?include=world-model` route. It reads existing customer, site, asset, work-order, appointment, user, geofence and technician-assignment records.
 3. Node IDs are stable typed references to source rows. Edges are derived from existing foreign keys/assignments and are not independently mutable.
 4. Graph responses are tenant-filtered, bounded, and report truncation. They omit email, precise GPS trails and raw geofence geometry.
-5. The graph is a relational projection, not a claim that a dedicated graph database or full semantic knowledge graph is deployed.
+5. The graph is a relational projection, not a claim that a dedicated graph database or full semantic knowledge graph is deployed. No new HTTP path is added, preserving the existing 402-route API inventory and 68-route signed-context inventory.
 
 ## Decision 2 — Geofence transition lifecycle
 
-1. The server evaluates the observation point against the stored polygon; clients cannot assert an inside/outside result.
+1. Observations use the existing signed `POST /api/v1/geofences/dynamic-events` route with `transitionObservation: true`; history uses the existing `GET /api/v1/geofences?view=transitions` route. The server evaluates the observation point against the stored polygon; clients cannot assert an inside/outside result.
 2. Per-geofence policy is persisted with the geofence and validated at write time. Defaults: two consecutive samples, 1,000 ms debounce, 5,000 ms dwell, 256 replay IDs, 10 m entry buffer and 15 m exit buffer.
 3. Entry requires the point to be inside and at least the configured entry-buffer distance from the boundary. Once inside, the subject remains inside while within the larger exit buffer, including small GPS excursions outside the polygon.
 4. A stable transition still requires the configured sample count and elapsed debounce interval. Dwell is emitted once per confirmed visit. Out-of-order samples are rejected.
