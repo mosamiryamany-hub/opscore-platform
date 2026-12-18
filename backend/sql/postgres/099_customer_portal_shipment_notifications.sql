@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS public.sc_customer_portal_notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_sc_portal_notifications_customer_created
  ON public.sc_customer_portal_notifications(organization_id,customer_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sc_portal_notifications_order
+ ON public.sc_customer_portal_notifications(organization_id,order_id);
 DO $rls$
 BEGIN
  EXECUTE 'ALTER TABLE public.sc_customer_portal_notifications ENABLE ROW LEVEL SECURITY';
