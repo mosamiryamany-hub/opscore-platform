@@ -158,3 +158,63 @@ test('migration 098 forces tenant RLS on the inbox and never grants DELETE to th
   const cols = f.db.prepare('PRAGMA table_info(integration_inbox)').all().map(c => c.name);
   for (const col of ['id', 'organization_id', 'consumer', 'event_id', 'dedupe_key', 'payload_sha256', 'status', 'attempts', 'last_error', 'replay_count', 'processed_at']) assert.ok(cols.includes(col), 'column ' + col);
 });
+
+
+test('shipped event creates one customer-scoped portal notification and preserves correlation', () => {
+  const f = fixture();
+  try {
+    const { order } = seedOrder(f, 'INB-SHIP-001', 'SO-INB-SHIP-001');
+    const t = new Date().toISOString();
+    f.db.prepare("UPDATE sc_customer_orders SET status='shipped',updated_at=? WHERE id=? AND organization_id=?").run(t, order.id, 'org-a');
+    f.db.prepare("INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,'in_transit',?,NULL,?,?,?)")
+      .run('shipment-a', 'org-a', order.id, 'DHL', 'DHL-TRACK-001', 'https://track.example.test/DHL-TRACK-001', t, 'user-org-a', t, t);
+    const eventKey = 'commerce.order.shipped:' + order.id;
+    const payload = {
+      schemaVersion: 'commerce.order.shipped.v1',
+      eventType: 'commerce.order.shipped.v1',
+      organizationId: 'org-a',
+      orderId: order.id,
+      customerId: 'customer-org-a',
+      status: 'shipped',
+      correlationId: 'corr-shipping-001',
+      shipment: { carrier: 'DHL', trackingNumber: 'DHL-TRACK-001' },
+      occurredAt: t
+    };
+    f.db.prepare("INSERT INTO integration_outbox (id,organization_id,event_key,event_type,aggregate_type,aggregate_id,actor_user_id,payload_json,status,attempts,last_error,created_at,updated_at,delivered_at) VALUES (?,?,?,?,?,?,?,?, 'queued',0,NULL,?,?,NULL)")
+      .run('out-shipped-a', 'org-a', eventKey, 'commerce.order.shipped.v1', 'customer_order', order.id, 'user-org-a', JSON.stringify(payload), t, t);
+
+    const result = f.consumer.consumeShippingOne(f.worker, 'out-shipped-a');
+    assert.equal(result.outcome, 'processed');
+    assert.equal(result.orderId, order.id);
+    const notification = f.db.prepare('SELECT * FROM sc_customer_portal_notifications WHERE organization_id=? AND customer_id=? AND order_id=?')
+      .get('org-a', 'customer-org-a', order.id);
+    assert.ok(notification);
+    assert.equal(notification.event_id, eventKey);
+    assert.equal(notification.correlation_id, 'corr-shipping-001');
+    assert.match(notification.body, /DHL-TRACK-001/);
+    assert.equal(f.db.prepare('SELECT status FROM integration_outbox WHERE id=?').get('out-shipped-a').status, 'delivered');
+
+    const access = f.store.createPortalAccess(f.ctx, { customerId: 'customer-org-a', ttlHours: 1 });
+    const session = f.store.exchangePortalAccess(access.token);
+    const details = f.supply.portalOrderDetails(session.token, order.id);
+    assert.equal(details.notifications.length, 1);
+    assert.equal(details.notifications[0].id, notification.id);
+
+    f.db.prepare("UPDATE integration_outbox SET status='queued',delivered_at=NULL WHERE id=?").run('out-shipped-a');
+    assert.equal(f.consumer.consumeShippingOne(f.worker, 'out-shipped-a').outcome, 'duplicate_suppressed');
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_portal_notifications WHERE organization_id=? AND event_id=?').get('org-a', eventKey).n, 1);
+    assert.deepEqual(f.consumer.consumeShippingBatch(f.other, { limit: 10 }), []);
+  } finally { f.db.close(); }
+});
+
+test('shipment notification migration enforces tenant RLS and customer/event idempotency', () => {
+  const root = path.resolve(__dirname, '..');
+  const pg = fs.readFileSync(path.join(root, 'sql', 'postgres', '099_customer_portal_shipment_notifications.sql'), 'utf8');
+  const sq = fs.readFileSync(path.join(root, 'sql', 'sqlite', '099_customer_portal_shipment_notifications.sql'), 'utf8');
+  assert.match(pg, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(pg, /FORCE ROW LEVEL SECURITY/);
+  assert.match(pg, /CREATE POLICY opscore_tenant_boundary_guard/);
+  assert.match(pg, /UNIQUE \(organization_id,event_id\)/);
+  assert.match(pg, /FOREIGN KEY \(organization_id,customer_id\)/);
+  assert.match(sq, /UNIQUE\(organization_id,event_id\)/);
+});
