@@ -8,9 +8,9 @@
 
 ### Source and migration ledger
 
-- Current `main`: `a81315b0bac59e6a5ed06c372ab1b291ba906c1b`.
+- Current `main`: `313fb739f68e35c6501ae68db82a86140e908176`.
 - Protected production migration run: [50112295157](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/50112295157), executed at `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`.
-- The run commit is an ancestor of current `main`; current `main` is six commits ahead; none of those six commits changed PostgreSQL migration files.
+- The protected run commit remains an ancestor of current `main`; the later commits did not change PostgreSQL migration files.
 - Live read-only query on Neon project `summer-leaf-18448271`, primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance`: `public.schema_migrations` contains **98 rows**, latest `098_commerce_order_inbox.sql`.
 - Migrations 088–098 have **11/11 exact SHA-256 matches** against the repository release checksum manifest.
 - Full manifest comparison found 85 exact historical checksum matches and 13 historical checksum drifts. The protected migration run explicitly reconciled all 13 through `legacy-checksum-drift-catalog-equivalence-verified` or `legacy-checksum-drift-forward-repair-verified`; its log ends with `APPLY_OK status=APPLIED_AND_VERIFIED`. These are not permission to rewrite old migration files or manually alter the ledger.
@@ -31,7 +31,7 @@ Read-only execution of the exact migration-089 foreign-key coverage predicate re
 - This is **not** a full application/data restore acceptance, proof of restored ownership/ACLs across the application, or production RPO/RTO certification.
 - The primary branch has no configured snapshot schedule in the current schedule inspection. The latest manual snapshot visible in the project inventory is dated 2026-12-10.
 - Preserve the no-compute pre-migration rollback branch `br-soft-paper-bcpy8flr`; do not delete or repurpose it.
-- No snapshots or Neon branches were deleted, and no production DDL or data was changed during this 2026-12-18 audit.
+- No snapshots, primary branch, production DDL, or production data were changed. A later Neon hygiene pass deleted only three stale non-primary branches (`vercel-dev`, `opscore-closeout-rehearsal-20261216`, and `opscore-v7-nonprod-snapshot-restore-20261215`); none was the primary, pre-migration rollback, or PITR evidence branch. After adding the current-schema PITR evidence branch below, the project inventory contains 8 active branches.
 
 ### PITR branch restore — read-only data/security comparison (2026-12-18)
 
@@ -56,6 +56,25 @@ Read-only comparison of `opscore_acceptance` on the primary and restored branch 
 - The inspected `organizations`, `users`, `integration_outbox`, `audit_log`, and `schema_migrations` tables have matching owners, RLS/FORCE RLS flags, and ACLs across both branches.
 
 This is real Neon PITR branch recovery with preserved data counts and the inspected security/ACL state. It is **not** a full application restore into a new project, an independent B2 restore, or a current-schema migration acceptance: the PITR branch correctly represents the earlier 87-migration recovery point. The 18m53s measurement is branch readiness only, not application RTO. RPO certification remains unmeasured because no incident cutoff/approved recovery objective was supplied.
+
+### Current-schema PITR restoration — read-only parity acceptance (2026-12-18)
+
+A second, current-schema PITR branch was created from the Production primary and marked READY:
+
+- Restored branch: `opscore-current-schema-pitr-acceptance-20261218` (`br-floral-term-bcjo5axp`).
+- Source: primary branch `br-proud-salad-bcshhdap`, PostgreSQL 18, database `opscore_acceptance`.
+- Neon-recorded effective parent timestamp: `2026-12-18T06:55:54Z`; parent LSN: `0/1C1C5A30`.
+- Branch created and marked READY at `2026-12-18T07:10:38Z`.
+- The requested recovery timestamp was `07:01:51Z`, but Neon recorded `06:55:54Z` as the effective parent timestamp. The evidence therefore reports the provider-recorded timestamp, not the requested timestamp.
+- Read-only comparison returned 98 migration rows, 166 public regular tables, 339 public policies, and 165 tables with both RLS and FORCE RLS on **both** primary and restored branch.
+- Row counts matched: organizations 194, users 194, integration outbox 254, audit log 304. The inspected operational workload tables (work orders, supply-chain items, purchase orders, and purchase-order lines) each contained 0 rows on both branches.
+- PostgreSQL SHA-256 hashes matched exactly for every row in `schema_migrations`, `organizations`, `users`, `integration_outbox`, and `audit_log`.
+- SHA-256 catalog fingerprints matched exactly for public columns, indexes, constraints, RLS policy definitions, and table owner/RLS/FORCE-RLS metadata.
+- The role attributes for `neondb_owner`, `opscore_runtime`, and `opscore_auth_definer` matched on both branches.
+
+Machine-readable evidence: [NEON_CURRENT_SCHEMA_PITR_ACCEPTANCE_20261218.json](../ops/evidence/NEON_CURRENT_SCHEMA_PITR_ACCEPTANCE_20261218.json).
+
+This closes the **current-schema Neon branch-level PITR parity test**. It does not close a separate-project application restore, independent Backblaze B2 restore, production RPO/RTO certification, or representative workload acceptance. The branch READY timestamp is provider branch readiness, not application RTO. Item 41 remains PARTIAL because the core operational tables are empty and no representative production workload/query-plan acceptance exists. Preserve this branch as current-schema PITR evidence until the independent restore evidence is accepted.
 
 ### Representative workload and query-plan boundary
 
