@@ -21,6 +21,20 @@ test('WMS cycle count migrations preserve tenant isolation and FK index coverage
  for(const index of ['idx_fk_sc_cycle_counts_item_id','idx_fk_sc_cycle_count_lines_item_id','idx_fk_sc_cycle_count_lines_bin_id'])assert.ok(pg.includes(index));
 });
 
+test('cycle-count lot/serial migration binds each line to the same tenant and item',()=>{
+ const pg=read('sql/postgres/114_cycle_count_lot_serial_detail.sql');
+ const sqlite=read('sql/sqlite/110_cycle_count_lot_serial_detail.sql');
+ assert.match(pg,/ADD COLUMN IF NOT EXISTS lot_id text/);
+ assert.match(pg,/FOREIGN KEY \(organization_id,lot_id\)/);
+ assert.ok(pg.includes('sc_cycle_count_lines_lot_fk'));
+ assert.ok(pg.includes('SC_CYCLE_COUNT_LINE_LOT_ITEM_MISMATCH'));
+ assert.ok(pg.includes('idx_fk_sc_cycle_count_lines_lot_id'));
+ assert.ok(sqlite.includes('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT'));
+ assert.ok(sqlite.includes('trg_sc_cycle_count_line_lot_insert'));
+ assert.ok(sqlite.includes('trg_sc_cycle_count_line_lot_update'));
+ assert.ok(sqlite.includes('uq_sc_cycle_count_lines_bin_lot'));
+});
+
 test('customer support case migrations provide tenant RLS, durable message idempotency and scoped relations',()=>{
  const pg=read('sql/postgres/106_customer_support_cases.sql');
  const sqlite=read('sql/sqlite/102_customer_support_cases.sql');
@@ -52,6 +66,9 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('107_order_cancellation_requests.sql'));
  assert.ok(db.includes('108_portal_notification_preferences.sql'));
  assert.ok(db.includes('109_portal_documents.sql'));
+ assert.ok(db.includes('110_cycle_count_lot_serial_detail.sql'));
+ assert.match(db,/function migrate54\\(db, storedVersion\\)/);
+ assert.match(db,/migrate54\\(db, storedVersion\\);/);
  assert.match(version,/CURRENT_SCHEMA_VERSION = 54/);
  assert.match(db,/function migrate52\(db, storedVersion\)/);
  assert.match(db,/function migrate53\(db, storedVersion\)/);
@@ -77,6 +94,8 @@ test('existing SQLite schema 51 upgrades cycle counts and customer cases to sche
   for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
    assert.ok(tables.includes(table),table+' must be restored by forward migrations');
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
+  const cycleCountLineColumns=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().map(row=>row.name);
+  assert.ok(cycleCountLineColumns.includes('lot_id'));
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
