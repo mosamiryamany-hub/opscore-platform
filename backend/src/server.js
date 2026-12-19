@@ -2161,7 +2161,8 @@ function route(req, res) {
     try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
-    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b,key))).catch(e => fail(res,e));
   }
 
   const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
