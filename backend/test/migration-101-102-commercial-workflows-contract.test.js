@@ -47,7 +47,8 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('104_portal_order_idempotency.sql'));
  assert.ok(db.includes('105_order_packing.sql'));
  assert.ok(db.includes('106_order_pick_confirmation.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 48/);
+ assert.ok(db.includes('107_order_cancellation_requests.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 49/);
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
@@ -94,4 +95,14 @@ test('order pick confirmation migration is tenant-isolated and indexed by reserv
  assert.match(pg,/FORCE ROW LEVEL SECURITY/);
  assert.ok(pg.includes('idx_fk_sc_customer_order_picks_reservation'));
  assert.ok(sqlite.includes('idx_sc_customer_order_picks_reservation'));
+});
+
+test('order cancellation request migration enforces tenant and customer scope',()=>{
+ const pg=read('sql/postgres/107_order_cancellation_requests.sql');
+ const sqlite=read('sql/sqlite/107_order_cancellation_requests.sql');
+ assert.ok(pg.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
+ assert.ok(sqlite.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.ok(pg.includes('FOREIGN KEY(organization_id,customer_id)'));
 });
