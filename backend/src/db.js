@@ -304,7 +304,8 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
 ` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8');
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8')
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/102_customer_support_cases.sql'), 'utf8');
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
