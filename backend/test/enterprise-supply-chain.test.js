@@ -330,3 +330,27 @@ test('WMS cycle count requires complete count and independent admin approval bef
   assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND entry_type='adjustment'").get('org-a',item.id).n,2);
  } finally { f.db.close(); }
 });
+
+
+test('customer support cases are tenant/customer scoped, idempotent and conversational',()=>{
+ const f=fixture();
+ try{
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const created=f.supply.createPortalCase(session.token,{subject:'Delivery issue',description:'Shipment has not arrived',category:'delivery',priority:'high'},'case-create-1');
+  assert.equal(created.customer_id,'customer-a');
+  assert.equal(created.status,'open');
+  assert.equal(created.messages.length,1);
+  assert.equal(f.supply.createPortalCase(session.token,{subject:'Delivery issue',description:'Shipment has not arrived',category:'delivery',priority:'high'},'case-create-1').id,created.id);
+  assert.throws(()=>f.supply.createPortalCase(session.token,{subject:'Different payload',description:'Different',category:'delivery',priority:'high'},'case-create-1'),/IDEMPOTENCY_KEY_REUSED/);
+  const replied=f.supply.addPortalCaseMessage(session.token,created.id,{body:'Here is more information'},'case-message-1');
+  assert.equal(replied.messages.length,2);
+  const staff=f.supply.replyCustomerCase(f.ctx,created.id,{body:'We are investigating'},'staff-reply-1');
+  assert.equal(staff.status,'awaiting_customer');
+  assert.equal(staff.messages.length,3);
+  const final=f.supply.addPortalCaseMessage(session.token,created.id,{body:'Thank you'},'case-message-2');
+  assert.equal(final.status,'open');
+  assert.equal(f.supply.listPortalCases(session.token).length,1);
+  assert.throws(()=>f.supply.portalCaseDetails('invalid-token',created.id),/PORTAL_TOKEN_INVALID/);
+ }finally{f.db.close();}
+});
