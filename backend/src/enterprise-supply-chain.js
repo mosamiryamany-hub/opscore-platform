@@ -922,6 +922,118 @@ class EnterpriseSupplyChain {
   }
 
 
+
+  _caseMessageHash(value) {
+    return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  }
+
+  _caseDetailsById(organizationId,caseId,customerId=null) {
+    const args=[caseId,organizationId];let customerFilter='';
+    if(customerId){customerFilter=' AND c.customer_id=?';args.push(customerId);}
+    const record=this.db.prepare(`SELECT c.*,cu.name customer_name,cu.email customer_email,s.name site_name,w.number work_order_number
+      FROM sc_customer_cases c
+      JOIN customers cu ON cu.id=c.customer_id AND cu.organization_id=c.organization_id
+      LEFT JOIN sites s ON s.id=c.site_id AND s.organization_id=c.organization_id
+      LEFT JOIN work_orders w ON w.id=c.work_order_id AND w.organization_id=c.organization_id
+      WHERE c.id=? AND c.organization_id=?${customerFilter}`).get(...args);
+    if(!record) throw new Error('CUSTOMER_CASE_NOT_FOUND');
+    record.messages=this.db.prepare('SELECT id,sender_type,sender_user_id,body,created_at FROM sc_customer_case_messages WHERE organization_id=? AND case_id=? ORDER BY created_at,id').all(organizationId,caseId);
+    return record;
+  }
+
+  listPortalCases(raw) {
+    const p=this._portalScope(raw);
+    return this.db.prepare('SELECT id,case_number,subject,category,priority,status,site_id,work_order_id,created_at,updated_at FROM sc_customer_cases WHERE organization_id=? AND customer_id=? ORDER BY updated_at DESC,id DESC LIMIT 100').all(p.organizationId,p.customerId);
+  }
+
+  portalCaseDetails(raw,caseId) {
+    const p=this._portalScope(raw);
+    return this._caseDetailsById(p.organizationId,caseId,p.customerId);
+  }
+
+  createPortalCase(raw,d,idempotencyKey) {
+    const p=this._portalScope(raw);
+    const key=text(idempotencyKey,200),subject=text(d.subject,200),description=text(d.description,4000);
+    const category=String(d.category||'general').trim().toLowerCase();
+    const priority=['low','normal','high','urgent'].includes(String(d.priority||'normal'))?String(d.priority||'normal'):'normal';
+    const request={subject,description,category,priority,siteId:d.siteId||null,workOrderId:d.workOrderId||null};
+    const digest=this._caseMessageHash(request);
+    return this._atomic(()=>{
+      const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_cases WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,prior.id,p.customerId);}
+      if(request.siteId&&!this.db.prepare('SELECT id FROM sites WHERE id=? AND organization_id=? AND customer_id=?').get(request.siteId,p.organizationId,p.customerId))throw new Error('CASE_SITE_NOT_FOUND');
+      if(request.workOrderId&&!this.db.prepare('SELECT id FROM work_orders WHERE id=? AND organization_id=? AND customer_id=?').get(request.workOrderId,p.organizationId,p.customerId))throw new Error('CASE_WORK_ORDER_NOT_FOUND');
+      const id=makeId('case'),t=stamp(),number='CS-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
+      this.db.prepare("INSERT INTO sc_customer_cases (id,organization_id,case_number,customer_id,site_id,work_order_id,subject,category,priority,status,description,idempotency_key,request_sha256,created_by_user_id,assigned_to,resolved_at,closed_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'open',?,?,?,?,NULL,NULL,NULL,?,?)")
+        .run(id,p.organizationId,number,p.customerId,request.siteId,request.workOrderId,subject,category,priority,description,key,digest,null,t,t);
+      this.db.prepare('INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?, ?,\'customer\',NULL,?,?,?,?)')
+        .run(makeId('cmsg'),p.organizationId,id,p.customerId,description,'initial:'+key,digest,t);
+      return this._caseDetailsById(p.organizationId,id,p.customerId);
+    });
+  }
+
+  addPortalCaseMessage(raw,caseId,d,idempotencyKey) {
+    const p=this._portalScope(raw),key=text(idempotencyKey,200),bodyText=text(d.body,4000),digest=this._caseMessageHash({body:bodyText});
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=? AND customer_id=?').get(caseId,p.organizationId,p.customerId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(record.status==='closed')throw new Error('CUSTOMER_CASE_CLOSED');
+      const prior=this.db.prepare('SELECT payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,caseId,p.customerId);}
+      const t=stamp();
+      this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?, 'customer',NULL,?,?,?,?)")
+        .run(makeId('cmsg'),p.organizationId,caseId,p.customerId,bodyText,key,digest,t);
+      const nextStatus=record.status==='awaiting_customer'?'open':record.status;
+      this.db.prepare('UPDATE sc_customer_cases SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(nextStatus,t,caseId,p.organizationId);
+      return this._caseDetailsById(p.organizationId,caseId,p.customerId);
+    });
+  }
+
+  listCustomerCases(ctx,filters={}) {
+    requireRole(ctx.role,'read');
+    const status=String(filters.status||'').trim();
+    return this.db.prepare(`SELECT c.id,c.case_number,c.subject,c.category,c.priority,c.status,c.customer_id,cu.name customer_name,c.assigned_to,c.created_at,c.updated_at
+      FROM sc_customer_cases c JOIN customers cu ON cu.id=c.customer_id AND cu.organization_id=c.organization_id
+      WHERE c.organization_id=? AND (?='' OR c.status=?) ORDER BY CASE c.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,c.updated_at ASC LIMIT 200`).all(ctx.organizationId,status,status);
+  }
+
+  customerCaseDetails(ctx,caseId) {
+    requireRole(ctx.role,'read');
+    return this._caseDetailsById(ctx.organizationId,caseId);
+  }
+
+  replyCustomerCase(ctx,caseId,d,idempotencyKey) {
+    requireRole(ctx.role,'write');
+    const key=text(idempotencyKey,200),bodyText=text(d.body,4000),digest=this._caseMessageHash({body:bodyText});
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=?').get(caseId,ctx.organizationId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(record.status==='closed')throw new Error('CUSTOMER_CASE_CLOSED');
+      const prior=this.db.prepare('SELECT payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND case_id=? AND idempotency_key=?').get(ctx.organizationId,caseId,key);
+      if(prior){if(prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(ctx.organizationId,caseId);}
+      const t=stamp();
+      this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?,'staff',?,?,?,?,?)")
+        .run(makeId('cmsg'),ctx.organizationId,caseId,record.customer_id,ctx.userId,bodyText,key,digest,t);
+      this.db.prepare("UPDATE sc_customer_cases SET status='awaiting_customer',assigned_to=COALESCE(assigned_to,?),updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,t,caseId,ctx.organizationId);
+      return this._caseDetailsById(ctx.organizationId,caseId);
+    });
+  }
+
+  transitionCustomerCase(ctx,caseId,d) {
+    requireRole(ctx.role,'admin');
+    const target=String(d.status||'');
+    const allowed={open:['awaiting_customer','resolved','closed'],awaiting_customer:['open','resolved','closed'],resolved:['open','closed'],closed:[]};
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=?').get(caseId,ctx.organizationId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(!allowed[record.status]?.includes(target))throw new Error('INVALID_CUSTOMER_CASE_TRANSITION');
+      const t=stamp();
+      this.db.prepare('UPDATE sc_customer_cases SET status=?,resolved_at=?,closed_at=?,updated_at=? WHERE id=? AND organization_id=?')
+        .run(target,target==='resolved'?t:record.resolved_at,target==='closed'?t:record.closed_at,t,caseId,ctx.organizationId);
+      return this._caseDetailsById(ctx.organizationId,caseId);
+    });
+  }
+
   listCycleCounts(ctx) {
     const warehouses=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!warehouses.length) return [];
