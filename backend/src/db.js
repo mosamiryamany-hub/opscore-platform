@@ -718,7 +718,13 @@ function migrate45(db, storedVersion) {
 
 function migrate46(db, storedVersion) {
   if (storedVersion >= 46) return;
-  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/104_portal_order_idempotency.sql'), 'utf8'));
+  const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/104_portal_order_idempotency.sql'), 'utf8');
+  const columns = new Set(db.prepare('PRAGMA table_info(sc_customer_orders)').all().map(column => column.name));
+  const compatibleMigration = migration.split(/\r?\n/).filter(line => {
+    const match = line.match(/^\s*ALTER TABLE sc_customer_orders ADD COLUMN (\w+)\b/i);
+    return !match || !columns.has(match[1]);
+  }).join('\n');
+  db.exec(compatibleMigration);
 }
 
 function migrate47(db, storedVersion) {
