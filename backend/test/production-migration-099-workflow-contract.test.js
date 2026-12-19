@@ -56,8 +56,10 @@ test('untrusted workflow_dispatch values are never interpolated directly into sh
   assert.match(workflow, /database_name=\$\{EXPECTED_DATABASE\}/);
 });
 
-test('production migration accepts only the known pending 099, repair 100, or empty migration set', () => {
+test('production migration accepts only explicitly pinned pending sets 099, 100, 101-104, 105-116, or empty', () => {
   assert.match(workflow, /'099_customer_portal_shipment_notifications\.sql'\|'100_repair_portal_notifications_rls\.sql'\|''/);
+  assert.match(workflow, /'101_geofence_transition_persistence\.sql,102_geofence_transition_tenant_guards\.sql,103_geofence_transition_policy\.sql,104_geofence_transition_tenant_fk_indexes\.sql'/);
+  assert.match(workflow, /'105_wms_cycle_counts\.sql,106_customer_support_cases\.sql,[\s\S]*116_payment_reconciliation_system_actor\.sql'/);
   assert.match(workflow, /PRODUCTION_PENDING_SET_OK=/);
   assert.match(workflow, /UNEXPECTED_PRODUCTION_PENDING_SET/);
   assert.doesNotMatch(workflow, /PRODUCTION_PENDING_SET_088_098=EXACT/);
@@ -93,14 +95,15 @@ test('migration 100 repairs tenant composite foreign keys by catalog structure r
   assert.match(migration100, /sc_portal_notifications_order_tenant_fkey/);
 });
 
-test('schema-only migrations 099 and 100 do not rotate HMAC material or mutate Vercel environment values', () => {
+test('only the explicitly authorized geofence 101-104 window rotates HMAC material or mutates Vercel environment values', () => {
   const guardedSteps = workflow.split(/\n      - name: /);
   const hmac = guardedSteps.find(step => step.startsWith('Seed production HMAC key'));
   const vercel = guardedSteps.find(step => step.startsWith('Publish HMAC env to Vercel production'));
+  const geofence = '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql';
   assert.ok(hmac);
   assert.ok(vercel);
   for (const step of [hmac, vercel]) {
-    assert.match(step, /needs\.rehearse\.outputs\.pending != '099_customer_portal_shipment_notifications\.sql'/);
-    assert.match(step, /needs\.rehearse\.outputs\.pending != '100_repair_portal_notifications_rls\.sql'/);
+    assert.ok(step.includes("if: needs.rehearse.outputs.pending == '" + geofence + "'"));
+    assert.equal(step.includes('105_wms_cycle_counts.sql'), false);
   }
 });
