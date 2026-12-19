@@ -1174,8 +1174,9 @@ class EnterpriseSupplyChain {
           AND ((bin_id IS NULL AND CAST(? AS TEXT) IS NULL) OR bin_id=?)
           AND entry_type IN ('receipt','adjustment','transfer_in','transfer_out','consumption')`)
         .get(ctx.organizationId,item.id,warehouse.id,lot.id,bin?.id||null,bin?.id||null);
-      const expected=Number(balance?.quantity||0);
-      if(expected < -0.000001) throw new Error('CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE');
+      const rawExpected=Number(balance?.quantity||0);
+      if(rawExpected < -0.000001) throw new Error('CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE');
+      const expected=Math.max(0,rawExpected);
       if(Number(item.track_serial)&&expected>0.000001&&Math.abs(expected-1)>0.000001)
         throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
       this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,?,NULL,NULL,'',NULL,NULL)")
