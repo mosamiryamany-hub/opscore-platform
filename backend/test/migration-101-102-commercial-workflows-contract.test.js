@@ -69,18 +69,21 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('108_portal_notification_preferences.sql'));
  assert.ok(db.includes('109_portal_documents.sql'));
  assert.ok(db.includes('110_cycle_count_lot_serial_detail.sql'));
+ assert.ok(db.includes('111_invoice_payment_system_actor.sql'));
  assert.ok(db.includes('PRAGMA table_info(sc_cycle_count_lines)'));
  assert.ok(db.includes("migration.replace('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;"));
  assert.ok(db.includes('function migrate54(db, storedVersion)'));
  assert.ok(db.includes('migrate54(db, storedVersion);'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 54/);
+ assert.ok(db.includes('function migrate55(db, storedVersion)'));
+ assert.ok(db.includes('migrate55(db, storedVersion);'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 55/);
  assert.match(db,/function migrate52\(db, storedVersion\)/);
  assert.match(db,/function migrate53\(db, storedVersion\)/);
  assert.match(db,/migrate52\(db, storedVersion\);/);
  assert.match(db,/migrate53\(db, storedVersion\);/);
 });
 
-test('existing SQLite schema 51 upgrades cycle counts and customer cases to schema 54',()=>{
+test('existing SQLite schema 51 upgrades cycle counts, customer cases and invoice actors to schema 55',()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-sqlite-upgrade-'));
  const database=path.join(directory,'upgrade.sqlite');
  let db;
@@ -97,7 +100,7 @@ test('existing SQLite schema 51 upgrades cycle counts and customer cases to sche
   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
   for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
    assert.ok(tables.includes(table),table+' must be restored by forward migrations');
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
   const cycleCountLineColumns=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().map(row=>row.name);
   assert.ok(cycleCountLineColumns.includes('lot_id'));
 
@@ -106,8 +109,62 @@ test('existing SQLite schema 51 upgrades cycle counts and customer cases to sche
   db.close();
   db=null;
   db=openDb(database);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
   assert.ok(db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().some(row=>row.name==='lot_id'));
+ }finally{
+  if(db)db.close();
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+});
+
+
+
+test('SQLite schema 54 invoice payments upgrade to nullable system actors and preserve existing payment rows',()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-invoice-system-actor-'));
+ const database=path.join(directory,'invoice-actor.sqlite');
+ let db;
+ try{
+  db=openDb(database);
+  const {Store}=require('../src/store');
+  const store=new Store(db,{storageProvider:'local'});
+  store.bootstrap({orgName:'Payment Actor Upgrade',email:'payment-actor@example.com',password:'Payment-actor-strong-2026'});
+  const owner=store.login('payment-actor@example.com','Payment-actor-strong-2026');
+  const customer=store.createCustomer(owner,{name:'Migration Buyer'});
+  const invoice=store.createInvoice(owner,{customerId:customer.id,currency:'USD',lines:[{description:'Migration fixture',quantity:1,unitPrice:15}]});
+  const actorUserId=db.prepare('SELECT id FROM users WHERE email=?').get('payment-actor@example.com').id;
+  db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+   .run('pay_legacy_actor',owner.organizationId,invoice.id,5,'local_manual',null,'legacy-payment-key',actorUserId,new Date().toISOString());
+
+  // Recreate the pre-55 constraint while retaining a real legacy payment row.
+  db.exec('PRAGMA foreign_keys=OFF');
+  db.exec('ALTER TABLE invoice_payments RENAME TO invoice_payments_nullable_legacy');
+  db.exec(`CREATE TABLE invoice_payments (
+   id TEXT PRIMARY KEY,
+   organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+   invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+   amount REAL NOT NULL CHECK(amount > 0),
+   source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')),
+   provider_reference TEXT,
+   idempotency_key TEXT,
+   actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+   created_at TEXT NOT NULL,
+   UNIQUE(organization_id,idempotency_key)
+  )`);
+  db.exec('INSERT INTO invoice_payments SELECT * FROM invoice_payments_nullable_legacy');
+  db.exec('DROP TABLE invoice_payments_nullable_legacy');
+  db.exec('CREATE INDEX idx_invoice_payments_org_invoice ON invoice_payments(organization_id,invoice_id,created_at)');
+  db.exec('PRAGMA user_version=54');
+  db.close();
+  db=null;
+
+  db=openDb(database);
+  const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
+  assert.equal(Number(actorColumn.notnull),0,'system/provider actor must be nullable');
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
+  const preserved=db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor');
+  assert.deepEqual(preserved,{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
+  assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_invoice_payments_org_invoice'").get());
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
