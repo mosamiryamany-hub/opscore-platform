@@ -354,3 +354,22 @@ test('customer support cases are tenant/customer scoped, idempotent and conversa
   assert.throws(()=>f.supply.portalCaseDetails('invalid-token',created.id),/PORTAL_TOKEN_INVALID/);
  }finally{f.db.close();}
 });
+
+
+test('WMS cycle count refuses approval when inventory changes after the snapshot',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-STALE',name:'Stale Count Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CC-STALE-ITEM',name:'Stale Count Item',listPrice:5,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,reason:'Opening stock'});
+  const count=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:item.id});
+  f.supply.recordCycleCountLine(f.ctx,count.id,count.lines[0].id,{countedQuantity:4});
+  f.supply.submitCycleCount(f.ctx,count.id);
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,reason:'Concurrent receipt'});
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-c','approver@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-c','org-a','admin',new Date().toISOString());
+  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-c',role:'admin',sessionId:'session-c',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
+  assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
+ }finally{f.db.close();}
+});
