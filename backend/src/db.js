@@ -780,10 +780,11 @@ function migrate54(db, storedVersion) {
 }
 
 function migrate55(db, storedVersion) {
-  if (storedVersion >= 55) return;
   const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
   if (!actorColumn) throw new Error('SQLITE_INVOICE_PAYMENT_ACTOR_COLUMN_MISSING');
-  if (Number(actorColumn.notnull) === 0) return;
+  const tableSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get()?.sql || '';
+  const hasStripeActorGuard=/CHECK\\s*\\(\\s*actor_user_id\\s+IS\\s+NOT\\s+NULL\\s+OR\\s+source\\s*=\\s*'stripe'\\s*\\)/i.test(tableSql);
+  if (Number(actorColumn.notnull) === 0 && hasStripeActorGuard) return;
   db.exec('BEGIN IMMEDIATE');
   try {
     db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/111_invoice_payment_system_actor.sql'), 'utf8'));
@@ -800,10 +801,11 @@ function migrate55(db, storedVersion) {
 }
 
 function migrate56(db, storedVersion) {
-  if (storedVersion >= 56) return;
   const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
   if (!actorColumn) throw new Error('SQLITE_PAYMENT_RECONCILIATION_ACTOR_COLUMN_MISSING');
-  if (Number(actorColumn.notnull) === 0) return;
+  const tableSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get()?.sql || '';
+  const hasStripeActorGuard=/CHECK\\s*\\(\\s*created_by\\s+IS\\s+NOT\\s+NULL\\s+OR\\s+provider\\s*=\\s*'stripe'\\s*\\)/i.test(tableSql);
+  if (Number(actorColumn.notnull) === 0 && hasStripeActorGuard) return;
   db.exec('BEGIN IMMEDIATE');
   try {
     db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/112_payment_reconciliation_system_actor.sql'), 'utf8'));
