@@ -69,6 +69,8 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('108_portal_notification_preferences.sql'));
  assert.ok(db.includes('109_portal_documents.sql'));
  assert.ok(db.includes('110_cycle_count_lot_serial_detail.sql'));
+ assert.ok(db.includes('PRAGMA table_info(sc_cycle_count_lines)'));
+ assert.ok(db.includes("migration.replace(/^ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;"));
  assert.ok(db.includes('function migrate54(db, storedVersion)'));
  assert.ok(db.includes('migrate54(db, storedVersion);'));
  assert.match(version,/CURRENT_SCHEMA_VERSION = 54/);
