@@ -1080,9 +1080,9 @@ class EnterpriseSupplyChain {
       const t=stamp(),id=makeId('cc'),number='CC-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
       this.db.prepare("INSERT INTO sc_cycle_counts (id,organization_id,count_number,warehouse_id,item_id,status,note,created_by,approved_by,submitted_at,approved_at,created_at,updated_at) VALUES (?,?,?,?,?,'draft',?,?,NULL,NULL,NULL,?,?)")
         .run(id,ctx.organizationId,number,warehouse.id,item.id,String(d.note||'').slice(0,500),ctx.userId,t,t);
-      const balances=this.db.prepare('SELECT b.bin_id,b.on_hand FROM sc_stock_balances b WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? ORDER BY COALESCE(b.bin_id,\\'\\')').all(ctx.organizationId,item.id,warehouse.id);
+      const balances=this.db.prepare("SELECT b.bin_id,b.on_hand FROM sc_stock_balances b WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? ORDER BY COALESCE(b.bin_id,'')").all(ctx.organizationId,item.id,warehouse.id);
       const snapshots=balances.length?balances:[{bin_id:null,on_hand:0}];
-      for(const balance of snapshots) this.db.prepare('INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,NULL,NULL,\'\',NULL,NULL)')
+      for(const balance of snapshots) this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,NULL,NULL,'',NULL,NULL)")
         .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id,Number(balance.on_hand));
       return this.cycleCountDetails(ctx,id);
     });
