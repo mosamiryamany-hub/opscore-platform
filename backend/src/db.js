@@ -153,7 +153,7 @@ CREATE TABLE IF NOT EXISTS estimates (id TEXT PRIMARY KEY, organization_id TEXT 
 CREATE TABLE IF NOT EXISTS estimate_lines (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, estimate_id TEXT NOT NULL REFERENCES estimates(id) ON DELETE CASCADE, description TEXT NOT NULL, quantity REAL NOT NULL CHECK(quantity > 0), unit_price REAL NOT NULL CHECK(unit_price >= 0), line_total REAL NOT NULL CHECK(line_total >= 0), created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, customer_id TEXT REFERENCES customers(id) ON DELETE SET NULL, work_order_id TEXT REFERENCES work_orders(id) ON DELETE SET NULL, estimate_id TEXT REFERENCES estimates(id) ON DELETE SET NULL, number TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','issued','partially_paid','paid','void','overdue')), currency TEXT NOT NULL, subtotal REAL NOT NULL DEFAULT 0 CHECK(subtotal >= 0), discount REAL NOT NULL DEFAULT 0 CHECK(discount >= 0), tax REAL NOT NULL DEFAULT 0 CHECK(tax >= 0), total REAL NOT NULL DEFAULT 0 CHECK(total >= 0), amount_paid REAL NOT NULL DEFAULT 0 CHECK(amount_paid >= 0), due_at TEXT, notes TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(organization_id,number));
 CREATE TABLE IF NOT EXISTS invoice_lines (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, description TEXT NOT NULL, quantity REAL NOT NULL CHECK(quantity > 0), unit_price REAL NOT NULL CHECK(unit_price >= 0), line_total REAL NOT NULL CHECK(line_total >= 0), created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS invoice_payments (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, amount REAL NOT NULL CHECK(amount > 0), source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')), provider_reference TEXT, idempotency_key TEXT, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, UNIQUE(organization_id,idempotency_key));
+CREATE TABLE IF NOT EXISTS invoice_payments (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, amount REAL NOT NULL CHECK(amount > 0), source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')), provider_reference TEXT, idempotency_key TEXT, actor_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, UNIQUE(organization_id,idempotency_key));
 CREATE INDEX IF NOT EXISTS idx_invoice_payments_org_invoice ON invoice_payments(organization_id,invoice_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_estimates_org_customer ON estimates(organization_id,customer_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_estimate_lines_org_estimate ON estimate_lines(organization_id,estimate_id);
@@ -779,6 +779,26 @@ function migrate54(db, storedVersion) {
   }
 }
 
+function migrate55(db, storedVersion) {
+  if (storedVersion >= 55) return;
+  const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
+  if (!actorColumn) throw new Error('SQLITE_INVOICE_PAYMENT_ACTOR_COLUMN_MISSING');
+  if (Number(actorColumn.notnull) === 0) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/111_invoice_payment_system_actor.sql'), 'utf8'));
+    const violations=db.prepare('PRAGMA foreign_key_check(invoice_payments)').all();
+    if (violations.length) throw new Error('SQLITE_INVOICE_PAYMENT_MIGRATION_FOREIGN_KEY_CHECK_FAILED');
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 111 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -847,6 +867,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate52(db, storedVersion);
   migrate53(db, storedVersion);
   migrate54(db, storedVersion);
+  migrate55(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
