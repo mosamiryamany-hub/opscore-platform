@@ -70,17 +70,34 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('109_portal_documents.sql'));
  assert.ok(db.includes('110_cycle_count_lot_serial_detail.sql'));
  assert.ok(db.includes('111_invoice_payment_system_actor.sql'));
+ assert.ok(db.includes('112_payment_reconciliation_system_actor.sql'));
  assert.ok(db.includes('PRAGMA table_info(sc_cycle_count_lines)'));
  assert.ok(db.includes("migration.replace('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;"));
  assert.ok(db.includes('function migrate54(db, storedVersion)'));
  assert.ok(db.includes('migrate54(db, storedVersion);'));
  assert.ok(db.includes('function migrate55(db, storedVersion)'));
  assert.ok(db.includes('migrate55(db, storedVersion);'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 55/);
+ assert.ok(db.includes('function migrate56(db, storedVersion)'));
+ assert.ok(db.includes('migrate56(db, storedVersion);'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 56/);
  assert.match(db,/function migrate52\(db, storedVersion\)/);
  assert.match(db,/function migrate53\(db, storedVersion\)/);
  assert.match(db,/migrate52\(db, storedVersion\);/);
  assert.match(db,/migrate53\(db, storedVersion\);/);
+});
+
+test('PostgreSQL and SQLite permit anonymous reconciliation actors only for Stripe provider runs',()=>{
+ const postgres=read('sql/postgres/116_payment_reconciliation_system_actor.sql');
+ const sqlite=read('sql/sqlite/112_payment_reconciliation_system_actor.sql');
+ const canonical=read('db/postgresql_schema.sql');
+ assert.match(postgres,/ALTER COLUMN created_by DROP NOT NULL/);
+ assert.match(postgres,/CHECK \(created_by IS NOT NULL OR provider='stripe'\)/);
+ assert.match(sqlite,/created_by TEXT REFERENCES users\(id\) ON DELETE RESTRICT/);
+ assert.match(sqlite,/CHECK\(created_by IS NOT NULL OR provider='stripe'\)/);
+ assert.match(canonical,/created_by TEXT REFERENCES users\(id\) ON DELETE RESTRICT, created_at TEXT NOT NULL, CHECK\(created_by IS NOT NULL OR provider='stripe'\)/);
+ const worker=read('scripts/operational-worker.js');
+ assert.match(worker,/userId:job\.created_by\|\|null,source:'operational_worker'/);
+ assert.ok(worker.includes('store.reconcileCommercialStripe(reconciliationContext'));
 });
 
 test('PostgreSQL and SQLite permit anonymous invoice actors only for Stripe source',()=>{
@@ -111,7 +128,7 @@ test('existing SQLite schema 51 upgrades cycle counts, customer cases and invoic
   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
   for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
    assert.ok(tables.includes(table),table+' must be restored by forward migrations');
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
   const cycleCountLineColumns=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().map(row=>row.name);
   assert.ok(cycleCountLineColumns.includes('lot_id'));
 
@@ -188,6 +205,63 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
   assert.deepEqual(db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor'),preserved);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
+ }finally{
+  if(db)db.close();
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+});
+
+
+
+test('SQLite schema 55 reconciliation runs upgrade to Stripe system actor without losing prior evidence',()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-reconciliation-system-actor-'));
+ const database=path.join(directory,'reconciliation-actor.sqlite');
+ let db;
+ try{
+  db=openDb(database);
+  const {Store}=require('../src/store');
+  const store=new Store(db,{storageProvider:'local'});
+  store.bootstrap({orgName:'Reconciliation Actor Upgrade',email:'recon-actor@example.com',password:'Recon-actor-strong-2026'});
+  const owner=store.login('recon-actor@example.com','Recon-actor-strong-2026');
+  const existing=store.reconcileCommercial(owner,{provider:'local'});
+  const prior=db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(existing.id);
+  assert.equal(prior.provider,'local');
+  assert.equal(prior.created_by,owner.userId);
+
+  // Recreate the schema-55 NOT NULL actor constraint with the existing run intact.
+  db.exec('PRAGMA foreign_keys=OFF');
+  db.exec('ALTER TABLE payment_reconciliation_runs RENAME TO payment_reconciliation_runs_nullable_legacy');
+  db.exec(`CREATE TABLE payment_reconciliation_runs (
+    id TEXT PRIMARY KEY,
+    organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL CHECK(provider IN ('local','stripe')),
+    scope_json TEXT NOT NULL,
+    matched_count INTEGER NOT NULL,
+    mismatch_count INTEGER NOT NULL,
+    unmatched_count INTEGER NOT NULL,
+    report_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('completed','failed')),
+    created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL
+  )`);
+  db.exec('INSERT INTO payment_reconciliation_runs SELECT * FROM payment_reconciliation_runs_nullable_legacy');
+  db.exec('DROP TABLE payment_reconciliation_runs_nullable_legacy');
+  db.exec('CREATE INDEX idx_recon_org_created ON payment_reconciliation_runs(organization_id,created_at)');
+  db.exec('PRAGMA user_version=55');
+  db.close();
+  db=null;
+
+  db=openDb(database);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
+  assert.equal(Number(actorColumn.notnull),0);
+  assert.deepEqual(db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(existing.id),prior);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check(payment_reconciliation_runs)').all(),[]);
+  db.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+   .run('recon_system_actor',owner.organizationId,'stripe','{}',1,0,0,'{}','completed',null,new Date().toISOString());
+  assert.throws(()=>db.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+   .run('recon_invalid_local_actor',owner.organizationId,'local','{}',0,0,0,'{}','completed',null,new Date().toISOString()),/CHECK constraint failed/);
+  assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_recon_org_created'").get());
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
