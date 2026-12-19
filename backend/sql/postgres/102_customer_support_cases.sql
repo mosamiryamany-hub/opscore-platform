@@ -48,9 +48,9 @@ CREATE INDEX IF NOT EXISTS idx_sc_customer_cases_customer ON public.sc_customer_
 CREATE INDEX IF NOT EXISTS idx_sc_customer_case_messages_case ON public.sc_customer_case_messages(organization_id,case_id,created_at);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_case_messages_customer_idem ON public.sc_customer_case_messages(organization_id,customer_id,idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_case_messages_case_customer ON public.sc_customer_case_messages(organization_id,case_id,customer_id);
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_customer_id ON public.sc_customer_cases(customer_id);
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_site_id ON public.sc_customer_cases(site_id);
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_work_order_id ON public.sc_customer_cases(work_order_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_customer_ref ON public.sc_customer_cases(customer_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_site_ref ON public.sc_customer_cases(site_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_work_order_ref ON public.sc_customer_cases(work_order_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_created_by ON public.sc_customer_cases(created_by_user_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_assigned_to ON public.sc_customer_cases(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_case_messages_sender_user_id ON public.sc_customer_case_messages(sender_user_id);
