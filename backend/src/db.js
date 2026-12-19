@@ -153,7 +153,7 @@ CREATE TABLE IF NOT EXISTS estimates (id TEXT PRIMARY KEY, organization_id TEXT 
 CREATE TABLE IF NOT EXISTS estimate_lines (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, estimate_id TEXT NOT NULL REFERENCES estimates(id) ON DELETE CASCADE, description TEXT NOT NULL, quantity REAL NOT NULL CHECK(quantity > 0), unit_price REAL NOT NULL CHECK(unit_price >= 0), line_total REAL NOT NULL CHECK(line_total >= 0), created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, customer_id TEXT REFERENCES customers(id) ON DELETE SET NULL, work_order_id TEXT REFERENCES work_orders(id) ON DELETE SET NULL, estimate_id TEXT REFERENCES estimates(id) ON DELETE SET NULL, number TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','issued','partially_paid','paid','void','overdue')), currency TEXT NOT NULL, subtotal REAL NOT NULL DEFAULT 0 CHECK(subtotal >= 0), discount REAL NOT NULL DEFAULT 0 CHECK(discount >= 0), tax REAL NOT NULL DEFAULT 0 CHECK(tax >= 0), total REAL NOT NULL DEFAULT 0 CHECK(total >= 0), amount_paid REAL NOT NULL DEFAULT 0 CHECK(amount_paid >= 0), due_at TEXT, notes TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(organization_id,number));
 CREATE TABLE IF NOT EXISTS invoice_lines (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, description TEXT NOT NULL, quantity REAL NOT NULL CHECK(quantity > 0), unit_price REAL NOT NULL CHECK(unit_price >= 0), line_total REAL NOT NULL CHECK(line_total >= 0), created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS invoice_payments (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, amount REAL NOT NULL CHECK(amount > 0), source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')), provider_reference TEXT, idempotency_key TEXT, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, UNIQUE(organization_id,idempotency_key));
+CREATE TABLE IF NOT EXISTS invoice_payments (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, amount REAL NOT NULL CHECK(amount > 0), source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')), provider_reference TEXT, idempotency_key TEXT, actor_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, CHECK(actor_user_id IS NOT NULL OR source='stripe'), UNIQUE(organization_id,idempotency_key));
 CREATE INDEX IF NOT EXISTS idx_invoice_payments_org_invoice ON invoice_payments(organization_id,invoice_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_estimates_org_customer ON estimates(organization_id,customer_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_estimate_lines_org_estimate ON estimate_lines(organization_id,estimate_id);
@@ -278,7 +278,7 @@ CREATE TABLE IF NOT EXISTS line_migration_jobs (id TEXT PRIMARY KEY, organizatio
 DROP INDEX IF EXISTS uq_line_migration_active;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_line_migration_active ON line_migration_jobs(organization_id,customer_id) WHERE status IN ('preflight','ready','running');
 CREATE INDEX IF NOT EXISTS idx_line_migration_org_status ON line_migration_jobs(organization_id,status,created_at);
-CREATE TABLE IF NOT EXISTS payment_reconciliation_runs (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, provider TEXT NOT NULL CHECK(provider IN ('local','stripe')), scope_json TEXT NOT NULL, matched_count INTEGER NOT NULL, mismatch_count INTEGER NOT NULL, unmatched_count INTEGER NOT NULL, report_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('completed','failed')), created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS payment_reconciliation_runs (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, provider TEXT NOT NULL CHECK(provider IN ('local','stripe')), scope_json TEXT NOT NULL, matched_count INTEGER NOT NULL, mismatch_count INTEGER NOT NULL, unmatched_count INTEGER NOT NULL, report_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('completed','failed')), created_by TEXT REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, CHECK(created_by IS NOT NULL OR provider='stripe'));
 CREATE TABLE IF NOT EXISTS agent_memories (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, subject_type TEXT NOT NULL, subject_id TEXT NOT NULL, memory_type TEXT NOT NULL, content_ciphertext TEXT NOT NULL, content_sha256 TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_agent_memories_subject ON agent_memories(organization_id,subject_type,subject_id,created_at);
 CREATE TABLE IF NOT EXISTS tenant_domains (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, hostname TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('pending','verified','active','disabled')), verification_token TEXT NOT NULL, verified_at TEXT, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -303,7 +303,8 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
     CREATE TABLE IF NOT EXISTS field_signoff_assurance (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, work_order_id TEXT NOT NULL REFERENCES work_orders(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, assurance_mode TEXT NOT NULL CHECK(assurance_mode IN ('os_local_biometric_gate','device_pin_gate','none')), verified_at TEXT, client_reference TEXT, document_sha256 TEXT, metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
 ` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8');
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8')
+;
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
@@ -707,6 +708,121 @@ function migrate33(db, storedVersion) {
   if (failure) throw failure;
 }
 
+function migrate45(db, storedVersion) {
+  if (storedVersion >= 45) return;
+  const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/103_commerce_order_invoice_link.sql'), 'utf8');
+  const hasInvoiceId = db.prepare('PRAGMA table_info(sc_customer_orders)').all().some(column => column.name === 'invoice_id');
+  const compatibleMigration = hasInvoiceId ? migration.split(/\r?\n/).filter(line => !line.trim().startsWith('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT;')).join('\n') : migration;
+  db.exec(compatibleMigration);
+}
+
+function migrate46(db, storedVersion) {
+  if (storedVersion >= 46) return;
+  const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/104_portal_order_idempotency.sql'), 'utf8');
+  const columns = new Set(db.prepare('PRAGMA table_info(sc_customer_orders)').all().map(column => column.name));
+  const compatibleMigration = migration.split(/\r?\n/).filter(line => {
+    const match = line.match(/^\s*ALTER TABLE sc_customer_orders ADD COLUMN (\w+)\b/i);
+    return !match || !columns.has(match[1]);
+  }).join('\n');
+  db.exec(compatibleMigration);
+}
+
+function migrate47(db, storedVersion) {
+  if (storedVersion >= 47) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/105_order_packing.sql'), 'utf8'));
+}
+
+function migrate48(db, storedVersion) {
+  if (storedVersion >= 48) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/106_order_pick_confirmation.sql'), 'utf8'));
+}
+
+function migrate49(db, storedVersion) {
+  if (storedVersion >= 49) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/107_order_cancellation_requests.sql'), 'utf8'));
+}
+
+function migrate50(db, storedVersion) {
+  if (storedVersion >= 50) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/108_portal_notification_preferences.sql'), 'utf8'));
+}
+
+function migrate51(db, storedVersion) {
+  if (storedVersion >= 51) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/109_portal_documents.sql'), 'utf8'));
+}
+
+function migrate52(db, storedVersion) {
+  if (storedVersion >= 52) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8'));
+}
+
+function migrate53(db, storedVersion) {
+  if (storedVersion >= 53) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/102_customer_support_cases.sql'), 'utf8'));
+}
+
+function migrate54(db, storedVersion) {
+  if (storedVersion >= 54) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const migration=fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/110_cycle_count_lot_serial_detail.sql'), 'utf8');
+    const hasLotId=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().some(column=>column.name==='lot_id');
+    db.exec(hasLotId ? migration.replace('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;\n', '') : migration);
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 110 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
+function migrate55(db, storedVersion) {
+  const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
+  if (!actorColumn) throw new Error('SQLITE_INVOICE_PAYMENT_ACTOR_COLUMN_MISSING');
+  const tableSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get()?.sql || '';
+  const normalizedTableSql=tableSql.replace(/\s+/g,' ').toLowerCase();
+  const hasStripeActorGuard=normalizedTableSql.includes("check(actor_user_id is not null or source='stripe')");
+  if (Number(actorColumn.notnull) === 0 && hasStripeActorGuard) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/111_invoice_payment_system_actor.sql'), 'utf8'));
+    const violations=db.prepare('PRAGMA foreign_key_check(invoice_payments)').all();
+    if (violations.length) throw new Error('SQLITE_INVOICE_PAYMENT_MIGRATION_FOREIGN_KEY_CHECK_FAILED');
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 111 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
+function migrate56(db, storedVersion) {
+  const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
+  if (!actorColumn) throw new Error('SQLITE_PAYMENT_RECONCILIATION_ACTOR_COLUMN_MISSING');
+  const tableSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get()?.sql || '';
+  const normalizedTableSql=tableSql.replace(/\s+/g,' ').toLowerCase();
+  const hasStripeActorGuard=normalizedTableSql.includes("check(created_by is not null or provider='stripe')");
+  if (Number(actorColumn.notnull) === 0 && hasStripeActorGuard) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/112_payment_reconciliation_system_actor.sql'), 'utf8'));
+    const violations=db.prepare('PRAGMA foreign_key_check(payment_reconciliation_runs)').all();
+    if (violations.length) throw new Error('SQLITE_PAYMENT_RECONCILIATION_MIGRATION_FOREIGN_KEY_CHECK_FAILED');
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 112 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -765,6 +881,18 @@ function openDb(dbPath = config.sqlitePath) {
   migrate40(db, storedVersion);
   migrate41(db, storedVersion);
   migrate42(db, storedVersion);
+  migrate45(db, storedVersion);
+  migrate46(db, storedVersion);
+  migrate47(db, storedVersion);
+  migrate48(db, storedVersion);
+  migrate49(db, storedVersion);
+  migrate50(db, storedVersion);
+  migrate51(db, storedVersion);
+  migrate52(db, storedVersion);
+  migrate53(db, storedVersion);
+  migrate54(db, storedVersion);
+  migrate55(db, storedVersion);
+  migrate56(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
