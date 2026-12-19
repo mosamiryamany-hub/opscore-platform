@@ -955,7 +955,7 @@ class EnterpriseSupplyChain {
     const p=this._portalScope(raw);
     const key=text(idempotencyKey,200),subject=text(d.subject,200),description=text(d.description,4000);
     const category=String(d.category||'general').trim().toLowerCase();
-    const priority=['low','normal','high','urgent'].includes(String(d.priority||'normal'))?String(d.priority||'normal'):'normal';
+    const priority=String(d.priority||'normal');if(!['low','normal','high','urgent'].includes(priority))throw new Error('INVALID_CASE_PRIORITY');
     const request={subject,description,category,priority,siteId:d.siteId||null,workOrderId:d.workOrderId||null};
     const digest=this._caseMessageHash(request);
     return this._atomic(()=>{
@@ -978,8 +978,8 @@ class EnterpriseSupplyChain {
       const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=? AND customer_id=?').get(caseId,p.organizationId,p.customerId);
       if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
       if(record.status==='closed')throw new Error('CUSTOMER_CASE_CLOSED');
-      const prior=this.db.prepare('SELECT payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
-      if(prior){if(prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,caseId,p.customerId);}
+      const prior=this.db.prepare('SELECT case_id,payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.case_id!==caseId||prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,caseId,p.customerId);}
       const t=stamp();
       this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?, 'customer',NULL,?,?,?,?)")
         .run(makeId('cmsg'),p.organizationId,caseId,p.customerId,bodyText,key,digest,t);
