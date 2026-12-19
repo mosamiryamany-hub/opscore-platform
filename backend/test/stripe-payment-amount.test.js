@@ -29,5 +29,5 @@ test('Stripe rejects currency precision unsupported by OpsCore invoice storage',
   assert.throws(() => stripeCurrencyFactor('KWD'), /STRIPE_CURRENCY_PRECISION_UNSUPPORTED/);
   assert.throws(() => stripeMinorUnits('USD', 1.001), /STRIPE_AMOUNT_PRECISION_UNSUPPORTED/);
   assert.throws(() => stripeMinorUnits('JPY', 1.5), /STRIPE_AMOUNT_PRECISION_UNSUPPORTED/);
-  assert.throws(() => stripeMinorUnits('XXX', 1), /INVALID_CURRENCY/);
+  assert.throws(() => stripeMinorUnits('ZZZ', 1), /INVALID_CURRENCY/);
 });
