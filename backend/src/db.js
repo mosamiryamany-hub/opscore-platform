@@ -278,7 +278,7 @@ CREATE TABLE IF NOT EXISTS line_migration_jobs (id TEXT PRIMARY KEY, organizatio
 DROP INDEX IF EXISTS uq_line_migration_active;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_line_migration_active ON line_migration_jobs(organization_id,customer_id) WHERE status IN ('preflight','ready','running');
 CREATE INDEX IF NOT EXISTS idx_line_migration_org_status ON line_migration_jobs(organization_id,status,created_at);
-CREATE TABLE IF NOT EXISTS payment_reconciliation_runs (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, provider TEXT NOT NULL CHECK(provider IN ('local','stripe')), scope_json TEXT NOT NULL, matched_count INTEGER NOT NULL, mismatch_count INTEGER NOT NULL, unmatched_count INTEGER NOT NULL, report_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('completed','failed')), created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS payment_reconciliation_runs (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, provider TEXT NOT NULL CHECK(provider IN ('local','stripe')), scope_json TEXT NOT NULL, matched_count INTEGER NOT NULL, mismatch_count INTEGER NOT NULL, unmatched_count INTEGER NOT NULL, report_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('completed','failed')), created_by TEXT REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, CHECK(created_by IS NOT NULL OR provider='stripe'));
 CREATE TABLE IF NOT EXISTS agent_memories (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, subject_type TEXT NOT NULL, subject_id TEXT NOT NULL, memory_type TEXT NOT NULL, content_ciphertext TEXT NOT NULL, content_sha256 TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_agent_memories_subject ON agent_memories(organization_id,subject_type,subject_id,created_at);
 CREATE TABLE IF NOT EXISTS tenant_domains (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, hostname TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('pending','verified','active','disabled')), verification_token TEXT NOT NULL, verified_at TEXT, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -799,6 +799,26 @@ function migrate55(db, storedVersion) {
   }
 }
 
+function migrate56(db, storedVersion) {
+  if (storedVersion >= 56) return;
+  const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
+  if (!actorColumn) throw new Error('SQLITE_PAYMENT_RECONCILIATION_ACTOR_COLUMN_MISSING');
+  if (Number(actorColumn.notnull) === 0) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/112_payment_reconciliation_system_actor.sql'), 'utf8'));
+    const violations=db.prepare('PRAGMA foreign_key_check(payment_reconciliation_runs)').all();
+    if (violations.length) throw new Error('SQLITE_PAYMENT_RECONCILIATION_MIGRATION_FOREIGN_KEY_CHECK_FAILED');
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 112 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -868,6 +888,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate53(db, storedVersion);
   migrate54(db, storedVersion);
   migrate55(db, storedVersion);
+  migrate56(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
