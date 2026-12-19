@@ -392,6 +392,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         note: 'PostgreSQL 18 end-to-end acceptance pick',
         correlationId: journeyCorrelationId
       });
+      const packageLines=supplyFlow.orderDetails(aCtx,a.orderId).lines.filter(line=>!['service','digital'].includes(line.item_type));
+      if(packageLines.length)supplyFlow.completeOrderPacking(aCtx,a.orderId,{packages:[{packageNumber:'PG18-PKG-'+a.orderId.slice(-8),lines:packageLines.map(line=>({orderLineId:line.id,quantity:Number(line.quantity)}))}],correlationId:journeyCorrelationId});
       supplyFlow.transitionOrder(aCtx, a.orderId, { targetStatus: 'ready_to_ship' });
       supplyFlow.transitionOrder(aCtx, a.orderId, {
         targetStatus: 'shipped',
