@@ -1608,6 +1608,29 @@ class EnterpriseSupplyChain {
     if(picked||pickRows>0)throw new Error('RETURN_AUTHORIZATION_REQUIRED');
   }
 
+
+  portalPreferences(raw) {
+    const p=this._portalScope(raw);
+    return this.db.prepare('SELECT in_app_enabled,email_enabled,sms_enabled,whatsapp_enabled,order_updates,service_updates,marketing_opt_in,updated_at FROM sc_customer_portal_preferences WHERE organization_id=? AND customer_id=?').get(p.organizationId,p.customerId)
+      ||{in_app_enabled:1,email_enabled:0,sms_enabled:0,whatsapp_enabled:0,order_updates:1,service_updates:1,marketing_opt_in:0,updated_at:null};
+  }
+  updatePortalPreferences(raw,d={}) {
+    const p=this._portalScope(raw),current=this.portalPreferences(raw);
+    const fields=['in_app_enabled','email_enabled','sms_enabled','whatsapp_enabled','order_updates','service_updates','marketing_opt_in'];
+    const next={};
+    for(const field of fields){
+      const value=d[field]===undefined?current[field]:d[field];
+      if(![true,false,0,1].includes(value))throw new Error('INVALID_PORTAL_PREFERENCE');
+      next[field]=value===true||value===1?1:0;
+    }
+    const t=stamp();
+    this.db.prepare(`INSERT INTO sc_customer_portal_preferences (organization_id,customer_id,in_app_enabled,email_enabled,sms_enabled,whatsapp_enabled,order_updates,service_updates,marketing_opt_in,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(organization_id,customer_id) DO UPDATE SET in_app_enabled=excluded.in_app_enabled,email_enabled=excluded.email_enabled,sms_enabled=excluded.sms_enabled,whatsapp_enabled=excluded.whatsapp_enabled,order_updates=excluded.order_updates,service_updates=excluded.service_updates,marketing_opt_in=excluded.marketing_opt_in,updated_at=excluded.updated_at`)
+      .run(p.organizationId,p.customerId,next.in_app_enabled,next.email_enabled,next.sms_enabled,next.whatsapp_enabled,next.order_updates,next.service_updates,next.marketing_opt_in,t);
+    return this.portalPreferences(raw);
+  }
+
   createPortalCancellationRequest(raw,orderId,d={},idempotencyKey) {
     const p=this._portalScope(raw),key=text(idempotencyKey,200),reason=text(d.reason,1000);
     if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
