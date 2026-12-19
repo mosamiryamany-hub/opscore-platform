@@ -384,9 +384,15 @@ function attach(Store) {
       if (['draft','void'].includes(inv.status)) throw new Error('INVOICE_PAYMENT_NOT_ALLOWED');
       const idem = meta?.idempotencyKey ? text(meta.idempotencyKey) : null;
       if (idem) {
-        const prior = this.db.prepare('SELECT amount FROM invoice_payments WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId, idem);
+        const prior = this.db.prepare('SELECT invoice_id,amount,source,provider_reference FROM invoice_payments WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId, idem);
         if (prior) {
-          if (Number(prior.amount) !== n) throw new Error('PAYMENT_IDEMPOTENCY_CONFLICT');
+          const requestedSource = text(meta?.source || 'local_manual');
+          const requestedReference = meta?.providerReference ? text(meta.providerReference) : null;
+          if (prior.invoice_id !== idv || Number(prior.amount) !== n
+              || prior.source !== requestedSource
+              || (prior.provider_reference || null) !== requestedReference) {
+            throw new Error('PAYMENT_IDEMPOTENCY_CONFLICT');
+          }
           this._txDepth--; if (outerTx) this.db.exec('COMMIT');
           return this.getInvoice(ctx, idv);
         }
