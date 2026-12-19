@@ -265,7 +265,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     assert.ok(x.data.lines.some(line=>line.lot_code==='LOT-HTTP-02'&&Number(line.expected_quantity)===0));
     x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'idempotency-key':cycleCountLineKey},body:cycleCountLineBody});
-    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
     assert.equal(x.response.headers.get('x-idempotency-replayed'),'true');
     assert.equal(x.data.lines.filter(line=>line.lot_code==='LOT-HTTP-02').length,1,'retry must return the same tracked count line without duplication');
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:restrictedWarehouse.id,quantityDelta:100,reason:'Restricted site stock fixture'}});
