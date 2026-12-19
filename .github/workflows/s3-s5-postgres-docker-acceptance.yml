@@ -54,6 +54,8 @@ jobs:
             test/stage2-force-rls-migration-contract.test.js \
             test/signed-tenant-context-search-path.test.js \
             test/s3-s5-acceptance-workflow-contract.test.js \
+            test/production-migration-099-workflow-contract.test.js \
+            test/production-migration-workflow-contract.test.js \
             test/sector-authorization-schema.test.js \
             test/sector-authorization.test.js \
             test/signed-tenant-context-policy.test.js \
