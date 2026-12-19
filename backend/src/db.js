@@ -6,6 +6,7 @@ const {DatabaseSync} = require('node:sqlite');
 const { CURRENT_SCHEMA_VERSION } = require('./schema-version');
 const { migrate34, migrate35, migrate36, migrate37 } = require('./sector-authorization-migration');
 const { migrate39 } = require('./legacy-inventory-migration');
+const { migrate40, migrate41, migrate42 } = require('./geofence-transition-migration');
 const config = require('./config');
 function ensureDir(file) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -761,6 +762,9 @@ function openDb(dbPath = config.sqlitePath) {
   migrate36(db, storedVersion);
   migrate37(db, storedVersion);
   migrate39(db, storedVersion);
+  migrate40(db, storedVersion);
+  migrate41(db, storedVersion);
+  migrate42(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
