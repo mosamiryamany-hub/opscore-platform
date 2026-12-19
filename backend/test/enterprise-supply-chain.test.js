@@ -446,6 +446,7 @@ test('physical shipment is blocked until every order line is assigned to a packa
   const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
   f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
   f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  recordAllPhysicalOrderPicks(f,order.id);
   f.supply.completeOrderPicking(f.ctx,order.id,{note:'Pick complete'});
   assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PACKING_NOT_COMPLETE/);
   const line=f.supply.orderDetails(f.ctx,order.id).lines[0];
