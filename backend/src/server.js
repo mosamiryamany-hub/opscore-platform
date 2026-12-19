@@ -2159,6 +2159,18 @@ function route(req, res) {
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
     return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
   }
+
+  const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
+  if(req.method==='POST'&&portalOrderPayment){
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    try{
+      const details=supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrderPayment[1]));
+      if(!details.invoice||!['issued','partially_paid','overdue'].includes(details.invoice.status))return json(res,409,{error:{code:'ORDER_INVOICE_NOT_PAYABLE'}});
+      return createStripePaymentIntent(store,{organizationId:details.order.organization_id,role:'viewer'},details.invoice.id,key)
+        .then(out=>json(res,200,out)).catch(e=>fail(res,e));
+    }catch(e){return fail(res,e);}
+  }
+
   const portalOrder = url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)$/);
   if (req.method === 'GET' && portalOrder) {
     try { return json(res,200,supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))); }
@@ -3347,6 +3359,10 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
       const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
       if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
+
+      const orderInvoice=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/invoice$/);
+      if(req.method==='POST'&&orderInvoice){requireScope(c,'write');return body(req).then(b=>json(res,201,writeOnce('marketplace_order_invoice',{orderId:orderInvoice[1],...b},()=>supplyApi.createOrderInvoice(c,decodeURIComponent(orderInvoice[1]),b||{})))).catch(e=>fail(res,e));}
+
       const marketplacePicking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picking\/complete$/);
       if (req.method==='POST' && marketplacePicking) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_picking',{orderId:marketplacePicking[1],...b},()=>supplyApi.completeOrderPicking(c,decodeURIComponent(marketplacePicking[1]),b||{})))).catch(e=>fail(res,e)); }
       const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);
