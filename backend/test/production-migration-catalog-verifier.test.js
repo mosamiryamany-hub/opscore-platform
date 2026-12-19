@@ -302,7 +302,7 @@ test('live production parity runner is read-only, TLS-verified and checksum-boun
   assert.match(runner, /ssl:\s*\{\s*rejectUnauthorized:\s*true\s*\}/);
   assert.match(runner, /BEGIN READ ONLY/);
   assert.match(runner, /ROLLBACK/);
-  assert.match(runner, /SELECT filename, sha256 FROM public\\.schema_migrations/);
+  assert.match(runner, /SELECT filename, sha256 FROM public\.schema_migrations/);
   assert.doesNotMatch(runner, /rejectUnauthorized:\\s*false/);
 });
 
