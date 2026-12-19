@@ -1,0 +1,114 @@
+'use strict';
+
+/**
+ * Live PostgreSQL 18 acceptance for tenant-pinned billing operational jobs.
+ * Requires isolated runtime and cleanup URLs. Never treats SQLite as PostgreSQL.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const workerPath = path.resolve(ROOT, 'scripts', 'operational-worker.js');
+const url = String(process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL || '').trim();
+const cleanupUrl = String(process.env.OPSC_PG_ACCEPTANCE_CLEANUP_URL || '').trim();
+const skipReason = url && cleanupUrl ? false : 'isolated PostgreSQL runtime and cleanup URLs are required';
+
+function runWorker(organizationId) {
+  const result = spawnSync(process.execPath, [workerPath, '--once', '--organization=' + organizationId], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      DATABASE_ENGINE: 'postgres',
+      DATABASE_URL: url,
+      OPSC_DATABASE_URL: url,
+      OPSC_WORKER_QUEUES: 'billing',
+      OPSC_WORKER_ONCE: 'true',
+      NODE_ENV: 'test'
+    },
+    encoding: 'utf8',
+    timeout: 60000
+  });
+  assert.equal(result.error, undefined, result.error && result.error.message);
+  assert.equal(result.status, 0, 'PostgreSQL billing worker failed: ' + String(result.stderr || result.stdout || '').slice(0, 3000));
+  return { stdout: String(result.stdout || ''), stderr: String(result.stderr || '') };
+}
+
+test('PostgreSQL billing worker claims only the pinned tenant and records a retry with lease cleanup', { skip: skipReason }, async () => {
+  const { Pool } = require('pg');
+  const config = require('../src/config');
+  const { openDatabase } = require('../src/db-open');
+  const { runWithRequest } = require('../src/pg-database-sync');
+
+  const runtimeTarget = new URL(url);
+  const cleanupTarget = new URL(cleanupUrl);
+  assert.equal(cleanupTarget.hostname, runtimeTarget.hostname);
+  assert.equal(cleanupTarget.pathname, runtimeTarget.pathname, 'cleanup must target the exact same disposable acceptance database');
+
+  const admin = new Pool({ connectionString: cleanupUrl, max: 1, connectionTimeoutMillis: 15000, application_name: 'opscore-billing-worker-acceptance-admin' });
+  const opened = openDatabase({ ...config, databaseEngine: 'postgres', databaseUrl: url });
+  assert.equal(opened.engine, 'postgres');
+  assert.equal(opened.postgresRuntimeWired, true);
+  const db = opened.db;
+  const tenantA = 'billing-worker-a-' + crypto.randomUUID();
+  const tenantB = 'billing-worker-b-' + crypto.randomUUID();
+  const now = new Date().toISOString();
+  const jobA = 'billing-worker-job-a-' + crypto.randomUUID();
+  const jobB = 'billing-worker-job-b-' + crypto.randomUUID();
+
+  function withSystemTenant(organizationId, fn) {
+    return runWithRequest(() => {
+      db.setSession({ tenantId: organizationId, accessMode: 'system' });
+      return fn();
+    });
+  }
+
+  try {
+    const server = withSystemTenant(tenantA, () => db.prepare(
+      "SELECT current_setting('server_version') AS server_version"
+    ).get());
+    assert.match(String(server.server_version), /^18\./, 'acceptance server must be PostgreSQL 18');
+
+    await admin.query(
+      'INSERT INTO organizations (id,name,created_at) VALUES ($1,$2,$3),($4,$5,$6)',
+      [tenantA, 'Billing Worker Acceptance A', now, tenantB, 'Billing Worker Acceptance B', now]
+    );
+
+    for (const [organizationId, jobId] of [[tenantA, jobA], [tenantB, jobB]]) {
+      withSystemTenant(organizationId, () => db.prepare(`
+        INSERT INTO operational_jobs
+          (id,organization_id,queue_name,job_type,entity_type,entity_id,payload_json,status,
+           attempts,max_attempts,available_at,lease_until,last_error,result_json,created_by,
+           created_at,updated_at,completed_at)
+        VALUES (?,?, 'billing','invoice_reconciliation','invoice',NULL,?,'queued',
+                0,5,?,NULL,NULL,NULL,NULL,?,?,NULL)
+      `).run(jobId, organizationId, JSON.stringify({ provider: 'unsupported-fixture-provider' }), now, now, now));
+    }
+
+    runWorker(tenantA);
+
+    const a = withSystemTenant(tenantA, () => db.prepare(
+      'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
+    ).get(jobA, tenantA));
+    const b = withSystemTenant(tenantB, () => db.prepare(
+      'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
+    ).get(jobB, tenantB));
+
+    assert.equal(a.status, 'failed', 'unsupported provider must be retried, not marked completed');
+    assert.equal(Number(a.attempts), 1, 'claim increments attempts exactly once');
+    assert.equal(a.lease_until, null, 'failed job must release its lease');
+    assert.equal(a.last_error, 'BILLING_RECONCILIATION_PROVIDER_UNSUPPORTED');
+    assert.equal(b.status, 'queued', 'tenant A worker must not claim or mutate tenant B job');
+    assert.equal(Number(b.attempts), 0);
+    assert.equal(b.lease_until, null);
+  } finally {
+    try {
+      await admin.query('DELETE FROM organizations WHERE id = ANY($1::text[])', [[tenantA, tenantB]]);
+    } finally {
+      await admin.end();
+      db.close();
+    }
+  }
+});
