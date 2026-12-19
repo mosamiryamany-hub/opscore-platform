@@ -4,7 +4,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_sc_cycle_count_lines_lot_id
   ON sc_cycle_count_lines(organization_id,lot_id);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_cycle_count_lines_bin_lot
   ON sc_cycle_count_lines(organization_id,count_id,COALESCE(bin_id,''),COALESCE(lot_id,''));
-CREATE TRIGGER IF NOT EXISTS trg_sc_cycle_count_line_lot_insert
+CREATE TRIGGER IF NOT EXISTS trg_sc_cycle_count_line_parent_insert
 BEFORE INSERT ON sc_cycle_count_lines
 WHEN NOT EXISTS (
   SELECT 1 FROM sc_cycle_counts
