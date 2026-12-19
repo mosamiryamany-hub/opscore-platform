@@ -1371,6 +1371,7 @@ class EnterpriseSupplyChain {
       : this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.item_type,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
     const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
     const packages=this.db.prepare('SELECT id,package_number,weight_kg,dimensions_json,created_at FROM sc_customer_order_packages WHERE order_id=? AND organization_id=? ORDER BY created_at,id').all(orderId,ctx.organizationId);
+    const cancellationRequests=this.db.prepare('SELECT id,status,reason,decision_reason,requested_at,reviewed_at FROM sc_customer_order_cancellation_requests WHERE organization_id=? AND order_id=? AND customer_id=? ORDER BY requested_at DESC').all(ctx.organizationId,orderId,customerId||order.customer_id);
     const reservations=customerId?[]:this.db.prepare(`SELECT r.id,r.item_id,r.warehouse_id,r.bin_id,r.lot_id,r.quantity,r.status,w.warehouse_code,b.bin_code,lot.lot_code,i.sku,i.name item_name,
       COALESCE((SELECT SUM(p.quantity) FROM sc_customer_order_picks p WHERE p.organization_id=r.organization_id AND p.reservation_id=r.id),0) picked_quantity
       FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id
@@ -1383,7 +1384,7 @@ class EnterpriseSupplyChain {
     const events=customerId
       ? this.db.prepare('SELECT event_type,from_status,to_status,created_at FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
-    return {order,lines,shipment,packages,reservations,events};
+    return {order,lines,shipment,packages,reservations,cancellationRequests,events};
   }
   _orderRequiresShipment(orderId,organizationId) {
     const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,organizationId);
@@ -1597,6 +1598,64 @@ class EnterpriseSupplyChain {
       this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .run(makeId('ordevt'),ctx.organizationId,orderId,'status_changed',order.status,target,'staff',ctx.userId,String(d.note||'').slice(0,500),json(shipmentMetadata||{}),t);
       return this.orderDetails(ctx,orderId);
+    });
+  }
+
+
+  createPortalCancellationRequest(raw,orderId,d={},idempotencyKey) {
+    const p=this._portalScope(raw),key=text(idempotencyKey,200),reason=text(d.reason,1000);
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const digest=crypto.createHash('sha256').update(JSON.stringify({reason})).digest('hex');
+    return this._atomic(()=>{
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=? AND customer_id=?').get(orderId,p.organizationId,p.customerId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(!['submitted','accepted','processing'].includes(order.status))throw new Error('ORDER_CANCELLATION_NOT_ALLOWED');
+      if(order.invoice_id){
+        const invoice=this.db.prepare('SELECT status,amount_paid FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(order.invoice_id,p.organizationId,p.customerId);
+        if(invoice&&Number(invoice.amount_paid)>0)throw new Error('REFUND_REQUIRED_BEFORE_CANCELLATION');
+      }
+      const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_order_cancellation_requests WHERE organization_id=? AND order_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,orderId,p.customerId,key);
+      if(prior){if(prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._portalCancellationRequestById(p,prior.id);}
+      const open=this.db.prepare("SELECT id FROM sc_customer_order_cancellation_requests WHERE organization_id=? AND order_id=? AND customer_id=? AND status='requested' LIMIT 1").get(p.organizationId,orderId,p.customerId);
+      if(open)throw new Error('CANCELLATION_REQUEST_ALREADY_OPEN');
+      const id=makeId('cancelreq'),t=stamp();
+      this.db.prepare('INSERT INTO sc_customer_order_cancellation_requests (id,organization_id,order_id,customer_id,status,reason,decision_reason,idempotency_key,request_sha256,requested_at,reviewed_by,reviewed_at,created_at,updated_at) VALUES (?,?,?,?,\'requested\',?,?,?, ?,?,NULL,NULL,?,?)')
+        .run(id,p.organizationId,orderId,p.customerId,reason,null,key,digest,t,t,t);
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),p.organizationId,orderId,'cancellation_requested',order.status,order.status,'customer',null,reason,json({requestId:id}),t);
+      return this._portalCancellationRequestById(p,id);
+    });
+  }
+
+  _portalCancellationRequestById(p,id) {
+    return this.db.prepare('SELECT id,order_id,status,reason,decision_reason,requested_at,reviewed_at FROM sc_customer_order_cancellation_requests WHERE id=? AND organization_id=? AND customer_id=?').get(id,p.organizationId,p.customerId)||null;
+  }
+
+  decideOrderCancellationRequest(ctx,requestId,d={}) {
+    requireRole(ctx.role,'admin');
+    const decision=String(d.decision||'');
+    if(!['approved','rejected'].includes(decision))throw new Error('INVALID_CANCELLATION_DECISION');
+    return this._atomic(()=>{
+      const request=this.db.prepare('SELECT * FROM sc_customer_order_cancellation_requests WHERE id=? AND organization_id=?').get(requestId,ctx.organizationId);
+      if(!request)throw new Error('CANCELLATION_REQUEST_NOT_FOUND');
+      if(request.status!=='requested')throw new Error('CANCELLATION_REQUEST_ALREADY_DECIDED');
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=? AND customer_id=?').get(request.order_id,ctx.organizationId,request.customer_id);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(decision==='approved'){
+        if(!['submitted','accepted','processing'].includes(order.status))throw new Error('ORDER_CANCELLATION_NOT_ALLOWED');
+        if(order.invoice_id){
+          const invoice=this.db.prepare('SELECT status,amount_paid FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(order.invoice_id,ctx.organizationId,request.customer_id);
+          if(invoice&&Number(invoice.amount_paid)>0)throw new Error('REFUND_REQUIRED_BEFORE_CANCELLATION');
+          if(invoice&&!['void','paid'].includes(invoice.status))this.store.updateInvoiceStatus(ctx,order.invoice_id,'void');
+        }
+        this.transitionOrder(ctx,order.id,{targetStatus:'cancelled',note:'Customer cancellation approved'});
+      }
+      const t=stamp(),note=String(d.reason||'').slice(0,1000);
+      this.db.prepare('UPDATE sc_customer_order_cancellation_requests SET status=?,decision_reason=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=? AND organization_id=? AND status=\'requested\'')
+        .run(decision,note||null,ctx.userId,t,t,requestId,ctx.organizationId);
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,order.id,'cancellation_'+decision,order.status,decision==='approved'?'cancelled':order.status,'staff',ctx.userId,note||('Cancellation '+decision),json({requestId}),t);
+      return this.db.prepare('SELECT id,order_id,status,reason,decision_reason,requested_at,reviewed_at FROM sc_customer_order_cancellation_requests WHERE id=? AND organization_id=?').get(requestId,ctx.organizationId);
     });
   }
 
