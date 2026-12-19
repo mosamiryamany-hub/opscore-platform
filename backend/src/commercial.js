@@ -415,7 +415,7 @@ function attach(Store) {
       this._activity(ctx,'invoice',idv,'invoice.payment_recorded','Invoice payment recorded',{amount:n,amountPaid:newPaid,status:next,number:inv.number,paymentId,source});
       const pendingRecon=this.db.prepare("SELECT id FROM operational_jobs WHERE organization_id=? AND queue_name='billing' AND job_type='invoice_reconciliation' AND status IN ('queued','processing') AND entity_type='invoice' AND entity_id=? LIMIT 1").get(ctx.organizationId,idv);
       if(!pendingRecon && typeof this.enqueueOperationalJob==='function')
-        this.enqueueOperationalJob(ctx,{queueName:'billing',jobType:'invoice_reconciliation',entityType:'invoice',entityId:idv,payload:{provider:'local'}});
+        this.enqueueOperationalJob(ctx,{queueName:'billing',jobType:'invoice_reconciliation',entityType:'invoice',entityId:idv,payload:{provider:source==='stripe'?'stripe':'local'}});
       this._txDepth--; if (outerTx) this.db.exec('COMMIT');
       return this.getInvoice(ctx, idv);
     } catch (e) {
