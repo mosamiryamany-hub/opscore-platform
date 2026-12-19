@@ -1133,10 +1133,10 @@ class EnterpriseSupplyChain {
       const lines=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? ORDER BY id').all(ctx.organizationId,countId);
       if(!lines.length||lines.some(line=>line.counted_quantity===null)) throw new Error('CYCLE_COUNT_LINES_INCOMPLETE');
       const currentBalances=this.db.prepare('SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,\\'\\')').all(ctx.organizationId,count.item_id,count.warehouse_id);
-      const sameSnapshot=currentBalances.length===lines.length&&lines.every(line=>{
+      const sameSnapshot=(currentBalances.length===0&&lines.length===1&&lines[0].bin_id===null&&Number(lines[0].expected_quantity)===0)||(currentBalances.length===lines.length&&lines.every(line=>{
         const current=currentBalances.find(row=>(row.bin_id||null)===(line.bin_id||null));
         return current&&Math.abs(Number(current.on_hand)-Number(line.expected_quantity))<0.000001;
-      });
+      }));
       if(!sameSnapshot) throw new Error('CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED');
       for(const line of lines) {
         const variance=Number(line.counted_quantity)-Number(line.expected_quantity);
