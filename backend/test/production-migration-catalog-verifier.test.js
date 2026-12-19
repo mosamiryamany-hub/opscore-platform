@@ -332,10 +332,10 @@ test('legacy app-role checksum drift only skips after strict live catalog equiva
   assert.equal(reconciled.blockerCount, 0);
 });
 
-test('legacy app-role drift remains blocked when opscore_app exists or runtime catalog is unsafe', () => {
+test('legacy app-role drift remains blocked when opscore_app is still login-capable or runtime catalog is unsafe', () => {
   const { source, ledger } = sourceAndLedger();
   const withApp = catalogFixture();
-  withApp.roles.push({rolname:'opscore_app'});
+  withApp.roles.push({rolname:'opscore_app',rolcanlogin:true,rolsuper:false,rolbypassrls:false,rolcreatedb:false,rolcreaterole:false,rolinherit:true,outgoing_membership_count:1,unexpected_memberships:[]});
   const result = verifyLegacyMigrationCatalog(source, ledger, withApp);
   assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
   assert.ok(result.unverifiedMismatches.includes('023_contextual_sync_and_rls.sql'));
@@ -345,6 +345,44 @@ test('legacy app-role drift remains blocked when opscore_app exists or runtime c
   const failed = verifyLegacyMigrationCatalog(source, ledger, noForce);
   assert.equal(failed.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
   assert.ok(failed.unverifiedMismatches.includes('061_operational_autopilot_tenant_persistence.sql'));
+});
+
+test('legacy app-role checksum drift accepts the exact 068 inert-role postcondition', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.roles.push({
+    rolname:'opscore_app',
+    rolcanlogin:false,
+    rolsuper:false,
+    rolbypassrls:false,
+    rolcreatedb:false,
+    rolcreaterole:false,
+    rolinherit:false,
+    outgoing_membership_count:1,
+    unexpected_memberships:[]
+  });
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'PASS');
+  assert.ok(result.verifiedLegacyMigrations.includes('023_contextual_sync_and_rls.sql'));
+});
+
+test('legacy app-role checksum drift rejects unexpected outgoing role membership', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.roles.push({
+    rolname:'opscore_app',
+    rolcanlogin:false,
+    rolsuper:false,
+    rolbypassrls:false,
+    rolcreatedb:false,
+    rolcreaterole:false,
+    rolinherit:false,
+    outgoing_membership_count:2,
+    unexpected_memberships:['opscore_runtime']
+  });
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('023_contextual_sync_and_rls.sql'));
 });
 
 test('canonical 000 and 071/075 checksum drift require exact forward repair plus catalog proof', () => {
