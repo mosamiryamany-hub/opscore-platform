@@ -303,7 +303,8 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
     CREATE TABLE IF NOT EXISTS field_signoff_assurance (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, work_order_id TEXT NOT NULL REFERENCES work_orders(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, assurance_mode TEXT NOT NULL CHECK(assurance_mode IN ('os_local_biometric_gate','device_pin_gate','none')), verified_at TEXT, client_reference TEXT, document_sha256 TEXT, metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
 ` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8');
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8')
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8');
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
