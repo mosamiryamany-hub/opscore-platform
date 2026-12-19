@@ -1490,12 +1490,14 @@ class EnterpriseSupplyChain {
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order)throw new Error('ORDER_NOT_FOUND');
       if(order.invoice_id)return this.store.getInvoice(ctx,order.invoice_id);
-      if(['cancelled'].includes(order.status))throw new Error('CANCELLED_ORDER_CANNOT_BE_INVOICED');
+      if(order.status==='cancelled')throw new Error('CANCELLED_ORDER_CANNOT_BE_INVOICED');
+      if(order.status==='submitted')throw new Error('ORDER_NOT_ACCEPTED_FOR_INVOICE');
       const lines=this.db.prepare(`SELECT i.sku,i.name,l.quantity,l.unit_price
         FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
         WHERE l.order_id=? AND l.organization_id=? ORDER BY l.id`).all(orderId,ctx.organizationId);
       if(!lines.length)throw new Error('ORDER_LINES_REQUIRED');
-      const invoice=this.store.createInvoice(ctx,{customerId:order.customer_id,currency:order.currency,lines:lines.map(line=>({description:line.sku+' · '+line.name,quantity:Number(line.quantity),unitPrice:Number(line.unit_price)})),dueAt:d.dueAt||null,notes:'Commerce order '+order.order_number+(d.notes?' · '+String(d.notes).slice(0,500):'')});
+      const invoice=this.store.createInvoice(ctx,{customerId:order.customer_id,currency:order.currency,lines:lines.map(line=>({description:line.sku+' · '+line.name,quantity:Number(line.quantity),unitPrice:Number(line.unit_price)})),taxRate:Number(order.subtotal)>0?Number(order.tax)/Number(order.subtotal)*100:0,dueAt:d.dueAt||null,notes:'Commerce order '+order.order_number+(d.notes?' · '+String(d.notes).slice(0,500):'')});
+      if(Math.abs(Number(invoice.total)-Number(order.total))>0.01)throw new Error('ORDER_INVOICE_TOTAL_MISMATCH');
       const issued=this.store.updateInvoiceStatus(ctx,invoice.id,'issued');
       const t=stamp();
       this.db.prepare('UPDATE sc_customer_orders SET invoice_id=?,updated_at=? WHERE id=? AND organization_id=? AND invoice_id IS NULL').run(invoice.id,t,orderId,ctx.organizationId);
