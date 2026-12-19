@@ -16,24 +16,49 @@ const url = String(process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL || 
 const cleanupUrl = String(process.env.OPSC_PG_ACCEPTANCE_CLEANUP_URL || '').trim();
 const skipReason = url && cleanupUrl ? false : 'isolated PostgreSQL runtime and cleanup URLs are required';
 
+function workerEnv() {
+  return {
+    ...process.env,
+    DATABASE_ENGINE: 'postgres',
+    DATABASE_URL: url,
+    OPSC_DATABASE_URL: url,
+    OPSC_WORKER_QUEUES: 'billing',
+    OPSC_WORKER_ONCE: 'true',
+    NODE_ENV: 'test'
+  };
+}
+
 function runWorker(organizationId) {
   const result = spawnSync(process.execPath, [workerPath, '--once', '--organization=' + organizationId], {
     cwd: ROOT,
-    env: {
-      ...process.env,
-      DATABASE_ENGINE: 'postgres',
-      DATABASE_URL: url,
-      OPSC_DATABASE_URL: url,
-      OPSC_WORKER_QUEUES: 'billing',
-      OPSC_WORKER_ONCE: 'true',
-      NODE_ENV: 'test'
-    },
+    env: workerEnv(),
     encoding: 'utf8',
     timeout: 60000
   });
   assert.equal(result.error, undefined, result.error && result.error.message);
   assert.equal(result.status, 0, 'PostgreSQL billing worker failed: ' + String(result.stderr || result.stdout || '').slice(0, 3000));
   return { stdout: String(result.stdout || ''), stderr: String(result.stderr || '') };
+}
+
+function runWorkerAsync(organizationId) {
+  const { spawn } = require('node:child_process');
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [workerPath, '--once', '--organization=' + organizationId], {
+      cwd: ROOT,
+      env: workerEnv(),
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let stdout = '', stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.once('error', reject);
+    child.once('close', code => {
+      if (code !== 0) return reject(new Error('concurrent PostgreSQL billing worker failed: ' + (stderr + stdout).slice(0, 3000)));
+      resolve({ stdout, stderr });
+    });
+  });
 }
 
 test('PostgreSQL billing worker claims only the pinned tenant and records a retry with lease cleanup', { skip: skipReason }, async () => {
@@ -56,6 +81,7 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
   const tenantB = 'billing-worker-b-' + crypto.randomUUID();
   const now = new Date().toISOString();
   const jobA = 'billing-worker-job-a-' + crypto.randomUUID();
+  const jobA2 = 'billing-worker-job-a2-' + crypto.randomUUID();
   const jobB = 'billing-worker-job-b-' + crypto.randomUUID();
 
   function withSystemTenant(organizationId, fn) {
@@ -76,7 +102,7 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
       [tenantA, 'Billing Worker Acceptance A', now, tenantB, 'Billing Worker Acceptance B', now]
     );
 
-    for (const [organizationId, jobId] of [[tenantA, jobA], [tenantB, jobB]]) {
+    for (const [organizationId, jobId] of [[tenantA, jobA], [tenantA, jobA2], [tenantB, jobB]]) {
       withSystemTenant(organizationId, () => db.prepare(`
         INSERT INTO operational_jobs
           (id,organization_id,queue_name,job_type,entity_type,entity_id,payload_json,status,
@@ -87,11 +113,14 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
       `).run(jobId, organizationId, JSON.stringify({ provider: 'unsupported-fixture-provider' }), now, now, now));
     }
 
-    runWorker(tenantA);
+    await Promise.all([runWorkerAsync(tenantA), runWorkerAsync(tenantA)]);
 
     const a = withSystemTenant(tenantA, () => db.prepare(
       'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
     ).get(jobA, tenantA));
+    const a2 = withSystemTenant(tenantA, () => db.prepare(
+      'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
+    ).get(jobA2, tenantA));
     const b = withSystemTenant(tenantB, () => db.prepare(
       'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
     ).get(jobB, tenantB));
@@ -100,6 +129,10 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
     assert.equal(Number(a.attempts), 1, 'claim increments attempts exactly once');
     assert.equal(a.lease_until, null, 'failed job must release its lease');
     assert.equal(a.last_error, 'BILLING_RECONCILIATION_PROVIDER_UNSUPPORTED');
+    assert.equal(a2.status, 'failed', 'concurrent workers must claim the second tenant-A job exactly once');
+    assert.equal(Number(a2.attempts), 1);
+    assert.equal(a2.lease_until, null);
+    assert.equal(a2.last_error, 'BILLING_RECONCILIATION_PROVIDER_UNSUPPORTED');
     assert.equal(b.status, 'queued', 'tenant A worker must not claim or mutate tenant B job');
     assert.equal(Number(b.attempts), 0);
     assert.equal(b.lease_until, null);
