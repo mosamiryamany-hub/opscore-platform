@@ -40,7 +40,7 @@
       <div class="dispatcher-map-panel">
         <div class="dispatcher-map-head">
           <div><span class="eyebrow">GEOGRAPHIC VIEW</span><h2>Recorded positions &amp; GIS features</h2></div>
-          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span></div>
+          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showOperationalLayer" type="checkbox" checked> Show operational sites/assets</label><span class="badge" id="operationalFeatureCount">Operational layer idle</span><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span></div>
         </div>
         <!-- External map assets are a deployment decision, not a default. The server sets
              data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
@@ -53,7 +53,7 @@
       <aside class="dispatcher-side">
         <div class="dispatcher-side-head"><div><span class="eyebrow">SOURCE RECORDS</span><h2>Technician check-ins</h2></div><strong id="pointCount">—</strong></div>
         <div id="pointList" class="point-list"><p class="muted">No records loaded.</p></div>
-        <div class="data-boundary"><strong>Data boundary</strong><p>Technician markers are persisted appointment check-ins; foreground trail points are a separate tenant-scoped data layer. GIS shapes come only from the signed tenant-scoped spatial API. Missing or unauthorized features remain absent; no sample geometry is generated.</p></div>
+        <div class="data-boundary"><strong>Data boundary</strong><p>Technician markers are persisted appointment check-ins; foreground trail points are a separate tenant-scoped data layer. GIS shapes come only from the signed tenant-scoped spatial API. The operational layer is a typed projection of authorized site, warehouse, asset, and work-order coordinates with a strict property allowlist. Missing or unauthorized features remain absent; no sample geometry is generated.</p></div>
       </aside>
     </section>
   </main>
