@@ -390,11 +390,22 @@ jobs:
             const expected100=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+need100[0])).digest('hex');
             if(rows100[0].sha256!==expected100) throw new Error('PRODUCTION_MIGRATION_100_LEDGER_MISMATCH');
             console.log('MIGRATION_LEDGER_100_VERIFIED',rows100.length);
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,shipmentNotificationsCatalog:portal,verified:true};
+            const need101to104=[
+              ['101_geofence_transition_persistence.sql','e1211eb442ad53ad7122ef3fb0f8815e0cc2b5e144943398bfa4b36bfcc055cc'],
+              ['102_geofence_transition_tenant_guards.sql','4d7051a0d9f72be73b8623bdec6ed3a651a82636564323f6b1d55e7623a114a8'],
+              ['103_geofence_transition_policy.sql','2c44f8003bd02ff2740e9fbca144e9683c298c601646f1fc65f36dc8bc934721'],
+              ['104_geofence_transition_tenant_fk_indexes.sql','95580db5803bbc6a0db3363feb4aa2c47952d2653a5c3627c18abd1450ea5cae']
+            ];
+            const rows101to104=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[need101to104.map(x=>x[0])])).rows;
+            if(rows101to104.length!==4) throw new Error('PRODUCTION_MIGRATION_101_104_LEDGER_COUNT '+rows101to104.length);
+            for(const [filename,expected] of need101to104){const actual=rows101to104.find(r=>r.filename===filename);if(!actual||actual.sha256!==expected)throw new Error('PRODUCTION_MIGRATION_101_104_LEDGER_MISMATCH '+filename);}
+            console.log('MIGRATION_LEDGER_101_104_VERIFIED',rows101to104.length);
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v4',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,migrations099:rows099,migrations100:rows100,migrations101to104:rows101to104,shipmentNotificationsCatalog:portal,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_099_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_101_104_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             console.log('MIGRATION_LEDGER_088_098_VERIFIED',rows088.length);
             console.log('MIGRATION_LEDGER_099_VERIFIED',rows099.length);
             console.log('MIGRATION_LEDGER_VERIFIED',have.join(','));
