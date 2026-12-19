@@ -3382,6 +3382,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       const orderInvoice=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/invoice$/);
       if(req.method==='POST'&&orderInvoice){requireScope(c,'write');return body(req).then(b=>json(res,201,writeOnce('marketplace_order_invoice',{orderId:orderInvoice[1],...b},()=>supplyApi.createOrderInvoice(c,decodeURIComponent(orderInvoice[1]),b||{})))).catch(e=>fail(res,e));}
 
+      const marketplacePicks=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picks$/);
+      if(req.method==='POST'&&marketplacePicks){requireScope(c,'write');const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,200,supplyApi.recordOrderPick(c,decodeURIComponent(marketplacePicks[1]),b||{},key))).catch(e=>fail(res,e));}
       const marketplacePacking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/packing\/complete$/);
       if(req.method==='POST'&&marketplacePacking){requireScope(c,'write');return body(req).then(b=>json(res,200,writeOnce('marketplace_order_packing',{orderId:marketplacePacking[1],...b},()=>supplyApi.completeOrderPacking(c,decodeURIComponent(marketplacePacking[1]),b||{})))).catch(e=>fail(res,e));}
       const marketplacePicking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picking\/complete$/);
