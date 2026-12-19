@@ -19,9 +19,13 @@ test('coordinate validation rejects non-finite, out-of-range, and null-island pl
   assert.equal(isValidOperationalCoordinate('x', 30), false);
 });
 
-test('entity type normalization maps aliases and rejects unknowns', async () => {
+test('entity type normalization maps aliases including facility and store', async () => {
   const { normalizeEntityType } = await projectionPromise;
   assert.equal(normalizeEntityType('sites'), 'site');
+  assert.equal(normalizeEntityType('facility'), 'facility');
+  assert.equal(normalizeEntityType('facilities'), 'facility');
+  assert.equal(normalizeEntityType('store'), 'store');
+  assert.equal(normalizeEntityType('stores'), 'store');
   assert.equal(normalizeEntityType('workOrders'), 'work_order');
   assert.equal(normalizeEntityType('warehouse'), 'warehouse');
   assert.equal(normalizeEntityType('technician'), null);
@@ -50,6 +54,107 @@ test('projection emits stable typed IDs and strict property allowlist', async ()
   assert.equal(JSON.stringify(feature).includes('org_secret'), false);
   assert.equal(JSON.stringify(feature).includes('leak@example.test'), false);
   assert.equal(assertProjectionPrivacy({ type: 'FeatureCollection', features: [feature] }).ok, true);
+});
+
+test('facility and store records project with validated coordinates', async () => {
+  const { projectOperationalRecord, projectOperationalCollection } = await projectionPromise;
+  const facility = projectOperationalRecord({
+    id: 'fac_1',
+    entityType: 'facility',
+    name: 'Plant North',
+    longitude: 31.5,
+    latitude: 30.2,
+    status: 'open'
+  });
+  assert.equal(facility.properties.entityType, 'facility');
+  assert.equal(facility.id, 'facility:fac_1');
+
+  const store = projectOperationalRecord({
+    id: 'store_9',
+    entityType: 'store',
+    name: 'Retail Hub',
+    geometry: { type: 'Point', coordinates: [32.1, 31.1] }
+  });
+  assert.equal(store.properties.entityType, 'store');
+
+  const collection = projectOperationalCollection({
+    facilities: [{ id: 'f2', name: 'F2', longitude: 33, latitude: 29 }],
+    stores: [{ id: 's2', name: 'S2', longitude: 34, latitude: 28 }]
+  });
+  assert.equal(collection.meta.acceptedByType.facility, 1);
+  assert.equal(collection.meta.acceptedByType.store, 1);
+});
+
+test('all six PostGIS entity types project from spatialFeatures-shaped rows', async () => {
+  const { projectOperationalCollection, POSTGIS_OPERATIONAL_ENTITY_TYPES, assertProjectionPrivacy } =
+    await projectionPromise;
+  assert.deepEqual(POSTGIS_OPERATIONAL_ENTITY_TYPES, [
+    'site', 'facility', 'warehouse', 'store', 'asset', 'work_order'
+  ]);
+  const spatialFeatures = POSTGIS_OPERATIONAL_ENTITY_TYPES.map((entityType, index) => ({
+    id: `gis-${entityType}`,
+    entityType,
+    entityId: `ent-${entityType}`,
+    featureKey: `${entityType}-key`,
+    geometry: { type: 'Point', coordinates: [31 + index * 0.01, 30 + index * 0.01] },
+    properties: { organizationId: 'must-not-leak', email: 'x@y.z' }
+  }));
+  const collection = projectOperationalCollection({ spatialFeatures });
+  assert.equal(collection.features.length, 6);
+  for (const entityType of POSTGIS_OPERATIONAL_ENTITY_TYPES) {
+    assert.equal(collection.meta.acceptedByType[entityType], 1, entityType);
+  }
+  assert.equal(assertProjectionPrivacy(collection).ok, true);
+  assert.equal(JSON.stringify(collection).includes('must-not-leak'), false);
+  assert.equal(JSON.stringify(collection).includes('x@y.z'), false);
+});
+
+test('viewport response collector feeds sites, spatial features, and work-order checkins', async () => {
+  const {
+    collectOperationalSourceFromViewportResponses,
+    projectOperationalCollection
+  } = await projectionPromise;
+  const source = collectOperationalSourceFromViewportResponses([
+    {
+      sites: [{ id: 'site_a', name: 'Site A', longitude: 31.1, latitude: 30.1 }],
+      spatialFeatures: [
+        {
+          id: 'gis-wh',
+          entityType: 'warehouse',
+          featureKey: 'wh-1',
+          geometry: { type: 'Point', coordinates: [31.2, 30.2] }
+        },
+        {
+          id: 'gis-asset',
+          entityType: 'asset',
+          featureKey: 'pump',
+          geometry: { type: 'Point', coordinates: [31.3, 30.3] }
+        }
+      ],
+      checkins: [
+        {
+          work_order_id: 'wo_1',
+          status: 'checked_in',
+          longitude: 31.4,
+          latitude: 30.4
+        }
+      ]
+    },
+    {
+      // antimeridian second envelope — dedupe site
+      sites: [{ id: 'site_a', name: 'Site A', longitude: 31.1, latitude: 30.1 }],
+      spatialFeatures: [],
+      checkins: []
+    }
+  ]);
+  assert.equal(source.sites.length, 1);
+  assert.equal(source.spatialFeatures.length, 2);
+  assert.equal(source.workOrders.length, 1);
+  const collection = projectOperationalCollection(source);
+  assert.ok(collection.meta.acceptedByType.site >= 1);
+  assert.ok(collection.meta.acceptedByType.warehouse >= 1);
+  assert.ok(collection.meta.acceptedByType.asset >= 1);
+  assert.ok(collection.meta.acceptedByType.work_order >= 1);
 });
 
 test('projection rejects records without coordinates or with null-island', async () => {
@@ -90,12 +195,41 @@ test('collection projection supports grouped source payloads and deterministic t
   assert.equal(DEFAULT_FEATURE_CEILING, 1000);
 });
 
+test('10k feature input truncates deterministically to ceiling with stable performance budget', async () => {
+  const { projectOperationalCollection } = await projectionPromise;
+  const assets = [];
+  for (let i = 0; i < 10000; i += 1) {
+    assets.push({
+      id: `a${i}`,
+      entityType: 'asset',
+      name: `A${i}`,
+      longitude: ((i % 179) + 1) * 0.1,
+      latitude: ((i % 89) + 1) * 0.1
+    });
+  }
+  const started = process.hrtime.bigint();
+  const collection = projectOperationalCollection({ assets }, { featureCeiling: 1000 });
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6;
+  assert.equal(collection.features.length, 1000);
+  assert.equal(collection.meta.truncation.inputCount, 10000);
+  assert.equal(collection.meta.truncation.omittedCount, 9000);
+  assert.equal(collection.features[0].id, 'asset:a0');
+  assert.equal(collection.features[999].id, 'asset:a999');
+  // Pure projection of 10k records should complete well under 2s on CI runners.
+  assert.ok(elapsedMs < 2000, `projection too slow: ${elapsedMs}ms`);
+});
+
 test('stale response ordering refuses older sequences', async () => {
   const { shouldApplyProjectionResponse } = await projectionPromise;
   assert.equal(shouldApplyProjectionResponse(3, 3), true);
   assert.equal(shouldApplyProjectionResponse(2, 3), false);
   assert.equal(shouldApplyProjectionResponse(4, 3), false);
   assert.equal(shouldApplyProjectionResponse('x', 1), false);
+});
+
+test('failure clear helper returns empty collection for auth/network clear path', async () => {
+  const { emptyOperationalCollection } = await projectionPromise;
+  assert.deepEqual(emptyOperationalCollection(), { type: 'FeatureCollection', features: [] });
 });
 
 test('two-tenant privacy: projection never carries foreign tenant markers', async () => {

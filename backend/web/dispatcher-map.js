@@ -3,8 +3,10 @@ import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map
 import { validateTechnicianTrailCollection } from './dispatcher-map-trails.mjs';
 import {
   projectOperationalCollection,
+  collectOperationalSourceFromViewportResponses,
   shouldApplyProjectionResponse,
-  assertProjectionPrivacy
+  assertProjectionPrivacy,
+  emptyOperationalCollection
 } from './operational-map-projection.mjs';
 let maplibregl = null;
 
@@ -452,7 +454,7 @@ async function refreshSpatialFeatures() {
   const queries = currentViewportQueries();
   if (!queries?.length) {
     state.spatialFeatures = { type: 'FeatureCollection', features: [] };
-    state.operationalFeatures = { type: 'FeatureCollection', features: [] };
+    state.operationalFeatures = emptyOperationalCollection();
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
     state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
@@ -481,23 +483,31 @@ async function refreshSpatialFeatures() {
     const spatialSource = state.map.getSource('tenant-spatial-features');
     if (spatialSource) spatialSource.setData(state.spatialFeatures);
 
+    // Operational layer is fed from the full viewport payload: sites table rows,
+    // PostGIS spatial_features for the six operational entity types, and
+    // work-order coordinates derived from authorized check-ins.
     const operationalSequence = ++state.operationalSequence;
-    const projected = projectOperationalCollection(
-      { spatialFeatures: boundedRows },
-      { featureCeiling: 1000, sequence: operationalSequence }
-    );
+    const operationalSource = collectOperationalSourceFromViewportResponses(responses);
+    const projected = projectOperationalCollection(operationalSource, {
+      featureCeiling: 1000,
+      sequence: operationalSequence
+    });
     if (shouldApplyProjectionResponse(projected.meta.sequence, state.operationalSequence)) {
       const privacy = assertProjectionPrivacy(projected);
-      state.operationalFeatures = {
-        type: 'FeatureCollection',
-        features: privacy.ok ? projected.features : []
-      };
+      state.operationalFeatures = privacy.ok
+        ? { type: 'FeatureCollection', features: projected.features }
+        : emptyOperationalCollection();
       state.lastAppliedOperationalSequence = operationalSequence;
       state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
       const operationalCountNode = $('operationalFeatureCount');
       if (operationalCountNode) {
+        const byType = projected.meta.acceptedByType || {};
+        const typeSummary = Object.entries(byType)
+          .filter(([, count]) => count > 0)
+          .map(([type, count]) => type + ':' + count)
+          .join(' ');
         operationalCountNode.textContent = state.operationalFeatures.features.length
-          ? (state.operationalFeatures.features.length + ' operational features')
+          ? (state.operationalFeatures.features.length + ' operational features' + (typeSummary ? ' (' + typeSummary + ')' : ''))
           : 'No operational coordinates in view';
       }
     }
@@ -515,7 +525,7 @@ async function refreshSpatialFeatures() {
   } catch (error) {
     if (sequence !== state.viewportSequence) return;
     state.spatialFeatures = { type: 'FeatureCollection', features: [] };
-    state.operationalFeatures = { type: 'FeatureCollection', features: [] };
+    state.operationalFeatures = emptyOperationalCollection();
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
     state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
