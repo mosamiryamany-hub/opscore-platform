@@ -445,8 +445,6 @@ jobs:
         with:
           name: production-migration-evidence-${{ github.run_id }}
           path: |
-            backend/docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json
-            backend/docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json
-            backend/docs/verification/PRODUCTION_MIGRATION_099_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_MIGRATION_101_104_EVIDENCE.json
           if-no-files-found: error
           retention-days: 30
