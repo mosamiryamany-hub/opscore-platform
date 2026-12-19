@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
   const bootstrapToken = qs.get('token');
-  const state = { catalog: [], cart: new Map(), stripe: null, stripeCard: null, paymentIntent: null };
+  const state = { catalog: [], cart: new Map(), stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
@@ -79,10 +79,10 @@
       if(!config.enabled||!config.publishableKey)throw new Error('PAYMENT_PROVIDER_DISABLED');
       if(typeof window.Stripe!=='function')throw new Error('STRIPE_JS_UNAVAILABLE');
       state.stripe=window.Stripe(config.publishableKey);
-      const intent=await api('/api/v1/portal/orders/'+encodeURIComponent(orderId)+'/payment-intent',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()}});
+      const intent=await api('/api/v1/portal/orders/'+encodeURIComponent(orderId)+'/payment-intent',{method:'POST',headers:{'Idempotency-Key':'payment-intent:'+orderId+':'+String(Number(state.currentInvoice.total)-Number(state.currentInvoice.amount_paid))}});
       if(!intent.clientSecret)throw new Error('PAYMENT_CLIENT_SECRET_MISSING');
       state.paymentIntent=intent;
-      const mount=$('paymentMount');mount.innerHTML='<div id="stripeCardElement" class="stripe-card-element"></div><button id="confirmStripePayment" class="btn btn--primary" type="button">Confirm card payment</button>';
+      const mount=$('paymentMount');if(state.stripeCard){try{state.stripeCard.unmount();}catch{}}mount.innerHTML='<div id="stripeCardElement" class="stripe-card-element"></div><button id="confirmStripePayment" class="btn btn--primary" type="button">Confirm card payment</button>';
       const elements=state.stripe.elements();
       state.stripeCard=elements.create('card',{hidePostalCode:false});
       state.stripeCard.mount('#stripeCardElement');
@@ -123,6 +123,7 @@
         ' × ' + Number(line.quantity) + '</span><strong>' + money(line.line_total, line.currency) + '</strong></div>').join('');
       const events = data.events.map(event => '<li><strong>' + esc(String(event.to_status || event.event_type).replaceAll('_', ' ')) +
         '</strong><time>' + new Date(event.created_at).toLocaleString() + '</time></li>').join('');
+      state.currentInvoice=data.invoice||null;
       const invoicePanel = data.invoice
         ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">INVOICE</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
           (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">Pay invoice securely</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
