@@ -50,7 +50,7 @@ async function readProductionMigrationCatalog(client) {
       LEFT JOIN LATERAL (
         SELECT count(*)::integer AS outgoing_membership_count,
                COALESCE(
-                 array_agg(granted.rolname ORDER BY granted.rolname)
+                 array_agg(granted.rolname::text ORDER BY granted.rolname::text)
                    FILTER (WHERE granted.rolname <> 'neon_superuser'),
                  ARRAY[]::text[]
                ) AS unexpected_memberships
