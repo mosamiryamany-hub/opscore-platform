@@ -54,6 +54,7 @@
       ).join('') || '<p>No appointments.</p>';
       await loadCases();
       await loadPortalPreferences();
+      await loadPortalDocuments();
     } catch (error) {
       $('msg').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
         ? 'Your customer session is unavailable. Open the secure invitation link provided by the company.'
@@ -62,6 +63,26 @@
   }
 
 
+
+  async function loadPortalDocuments(){
+    const docs=await api('/api/v1/portal/documents');
+    const root=$('portalDocumentsList');if(!root)return;
+    root.innerHTML=docs.length?docs.map(doc=>'<article class="portal-document"><div><b>'+esc(doc.file_name)+'</b><p>'+esc(doc.media_type)+' · '+Number(doc.bytes)+' bytes · SHA-256 '+esc(doc.sha256.slice(0,16))+'…</p></div><a class="btn btn--sm" href="/api/v1/portal/documents/'+encodeURIComponent(doc.id)+'">Download</a></article>').join(''):'<p class="muted">No customer documents uploaded.</p>';
+  }
+  $('portalDocumentForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,file=form.elements.namedItem('document').files?.[0];
+    if(!file)return;
+    const message=$('portalDocumentsMessage'),button=form.querySelector('button');
+    if(file.size<=0||file.size>5*1024*1024){message.textContent='Choose a file up to 5 MB.';return;}
+    button.disabled=true;message.textContent='Uploading and verifying file integrity…';
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('FILE_READ_FAILED'));reader.readAsDataURL(file);});
+      const contentBase64=dataUrl.slice(dataUrl.indexOf(',')+1);
+      await api('/api/v1/portal/documents',{method:'POST',headers:{'Idempotency-Key':'portal-document:'+crypto.randomUUID()},body:JSON.stringify({fileName:file.name,mediaType:file.type||'application/octet-stream',contentBase64})});
+      form.reset();message.textContent='Document uploaded and integrity verified.';await loadPortalDocuments();
+    }catch(error){message.textContent=error.message;}
+    finally{button.disabled=false;}
+  });
   async function loadPortalPreferences(){
     const prefs=await api('/api/v1/portal/preferences');
     const form=$('portalPreferencesForm');if(!form)return;
