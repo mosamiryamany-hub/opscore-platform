@@ -1,0 +1,44 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
+
+test('WMS cycle count migrations preserve tenant isolation and FK index coverage',()=>{
+ const pg=read('sql/postgres/101_wms_cycle_counts.sql');
+ const sqlite=read('sql/sqlite/101_wms_cycle_counts.sql');
+ for(const table of ['sc_cycle_counts','sc_cycle_count_lines']){
+  assert.match(pg,new RegExp('CREATE TABLE IF NOT EXISTS public\\.'+table));
+  assert.match(pg,new RegExp('ALTER TABLE public\\.%I ENABLE ROW LEVEL SECURITY'));
+  assert.match(pg,new RegExp('ALTER TABLE public\\.%I FORCE ROW LEVEL SECURITY'));
+  assert.match(pg,/opscore_current_tenant\\(\\)/);
+  assert.match(sqlite,new RegExp('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ for(const index of ['idx_fk_sc_cycle_counts_item_id','idx_fk_sc_cycle_count_lines_item_id','idx_fk_sc_cycle_count_lines_bin_id'])assert.ok(pg.includes(index));
+});
+
+test('customer support case migrations provide tenant RLS, durable message idempotency and scoped relations',()=>{
+ const pg=read('sql/postgres/102_customer_support_cases.sql');
+ const sqlite=read('sql/sqlite/102_customer_support_cases.sql');
+ for(const table of ['sc_customer_cases','sc_customer_case_messages']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.match(pg,/opscore_current_tenant\\(\\)/);
+ assert.ok(pg.includes('uq_sc_customer_case_messages_customer_idem'));
+ assert.ok(sqlite.includes('uq_sc_customer_case_messages_customer_idem'));
+ assert.ok(pg.includes('UNIQUE(organization_id,id,customer_id)'));
+ assert.ok(sqlite.includes('UNIQUE(organization_id,id,customer_id)'));
+});
+
+test('SQLite runtime loads new commercial schemas and advances schema version',()=>{
+ const db=read('src/db.js');
+ const version=read('src/schema-version.js');
+ assert.ok(db.includes('101_wms_cycle_counts.sql'));
+ assert.ok(db.includes('102_customer_support_cases.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 44/);
+});
