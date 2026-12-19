@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
-const { openDb } = require('../src/db');
+const { openDb, CURRENT_SCHEMA_VERSION } = require('../src/db');
 
 const SQL = path.resolve(__dirname, '..', 'sql', 'sqlite');
 const read = name => fs.readFileSync(path.join(SQL, name), 'utf8');
@@ -87,7 +87,7 @@ test('093 upgrades version-32 rows without loss and enforces tenant-composite re
   seedLegacyDatabase(file);
   const db = openDb(file);
   try {
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 42);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, CURRENT_SCHEMA_VERSION);
     assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 1);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations').get().n, 1);
@@ -162,7 +162,7 @@ test('093 rejects pre-existing cross-tenant rows, rolls back intact, and succeed
 
   const retried = openDb(file);
   try {
-    assert.equal(retried.prepare('PRAGMA user_version').get().user_version, 42);
+    assert.equal(retried.prepare('PRAGMA user_version').get().user_version, 56);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 1);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_stock_reservations').get().n, 1);
     assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_inventory_ledger').get().n, 1);
