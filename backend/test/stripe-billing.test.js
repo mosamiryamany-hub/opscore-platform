@@ -18,6 +18,30 @@ test('payment provider requires both API and webhook credentials',()=>{
   assert.equal(stripePaymentProviderConfigured({STRIPE_SECRET_KEY:'sk_test_local',STRIPE_WEBHOOK_SECRET:'whsec_local'}),true);
 });
 
+test('invoice payment actor policy distinguishes human actions from signed Stripe webhooks',()=>{
+  const f=fixture();
+  try{
+    const store=new Store(f.d,{sessionTtlHours:24});
+    store.bootstrap({orgName:'Payment Actor Policy',email:'actor-owner@example.com',password:'Actor-policy-strong-2026'});
+    const owner=store.login('actor-owner@example.com','Actor-policy-strong-2026');
+    const customer=store.createCustomer(owner,{name:'Actor Policy Buyer'});
+    const invoice=store.createInvoice(owner,{customerId:customer.id,currency:'USD',lines:[{description:'Actor policy invoice',quantity:1,unitPrice:12.5}]});
+    f.d.prepare("UPDATE invoices SET status='issued' WHERE id=? AND organization_id=?").run(invoice.id,owner.organizationId);
+
+    const nonHumanApiContext={...owner,userId:null,source:'api'};
+    assert.throws(()=>store.recordInvoicePayment(nonHumanApiContext,invoice.id,12.5,{source:'local_manual'}),/PAYMENT_ACTOR_REQUIRED/);
+    assert.throws(()=>store.recordInvoicePayment(nonHumanApiContext,invoice.id,12.5,{source:'stripe',providerReference:'pi_unverified',idempotencyKey:'evt_unverified'}),/STRIPE_WEBHOOK_ACTOR_REQUIRED/);
+
+    const webhookContext={...owner,userId:null,role:'admin',source:'stripe_webhook'};
+    const settled=store.recordInvoicePayment(webhookContext,invoice.id,12.5,{source:'stripe',providerReference:'pi_verified',idempotencyKey:'evt_verified'});
+    assert.equal(settled.status,'paid');
+    const payment=f.d.prepare('SELECT source,actor_user_id,provider_reference,idempotency_key FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id);
+    assert.deepEqual(payment,{source:'stripe',actor_user_id:null,provider_reference:'pi_verified',idempotency_key:'evt_verified'});
+    assert.throws(()=>f.d.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+      .run('pay_invalid_null_human',owner.organizationId,invoice.id,1,'local_manual',null,'raw-null-human-key',null,new Date().toISOString()),/CHECK constraint failed/);
+  }finally{close(f);}
+});
+
 test('payment intent creation is disabled unless signed settlement is configured',async()=>{
   const previousKey=process.env.STRIPE_SECRET_KEY;
   const previousWebhook=process.env.STRIPE_WEBHOOK_SECRET;
