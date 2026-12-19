@@ -277,7 +277,12 @@ class EnterpriseSupplyChain {
 
   _portalScope(raw) {
     const portal = this.store.portalContext(raw);
-    if (!portal) throw new Error('PORTAL_TOKEN_INVALID');
+    if (!portal) {
+      const error = new Error('PORTAL_TOKEN_INVALID');
+      error.code = 'PORTAL_TOKEN_INVALID';
+      error.status = 401;
+      throw error;
+    }
     return { ...portal, ...this._customerSectorScope(portal.organizationId,portal.customerId) };
   }
 
