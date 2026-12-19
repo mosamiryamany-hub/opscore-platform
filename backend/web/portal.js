@@ -53,6 +53,7 @@
         '</p><button type="button" data-reschedule="' + esc(appointment.id) + '">Request reschedule</button></article>'
       ).join('') || '<p>No appointments.</p>';
       await loadCases();
+      await loadPortalPreferences();
     } catch (error) {
       $('msg').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
         ? 'Your customer session is unavailable. Open the secure invitation link provided by the company.'
@@ -60,6 +61,20 @@
     }
   }
 
+
+  async function loadPortalPreferences(){
+    const prefs=await api('/api/v1/portal/preferences');
+    const form=$('portalPreferencesForm');if(!form)return;
+    for(const [name,value] of Object.entries(prefs)){const field=form.elements.namedItem(name);if(field&&field.type==='checkbox')field.checked=Boolean(value);}
+  }
+  $('portalPreferencesForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,body={};
+    for(const field of form.querySelectorAll('input[type="checkbox"]'))body[field.name]=field.checked;
+    const button=form.querySelector('button');button.disabled=true;
+    try{await api('/api/v1/portal/preferences',{method:'PATCH',body:JSON.stringify(body)});$('portalPreferencesMessage').textContent='Notification preferences saved.';}
+    catch(error){$('portalPreferencesMessage').textContent=error.message;}
+    finally{button.disabled=false;}
+  });
   async function loadCases() {
     const rows=await api('/api/v1/portal/cases');state.cases=rows;
     $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(item.status)+' · '+esc(item.priority)+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">Open conversation</button></article>').join('')||'<p>No support cases yet.</p>';
