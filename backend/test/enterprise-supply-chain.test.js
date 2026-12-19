@@ -457,3 +457,28 @@ test('physical shipment is blocked until every order line is assigned to a packa
   assert.equal(f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}).order.status,'ready_to_ship');
  }finally{f.db.close();}
 });
+
+
+test('WMS pick confirmation is reservation-bound, quantity-complete and idempotent',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'PICK-WH',name:'Pick Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'PICK-ITEM-01',name:'Pick Item',itemType:'material',currency:'USD',listPrice:10,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,reason:'Pick test stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  const reservation=f.db.prepare("SELECT id,quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active'").get('org-a',order.id);
+  const partial={lines:[{reservationId:reservation.id,quantity:1}]};
+  f.supply.recordOrderPick(f.ctx,order.id,partial,'pick-batch-01');
+  f.supply.recordOrderPick(f.ctx,order.id,partial,'pick-batch-01');
+  assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_order_picks WHERE organization_id=? AND order_id=?').get('org-a',order.id).n,1);
+  assert.throws(()=>f.supply.completeOrderPicking(f.ctx,order.id),/PICKING_QUANTITY_INCOMPLETE/);
+  assert.throws(()=>f.supply.recordOrderPick(f.ctx,order.id,{lines:[{reservationId:reservation.id,quantity:2}]},'pick-batch-01'),/IDEMPOTENCY_KEY_REUSED/);
+  f.supply.recordOrderPick(f.ctx,order.id,{lines:[{reservationId:reservation.id,quantity:1}]},'pick-batch-02');
+  f.supply.completeOrderPicking(f.ctx,order.id);
+  assert.equal(f.supply.orderDetails(f.ctx,order.id).events.some(e=>e.event_type==='picking_completed'),true);
+ }finally{f.db.close();}
+});
