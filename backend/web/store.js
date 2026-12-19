@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
   const bootstrapToken = qs.get('token');
-  const state = { catalog: [], cart: new Map(), stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null };
+  const state = { catalog: [], cart: new Map(), stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null, checkoutIdempotencyKey: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
@@ -161,10 +161,11 @@
       const quantity = Number($('qty-' + product?.id)?.value);
       if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999) return;
       state.cart.set(product.id, { id: product.id, name: product.name, quantity, price: Number(product.list_price), currency: product.currency });
+      state.checkoutIdempotencyKey=null;
       renderCart();
     }
     const remove = event.target.closest('[data-remove-item]');
-    if (remove) { state.cart.delete(remove.dataset.removeItem); renderCatalog(); renderCart(); }
+    if (remove) { state.cart.delete(remove.dataset.removeItem); state.checkoutIdempotencyKey=null; renderCatalog(); renderCart(); }
     const view = event.target.closest('[data-view-order]');
     if (view) await viewOrder(view.dataset.viewOrder);
   });
@@ -178,6 +179,7 @@
     const button = $('placeOrder');
     const message = $('cartMessage');
     button.disabled = true;
+    state.checkoutIdempotencyKey ||= crypto.randomUUID();
     message.textContent = 'Submitting your purchase request…';
     try {
       const lines = [...state.cart.values()].map(line => ({ itemId: line.id, quantity: line.quantity }));
@@ -185,10 +187,11 @@
       if (currencies.size !== 1) throw new Error('Please place separate orders for different currencies.');
       const result = await api('/api/v1/portal/orders', {
         method: 'POST',
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        headers: { 'Idempotency-Key': state.checkoutIdempotencyKey },
         body: JSON.stringify({ currency: [...currencies][0], lines, notes: $('orderNotes').value })
       });
       state.cart.clear();
+      state.checkoutIdempotencyKey=null;
       renderCart();
       message.textContent = 'Purchase request ' + result.order_number + ' submitted.';
       await loadOrders();
