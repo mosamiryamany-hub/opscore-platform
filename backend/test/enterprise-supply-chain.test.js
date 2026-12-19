@@ -305,6 +305,7 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PICKING_NOT_COMPLETE/);
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'pick-1',correlationId:'corr-'+order.id});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'idempotent'});
     packAllPhysicalOrderLines(f,order.id);
