@@ -83,6 +83,17 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.match(db,/migrate53\(db, storedVersion\);/);
 });
 
+test('PostgreSQL and SQLite permit anonymous invoice actors only for Stripe source',()=>{
+ const postgres=read('sql/postgres/115_invoice_payment_system_actor.sql');
+ const sqlite=read('sql/sqlite/111_invoice_payment_system_actor.sql');
+ const canonical=read('db/postgresql_schema.sql');
+ assert.match(postgres,/ALTER COLUMN actor_user_id DROP NOT NULL/);
+ assert.match(postgres,/CHECK \(actor_user_id IS NOT NULL OR source='stripe'\)/);
+ assert.match(sqlite,/actor_user_id TEXT REFERENCES users\(id\) ON DELETE RESTRICT/);
+ assert.match(sqlite,/CHECK\(actor_user_id IS NOT NULL OR source='stripe'\)/);
+ assert.match(canonical,/actor_user_id TEXT REFERENCES users\(id\) ON DELETE RESTRICT, created_at TEXT NOT NULL, CHECK\(actor_user_id IS NOT NULL OR source='stripe'\)/);
+});
+
 test('existing SQLite schema 51 upgrades cycle counts, customer cases and invoice actors to schema 55',()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-sqlite-upgrade-'));
  const database=path.join(directory,'upgrade.sqlite');
