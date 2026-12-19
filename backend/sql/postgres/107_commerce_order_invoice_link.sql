@@ -9,5 +9,6 @@ BEGIN
    FOREIGN KEY(organization_id,invoice_id) REFERENCES public.invoices(organization_id,id) ON DELETE SET NULL (invoice_id);
  END IF;
 END $fk$;
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_orders_invoice_tenant ON public.sc_customer_orders(organization_id,invoice_id);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_orders_invoice_id ON public.sc_customer_orders(organization_id,invoice_id) WHERE invoice_id IS NOT NULL;
 COMMIT;
