@@ -1,6 +1,7 @@
 -- 103: link one issued invoice to a commerce order.
 BEGIN;
 ALTER TABLE public.sc_customer_orders ADD COLUMN IF NOT EXISTS invoice_id text;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_org_id ON public.invoices(organization_id,id);
 DO $fk$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_constraint WHERE conrelid='public.sc_customer_orders'::regclass AND conname='sc_customer_orders_invoice_tenant_fkey') THEN
