@@ -260,6 +260,10 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
   const runtimeRole = checkedCatalog.roles?.find(row => row.rolname === 'opscore_runtime');
   addCheck(appChecks, 'exact-059-runtime-alignment-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '059_runtime_system_table_policy_and_privilege_alignment.sql'));
   addCheck(appChecks, 'exact-068-legacy-role-lockdown-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '068_opscore_app_role_privilege_lockdown.sql'));
+  addCheck(appChecks, 'exact-062-autopilot-privilege-hardening-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '062_autopilot_table_privilege_minimization.sql'));
+  addCheck(appChecks, 'exact-064-signed-work-order-policy-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '064_signed_tenant_context_work_orders_routing.sql'));
+  addCheck(appChecks, 'exact-065-signed-evidence-chunks-policy-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '065_signed_tenant_context_evidence_upload_chunks.sql'));
+  addCheck(appChecks, 'exact-067-policy-accessor-alignment-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '067_signed_tenant_context_rls_policy_accessor_alignment.sql'));
   addCheck(appChecks, 'legacy-opscore-app-role-absent', !appRole);
   addCheck(appChecks, 'runtime-role-non-bypass-login', roleOkay(runtimeRole));
 
@@ -302,8 +306,10 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
     addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
     const policy = policyRow(checkedCatalog, tableName, 'opscore_tenant_isolation');
     addCheck(appChecks, 'tenant-policy-' + tableName, Boolean(policy &&
-      includesText(policy.qual, 'app.tenant_id') &&
-      includesText(policy.with_check, 'app.tenant_id')));
+      includesText(policy.qual, 'opscore_current_tenant') &&
+      includesText(policy.with_check, 'opscore_current_tenant') &&
+      !includesText(policy.qual, 'current_setting') &&
+      !includesText(policy.with_check, 'current_setting')));
   }
 
   if (tableRow(checkedCatalog, 'evidence_upload_chunks')) {
@@ -311,8 +317,10 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
     const policy = policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_tenant');
     addCheck(appChecks, 'tenant-policy-evidence_upload_chunks', Boolean(policy &&
       String(policy.permissive).toUpperCase() === 'RESTRICTIVE' &&
-      includesText(policy.qual, 'app.tenant_id') &&
-      includesText(policy.with_check, 'app.tenant_id')));
+      includesText(policy.qual, 'opscore_current_tenant') &&
+      includesText(policy.with_check, 'opscore_current_tenant') &&
+      !includesText(policy.qual, 'current_setting') &&
+      !includesText(policy.with_check, 'current_setting')));
   }
 
   addCheck(appChecks, 'force-rls-schema_migrations', hasRls(checkedCatalog, 'schema_migrations'));
