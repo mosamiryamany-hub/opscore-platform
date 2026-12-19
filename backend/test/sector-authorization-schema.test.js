@@ -9,7 +9,7 @@ test('schema 37 authorization persists through all current forward migrations wi
   const db = openDb(':memory:');
   t.after(() => db.close());
 
-  assert.equal(CURRENT_SCHEMA_VERSION, 53);
+  assert.equal(CURRENT_SCHEMA_VERSION, 54);
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), CURRENT_SCHEMA_VERSION);
   for (const table of [
     'organization_sector_assignments',
