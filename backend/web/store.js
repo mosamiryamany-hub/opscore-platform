@@ -9,6 +9,13 @@
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
     catch { return Number(value || 0).toFixed(2) + ' ' + currency; }
   }
+  function safeTrackingUrl(value) {
+    try {
+      const url = new URL(String(value || ''));
+      if (url.protocol !== 'https:' || url.username || url.password) return null;
+      return url;
+    } catch { return null; }
+  }
   async function api(path, options = {}) {
     const response = await fetch(path, {
       ...options,
@@ -143,10 +150,11 @@
           pack.lines.map(line => esc(line.sku) + ' × ' + Number(line.quantity)).join(', ') + '</span></article>'
         ).join('') + '</div>'
         : '';
+      const trackingUrl = data.shipment ? safeTrackingUrl(data.shipment.tracking_url) : null;
       const shipment = data.shipment
         ? '<div class="shipment-panel"><b>' + esc(data.shipment.carrier) + ' · ' + esc(data.shipment.tracking_number) +
           '</b><span>' + esc(String(data.shipment.shipment_status).replaceAll('_', ' ')) + '</span>' +
-          (data.shipment.tracking_url ? '<a href="' + esc(data.shipment.tracking_url) + '" target="_blank" rel="noopener noreferrer">Track shipment</a>' : '') + '</div>'
+          (trackingUrl ? '<a data-shipment-tracking target="_blank" rel="noopener noreferrer">Track shipment</a>' : '') + '</div>'
         : '<p class="muted">Shipment details will appear here after dispatch.</p>';
       const notifications = (data.notifications || []).map(notification =>
         '<li class="portal-notification"><strong>' + esc(notification.title) + '</strong><p>' + esc(notification.body) +
@@ -159,6 +167,10 @@
         esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
         '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>Delivery & tracking</h4>' + shipment +
         notificationPanel + invoicePanel + cancellationPanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
+      if (trackingUrl) {
+        const trackingLink = root.querySelector('[data-shipment-tracking]');
+        if (trackingLink) trackingLink.href = trackingUrl.href;
+      }
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) { root.textContent = error.message; }
   }
