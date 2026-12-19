@@ -3294,6 +3294,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
 
       if (req.method==='GET' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'read'); return json(res,200,supplyApi.listCycleCounts(c)); }
+      const cycleCountDetails=url.pathname.match(/^\\/api\\/v1\\/supply\\/cycle-counts\\/([^/]+)$/);
+      if (req.method==='GET' && cycleCountDetails) { requireScope(c,'read'); return json(res,200,supplyApi.cycleCountDetails(c,decodeURIComponent(cycleCountDetails[1]))); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_create',b,()=>supplyApi.createCycleCount(c,b)))).catch(e=>fail(res,e)); }
       const cycleCountLine=url.pathname.match(/^\\/api\\/v1\\/supply\\/cycle-counts\\/([^/]+)\\/lines\\/([^/]+)$/);
       if (req.method==='PATCH' && cycleCountLine) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_line',{countId:cycleCountLine[1],lineId:cycleCountLine[2],...b},()=>supplyApi.recordCycleCountLine(c,decodeURIComponent(cycleCountLine[1]),decodeURIComponent(cycleCountLine[2]),b)))).catch(e=>fail(res,e)); }
