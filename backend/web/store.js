@@ -127,6 +127,12 @@
         ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">INVOICE</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
           (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">Pay invoice securely</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
         : '';
+      const packagePanel = (data.packages || []).length
+        ? '<h4>Fulfillment packages</h4><div class="package-list">' + data.packages.map(pack =>
+          '<article class="shipment-panel"><b>' + esc(pack.package_number) + '</b><span>' + Number(pack.weight_kg) + ' kg · ' +
+          pack.lines.map(line => esc(line.sku) + ' × ' + Number(line.quantity)).join(', ') + '</span></article>'
+        ).join('') + '</div>'
+        : '';
       const shipment = data.shipment
         ? '<div class="shipment-panel"><b>' + esc(data.shipment.carrier) + ' · ' + esc(data.shipment.tracking_number) +
           '</b><span>' + esc(String(data.shipment.shipment_status).replaceAll('_', ' ')) + '</span>' +
@@ -141,7 +147,7 @@
         : '';
       root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>' +
         esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
-        '</strong></div><div class="order-lines">' + lines + '</div><h4>Delivery & tracking</h4>' + shipment +
+        '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>Delivery & tracking</h4>' + shipment +
         notificationPanel + invoicePanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) { root.textContent = error.message; }
