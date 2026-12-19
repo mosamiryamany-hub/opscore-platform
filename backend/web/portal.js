@@ -78,7 +78,8 @@
     try{
       const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('FILE_READ_FAILED'));reader.readAsDataURL(file);});
       const contentBase64=dataUrl.slice(dataUrl.indexOf(',')+1);
-      await api('/api/v1/portal/documents',{method:'POST',headers:{'Idempotency-Key':'portal-document:'+crypto.randomUUID()},body:JSON.stringify({fileName:file.name,mediaType:file.type||'application/octet-stream',contentBase64})});
+      const ext=file.name.split('.').pop().toLowerCase(),mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',txt:'text/plain',csv:'text/csv',json:'application/json'}[ext];if(!mime)throw new Error('ATTACHMENT_TYPE_INVALID');
+      await api('/api/v1/portal/documents',{method:'POST',headers:{'Idempotency-Key':'portal-document:'+crypto.randomUUID()},body:JSON.stringify({fileName:file.name,mediaType:mime,contentBase64})});
       form.reset();message.textContent='Document uploaded and integrity verified.';await loadPortalDocuments();
     }catch(error){message.textContent=error.message;}
     finally{button.disabled=false;}
