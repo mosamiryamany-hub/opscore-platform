@@ -268,6 +268,83 @@ test('SQLite schema 55 reconciliation runs upgrade to Stripe system actor withou
  }
 });
 
+
+
+test('SQLite repairs partially applied Stripe actor guards even when schema version is current',()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-partial-system-actor-'));
+ const database=path.join(directory,'partial-actor.sqlite');
+ let db;
+ try{
+  db=openDb(database);
+  const {Store}=require('../src/store');
+  const store=new Store(db,{storageProvider:'local'});
+  store.bootstrap({orgName:'Partial Actor Guard Repair',email:'partial-actor@example.com',password:'Partial-actor-strong-2026'});
+  const owner=store.login('partial-actor@example.com','Partial-actor-strong-2026');
+  const customer=store.createCustomer(owner,{name:'Partial Guard Buyer'});
+  const invoice=store.createInvoice(owner,{customerId:customer.id,currency:'USD',lines:[{description:'Partial guard invoice',quantity:1,unitPrice:9}]});
+  db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+   .run('pay_partial_guard',owner.organizationId,invoice.id,2,'local_manual',null,'partial-guard-payment',owner.userId,new Date().toISOString());
+  const run=store.reconcileCommercial(owner,{provider:'local'});
+  const priorRun=db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(run.id);
+
+  // Simulate an interrupted/partially applied prior migration: nullable actor,
+  // but the Stripe-only CHECK constraint is missing while user_version says 56.
+  db.exec('PRAGMA foreign_keys=OFF');
+  db.exec('ALTER TABLE invoice_payments RENAME TO invoice_payments_guardless_legacy');
+  db.exec(`CREATE TABLE invoice_payments (
+    id TEXT PRIMARY KEY,
+    organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    amount REAL NOT NULL CHECK(amount > 0),
+    source TEXT NOT NULL CHECK(source IN ('local_manual','stripe')),
+    provider_reference TEXT,
+    idempotency_key TEXT,
+    actor_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL,
+    UNIQUE(organization_id,idempotency_key)
+  )`);
+  db.exec('INSERT INTO invoice_payments SELECT * FROM invoice_payments_guardless_legacy');
+  db.exec('DROP TABLE invoice_payments_guardless_legacy');
+
+  db.exec('ALTER TABLE payment_reconciliation_runs RENAME TO payment_reconciliation_runs_guardless_legacy');
+  db.exec(`CREATE TABLE payment_reconciliation_runs (
+    id TEXT PRIMARY KEY,
+    organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL CHECK(provider IN ('local','stripe')),
+    scope_json TEXT NOT NULL,
+    matched_count INTEGER NOT NULL,
+    mismatch_count INTEGER NOT NULL,
+    unmatched_count INTEGER NOT NULL,
+    report_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('completed','failed')),
+    created_by TEXT REFERENCES users(id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL
+  )`);
+  db.exec('INSERT INTO payment_reconciliation_runs SELECT * FROM payment_reconciliation_runs_guardless_legacy');
+  db.exec('DROP TABLE payment_reconciliation_runs_guardless_legacy');
+  db.exec('PRAGMA user_version=56');
+  db.close();
+  db=null;
+
+  db=openDb(database);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  const paymentSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get().sql.replace(/\\s+/g,' ').toLowerCase();
+  const runSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get().sql.replace(/\\s+/g,' ').toLowerCase();
+  assert.ok(paymentSql.includes("check(actor_user_id is not null or source='stripe')"));
+  assert.ok(runSql.includes("check(created_by is not null or provider='stripe')"));
+  assert.deepEqual(db.prepare('SELECT amount,source,actor_user_id FROM invoice_payments WHERE id=?').get('pay_partial_guard'),{amount:2,source:'local_manual',actor_user_id:owner.userId});
+  assert.deepEqual(db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(run.id),priorRun);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert.throws(()=>db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+   .run('pay_partial_invalid',owner.organizationId,invoice.id,1,'local_manual',null,'partial-invalid-payment',null,new Date().toISOString()),/CHECK constraint failed/);
+  assert.throws(()=>db.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+   .run('recon_partial_invalid',owner.organizationId,'local','{}',0,0,0,'{}','completed',null,new Date().toISOString()),/CHECK constraint failed/);
+ }finally{
+  if(db)db.close();
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+});
+
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
  const pg=read('sql/postgres/107_commerce_order_invoice_link.sql');
  const sqlite=read('sql/sqlite/103_commerce_order_invoice_link.sql');
