@@ -442,13 +442,133 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
 
   for (const tableName of ['incident_replays', 'decision_memory', 'autopilot_proposals']) {
     addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
-    const policies = checkedCatalog.policies?.filter(row => row.table_name === tableName) || [];
+    const permissivePolicy = policyRow(checkedCatalog, tableName, 'opscore_tenant_permissive');
+    const restrictivePolicy = policyRow(checkedCatalog, tableName, 'opscore_tenant_boundary_guard');
+    const safeTenantPredicate = policy => Boolean(policy &&
+      String(policy.cmd).toUpperCase() === 'ALL' &&
+      asNames(policy.roles).includes('public') &&
+      includesText(policy.qual, 'organization_id') &&
+      includesText(policy.qual, 'opscore_current_tenant') &&
+      includesText(policy.qual, 'opscore_access_mode') &&
+      includesText(policy.qual, 'system') &&
+      includesText(policy.qual, 'backoffice') &&
+      includesText(policy.with_check, 'organization_id') &&
+      includesText(policy.with_check, 'opscore_current_tenant') &&
+      includesText(policy.with_check, 'opscore_access_mode') &&
+      includesText(policy.with_check, 'system') &&
+      includesText(policy.with_check, 'backoffice') &&
+      !includesText(policy.qual, 'current_setting') &&
+      !includesText(policy.with_check, 'current_setting'));
     addCheck(appChecks, 'dual-tenant-policies-' + tableName, Boolean(
-      policies.some(row => row.policy_name === 'opscore_tenant_permissive' &&
-        String(row.permissive).toUpperCase() === 'PERMISSIVE') &&
-      policies.some(row => row.policy_name === 'opscore_tenant_boundary_guard' &&
-        String(row.permissive).toUpperCase() === 'RESTRICTIVE')
+      permissivePolicy &&
+      String(permissivePolicy.permissive).toUpperCase() === 'PERMISSIVE' &&
+      restrictivePolicy &&
+      String(restrictivePolicy.permissive).toUpperCase() === 'RESTRICTIVE' &&
+      safeTenantPredicate(permissivePolicy) &&
+      safeTenantPredicate(restrictivePolicy)
     ));
+  }
+
+  const requiredColumns = {
+    sync_blocks: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true},
+      actor_user_id: {type:'text',notNull:true},
+      block_id: {type:'text',notNull:true},
+      block_hash: {type:'text',notNull:true},
+      event_count: {type:'bigint',notNull:true},
+      first_client_event_id: {type:'text',notNull:false},
+      last_client_event_id: {type:'text',notNull:false},
+      received_at: {type:'timestamp with time zone',notNull:true}
+    },
+    operational_event_receipts: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true},
+      event_key: {type:'text',notNull:true},
+      event_type: {type:'text',notNull:true},
+      aggregate_type: {type:'text',notNull:true},
+      aggregate_id: {type:'text',notNull:true},
+      payload_json: {type:'text',notNull:true},
+      event_sha256: {type:'text',notNull:true},
+      observed_at: {type:'timestamp with time zone',notNull:true}
+    },
+    decision_replays: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true}
+    },
+    incident_replays: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true},
+      incident_ref: {type:'text',notNull:true},
+      from_at: {type:'text',notNull:true},
+      to_at: {type:'text',notNull:true},
+      timeline_json: {type:'text',notNull:true},
+      timeline_sha256: {type:'text',notNull:true},
+      created_by: {type:'text',notNull:true},
+      created_at: {type:'text',notNull:true}
+    },
+    decision_memory: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true},
+      decision_id: {type:'text',notNull:true},
+      learning_key: {type:'text',notNull:true},
+      summary: {type:'text',notNull:true},
+      success: {type:'integer',notNull:true},
+      confidence: {type:'real',notNull:true},
+      created_by: {type:'text',notNull:true},
+      created_at: {type:'text',notNull:true}
+    },
+    autopilot_proposals: {
+      id: {type:'text',notNull:true},
+      organization_id: {type:'text',notNull:true},
+      incident_ref: {type:'text',notNull:false},
+      action_type: {type:'text',notNull:true},
+      target_json: {type:'text',notNull:true},
+      reasons_json: {type:'text',notNull:true},
+      risk: {type:'text',notNull:true},
+      approval_required: {type:'integer',notNull:true},
+      status: {type:'text',notNull:true},
+      proposal_json: {type:'text',notNull:true},
+      proposal_sha256: {type:'text',notNull:true},
+      created_by: {type:'text',notNull:true},
+      approved_by: {type:'text',notNull:false},
+      approved_at: {type:'text',notNull:false},
+      executed_by: {type:'text',notNull:false},
+      executed_at: {type:'text',notNull:false},
+      created_at: {type:'text',notNull:true}
+    }
+  };
+  for (const [tableName, columns] of Object.entries(requiredColumns)) {
+    addCheck(appChecks, 'catalog-columns-' + tableName, hasRequiredColumns(checkedCatalog, tableName, columns));
+  }
+
+  for (const [indexName, tableName, unique, fragments] of [
+    ['idx_sync_blocks_org_actor_received','sync_blocks',false,['organization_id','actor_user_id','received_at']],
+    ['idx_operational_event_receipts_org_observed','operational_event_receipts',false,['organization_id','observed_at']],
+    ['idx_decision_replays_id_org_uq','decision_replays',true,['id','organization_id']],
+    ['idx_incident_replays_org_created','incident_replays',false,['organization_id','created_at']],
+    ['idx_decision_memory_org_key','decision_memory',false,['organization_id','learning_key','created_at']],
+    ['idx_autopilot_org_status','autopilot_proposals',false,['organization_id','status','created_at']]
+  ]) {
+    addCheck(appChecks, 'catalog-index-' + indexName,
+      hasRequiredIndex(checkedCatalog, indexName, {unique,fragments}));
+  }
+
+  for (const [tableName, constraintName, fragments] of [
+    ['sync_blocks','sync_blocks_organization_id_actor_user_id_block_id_key',['UNIQUE','organization_id','actor_user_id','block_id']],
+    ['operational_event_receipts','operational_event_receipts_organization_id_event_key_key',['UNIQUE','organization_id','event_key']],
+    ['incident_replays','incident_replays_timeline_sha256_check',['timeline_sha256','~']],
+    ['decision_memory','decision_memory_success_check',['success','0','1']],
+    ['decision_memory','decision_memory_confidence_check',['confidence','0','1']],
+    ['decision_memory','decision_memory_tenant_decision_fkey',['decision_id','organization_id','decision_replays']],
+    ['decision_memory','decision_memory_tenant_decision_learning_uq',['UNIQUE','organization_id','decision_id','learning_key']],
+    ['autopilot_proposals','autopilot_proposals_risk_check',['risk','low','medium','high','critical']],
+    ['autopilot_proposals','autopilot_proposals_approval_required_check',['approval_required','0','1']],
+    ['autopilot_proposals','autopilot_proposals_status_check',['status','pending','approved','rejected','executed','expired']],
+    ['autopilot_proposals','autopilot_proposals_proposal_sha256_check',['proposal_sha256','~']]
+  ]) {
+    addCheck(appChecks, 'catalog-constraint-' + constraintName,
+      hasConstraint(checkedCatalog, tableName, constraintName, fragments));
   }
 
   for (const [name, row, expected] of [
