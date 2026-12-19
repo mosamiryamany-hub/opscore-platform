@@ -1370,10 +1370,12 @@ class EnterpriseSupplyChain {
       ? this.db.prepare('SELECT l.id,l.item_id,l.quantity,l.unit_price,l.line_total,l.currency,i.sku,i.name item_name,i.item_type,i.unit_code FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT l.*,i.sku,i.name item_name,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
     const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
+    const packages=this.db.prepare('SELECT id,package_number,weight_kg,dimensions_json,created_at FROM sc_customer_order_packages WHERE order_id=? AND organization_id=? ORDER BY created_at,id').all(orderId,ctx.organizationId);
+    for(const pack of packages) pack.lines=this.db.prepare('SELECT l.order_line_id,l.item_id,l.quantity,i.sku,i.name item_name FROM sc_customer_order_package_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.package_id=? ORDER BY i.sku').all(ctx.organizationId,pack.id);
     const events=customerId
       ? this.db.prepare('SELECT event_type,from_status,to_status,created_at FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
-    return {order,lines,shipment,events};
+    return {order,lines,shipment,packages,events};
   }
   _orderRequiresShipment(orderId,organizationId) {
     const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,organizationId);
@@ -1384,6 +1386,65 @@ class EnterpriseSupplyChain {
     if(!this._orderRequiresShipment(orderId,ctx.organizationId)) return;
     const done=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId);
     if(!done) throw new Error('PICKING_NOT_COMPLETE');
+  }
+
+
+  _assertOrderPackingComplete(ctx,orderId) {
+    if(!this._orderRequiresShipment(orderId,ctx.organizationId)) return;
+    const done=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='packing_completed' LIMIT 1").get(ctx.organizationId,orderId);
+    if(!done) throw new Error('PACKING_NOT_COMPLETE');
+    const expected=this.db.prepare(`SELECT l.id,l.quantity FROM sc_customer_order_lines l
+      JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+      WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')`).all(ctx.organizationId,orderId);
+    const valid=expected.length>0&&expected.every(line=>{
+      const packed=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_package_lines WHERE organization_id=? AND order_id=? AND order_line_id=?').get(ctx.organizationId,orderId,line.id)?.quantity||0);
+      return Math.abs(packed-Number(line.quantity))<0.000001;
+    });
+    if(!valid) throw new Error('PACKING_QUANTITY_INCOMPLETE');
+  }
+
+  completeOrderPacking(ctx,orderId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      this.orderDetails(ctx,orderId);
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(!['processing','ready_to_ship'].includes(order.status))throw new Error('INVALID_PACKING_STATE');
+      this._assertOrderPickingComplete(ctx,orderId);
+      const existing=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='packing_completed' LIMIT 1").get(ctx.organizationId,orderId);
+      if(existing)return this.orderDetails(ctx,orderId);
+      const packages=Array.isArray(d.packages)?d.packages:[];
+      if(!packages.length||packages.length>50)throw new Error('INVALID_PACKAGE_COUNT');
+      const expected=this.db.prepare(`SELECT l.id,l.item_id,l.quantity FROM sc_customer_order_lines l
+        JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')`).all(ctx.organizationId,orderId);
+      if(!expected.length)throw new Error('ORDER_REQUIRES_NO_PACKING');
+      const packed=new Map(expected.map(line=>[line.id,0])),t=stamp(),packageIds=[];
+      for(const pack of packages){
+        const number=text(pack.packageNumber,80),weight=Number(pack.weightKg??0);
+        if(!Number.isFinite(weight)||weight<0||weight>100000)throw new Error('INVALID_PACKAGE_WEIGHT');
+        const dims=pack.dimensions||{};
+        for(const key of ['lengthCm','widthCm','heightCm'])if(dims[key]!==undefined&&(!Number.isFinite(Number(dims[key]))||Number(dims[key])<=0||Number(dims[key])>100000))throw new Error('INVALID_PACKAGE_DIMENSIONS');
+        if(!Array.isArray(pack.lines)||!pack.lines.length||pack.lines.length>100)throw new Error('PACKAGE_LINES_REQUIRED');
+        const packageId=makeId('pkg');
+        this.db.prepare('INSERT INTO sc_customer_order_packages (id,organization_id,order_id,package_number,weight_kg,dimensions_json,created_by,created_at) VALUES (?,?,?,?,?,?,?,?)')
+          .run(packageId,ctx.organizationId,orderId,number,weight,json(dims),ctx.userId,t);
+        packageIds.push(packageId);
+        for(const item of pack.lines){
+          const lineId=String(item.orderLineId||''),qty=positive(item.quantity),line=expected.find(x=>x.id===lineId);
+          if(!line)throw new Error('PACKAGE_ORDER_LINE_NOT_FOUND');
+          packed.set(lineId,(packed.get(lineId)||0)+qty);
+          if(packed.get(lineId)>Number(line.quantity)+0.000001)throw new Error('PACKED_QUANTITY_EXCEEDS_ORDER_LINE');
+          this.db.prepare('INSERT INTO sc_customer_order_package_lines (id,organization_id,package_id,order_id,order_line_id,item_id,quantity,created_at) VALUES (?,?,?,?,?,?,?,?)')
+            .run(makeId('pkgl'),ctx.organizationId,packageId,orderId,line.id,line.item_id,qty,t);
+        }
+      }
+      if(expected.some(line=>Math.abs(Number(packed.get(line.id)||0)-Number(line.quantity))>0.000001))throw new Error('PACKING_QUANTITY_INCOMPLETE');
+      const metadata={packageIds,packageCount:packageIds.length,packedLineCount:expected.length,correlationId:String(d.correlationId||orderId)};
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,orderId,'packing_completed',order.status,order.status,'staff',ctx.userId,String(d.note||'Packing completed').slice(0,500),json(metadata),t);
+      return this.orderDetails(ctx,orderId);
+    });
   }
 
   completeOrderPicking(ctx,orderId,d={}) {
@@ -1455,7 +1516,7 @@ class EnterpriseSupplyChain {
       const requiresShipment=lines.some(line=>!['service','digital'].includes(line.item_type));
       const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:requiresShipment?['shipped']:['delivered'],shipped:['delivered'],delivered:[],cancelled:[]};
       if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
-      if(target==='ready_to_ship' || target==='shipped') this._assertOrderPickingComplete(ctx,orderId);
+      if(target==='ready_to_ship' || target==='shipped') { this._assertOrderPickingComplete(ctx,orderId); this._assertOrderPackingComplete(ctx,orderId); }
       if(target==='accepted') this.reserveOrder(ctx,orderId);
       if(target==='cancelled') this.releaseOrderReservations(ctx,orderId);
       if(target==='shipped') this.consumeOrderReservations(ctx,orderId);
