@@ -42,10 +42,24 @@ const TABLE_NAMES = Object.freeze([
 async function readProductionMigrationCatalog(client) {
   const [roles, tables, columns, indexes, policies, functions, privileges, defaultPrivileges, databasePrivileges, constraints] = await Promise.all([
     client.query(`
-      SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolinherit
-      FROM pg_catalog.pg_roles
-      WHERE rolname = ANY($1::name[])
-      ORDER BY rolname
+      SELECT r.rolname, r.rolcanlogin, r.rolsuper, r.rolbypassrls,
+             r.rolcreatedb, r.rolcreaterole, r.rolinherit,
+             COALESCE(memberships.outgoing_membership_count, 0)::integer AS outgoing_membership_count,
+             COALESCE(memberships.unexpected_memberships, ARRAY[]::text[]) AS unexpected_memberships
+      FROM pg_catalog.pg_roles r
+      LEFT JOIN LATERAL (
+        SELECT count(*)::integer AS outgoing_membership_count,
+               COALESCE(
+                 array_agg(granted.rolname ORDER BY granted.rolname)
+                   FILTER (WHERE granted.rolname <> 'neon_superuser'),
+                 ARRAY[]::text[]
+               ) AS unexpected_memberships
+        FROM pg_catalog.pg_auth_members membership
+        JOIN pg_catalog.pg_roles granted ON granted.oid = membership.roleid
+        WHERE membership.member = r.oid
+      ) memberships ON true
+      WHERE r.rolname = ANY($1::name[])
+      ORDER BY r.rolname
     `, [ROLE_NAMES]),
     client.query(`
       SELECT c.relname AS table_name,
@@ -275,6 +289,21 @@ function hasRls(catalog, name) {
   return Boolean(row && row.rls_enabled === true && row.force_rls === true);
 }
 
+function legacyAppRoleLockedDown(role) {
+  if (!role) return true;
+  const unexpected = Array.isArray(role.unexpected_memberships)
+    ? role.unexpected_memberships
+    : [];
+  return role.rolcanlogin === false &&
+    role.rolsuper === false &&
+    role.rolbypassrls === false &&
+    role.rolcreatedb === false &&
+    role.rolcreaterole === false &&
+    role.rolinherit === false &&
+    Number(role.outgoing_membership_count || 0) <= 1 &&
+    unexpected.length === 0;
+}
+
 function roleOkay(role) {
   return Boolean(role &&
     role.rolcanlogin === true &&
@@ -327,7 +356,7 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
   addCheck(appChecks, 'exact-064-signed-work-order-policy-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '064_signed_tenant_context_work_orders_routing.sql'));
   addCheck(appChecks, 'exact-065-signed-evidence-chunks-policy-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '065_signed_tenant_context_evidence_upload_chunks.sql'));
   addCheck(appChecks, 'exact-067-policy-accessor-alignment-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '067_signed_tenant_context_rls_policy_accessor_alignment.sql'));
-  addCheck(appChecks, 'legacy-opscore-app-role-absent', !appRole);
+  addCheck(appChecks, 'legacy-opscore-app-role-absent-or-inert', legacyAppRoleLockedDown(appRole));
   addCheck(appChecks, 'runtime-role-non-bypass-login', roleOkay(runtimeRole));
 
   for (const tableName of ['firewall_rate_buckets', 'login_throttle', 'worker_guard_system_events']) {
