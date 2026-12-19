@@ -113,6 +113,9 @@ test('Stripe PaymentIntent provider idempotency is stable across portal retry ke
     await createStripePaymentIntent(fakeStore,ctx,'inv_same','portal-key-second-456');
     assert.equal(headers.length,2);
     assert.equal(headers[0],headers[1]);
+    const expected='opscore:'+crypto.createHmac('sha256','sk_test_idempotency')
+      .update('org_same|inv_same|USD|1234').digest('hex');
+    assert.equal(headers[0],expected);
   }finally{
     global.fetch=previousFetch;
     if(previousKey===undefined)delete process.env.STRIPE_SECRET_KEY;else process.env.STRIPE_SECRET_KEY=previousKey;
