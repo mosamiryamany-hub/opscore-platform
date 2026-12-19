@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
 
 test('WMS cycle count migrations preserve tenant isolation and FK index coverage',()=>{
- const pg=read('sql/postgres/101_wms_cycle_counts.sql');
+ const pg=read('sql/postgres/105_wms_cycle_counts.sql');
  const sqlite=read('sql/sqlite/101_wms_cycle_counts.sql');
  for(const table of ['sc_cycle_counts','sc_cycle_count_lines']){
   assert.match(pg,new RegExp('CREATE TABLE IF NOT EXISTS public\\.'+table));
@@ -20,7 +20,7 @@ test('WMS cycle count migrations preserve tenant isolation and FK index coverage
 });
 
 test('customer support case migrations provide tenant RLS, durable message idempotency and scoped relations',()=>{
- const pg=read('sql/postgres/102_customer_support_cases.sql');
+ const pg=read('sql/postgres/106_customer_support_cases.sql');
  const sqlite=read('sql/sqlite/102_customer_support_cases.sql');
  for(const table of ['sc_customer_cases','sc_customer_case_messages']){
   assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
@@ -54,7 +54,7 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
- const pg=read('sql/postgres/103_commerce_order_invoice_link.sql');
+ const pg=read('sql/postgres/107_commerce_order_invoice_link.sql');
  const sqlite=read('sql/sqlite/103_commerce_order_invoice_link.sql');
  assert.match(pg,/ADD COLUMN IF NOT EXISTS invoice_id/);
  assert.match(pg,/FOREIGN KEY\\(organization_id,invoice_id\\)/);
@@ -64,7 +64,7 @@ test('commerce invoice link migration preserves one-to-one tenant relation',()=>
 });
 
 test('portal order idempotency migration adds a tenant/customer unique key',()=>{
- const pg=read('sql/postgres/104_portal_order_idempotency.sql');
+ const pg=read('sql/postgres/108_portal_order_idempotency.sql');
  const sqlite=read('sql/sqlite/104_portal_order_idempotency.sql');
  assert.ok(pg.includes('portal_idempotency_key'));
  assert.ok(pg.includes('portal_request_sha256'));
@@ -73,7 +73,7 @@ test('portal order idempotency migration adds a tenant/customer unique key',()=>
 });
 
 test('order packing migration applies tenant RLS and package-line indexes',()=>{
- const pg=read('sql/postgres/105_order_packing.sql');
+ const pg=read('sql/postgres/109_order_packing.sql');
  const sqlite=read('sql/sqlite/105_order_packing.sql');
  for(const table of ['sc_customer_order_packages','sc_customer_order_package_lines']){
   assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
@@ -87,7 +87,7 @@ test('order packing migration applies tenant RLS and package-line indexes',()=>{
 });
 
 test('order pick confirmation migration is tenant-isolated and indexed by reservation',()=>{
- const pg=read('sql/postgres/106_order_pick_confirmation.sql');
+ const pg=read('sql/postgres/110_order_pick_confirmation.sql');
  const sqlite=read('sql/sqlite/106_order_pick_confirmation.sql');
  for(const table of ['sc_customer_order_pick_batches','sc_customer_order_picks']){
   assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
@@ -100,7 +100,7 @@ test('order pick confirmation migration is tenant-isolated and indexed by reserv
 });
 
 test('order cancellation request migration enforces tenant and customer scope',()=>{
- const pg=read('sql/postgres/107_order_cancellation_requests.sql');
+ const pg=read('sql/postgres/111_order_cancellation_requests.sql');
  const sqlite=read('sql/sqlite/107_order_cancellation_requests.sql');
  assert.ok(pg.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
  assert.ok(sqlite.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
@@ -112,7 +112,7 @@ test('order cancellation request migration enforces tenant and customer scope',(
 });
 
 test('portal notification preferences migration is tenant-isolated',()=>{
- const pg=read('sql/postgres/108_portal_notification_preferences.sql');
+ const pg=read('sql/postgres/112_portal_notification_preferences.sql');
  const sqlite=read('sql/sqlite/108_portal_notification_preferences.sql');
  assert.ok(pg.includes('PRIMARY KEY(organization_id,customer_id)'));
  assert.ok(sqlite.includes('PRIMARY KEY(organization_id,customer_id)'));
@@ -122,7 +122,7 @@ test('portal notification preferences migration is tenant-isolated',()=>{
 });
 
 test('portal document migration enforces customer ownership and tenant RLS',()=>{
- const pg=read('sql/postgres/109_portal_documents.sql');
+ const pg=read('sql/postgres/113_portal_documents.sql');
  const sqlite=read('sql/sqlite/109_portal_documents.sql');
  assert.ok(pg.includes('UNIQUE(organization_id,customer_id,idempotency_key)'));
  assert.ok(sqlite.includes('UNIQUE(organization_id,customer_id,idempotency_key)'));
