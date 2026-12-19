@@ -539,6 +539,13 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       const tenantSession=tenantStore._createSessionForUser({id:tenantUserId,email:'owner@tenant-b.supply.test'},tenantOrganizationId,{source:'http_test'});
       assert.equal(tenantSession.organizationId,tenantOrganizationId);
       assert.equal(tenantWarehouse.organization_id,tenantOrganizationId);
+      x=await call(cycleCountLinePath,{method:'POST',headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id,
+        'x-opscore-sector-code':'manufacturing_industrial',
+        'x-opscore-site-id':site.id
+      },body:{binId:tenantBin.id,lotCode:'TENANT-B-LOT'}});
+      assert.equal(x.response.status,404,'Tenant B cannot add a tracked lot line to Tenant A cycle count even with forged Tenant A headers');
       const tenantItem=tenantSupply.createItem(tenantContext,{sku:'TENANT-B-ITEM',name:'Tenant B Item',sectorCode:'manufacturing_industrial'});
       const tenantBin=tenantSupply.createBin(tenantContext,{warehouseId:tenantWarehouse.id,code:'B-OWN-BIN',zone:'B'});
       assert.equal(tenantItem.organization_id,tenantOrganizationId);
