@@ -149,7 +149,7 @@ test('Stripe succeeded payment webhook retries return 200 without double-settlin
       const raw=JSON.stringify(event);
       const send=()=>fetch(`http://127.0.0.1:${port}/api/v1/billing/stripe/webhook`,{method:'POST',headers:{'content-type':'application/json','stripe-signature':signed(raw,secret)},body:raw});
       const first=await send(); const firstBody=await first.json();
-      assert.equal(first.status,200); assert.equal(firstBody.settled,true); assert.equal(firstBody.duplicate,undefined);
+      assert.equal(first.status,200,JSON.stringify(firstBody)); assert.equal(firstBody.settled,true); assert.equal(firstBody.duplicate,undefined);
       const replay=await send(); const replayBody=await replay.json();
       assert.equal(replay.status,200); assert.equal(replayBody.settled,true); assert.equal(replayBody.duplicate,true);
       const verifyDb=require('../src/db').openDb(db);
