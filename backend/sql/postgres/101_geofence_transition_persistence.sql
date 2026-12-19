@@ -37,7 +37,11 @@ BEGIN
   EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.%I FROM PUBLIC',t);
  END LOOP;
  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN
+  -- Clear inherited/default table grants before applying the explicit least-privilege allow-list.
+  EXECUTE 'REVOKE ALL PRIVILEGES ON TABLE public.geofence_transition_states FROM opscore_runtime';
+  EXECUTE 'REVOKE ALL PRIVILEGES ON TABLE public.geofence_transition_events FROM opscore_runtime';
   EXECUTE 'GRANT SELECT,INSERT,UPDATE ON public.geofence_transition_states TO opscore_runtime';
+  -- Event history is append-only: runtime may read and append, never mutate or delete.
   EXECUTE 'GRANT SELECT,INSERT ON public.geofence_transition_events TO opscore_runtime';
  END IF;
 END $rls$;
