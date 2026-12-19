@@ -1042,10 +1042,34 @@ class EnterpriseSupplyChain {
     });
   }
 
+  _cycleCountPhysicalRows(ctx,itemId,warehouseId) {
+    return this.db.prepare(`SELECT bin_id,lot_id,COALESCE(SUM(quantity_delta),0) quantity
+      FROM sc_inventory_ledger
+      WHERE organization_id=? AND item_id=? AND warehouse_id=?
+        AND entry_type IN ('receipt','adjustment','transfer_in','transfer_out','consumption')
+      GROUP BY bin_id,lot_id ORDER BY COALESCE(bin_id,''),COALESCE(lot_id,'')`)
+      .all(ctx.organizationId,itemId,warehouseId);
+  }
+
+  _cycleCountSnapshotMatches(ctx,itemId,warehouseId,balances,rows) {
+    const balanceMap=new Map(balances.map(row=>[row.bin_id||'',Number(row.on_hand)]));
+    const ledgerMap=new Map();
+    for(const row of rows) {
+      const key=row.bin_id||'';
+      ledgerMap.set(key,(ledgerMap.get(key)||0)+Number(row.quantity));
+    }
+    const keys=new Set([...balanceMap.keys(),...ledgerMap.keys()]);
+    for(const key of keys) {
+      if(Math.abs((balanceMap.get(key)||0)-(ledgerMap.get(key)||0))>0.000001) return false;
+    }
+    return true;
+  }
+
   listCycleCounts(ctx) {
     const warehouses=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!warehouses.length) return [];
     return this.db.prepare(`SELECT c.*,w.warehouse_code,w.name warehouse_name,i.sku,i.name item_name,
+      i.track_lot,i.track_serial,
       (SELECT COUNT(*) FROM sc_cycle_count_lines l WHERE l.organization_id=c.organization_id AND l.count_id=c.id) line_count,
       (SELECT COUNT(*) FROM sc_cycle_count_lines l WHERE l.organization_id=c.organization_id AND l.count_id=c.id AND l.counted_quantity IS NOT NULL) counted_line_count
       FROM sc_cycle_counts c
@@ -1056,7 +1080,8 @@ class EnterpriseSupplyChain {
   }
 
   cycleCountDetails(ctx,countId) {
-    const count=this.db.prepare(`SELECT c.*,w.warehouse_code,w.name warehouse_name,i.sku,i.name item_name
+    const count=this.db.prepare(`SELECT c.*,w.warehouse_code,w.name warehouse_name,i.sku,i.name item_name,
+      i.track_lot,i.track_serial
       FROM sc_cycle_counts c
       JOIN sc_warehouses w ON w.id=c.warehouse_id AND w.organization_id=c.organization_id
       JOIN sc_items i ON i.id=c.item_id AND i.organization_id=c.organization_id
@@ -1064,9 +1089,12 @@ class EnterpriseSupplyChain {
     if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
     this._warehouse(ctx,count.warehouse_id);
     this._item(ctx,count.item_id);
-    count.lines=this.db.prepare(`SELECT l.*,b.bin_code
-      FROM sc_cycle_count_lines l LEFT JOIN sc_bins b ON b.id=l.bin_id AND b.organization_id=l.organization_id
-      WHERE l.organization_id=? AND l.count_id=? ORDER BY COALESCE(b.bin_code,''),l.id`).all(ctx.organizationId,countId);
+    count.lines=this.db.prepare(`SELECT l.*,b.bin_code,lot.lot_code,lot.serial_number
+      FROM sc_cycle_count_lines l
+      LEFT JOIN sc_bins b ON b.id=l.bin_id AND b.organization_id=l.organization_id
+      LEFT JOIN sc_item_lots lot ON lot.id=l.lot_id AND lot.organization_id=l.organization_id
+      WHERE l.organization_id=? AND l.count_id=?
+      ORDER BY COALESCE(b.bin_code,''),COALESCE(lot.lot_code,''),COALESCE(lot.serial_number,''),l.id`).all(ctx.organizationId,countId);
     return count;
   }
 
@@ -1075,16 +1103,83 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const warehouse=this._warehouse(ctx,d.warehouseId),item=this._item(ctx,d.itemId);
       if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
-      if(Number(item.track_lot)||Number(item.track_serial)) throw new Error('CYCLE_COUNT_TRACKED_ITEM_REQUIRES_LOT_DETAIL');
       if(d.binId) throw new Error('CYCLE_COUNT_BIN_SCOPE_UNSUPPORTED');
       const t=stamp(),id=makeId('cc'),number='CC-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
       this.db.prepare("INSERT INTO sc_cycle_counts (id,organization_id,count_number,warehouse_id,item_id,status,note,created_by,approved_by,submitted_at,approved_at,created_at,updated_at) VALUES (?,?,?,?,?,'draft',?,?,NULL,NULL,NULL,?,?)")
         .run(id,ctx.organizationId,number,warehouse.id,item.id,String(d.note||'').slice(0,500),ctx.userId,t,t);
-      const balances=this.db.prepare("SELECT b.bin_id,b.on_hand FROM sc_stock_balances b WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? ORDER BY COALESCE(b.bin_id,'')").all(ctx.organizationId,item.id,warehouse.id);
-      const snapshots=balances.length?balances:[{bin_id:null,on_hand:0}];
-      for(const balance of snapshots) this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,NULL,NULL,'',NULL,NULL)")
-        .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id,Number(balance.on_hand));
+      const balances=this.db.prepare("SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,'')")
+        .all(ctx.organizationId,item.id,warehouse.id);
+      const tracked=Boolean(Number(item.track_lot)||Number(item.track_serial));
+      if(tracked) {
+        const rows=this._cycleCountPhysicalRows(ctx,item.id,warehouse.id);
+        if(!this._cycleCountSnapshotMatches(ctx,item.id,warehouse.id,balances,rows))
+          throw new Error('CYCLE_COUNT_TRACKED_LEDGER_RECONCILIATION_REQUIRED');
+        if(rows.some(row=>!row.lot_id&&Math.abs(Number(row.quantity))>0.000001))
+          throw new Error('CYCLE_COUNT_TRACKED_LOT_DETAIL_MISSING');
+        const lotTotals=new Map();
+        for(const row of rows) {
+          const quantity=Number(row.quantity);
+          if(quantity < -0.000001) throw new Error('CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE');
+          if(!row.lot_id||quantity<=0.000001) continue;
+          lotTotals.set(row.lot_id,(lotTotals.get(row.lot_id)||0)+quantity);
+          const lot=this.db.prepare('SELECT lot_code,serial_number FROM sc_item_lots WHERE id=? AND organization_id=? AND item_id=?')
+            .get(row.lot_id,ctx.organizationId,item.id);
+          if(!lot) throw new Error('CYCLE_COUNT_TRACKED_LOT_NOT_FOUND');
+          if(Number(item.track_lot)&&!lot.lot_code) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
+          if(Number(item.track_serial)&&!lot.serial_number) throw new Error('CYCLE_COUNT_SERIAL_NUMBER_REQUIRED');
+          if(Number(item.track_serial)&&Math.abs(quantity-1)>0.000001) throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
+          this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,?,NULL,NULL,'',NULL,NULL)")
+            .run(makeId('ccl'),ctx.organizationId,id,item.id,row.bin_id||null,row.lot_id,quantity);
+        }
+        if(Number(item.track_serial)&&[...lotTotals.values()].some(quantity=>Math.abs(quantity-1)>0.000001))
+          throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
+        const lineCount=this.db.prepare('SELECT COUNT(*) n FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=?').get(ctx.organizationId,id).n;
+        if(!Number(lineCount)) {
+          const emptySlots=balances.length?balances:[{bin_id:null,on_hand:0}];
+          for(const balance of emptySlots) this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,NULL,0,NULL,NULL,'',NULL,NULL)")
+            .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id||null);
+        }
+      } else {
+        const snapshots=balances.length?balances:[{bin_id:null,on_hand:0}];
+        for(const balance of snapshots) this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,NULL,?,NULL,NULL,'',NULL,NULL)")
+          .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id||null,Number(balance.on_hand));
+      }
       return this.cycleCountDetails(ctx,id);
+    });
+  }
+
+  addCycleCountLine(ctx,countId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      const count=this.db.prepare('SELECT * FROM sc_cycle_counts WHERE id=? AND organization_id=?').get(countId,ctx.organizationId);
+      if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
+      if(count.status!=='draft') throw new Error('CYCLE_COUNT_NOT_EDITABLE');
+      const warehouse=this._warehouse(ctx,count.warehouse_id),item=this._item(ctx,count.item_id);
+      if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
+      if(!Number(item.track_lot)&&!Number(item.track_serial)) throw new Error('CYCLE_COUNT_TRACKED_ITEM_REQUIRED');
+      const bin=this._bin(ctx,d.binId,warehouse.id);
+      const lotCode=String(d.lotCode||'').trim().slice(0,120);
+      const serialNumber=String(d.serialNumber||'').trim().slice(0,120);
+      if(Number(item.track_lot)&&!lotCode) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
+      if(Number(item.track_serial)&&!serialNumber) throw new Error('CYCLE_COUNT_SERIAL_NUMBER_REQUIRED');
+      const lot=this._resolveLot(ctx,item,{lotCode:lotCode||undefined,serialNumber:serialNumber||undefined,quantity:1});
+      if(Number(item.track_lot)&&!lot?.lot_code) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
+      if(Number(item.track_serial)&&!lot?.serial_number) throw new Error('CYCLE_COUNT_SERIAL_NUMBER_REQUIRED');
+      const prior=this.db.prepare('SELECT id FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? AND item_id=? AND lot_id=? AND ((bin_id IS NULL AND CAST(? AS TEXT) IS NULL) OR bin_id=?)')
+        .get(ctx.organizationId,countId,item.id,lot.id,bin?.id||null,bin?.id||null);
+      if(prior) throw new Error('CYCLE_COUNT_LINE_ALREADY_EXISTS');
+      const balance=this.db.prepare(`SELECT COALESCE(SUM(quantity_delta),0) quantity FROM sc_inventory_ledger
+        WHERE organization_id=? AND item_id=? AND warehouse_id=? AND lot_id=?
+          AND ((bin_id IS NULL AND CAST(? AS TEXT) IS NULL) OR bin_id=?)
+          AND entry_type IN ('receipt','adjustment','transfer_in','transfer_out','consumption')`)
+        .get(ctx.organizationId,item.id,warehouse.id,lot.id,bin?.id||null,bin?.id||null);
+      const expected=Number(balance?.quantity||0);
+      if(expected < -0.000001) throw new Error('CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE');
+      if(Number(item.track_serial)&&expected>0.000001&&Math.abs(expected-1)>0.000001)
+        throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
+      this.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,?,NULL,NULL,'',NULL,NULL)")
+        .run(makeId('ccl'),ctx.organizationId,countId,item.id,bin?.id||null,lot.id,expected);
+      return this.cycleCountDetails(ctx,countId);
     });
   }
 
@@ -1095,10 +1190,20 @@ class EnterpriseSupplyChain {
       if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
       if(count.status!=='draft') throw new Error('CYCLE_COUNT_NOT_EDITABLE');
       this._warehouse(ctx,count.warehouse_id);
+      const item=this._item(ctx,count.item_id);
       const line=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE id=? AND count_id=? AND organization_id=?').get(lineId,countId,ctx.organizationId);
       if(!line) throw new Error('CYCLE_COUNT_LINE_NOT_FOUND');
       const quantity=Number(d.countedQuantity);
       if(!Number.isFinite(quantity)||quantity<0) throw new Error('INVALID_COUNTED_QUANTITY');
+      const tracked=Boolean(Number(item.track_lot)||Number(item.track_serial));
+      if(tracked&&quantity>0&&!line.lot_id) throw new Error('CYCLE_COUNT_LOT_DETAIL_REQUIRED');
+      if(!tracked&&line.lot_id) throw new Error('CYCLE_COUNT_UNEXPECTED_LOT_DETAIL');
+      if(tracked&&line.lot_id) {
+        const lot=this._resolveLot(ctx,item,{lotId:line.lot_id,quantity:Math.max(1,quantity),requireExisting:true});
+        if(Number(item.track_lot)&&!lot.lot_code) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
+        if(Number(item.track_serial)&&(!lot.serial_number||quantity>1))
+          throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
+      }
       const variance=quantity-Number(line.expected_quantity);
       this.db.prepare('UPDATE sc_cycle_count_lines SET counted_quantity=?,variance=?,note=?,counted_by=?,counted_at=? WHERE id=? AND count_id=? AND organization_id=?')
         .run(quantity,variance,String(d.note||'').slice(0,500),ctx.userId,stamp(),lineId,countId,ctx.organizationId);
@@ -1130,18 +1235,47 @@ class EnterpriseSupplyChain {
       this._warehouse(ctx,count.warehouse_id);
       if(count.status!=='submitted') throw new Error('CYCLE_COUNT_NOT_SUBMITTED');
       if(count.created_by===ctx.userId) throw new Error('CYCLE_COUNT_APPROVER_MUST_DIFFER');
+      const item=this._item(ctx,count.item_id);
       const lines=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? ORDER BY id').all(ctx.organizationId,countId);
       if(!lines.length||lines.some(line=>line.counted_quantity===null)) throw new Error('CYCLE_COUNT_LINES_INCOMPLETE');
-      const currentBalances=this.db.prepare("SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,'')").all(ctx.organizationId,count.item_id,count.warehouse_id);
-      const sameSnapshot=(currentBalances.length===0&&lines.length===1&&lines[0].bin_id===null&&Number(lines[0].expected_quantity)===0)||(currentBalances.length===lines.length&&lines.every(line=>{
-        const current=currentBalances.find(row=>(row.bin_id||null)===(line.bin_id||null));
-        return current&&Math.abs(Number(current.on_hand)-Number(line.expected_quantity))<0.000001;
-      }));
+      const currentBalances=this.db.prepare("SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,'')")
+        .all(ctx.organizationId,count.item_id,count.warehouse_id);
+      let sameSnapshot;
+      if(Number(item.track_lot)||Number(item.track_serial)) {
+        const currentRows=this._cycleCountPhysicalRows(ctx,item.id,count.warehouse_id);
+        const currentLots=new Map();
+        for(const row of currentRows) {
+          const quantity=Number(row.quantity);
+          if(quantity < -0.000001) { sameSnapshot=false; break; }
+          if(!row.lot_id&&Math.abs(quantity)>0.000001) { sameSnapshot=false; break; }
+          if(row.lot_id&&quantity>0.000001) currentLots.set((row.bin_id||'')+'|'+row.lot_id,quantity);
+        }
+        const expectedLots=new Map(lines.filter(line=>line.lot_id&&Number(line.expected_quantity)>0.000001)
+          .map(line=>[(line.bin_id||'')+'|'+line.lot_id,Number(line.expected_quantity)]));
+        sameSnapshot=sameSnapshot!==false&&this._cycleCountSnapshotMatches(ctx,item.id,count.warehouse_id,currentBalances,currentRows)
+          &&currentLots.size===expectedLots.size
+          &&[...expectedLots].every(([key,value])=>Math.abs((currentLots.get(key)??NaN)-value)<0.000001);
+        if(Number(item.track_serial)) {
+          const totals=new Map();
+          for(const [key,value] of currentLots) {
+            const lotId=key.slice(key.indexOf('|')+1);
+            totals.set(lotId,(totals.get(lotId)||0)+value);
+          }
+          if([...totals.values()].some(value=>Math.abs(value-1)>0.000001)) sameSnapshot=false;
+        }
+      } else {
+        sameSnapshot=(currentBalances.length===0&&lines.length===1&&lines[0].bin_id===null&&Number(lines[0].expected_quantity)===0)||(currentBalances.length===lines.length&&lines.every(line=>{
+          const current=currentBalances.find(row=>(row.bin_id||null)===(line.bin_id||null));
+          return current&&Math.abs(Number(current.on_hand)-Number(line.expected_quantity))<0.000001;
+        }));
+      }
       if(!sameSnapshot) throw new Error('CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED');
       for(const line of lines) {
         const variance=Number(line.counted_quantity)-Number(line.expected_quantity);
         if(variance===0) continue;
-        this.adjustStock(ctx,{itemId:line.item_id,warehouseId:count.warehouse_id,binId:line.bin_id,quantityDelta:variance,reason:'Approved cycle count '+count.count_number+': '+String(d.reason||'').slice(0,300)});
+        if((Number(item.track_lot)||Number(item.track_serial))&&!line.lot_id)
+          throw new Error('CYCLE_COUNT_LOT_DETAIL_REQUIRED');
+        this.adjustStock(ctx,{itemId:line.item_id,warehouseId:count.warehouse_id,binId:line.bin_id,lotId:line.lot_id||undefined,quantityDelta:variance,reason:'Approved cycle count '+count.count_number+': '+String(d.reason||'').slice(0,300)});
       }
       const t=stamp();
       const changed=this.db.prepare("UPDATE sc_cycle_counts SET status='approved',approved_by=?,approved_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='submitted'").run(ctx.userId,t,t,countId,ctx.organizationId);
