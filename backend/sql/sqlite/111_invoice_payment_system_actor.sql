@@ -10,6 +10,7 @@ CREATE TABLE invoice_payments__system_actor (
   idempotency_key TEXT,
   actor_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT,
   created_at TEXT NOT NULL,
+  CHECK(actor_user_id IS NOT NULL OR source='stripe'),
   UNIQUE(organization_id,idempotency_key)
 );
 INSERT INTO invoice_payments__system_actor
