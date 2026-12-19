@@ -47,6 +47,10 @@ test('Production migration workflow pins and applies the exact commerce/WMS 105-
   assert.ok(workflow.includes('Apply exact pending commerce/WMS migrations 105-116'));
   assert.ok(workflow.includes('Verify commerce/WMS 105-116 migration ledger and catalog postconditions'));
   assert.ok(workflow.includes('PRODUCTION_MIGRATION_105_116_VERIFIED'));
+  for (const constraint of ['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','invoice_payments_invoice_id_fkey','invoice_payments_actor_user_id_fkey','payment_reconciliation_runs_created_by_fkey','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk']) {
+    assert.ok(workflow.includes(constraint), 'missing Production postcondition for ' + constraint);
+  }
+  assert.ok(workflow.includes('PRODUCTION_COMMERCE_TENANT_FOREIGN_KEY_DEFINITION_FAILED'));
   for (const [name, hash] of pins105to116) {
     assert.ok(workflow.includes('"' + name + ':' + hash + '"'), 'missing pinned SHA-256 for ' + name);
   }
