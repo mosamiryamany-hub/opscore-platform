@@ -72,7 +72,6 @@
   const lotForm=$('cycleCountLotForm');
   lotForm.hidden=!tracked||data.status!=='draft';
   $('cycleCountLotCodeField').hidden=!Number(data.track_lot);
-  $('cycleCountLotSerialField')?.remove();
   $('cycleCountSerialField').hidden=!Number(data.track_serial);
   $('cycleCountLotCode').required=Boolean(Number(data.track_lot));
   $('cycleCountSerialNumber').required=Boolean(Number(data.track_serial));
