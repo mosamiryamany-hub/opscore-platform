@@ -68,7 +68,7 @@ const {verifyAuditChain} = require('./audit');
 const {info, warn, prometheusMetrics, exportOtlp} = require('./observability');
 const {status: postgresStatus} = require('./postgres-runtime');
 const {runAgenticCopilot} = require('./agentic-copilot');
-const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymentIntent} = require('./2026-intelligence');
+const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymentIntent, stripeCurrencyFactor, stripeMinorUnits, stripeMajorUnits} = require('./2026-intelligence');
 const {status: intelligenceStatus, predictWorkOrder} = require('./2026-intelligence-core');
 const {COMMANDS: SLASH_COMMANDS} = require('./general-control');
 const contactCenter = require('./ai-contact-center');
@@ -2229,13 +2229,17 @@ function route(req, res) {
         const intent=event.data.object;
         const organizationId=String(intent.metadata?.opscore_organization_id||'').trim();
         const invoiceId=String(intent.metadata?.opscore_invoice_id||'').trim();
-        const received=Number(intent.amount_received||0);
-        if(!organizationId||!invoiceId||!intent.id||intent.status!=='succeeded'||!Number.isSafeInteger(received)||received<=0)throw new Error('STRIPE_PAYMENT_INTENT_INVALID');
+        const received=Number(intent.amount_received||0), charged=Number(intent.amount);
+        if(!organizationId||!invoiceId||!intent.id||intent.status!=='succeeded'
+            ||!Number.isSafeInteger(received)||received<=0||!Number.isSafeInteger(charged)||charged<=0
+            ||received!==charged)throw new Error('STRIPE_PAYMENT_INTENT_INVALID');
         if(store.db&&typeof store.db.setSession==='function')store.db.setSession({tenantId:organizationId,accessMode:'system'});
         const ctx={organizationId,userId:null,role:'admin',source:'stripe_webhook'};
         const invoice=store.getInvoice(ctx,invoiceId);
         if(String(invoice.currency).toLowerCase()!==String(intent.currency||'').toLowerCase())throw new Error('STRIPE_PAYMENT_CURRENCY_MISMATCH');
-        const settled=store.recordInvoicePayment(ctx,invoiceId,received/100,{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
+        const remaining=Number(invoice.total)-Number(invoice.amount_paid);
+        if(remaining<=0||stripeMinorUnits(invoice.currency,remaining)!==charged)throw new Error('STRIPE_PAYMENT_AMOUNT_MISMATCH');
+        const settled=store.recordInvoicePayment(ctx,invoiceId,stripeMajorUnits(invoice.currency,received),{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
         return {settled:true,providerReference:intent.id,invoiceId,status:settled.status,amountPaid:Number(settled.amount_paid)};
       }
       if(event.type==='payment_intent.payment_failed')return {settled:false,eventId:event.id,eventType:event.type};
