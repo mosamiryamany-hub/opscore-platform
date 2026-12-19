@@ -1277,6 +1277,30 @@ jobs:
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Verify exact Production PITR identity pins survived environment pull
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          EXPECTED_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          EXPECTED_DATABASE_NAME: opscore_acceptance
+          EXPECTED_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { parseEnvFile } = require('./scripts/production-candidate-environment');
+          const env = parseEnvFile(fs.readFileSync('.vercel/.env.production.local', 'utf8'));
+          const expected = {
+            OPSC_PRODUCTION_NEON_BRANCH_ID: process.env.EXPECTED_NEON_BRANCH_ID,
+            OPSC_PRODUCTION_DATABASE_NAME: process.env.EXPECTED_DATABASE_NAME,
+            OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: process.env.EXPECTED_PROBE_DEPLOYMENT_ID
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (!value || env.get(key) !== value) {
+              throw new Error('PRODUCTION_RELEASE_IDENTITY_PIN_PULL_MISMATCH:' + key);
+            }
+          }
+          console.log('PRODUCTION_RELEASE_IDENTITY_PIN_PULL=PASS');
+          NODE
 
       - name: Build Vercel output
         if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
