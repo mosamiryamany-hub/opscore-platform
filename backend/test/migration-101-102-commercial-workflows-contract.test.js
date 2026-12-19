@@ -150,7 +150,7 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
  try{
   db=openDb(database);
   const {Store}=require('../src/store');
-  const store=new Store(db,{storageProvider:'local'});
+  const store=new Store(db,{storageProvider:'local',sessionTtlHours:24});
   store.bootstrap({orgName:'Payment Actor Upgrade',email:'payment-actor@example.com',password:'Payment-actor-strong-2026'});
   const owner=store.login('payment-actor@example.com','Payment-actor-strong-2026');
   const customer=store.createCustomer(owner,{name:'Migration Buyer'});
@@ -186,7 +186,7 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   assert.equal(Number(actorColumn.notnull),0,'system/provider actor must be nullable');
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
   const preserved=db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor');
-  assert.deepEqual(preserved,{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
+  assert.deepEqual({...preserved},{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
   db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
    .run('pay_system_actor',owner.organizationId,invoice.id,1,'stripe','pi_migration_system','stripe-migration-event',null,new Date().toISOString());
@@ -199,7 +199,7 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   db=null;
   db=openDb(database);
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
-  assert.deepEqual(db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor'),preserved);
+  assert.deepEqual({...db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor')}, {...preserved});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
  }finally{
   if(db)db.close();
@@ -216,7 +216,7 @@ test('SQLite schema 55 reconciliation runs upgrade to Stripe system actor withou
  try{
   db=openDb(database);
   const {Store}=require('../src/store');
-  const store=new Store(db,{storageProvider:'local'});
+  const store=new Store(db,{storageProvider:'local',sessionTtlHours:24});
   store.bootstrap({orgName:'Reconciliation Actor Upgrade',email:'recon-actor@example.com',password:'Recon-actor-strong-2026'});
   const owner=store.login('recon-actor@example.com','Recon-actor-strong-2026');
   const existing=store.reconcileCommercial(owner,{provider:'local'});
@@ -251,7 +251,7 @@ test('SQLite schema 55 reconciliation runs upgrade to Stripe system actor withou
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
   const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
   assert.equal(Number(actorColumn.notnull),0);
-  assert.deepEqual(db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(existing.id),prior);
+  assert.deepEqual({...db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(existing.id)}, {...prior});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(payment_reconciliation_runs)').all(),[]);
   db.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
    .run('recon_system_actor',owner.organizationId,'stripe','{}',1,0,0,'{}','completed',null,new Date().toISOString());
@@ -273,7 +273,7 @@ test('SQLite repairs partially applied Stripe actor guards even when schema vers
  try{
   db=openDb(database);
   const {Store}=require('../src/store');
-  const store=new Store(db,{storageProvider:'local'});
+  const store=new Store(db,{storageProvider:'local',sessionTtlHours:24});
   store.bootstrap({orgName:'Partial Actor Guard Repair',email:'partial-actor@example.com',password:'Partial-actor-strong-2026'});
   const owner=store.login('partial-actor@example.com','Partial-actor-strong-2026');
   const customer=store.createCustomer(owner,{name:'Partial Guard Buyer'});
@@ -328,8 +328,8 @@ test('SQLite repairs partially applied Stripe actor guards even when schema vers
   const runSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get().sql.replace(/\s+/g,' ').toLowerCase();
   assert.ok(paymentSql.includes("check(actor_user_id is not null or source='stripe')"));
   assert.ok(runSql.includes("check(created_by is not null or provider='stripe')"));
-  assert.deepEqual(db.prepare('SELECT amount,source,actor_user_id FROM invoice_payments WHERE id=?').get('pay_partial_guard'),{amount:2,source:'local_manual',actor_user_id:owner.userId});
-  assert.deepEqual(db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(run.id),priorRun);
+  assert.deepEqual({...db.prepare('SELECT amount,source,actor_user_id FROM invoice_payments WHERE id=?').get('pay_partial_guard')},{amount:2,source:'local_manual',actor_user_id:owner.userId});
+  assert.deepEqual({...db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(run.id)}, {...priorRun});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
   assert.throws(()=>db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
    .run('pay_partial_invalid',owner.organizationId,invoice.id,1,'local_manual',null,'partial-invalid-payment',null,new Date().toISOString()),/CHECK constraint failed/);
