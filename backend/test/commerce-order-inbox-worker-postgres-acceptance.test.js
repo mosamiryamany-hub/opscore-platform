@@ -388,6 +388,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
 
     withSystemScope(a.organizationId, () => {
       supplyFlow.transitionOrder(aCtx, a.orderId, { targetStatus: 'processing' });
+      const pickReservations=supplyFlow.orderDetails(aCtx,a.orderId).reservations||[];
+      if(pickReservations.length)supplyFlow.recordOrderPick(aCtx,a.orderId,{lines:pickReservations.map(r=>({reservationId:r.id,quantity:Number(r.quantity)}))},'pg18-picks-'+a.orderId);
       supplyFlow.completeOrderPicking(aCtx, a.orderId, {
         note: 'PostgreSQL 18 end-to-end acceptance pick',
         correlationId: journeyCorrelationId
