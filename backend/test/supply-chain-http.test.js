@@ -261,7 +261,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const cycleCountLineKey='cycle-count-lot-add-http-0001';
     const cycleCountLinePath='/api/v1/supply/cycle-counts/'+encodeURIComponent(cycleCount.id)+'/lines';
     const cycleCountLineBody={binId:centralBin.id,lotCode:'LOT-HTTP-02'};
-    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'Idempotency-Key':cycleCountLineKey},body:cycleCountLineBody});
+    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'idempotency-key':cycleCountLineKey},body:cycleCountLineBody});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     assert.ok(x.data.lines.some(line=>line.lot_code==='LOT-HTTP-02'&&Number(line.expected_quantity)===0));
     x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'Idempotency-Key':cycleCountLineKey},body:cycleCountLineBody});
