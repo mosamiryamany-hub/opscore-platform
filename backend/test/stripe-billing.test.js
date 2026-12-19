@@ -84,6 +84,55 @@ test('Stripe webhook route performs real HTTP signature verification and updates
   } finally { child.kill('SIGTERM'); await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve)}); fs.rmSync(dir,{recursive:true,force:true}); }
 });
 
+test('Stripe succeeded payment webhook retries return 200 without double-settling the invoice',async()=>{
+  const {spawn}=require('node:child_process');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-stripe-payment-replay-'));
+  const db=path.join(dir,'payment.sqlite');
+  const port=35000+Math.floor(Math.random()*4000);
+  const secret='whsec_payment_replay_test';
+  let setupDb;
+  const previousSqlite=process.env.SQLITE_PATH;
+  try{
+    process.env.SQLITE_PATH=db;
+    delete require.cache[require.resolve('../src/config')];
+    delete require.cache[require.resolve('../src/db')];
+    setupDb=require('../src/db').openDb(db);
+    const store=new Store(setupDb,{sessionTtlHours:24});
+    store.bootstrap({orgName:'Stripe Replay Tenant',email:'replay-owner@example.com',password:'Replay-strong-pass-2026'});
+    const owner=store.login('replay-owner@example.com','Replay-strong-pass-2026');
+    const customer=store.createCustomer(owner,{name:'Replay Buyer'});
+    const invoice=store.createInvoice(owner,{customerId:customer.id,currency:'USD',lines:[{description:'WMS order',quantity:1,unitPrice:12.5}]});
+    setupDb.prepare("UPDATE invoices SET status='issued' WHERE id=? AND organization_id=?").run(invoice.id,owner.organizationId);
+    setupDb.close();
+    setupDb=null;
+
+    const child=spawn(process.execPath,['src/server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),SQLITE_PATH:db,STRIPE_SECRET_KEY:'sk_test_replay',STRIPE_WEBHOOK_SECRET:secret,STRIPE_WEBHOOK_TOLERANCE_SECONDS:'300'},stdio:['ignore','pipe','pipe']});
+    try{
+      await new Promise((resolve,reject)=>{let output='';const onData=chunk=>{output+=chunk.toString();if(output.includes(`OpsCore Starter: http://127.0.0.1:${port}`)){child.stdout.off('data',onData);resolve();}};child.stdout.on('data',onData);child.once('exit',code=>reject(new Error(`server exited ${code}: ${output}`)));});
+      const event={id:'evt_payment_replay_1',type:'payment_intent.succeeded',created:Math.floor(Date.now()/1000),data:{object:{id:'pi_replay_123',status:'succeeded',amount:1250,amount_received:1250,currency:'usd',metadata:{opscore_organization_id:owner.organizationId,opscore_invoice_id:invoice.id}}}};
+      const raw=JSON.stringify(event);
+      const send=()=>fetch(`http://127.0.0.1:${port}/api/v1/billing/stripe/webhook`,{method:'POST',headers:{'content-type':'application/json','stripe-signature':signed(raw,secret)},body:raw});
+      const first=await send(); const firstBody=await first.json();
+      assert.equal(first.status,200); assert.equal(firstBody.settled,true); assert.equal(firstBody.duplicate,undefined);
+      const replay=await send(); const replayBody=await replay.json();
+      assert.equal(replay.status,200); assert.equal(replayBody.settled,true); assert.equal(replayBody.duplicate,true);
+      const verifyDb=require('../src/db').openDb(db);
+      try{
+        const row=verifyDb.prepare('SELECT amount_paid,status FROM invoices WHERE id=? AND organization_id=?').get(invoice.id,owner.organizationId);
+        assert.equal(Number(row.amount_paid),12.5); assert.equal(row.status,'paid');
+        assert.equal(Number(verifyDb.prepare('SELECT COUNT(*) n FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id).n),1);
+      }finally{verifyDb.close();}
+    }finally{
+      child.kill('SIGTERM');
+      await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
+    }
+  }finally{
+    if(setupDb)setupDb.close();
+    if(previousSqlite===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=previousSqlite;
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+});
+
 test('Stripe webhook cannot claim a tenant through untrusted metadata or replace a linked identity',()=>{const f=fixture(),s=new Store(f.d,{sessionTtlHours:24});try{s.bootstrap({orgName:'Tenant A',email:'owner@example.com',password:'Owner-strong-pass-2026'});const owner=s.login('owner@example.com','Owner-strong-pass-2026');s.setEntitlements(owner,{plan:'free',limits:{workOrders:5}});s.linkStripeCustomer(owner,{stripeCustomerId:'cus_SAFE'});const forged={id:'sub_FORGED',customer:'cus_SAFE',status:'active',metadata:{opscore_organization_id:'wrong-org',opscore_plan:'evil',opscore_limits_json:JSON.stringify({workOrders:999999})},items:{data:[{price:{id:'price_x',lookup_key:'pro'}}]}};assert.throws(()=>s.applyStripeSubscription('evt_forged','customer.subscription.updated',forged,300),/STRIPE_ORGANIZATION_UNRESOLVED/);const other={id:'sub_OTHER',customer:'cus_OTHER',status:'active',metadata:{opscore_organization_id:owner.organizationId},items:{data:[{price:{id:'price_x',lookup_key:'pro'}}]}};assert.throws(()=>s.applyStripeSubscription('evt_other','customer.subscription.updated',other,301),/STRIPE_ORGANIZATION_UNRESOLVED/);assert.equal(s.stripeBilling(owner).stripeCustomerId,'cus_SAFE');assert.throws(()=>s.applyStripeSubscription('evt_bad_time','customer.subscription.updated',{id:'sub_SAFE',customer:'cus_SAFE',status:'active'},-1),/STRIPE_EVENT_INVALID_TIMESTAMP/);}finally{close(f)}});
 
 test('Stripe invoice events cannot resurrect or downgrade subscription state',()=>{const f=fixture(),s=new Store(f.d,{sessionTtlHours:24});try{s.bootstrap({orgName:'Invoice Tenant',email:'invoice@example.com',password:'Invoice-strong-pass-2026'});const owner=s.login('invoice@example.com','Invoice-strong-pass-2026');s.linkStripeCustomer(owner,{stripeCustomerId:'cus_INV123'});const sub={id:'sub_INV123',customer:'cus_INV123',status:'canceled',metadata:{opscore_plan:'pro',opscore_limits_json:JSON.stringify({workOrders:10})},items:{data:[{price:{id:'price_INV',lookup_key:'pro'}}]}};s.applyStripeSubscription('evt_sub_cancel','customer.subscription.deleted',sub,500);assert.equal(s.stripeBilling(owner).status,'canceled');const paid=s.applyStripeInvoice('evt_invoice_paid','invoice.paid',{id:'in_INV123',customer:'cus_INV123',subscription:'sub_INV123'},501);assert.equal(paid.paymentStatus,'paid');assert.equal(s.stripeBilling(owner).status,'canceled');const failed=s.applyStripeInvoice('evt_invoice_failed','invoice.payment_failed',{id:'in_INV124',customer:'cus_INV123',subscription:'sub_INV123'},502);assert.equal(failed.paymentStatus,'failed');assert.equal(s.stripeBilling(owner).status,'canceled');}finally{close(f)}});
