@@ -7,6 +7,13 @@ const { Store } = require('../src/store');
 const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
 
 
+
+function recordAllPhysicalOrderPicks(f,orderId){
+ const reservations=f.db.prepare("SELECT id,quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all('org-a',orderId);
+ if(!reservations.length)return null;
+ return f.supply.recordOrderPick(f.ctx,orderId,{lines:reservations.map(r=>({reservationId:r.id,quantity:Number(r.quantity)}))},'test-picks-'+orderId);
+}
+
 function packAllPhysicalOrderLines(f,orderId){
  const detail=f.supply.orderDetails(f.ctx,orderId);
  const lines=detail.lines.filter(line=>!['service','digital'].includes(line.item_type));
@@ -148,6 +155,7 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,1);
     assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),2);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
     packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
