@@ -31,7 +31,7 @@ const ROLE_NAMES = Object.freeze([
 ]);
 
 const TABLE_NAMES = Object.freeze([
-  'sync_blocks', 'operational_event_receipts', 'evidence_upload_chunks',
+  'sync_blocks', 'operational_event_receipts', 'evidence_uploads', 'evidence_upload_chunks',
   'work_orders', 'appointments', 'schema_migrations',
   'feature_flags', 'safe_mode_states', 'control_plane_runs',
   'firewall_rate_buckets', 'login_throttle', 'worker_guard_system_events',
@@ -312,16 +312,39 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
       !includesText(policy.with_check, 'current_setting')));
   }
 
-  if (tableRow(checkedCatalog, 'evidence_upload_chunks')) {
-    addCheck(appChecks, 'force-rls-evidence_upload_chunks', hasRls(checkedCatalog, 'evidence_upload_chunks'));
-    const policy = policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_tenant');
-    addCheck(appChecks, 'tenant-policy-evidence_upload_chunks', Boolean(policy &&
-      String(policy.permissive).toUpperCase() === 'RESTRICTIVE' &&
-      includesText(policy.qual, 'opscore_current_tenant') &&
-      includesText(policy.with_check, 'opscore_current_tenant') &&
-      !includesText(policy.qual, 'current_setting') &&
-      !includesText(policy.with_check, 'current_setting')));
-  }
+  addCheck(appChecks, 'evidence_upload_chunks-present-and-force-rls',
+    Boolean(tableRow(checkedCatalog, 'evidence_upload_chunks') && hasRls(checkedCatalog, 'evidence_upload_chunks')));
+  addCheck(appChecks, 'evidence_uploads-parent-force-rls', hasRls(checkedCatalog, 'evidence_uploads'));
+  const evidenceParentPolicy = policyRow(checkedCatalog, 'evidence_uploads', 'opscore_tenant_boundary_guard');
+  addCheck(appChecks, 'evidence_uploads-parent-tenant-policy', Boolean(evidenceParentPolicy &&
+    String(evidenceParentPolicy.permissive).toUpperCase() === 'RESTRICTIVE' &&
+    includesText(evidenceParentPolicy.qual, 'opscore_current_tenant') &&
+    includesText(evidenceParentPolicy.with_check, 'opscore_current_tenant') &&
+    !includesText(evidenceParentPolicy.qual, 'current_setting') &&
+    !includesText(evidenceParentPolicy.with_check, 'current_setting')));
+
+  const signedChunksPolicy = policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_signed_tenant');
+  const signedChunksGuard = policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_signed_guard');
+  addCheck(appChecks, 'evidence_upload_chunks-permissive-signed-tenant-policy', Boolean(signedChunksPolicy &&
+    String(signedChunksPolicy.permissive).toUpperCase() === 'PERMISSIVE' &&
+    String(signedChunksPolicy.cmd).toUpperCase() === 'ALL' &&
+    asNames(signedChunksPolicy.roles).includes('public') &&
+    includesText(signedChunksPolicy.qual, 'opscore_current_tenant') &&
+    includesText(signedChunksPolicy.with_check, 'opscore_current_tenant') &&
+    !includesText(signedChunksPolicy.qual, 'current_setting') &&
+    !includesText(signedChunksPolicy.with_check, 'current_setting')));
+  addCheck(appChecks, 'evidence_upload_chunks-restrictive-signed-guard-policy', Boolean(signedChunksGuard &&
+    String(signedChunksGuard.permissive).toUpperCase() === 'RESTRICTIVE' &&
+    String(signedChunksGuard.cmd).toUpperCase() === 'ALL' &&
+    asNames(signedChunksGuard.roles).includes('public') &&
+    includesText(signedChunksGuard.qual, 'opscore_current_tenant') &&
+    includesText(signedChunksGuard.with_check, 'opscore_current_tenant') &&
+    !includesText(signedChunksGuard.qual, 'current_setting') &&
+    !includesText(signedChunksGuard.with_check, 'current_setting')));
+  addCheck(appChecks, 'evidence_upload_chunks-legacy-policies-absent', Boolean(
+    !policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_tenant_permissive') &&
+    !policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_tenant')
+  ));
 
   addCheck(appChecks, 'force-rls-schema_migrations', hasRls(checkedCatalog, 'schema_migrations'));
   const ledgerPolicy = policyRow(checkedCatalog, 'schema_migrations', 'opscore_schema_migrations_owner_only');
