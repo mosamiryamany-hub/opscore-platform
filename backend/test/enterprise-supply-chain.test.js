@@ -302,3 +302,31 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     assert.equal(events.includes('portal_notified'),false,'queueing an outbox event must not claim customer notification delivery');
   } finally { f.db.close(); }
 });
+
+
+test('WMS cycle count requires complete count and independent admin approval before posting variance',()=>{
+ const f=fixture();
+ try {
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-WH',name:'Count Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CC-ITEM',name:'Counted Item',listPrice:10,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:10,reason:'Opening stock'});
+  const count=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:item.id,note:'Quarterly count'});
+  assert.equal(count.status,'draft');
+  assert.equal(count.lines.length,1);
+  assert.equal(count.lines[0].expected_quantity,10);
+  assert.throws(()=>f.supply.submitCycleCount(f.ctx,count.id),/CYCLE_COUNT_LINES_INCOMPLETE/);
+  f.supply.recordCycleCountLine(f.ctx,count.id,count.lines[0].id,{countedQuantity:8,note:'Physical count'});
+  assert.equal(f.supply.submitCycleCount(f.ctx,count.id).status,'submitted');
+  assert.throws(()=>f.supply.approveCycleCount(f.ctx,count.id),/CYCLE_COUNT_APPROVER_MUST_DIFFER/);
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','manager@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',source:'test'};
+  f.store.grantMembershipSectorSite(admin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
+  const approved=f.supply.approveCycleCount(approver,count.id,{reason:'Independent approval'});
+  assert.equal(approved.status,'approved');
+  assert.equal(approved.approved_by,'user-b');
+  assert.equal(f.supply.listStock(f.ctx).find(x=>x.item_id===item.id).on_hand,8);
+  assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND entry_type='adjustment'").get('org-a',item.id).n,2);
+ } finally { f.db.close(); }
+});
