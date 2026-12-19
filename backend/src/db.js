@@ -709,6 +709,11 @@ function migrate33(db, storedVersion) {
   if (failure) throw failure;
 }
 
+function migrate45(db, storedVersion) {
+  if (storedVersion >= 45) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/103_commerce_order_invoice_link.sql'), 'utf8'));
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
