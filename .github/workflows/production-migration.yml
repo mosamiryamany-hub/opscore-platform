@@ -181,9 +181,13 @@ jobs:
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           echo "DRY_RUN_OK pending=$pending"
           case "$pending" in
-            '099_customer_portal_shipment_notifications.sql'|'100_repair_portal_notifications_rls.sql'|'101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql'|'')
+            '099_customer_portal_shipment_notifications.sql'|'100_repair_portal_notifications_rls.sql'|'')
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               ;;
+            '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=geofence_101_104" >> "$GITHUB_OUTPUT"
+            ;;
             *)
               echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104" >&2
               exit 1
