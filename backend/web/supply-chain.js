@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[]};
+ const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],cycleCounts:[],activeCycleCount:null};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
  async function api(path,options={}){
   const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};
@@ -14,13 +14,13 @@
  const select=(id,rows,placeholder,labelFn)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>').join('');if(rows.some(x=>x.id===old))el.value=old;};
  async function load(){
   msg('Refreshing tenant-scoped supply data…');
-  const [warehouses,bins,items,suppliers,stock,orders]=await Promise.all([
-   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders')
+  const [warehouses,bins,items,suppliers,stock,orders,cycleCounts]=await Promise.all([
+   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/supply/cycle-counts')
   ]);
-  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders});
+  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,cycleCounts});
   select('transferItem',items,'Choose item',x=>x.sku+' · '+x.name);select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
   select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('transferFromWarehouse',warehouses,'Source warehouse',x=>x.warehouse_code+' · '+x.name);select('transferToWarehouse',warehouses,'Destination warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
-  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
+  select('cycleCountWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('cycleCountItem',items,'Choose item',x=>x.sku+' · '+x.name);\n  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
   select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
@@ -59,7 +59,34 @@
  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sc-section').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab)}));
 
 
- $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
+
+ function renderCycleCountList(){
+  const root=$('cycleCountList');if(!root)return;
+  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' lines counted</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">Open count sheet</button></article>').join('')||'<p class="muted">No cycle counts yet.</p>';
+ }
+ async function openCycleCount(id){
+  const data=await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id));state.activeCycleCount=data;
+  $('cycleCountTitle').textContent=data.count_number+' · '+data.sku+' · '+data.warehouse_name;
+  $('cycleCountStatus').textContent=data.status;
+  $('cycleCountLines').innerHTML=data.lines.map(line=>{
+   const editable=data.status==='draft';
+   return '<tr><td>'+esc(line.bin_code||'Unassigned')+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="Counted quantity for '+esc(line.bin_code||'unassigned bin')+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+ (line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="Count note" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">Save count</button>':'—')+'</td></tr>';
+  }).join('')||'<tr><td colspan="6">No count lines.</td></tr>';
+  $('submitCycleCount').disabled=data.status!=='draft'||data.lines.some(x=>x.counted_quantity==null);
+  $('approveCycleCount').disabled=data.status!=='submitted'||!['owner','admin'].includes(state.identity?.role)||data.created_by===state.identity?.user?.id;
+ }
+ $('cycleCountForm').addEventListener('submit',async e=>{
+  e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
+  try{const v=formData(e.target),created=await api('/api/v1/supply/cycle-counts',{method:'POST',body:JSON.stringify(v)});e.target.reset();msg('Cycle count sheet created. Enter physical quantities, then submit for independent approval.','success');await load();await openCycleCount(created.id);}
+  catch(err){msg(err.message,'error');}finally{button.disabled=false;}
+ });
+ document.addEventListener('click',async e=>{
+  const open=e.target.closest('[data-open-cycle-count]');if(open){try{await openCycleCount(open.dataset.openCycleCount)}catch(err){msg(err.message,'error')}return;}
+  const save=e.target.closest('[data-save-count-line]');if(save){const id=save.dataset.saveCountLine,qty=document.querySelector('[data-count-qty="'+CSS.escape(id)+'"]'),note=document.querySelector('[data-count-note="'+CSS.escape(id)+'"]');save.disabled=true;try{await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(state.activeCycleCount.id)+'/lines/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({countedQuantity:Number(qty.value),note:note.value})});await openCycleCount(state.activeCycleCount.id);msg('Physical count saved.','success')}catch(err){msg(err.message,'error')}finally{save.disabled=false;}return;}
+ });
+ $('submitCycleCount').addEventListener('click',async()=>{const id=state.activeCycleCount?.id;if(!id)return;try{await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/submit',{method:'POST'});await load();await openCycleCount(id);msg('Count submitted. An independent owner/admin must approve it.','success')}catch(err){msg(err.message,'error')}});
+ $('approveCycleCount').addEventListener('click',async()=>{const id=state.activeCycleCount?.id;if(!id)return;const reason=prompt('Approval reason');if(reason===null)return;try{await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/approve',{method:'POST',body:JSON.stringify({reason})});await load();await openCycleCount(id);msg('Count approved; variances posted to the inventory ledger.','success')}catch(err){msg(err.message,'error')}});
+\n $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
  $('logout').addEventListener('click',async()=>{try{await api('/api/v1/auth/logout',{method:'POST'})}finally{location.reload()}});
  establish();
 })();
