@@ -580,9 +580,10 @@ async function main() {
     recoveryBranch = await waitForBranch(projectId, recovery);
     const recoveryMaterializationDurationMs = Date.now() - recoveryMaterializationStartedAt;
     restoreCompletedAt = new Date().toISOString();
-    // The release proof binds duration to the complete elapsed window, not only the
-    // two branch-create calls. Inspection and sequential cleanup are part of this
-    // recovery operation and therefore remain inside the measured interval.
+    // The measured restore window starts before reference-branch creation and ends
+    // when the second historical clone is ready. It includes the waits, reference
+    // inspection, and serial cleanup between the two materializations; summing only
+    // the two create-call durations undercounts that wall-clock interval.
     restoreDurationMs = elapsedDurationMs(restoreStartedAt, restoreCompletedAt);
     targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
     const recoverySnapshot = await inspectBranch(recovery);
