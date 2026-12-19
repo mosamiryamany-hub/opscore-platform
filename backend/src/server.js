@@ -2193,7 +2193,7 @@ function route(req, res) {
     return sendFile(res, file, false);
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/billing/stripe/webhook') {
-    // No payment provider is enabled in the initial release. Do not read or process events.
+    // Signed Stripe events are the only authority for external invoice settlement.
     if (!stripePaymentProviderConfigured())
       return json(res, 409, { error: { code: 'PAYMENT_PROVIDER_DISABLED' } });
     return rawBody(req).then(raw => {
@@ -2208,6 +2208,20 @@ function route(req, res) {
         throw new Error('INVALID_JSON');
       if (!Number.isSafeInteger(Number(event.created)) || Number(event.created) <= 0)
         throw new Error('STRIPE_EVENT_INVALID_TIMESTAMP');
+      if(event.type==='payment_intent.succeeded'){
+        const intent=event.data.object;
+        const organizationId=String(intent.metadata?.opscore_organization_id||'').trim();
+        const invoiceId=String(intent.metadata?.opscore_invoice_id||'').trim();
+        const received=Number(intent.amount_received||0);
+        if(!organizationId||!invoiceId||!intent.id||intent.status!=='succeeded'||!Number.isSafeInteger(received)||received<=0)throw new Error('STRIPE_PAYMENT_INTENT_INVALID');
+        if(store.db&&typeof store.db.setSession==='function')store.db.setSession({tenantId:organizationId,accessMode:'system'});
+        const ctx={organizationId,userId:null,role:'admin',source:'stripe_webhook'};
+        const invoice=store.getInvoice(ctx,invoiceId);
+        if(String(invoice.currency).toLowerCase()!==String(intent.currency||'').toLowerCase())throw new Error('STRIPE_PAYMENT_CURRENCY_MISMATCH');
+        const settled=store.recordInvoicePayment(ctx,invoiceId,received/100,{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
+        return {settled:true,providerReference:intent.id,invoiceId,status:settled.status,amountPaid:Number(settled.amount_paid)};
+      }
+      if(event.type==='payment_intent.payment_failed')return {settled:false,eventId:event.id,eventType:event.type};
       if ([
           'customer.subscription.created',
           'customer.subscription.updated',
