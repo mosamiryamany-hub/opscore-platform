@@ -248,6 +248,27 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'CYCLE-COUNT-LOT-HTTP',name:'Cycle Count Lot Item',itemType:'material',sectorCode,unitCode:'unit',currency:'USD',trackLot:true}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const cycleCountItem=x.data;
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:cycleCountItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:4,lotCode:'LOT-HTTP-01',reason:'Cycle count tracked opening balance'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/cycle-counts',{method:'POST',cookie:staffCookie,body:{warehouseId:central.id,itemId:cycleCountItem.id,note:'HTTP tracked lot count'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const cycleCount=x.data;
+    assert.equal(cycleCount.lines.length,1);
+    assert.equal(cycleCount.lines[0].lot_code,'LOT-HTTP-01');
+    const cycleCountLineKey='cycle-count-lot-add-http-0001';
+    const cycleCountLinePath='/api/v1/supply/cycle-counts/'+encodeURIComponent(cycleCount.id)+'/lines';
+    const cycleCountLineBody={binId:centralBin.id,lotCode:'LOT-HTTP-02'};
+    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'idempotency-key':cycleCountLineKey},body:cycleCountLineBody});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    assert.equal(x.response.headers.get('x-idempotency-replayed'),'false');
+    assert.ok(x.data.lines.some(line=>line.lot_code==='LOT-HTTP-02'&&Number(line.expected_quantity)===0));
+    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'idempotency-key':cycleCountLineKey},body:cycleCountLineBody});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.response.headers.get('x-idempotency-replayed'),'true');
+    assert.equal(x.data.lines.filter(line=>line.lot_code==='LOT-HTTP-02').length,1,'retry must return the same tracked count line without duplication');
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:restrictedWarehouse.id,quantityDelta:100,reason:'Restricted site stock fixture'}});
     assert.equal(x.response.status,200);
     x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
@@ -321,10 +342,22 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200);
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'ready_to_ship'}});
     assert.equal(x.response.status,409,'shipping must not proceed before picking completes');
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id),{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const activeReservations=x.data.reservations.filter(row=>row.status==='active');
+    assert.ok(activeReservations.length>0,'accepted order must reserve stock before picking');
+    const pickLines=activeReservations.map(row=>({reservationId:row.id,quantity:Number(row.quantity)}));
+    assert.equal(pickLines.reduce((sum,line)=>sum+line.quantity,0),3,'picked quantity must reconcile to the customer order');
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/picks',{method:'POST',cookie:staffCookie,headers:{'idempotency-key':'marketplace-e2e-pick-0001'},body:{lines:pickLines}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/picking/complete',{method:'POST',cookie:staffCookie,body:{note:'e2e-pick'}});
-    assert.equal(x.response.status,200);
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const packLines=x.data.lines.filter(line=>!['service','digital'].includes(line.item_type)).map(line=>({orderLineId:line.id,quantity:Number(line.quantity)}));
+    assert.ok(packLines.length>0,'physical order must have packable lines');
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/packing/complete',{method:'POST',cookie:staffCookie,body:{note:'e2e-pack',packages:[{packageNumber:'E2E-PACK-001',weightKg:0.75,lines:packLines}]}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'ready_to_ship'}});
-    assert.equal(x.response.status,200);
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
     x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-E2E-001',trackingUrl:'https://tracking.example.test/DHL-E2E-001'}});
     assert.equal(x.response.status,200);
     assert.equal(x.data.shipment.shipment_status,'in_transit');
@@ -524,6 +557,13 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       const tenantBin=tenantSupply.createBin(tenantContext,{warehouseId:tenantWarehouse.id,code:'B-OWN-BIN',zone:'B'});
       assert.equal(tenantItem.organization_id,tenantOrganizationId);
       assert.equal(tenantBin.organization_id,tenantOrganizationId);
+      x=await call(cycleCountLinePath,{method:'POST',headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id,
+        'x-opscore-sector-code':'manufacturing_industrial',
+        'x-opscore-site-id':site.id
+      },body:{binId:tenantBin.id,lotCode:'TENANT-B-LOT'}});
+      assert.equal(x.response.status,404,'Tenant B cannot add a tracked lot line to Tenant A cycle count even with forged Tenant A headers');
       x=await call('/api/v1/supply/warehouses',{headers:{
         authorization:'Bearer '+tenantSession.token,
         'x-opscore-organization-id':site.organization_id,
