@@ -31,7 +31,7 @@ test('PostgreSQL runtime skips DDL for migration-owned control-plane and twin ta
   for (const source of [localControlPlane, platformIntelligence, enterpriseAdditions, fieldValueExtensions]) {
     assert.match(source, /db\.engine\s*===\s*['"]postgres['"]/);
   }
-  assert.equal((geofencing.match(/enabled=TRUE/g) || []).length, 3);
+  assert.ok((geofencing.match(/enabled=TRUE/g) || []).length >= 3, 'geofence queries retain explicit PostgreSQL boolean predicates');
 });
 
 test('tenant FK migration installs and validates a composite key before removing the old FK', () => {

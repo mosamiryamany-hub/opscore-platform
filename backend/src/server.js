@@ -3088,7 +3088,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if (req.method === 'GET' && url.pathname === '/api/v1/platform/twin/snapshots') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'read');return json(res,200,store.listPlatformTwinSnapshots(c,{limit:url.searchParams.get('limit')||20,beforeCreatedAt:url.searchParams.get('beforeCreatedAt')||undefined,beforeId:url.searchParams.get('beforeId')||undefined}));}catch(e){return fail(res,e);} }
   if (req.method === 'POST' && url.pathname === '/api/v1/platform/twin/snapshots') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'write');}catch(e){return fail(res,e);} return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'platform_twin_snapshot',idempotencyKey(req),b,()=>{const snapshot=store.platformTwin(c,{persist:true});return{...snapshot,integrity:store.verifyPlatformTwinSnapshot(c,snapshot.snapshotId)};}),201)).catch(e=>fail(res,e)); }
   const twinVerify=url.pathname.match(/^\/api\/v1\/platform\/twin\/snapshots\/([^/]+)\/verify$/); if(twinVerify&&req.method==='GET'){const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'read');return json(res,200,store.verifyPlatformTwinSnapshot(c,decodeURIComponent(twinVerify[1])));}catch(e){return fail(res,e);}}
-  if (req.method === 'GET' && url.pathname === '/api/v1/platform/twin') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'read');return json(res,200,store.platformTwin(c,{persist:false}));}catch(e){return fail(res,e);} }
+  if (req.method === 'GET' && url.pathname === '/api/v1/platform/twin') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'read');const twin=store.platformTwin(c,{persist:false});if(url.searchParams.get('include')==='world-model')twin.worldModelGraph=store.worldModelGraph(c,{limit:url.searchParams.get('limit')});return json(res,200,twin);}catch(e){return fail(res,e);} }
   if (req.method === 'GET' && url.pathname === '/api/v1/platform/recommendations') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'read');return json(res,200,store.platformRecommendations(c));}catch(e){return fail(res,e);} }
   if (req.method === 'POST' && url.pathname === '/api/v1/platform/decisions') { const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'write');}catch(e){return fail(res,e);} return body(req).then(b=>json(res,201,store.recordPlatformDecision(c,b))).catch(e=>fail(res,e)); }
   const dr=url.pathname.match(/^\/api\/v1\/platform\/decisions\/([^/]+)\/replay$/); if(dr&&req.method==='POST'){const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'write');return idemJson(res,store.idempotentWrite(c,'platform_decision_replay',idempotencyKey(req),{decisionId:dr[1]},()=>store.replayPlatformDecision(c,dr[1])),200);}catch(e){return fail(res,e);}}
@@ -4052,6 +4052,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
 
   if(req.method==='GET'&&url.pathname==='/api/v1/geofences'){
     try{requireScope(c,'read')}catch(e){return fail(res,e)}
+    if(url.searchParams.get('view')==='transitions')return sendWorkOrderRead(req,res,c,()=>store.listGeofenceTransitionEvents(c,{geofenceId:url.searchParams.get('geofenceId'),subjectId:url.searchParams.get('subjectId'),limit:url.searchParams.get('limit')}));
     return sendWorkOrderRead(req,res,c,()=>store.listGeofences(c));
   }
   const fdf=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/field-duration-forecast$/);
@@ -4060,7 +4061,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     try{requireScope(c,'write')}catch(e){return fail(res,e)}
     return body(req).then(b=>runSignedRouteWrite(
       req,res,c,
-      ()=>store.idempotentWrite(c,'geofence_dynamic_event',idempotencyKey(req),b,()=>store.recordDynamicGeofenceEvent(c,b)),
+      ()=>{const observation=b.transitionObservation===true,operation=observation?'geofence_observation':'geofence_dynamic_event',key=idempotencyKey(req)||(observation?String(b.eventId||b.sourceEventId||''):null);return store.idempotentWrite(c,operation,key,b,()=>observation?store.recordGeofenceObservation(c,b):store.recordDynamicGeofenceEvent(c,b));},
       (record,headers)=>idemJson(res,record,201,headers)
     )).catch(e=>fail(res,e));
   }
