@@ -783,7 +783,7 @@ function migrate55(db, storedVersion) {
   const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
   if (!actorColumn) throw new Error('SQLITE_INVOICE_PAYMENT_ACTOR_COLUMN_MISSING');
   const tableSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get()?.sql || '';
-  const normalizedTableSql=tableSql.replace(/\\s+/g,' ').toLowerCase();
+  const normalizedTableSql=tableSql.replace(/\s+/g,' ').toLowerCase();
   const hasStripeActorGuard=normalizedTableSql.includes("check(actor_user_id is not null or source='stripe')");
   if (Number(actorColumn.notnull) === 0 && hasStripeActorGuard) return;
   db.exec('BEGIN IMMEDIATE');
