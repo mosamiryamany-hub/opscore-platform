@@ -115,6 +115,12 @@ const mutationRouteContracts = [
     start:"if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-events'){",
     end:"if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate')",
     required:['runSignedRouteWrite','store.idempotentWrite','idempotencyKey(req)']
+  },
+  {
+    id:'portal_preferences_absolute_update',
+    start:"if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences')",
+    end:"if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config')",
+    required:['supply.updatePortalPreferences(portalToken,b||{})']
   }
 ];
 const bookingSource=fs.readFileSync(path.join(ROOT,'enterprise-2026-additions.js'),'utf8');
