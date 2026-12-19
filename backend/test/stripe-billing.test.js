@@ -36,7 +36,7 @@ test('invoice payment actor policy distinguishes human actions from signed Strip
     const settled=store.recordInvoicePayment(webhookContext,invoice.id,12.5,{source:'stripe',providerReference:'pi_verified',idempotencyKey:'evt_verified'});
     assert.equal(settled.status,'paid');
     const payment=f.d.prepare('SELECT source,actor_user_id,provider_reference,idempotency_key FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id);
-    assert.deepEqual(payment,{source:'stripe',actor_user_id:null,provider_reference:'pi_verified',idempotency_key:'evt_verified'});
+    assert.deepEqual({...payment},{source:'stripe',actor_user_id:null,provider_reference:'pi_verified',idempotency_key:'evt_verified'});
     const reconciliation=f.d.prepare("SELECT payload_json,created_by FROM operational_jobs WHERE organization_id=? AND queue_name='billing' AND job_type='invoice_reconciliation' AND entity_type='invoice' AND entity_id=? ORDER BY created_at DESC LIMIT 1").get(owner.organizationId,invoice.id);
     assert.ok(reconciliation,'Stripe settlement must enqueue invoice reconciliation');
     assert.equal(JSON.parse(reconciliation.payload_json).provider,'stripe');
@@ -70,7 +70,7 @@ test('Stripe reconciliation can persist a provider-system run without a fabricat
     assert.equal(report.matchedCount,1);
     assert.equal(report.mismatchCount,0);
     const run=f.d.prepare('SELECT provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(report.id);
-    assert.deepEqual(run,{provider:'stripe',created_by:null,status:'completed'});
+    assert.deepEqual({...run},{provider:'stripe',created_by:null,status:'completed'});
     assert.throws(()=>f.d.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
       .run('recon_invalid_local_system',owner.organizationId,'local','{}',0,0,0,'{}','completed',null,new Date().toISOString()),/CHECK constraint failed/);
   }finally{
