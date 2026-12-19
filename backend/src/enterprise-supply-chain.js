@@ -1158,8 +1158,9 @@ class EnterpriseSupplyChain {
       if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
       if(!Number(item.track_lot)&&!Number(item.track_serial)) throw new Error('CYCLE_COUNT_TRACKED_ITEM_REQUIRED');
       const bin=this._bin(ctx,d.binId,warehouse.id);
-      const lotCode=String(d.lotCode||'').trim().slice(0,120);
-      const serialNumber=String(d.serialNumber||'').trim().slice(0,120);
+      const lotCode=String(d.lotCode||'').trim();
+      const serialNumber=String(d.serialNumber||'').trim();
+      if(lotCode.length>120||serialNumber.length>120) throw new Error('CYCLE_COUNT_LOT_IDENTITY_TOO_LONG');
       if(Number(item.track_lot)&&!lotCode) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
       if(Number(item.track_serial)&&!serialNumber) throw new Error('CYCLE_COUNT_SERIAL_NUMBER_REQUIRED');
       const lot=this._resolveLot(ctx,item,{lotCode:lotCode||undefined,serialNumber:serialNumber||undefined,quantity:1});
