@@ -40,5 +40,16 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  const version=read('src/schema-version.js');
  assert.ok(db.includes('101_wms_cycle_counts.sql'));
  assert.ok(db.includes('102_customer_support_cases.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 44/);
+ assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 45/);
+});
+
+test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
+ const pg=read('sql/postgres/103_commerce_order_invoice_link.sql');
+ const sqlite=read('sql/sqlite/103_commerce_order_invoice_link.sql');
+ assert.match(pg,/ADD COLUMN IF NOT EXISTS invoice_id/);
+ assert.match(pg,/FOREIGN KEY\\(organization_id,invoice_id\\)/);
+ assert.ok(pg.includes('uq_sc_customer_orders_invoice_id'));
+ assert.ok(sqlite.includes('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT'));
+ assert.ok(sqlite.includes('uq_sc_customer_orders_invoice_id'));
 });
