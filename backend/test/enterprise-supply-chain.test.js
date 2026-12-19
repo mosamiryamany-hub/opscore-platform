@@ -149,6 +149,7 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),2);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL'}),/INVALID_INPUT/);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-TRACK-01',trackingUrl:'https://track.example.test/DHL-TRACK-01'});
@@ -251,6 +252,7 @@ test('tracked inventory reserves and consumes multiple lots sharing one aggregat
     assert.equal(active.reduce((sum,row)=>sum+Number(row.quantity),0),6);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'MULTI-LOT-01'});
     const consumed=f.supply.listReservations(f.ctx,order.id).filter(x=>x.status==='consumed');
@@ -274,6 +276,7 @@ test('service and digital marketplace items do not require physical stock reserv
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=?').get('org-a',order.id).n,0);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'delivered'});
     assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'delivered');
@@ -296,6 +299,7 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PICKING_NOT_COMPLETE/);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'pick-1',correlationId:'corr-'+order.id});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'idempotent'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'PICK-1',trackingUrl:'https://tracking.example.test/PICK-1'});
     const outbox=f.db.prepare("SELECT event_type,status,payload_json FROM integration_outbox WHERE organization_id=? AND event_type='commerce.order.shipped.v1'").all('org-a');
