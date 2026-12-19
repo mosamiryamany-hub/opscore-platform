@@ -175,6 +175,10 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   const preserved=db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor');
   assert.deepEqual(preserved,{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
+  db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+   .run('pay_system_actor',owner.organizationId,invoice.id,1,'stripe','pi_migration_system','stripe-migration-event',null,new Date().toISOString());
+  assert.throws(()=>db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+   .run('pay_invalid_manual_actor',owner.organizationId,invoice.id,1,'local_manual',null,'manual-migration-event',null,new Date().toISOString()),/CHECK constraint failed/);
   assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_invoice_payments_org_invoice'").get());
   // Simulate a crash after migration DDL committed but before user_version advanced.
   db.exec('PRAGMA user_version=54');
