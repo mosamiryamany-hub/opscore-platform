@@ -76,6 +76,38 @@
         </form>
       </section>
     </section>
+    <section class="panel" aria-labelledby="portalDocumentsTitle">
+      <h2 id="portalDocumentsTitle">Customer documents</h2>
+      <p class="muted">Upload and retrieve documents associated with your customer account. Files are type-checked and integrity-verified.</p>
+      <form id="portalDocumentForm" class="sc-form">
+        <label for="portalDocumentFile">Choose a document</label>
+        <input id="portalDocumentFile" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json" required>
+        <button class="btn btn--primary" type="submit">Upload document</button>
+      </form>
+      <p id="portalDocumentsMessage" class="msg" role="status" aria-live="polite"></p>
+      <div id="portalDocumentsList" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-labelledby="portalPreferencesTitle">
+      <h2 id="portalPreferencesTitle">Notification preferences</h2>
+      <p class="muted">Choose which updates you want to receive. Email, SMS and WhatsApp delivery depend on the organization’s configured providers.</p>
+      <form id="portalPreferencesForm" class="sc-form">
+        <fieldset>
+          <legend>Channels</legend>
+          <label><input type="checkbox" name="in_app_enabled"> In-app notifications</label>
+          <label><input type="checkbox" name="email_enabled"> Email notifications</label>
+          <label><input type="checkbox" name="sms_enabled"> SMS notifications</label>
+          <label><input type="checkbox" name="whatsapp_enabled"> WhatsApp notifications</label>
+        </fieldset>
+        <fieldset>
+          <legend>Update categories</legend>
+          <label><input type="checkbox" name="order_updates"> Order and delivery updates</label>
+          <label><input type="checkbox" name="service_updates"> Service and work-order updates</label>
+          <label><input type="checkbox" name="marketing_opt_in"> Optional product and marketing updates</label>
+        </fieldset>
+        <button class="btn btn--primary" type="submit">Save preferences</button>
+      </form>
+      <p id="portalPreferencesMessage" class="msg" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <footer><a data-branding-support hidden>Support</a></footer>
   <script src="/branding.js"></script>
