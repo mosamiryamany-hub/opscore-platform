@@ -3439,7 +3439,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='GET' && cycleCountDetails) { requireScope(c,'read'); return json(res,200,supplyApi.cycleCountDetails(c,decodeURIComponent(cycleCountDetails[1]))); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_create',b,()=>supplyApi.createCycleCount(c,b)))).catch(e=>fail(res,e)); }
       const cycleCountLineAdd=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/lines$/);
-      if (req.method==='POST' && cycleCountLineAdd) { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_line_add',{countId:cycleCountLineAdd[1],...b},()=>supplyApi.addCycleCountLine(c,decodeURIComponent(cycleCountLineAdd[1]),b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && cycleCountLineAdd) {
+         requireScope(c,'write');
+         return body(req).then(b=>idemJson(
+           res,
+           store.idempotentWrite(c,'supply_cycle_count_line_add',{countId:cycleCountLineAdd[1],...b},()=>supplyApi.addCycleCountLine(c,decodeURIComponent(cycleCountLineAdd[1]),b)),
+           201
+         )).catch(e=>fail(res,e));
+       }
       const cycleCountLine=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/lines\/([^/]+)$/);
       if (req.method==='PATCH' && cycleCountLine) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_line',{countId:cycleCountLine[1],lineId:cycleCountLine[2],...b},()=>supplyApi.recordCycleCountLine(c,decodeURIComponent(cycleCountLine[1]),decodeURIComponent(cycleCountLine[2]),b)))).catch(e=>fail(res,e)); }
       const cycleCountSubmit=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/submit$/);
