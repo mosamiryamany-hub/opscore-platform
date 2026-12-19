@@ -28,6 +28,6 @@ test('operational worker refuses PostgreSQL mode before opening its SQLite datab
 
   assert.equal(result.error, undefined, result.error && result.error.message);
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /OPSC_POSTGRES_WORKER_NOT_IMPLEMENTED/);
+  assert.match(result.stderr, /OPSC_POSTGRES_WORKER_ORGANIZATION_REQUIRED/);
   assert.equal(fs.existsSync(sqlitePath), false, 'the worker must exit before opening or creating SQLite');
 });
