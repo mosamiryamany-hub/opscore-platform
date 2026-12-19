@@ -43,6 +43,7 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
  assert.ok(db.includes('104_portal_order_idempotency.sql'));
  assert.ok(db.includes('105_order_packing.sql'));
+ assert.ok(db.includes('105_order_packing.sql'));
  assert.match(version,/CURRENT_SCHEMA_VERSION = 47/);
 });
 
@@ -75,5 +76,6 @@ test('order packing migration applies tenant RLS and package-line indexes',()=>{
  assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
  assert.match(pg,/FORCE ROW LEVEL SECURITY/);
  assert.ok(pg.includes('idx_fk_sc_customer_order_package_lines_line'));
+ assert.ok(pg.includes('idx_fk_sc_customer_order_packages_created_by'));
  assert.ok(sqlite.includes('idx_fk_sc_customer_order_package_lines_line'));
 });
