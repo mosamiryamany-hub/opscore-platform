@@ -412,6 +412,8 @@ test('WMS tracked cycle counts capture lot and serial identities and post per-id
   assert.ok(extra);
   assert.equal(Number(extra.expected_quantity),0);
   const original=lotCount.lines[0];
+  const otherItem=f.supply.createItem(f.ctx,{sku:'CC-LOT-OTHER',name:'Different tracked item'});
+  assert.throws(()=>f.db.prepare("INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,lot_id,expected_quantity) VALUES (?,?,?,?,?,?,?)").run('cc-wrong-lot-item','org-a',lotCount.id,otherItem.id,bin.id,original.lot_id,0),/SC_CYCLE_COUNT_LINE_LOT_ITEM_MISMATCH/);
   f.supply.recordCycleCountLine(f.ctx,lotCount.id,original.id,{countedQuantity:8,note:'Two units missing'});
   f.supply.recordCycleCountLine(f.ctx,lotCount.id,extra.id,{countedQuantity:1,note:'One unregistered lot unit found'});
   f.supply.submitCycleCount(f.ctx,lotCount.id);
@@ -422,6 +424,7 @@ test('WMS tracked cycle counts capture lot and serial identities and post per-id
   assert.equal(serialCount.lines.length,1);
   assert.equal(serialCount.lines[0].serial_number,'SN-CC-01');
   assert.equal(Number(serialCount.lines[0].expected_quantity),1);
+  assert.throws(()=>f.supply.recordCycleCountLine(f.ctx,serialCount.id,serialCount.lines[0].id,{countedQuantity:0.5}),/CYCLE_COUNT_SERIAL_QUANTITY_INVALID/);
   f.supply.recordCycleCountLine(f.ctx,serialCount.id,serialCount.lines[0].id,{countedQuantity:0,note:'Serial not present'});
   f.supply.submitCycleCount(f.ctx,serialCount.id);
 
