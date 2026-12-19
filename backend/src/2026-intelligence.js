@@ -168,8 +168,12 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   const amountRemaining=Math.max(0, Number(inv.total)-Number(inv.amount_paid));
   if(!Number.isFinite(amountRemaining) || amountRemaining<=0) throw new Error('INVOICE_PAYMENT_COMPLETE');
   if(!/^[A-Z]{3}$/.test(String(inv.currency))) throw new Error('INVALID_CURRENCY');
+  const amountMinor = stripeMinorUnits(inv.currency, amountRemaining);
+  const providerIdempotencyKey = 'opscore:' + crypto.createHmac('sha256', secret)
+    .update(`${ctx.organizationId}|${invoiceId}|${String(inv.currency).toUpperCase()}|${amountMinor}`)
+    .digest('hex');
   const body=new URLSearchParams();
-  body.set('amount',String(stripeMinorUnits(inv.currency, amountRemaining)));
+  body.set('amount',String(amountMinor));
   body.set('currency',String(inv.currency).toLowerCase());
   body.set('metadata[opscore_organization_id]',String(ctx.organizationId));
   body.set('metadata[opscore_invoice_id]',String(invoiceId));
@@ -179,7 +183,7 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
     const r=await fetch('https://api.stripe.com/v1/payment_intents',{
       method:'POST',
       signal:controller.signal,
-      headers:{authorization:`Bearer ${secret}`,'content-type':'application/x-www-form-urlencoded','Idempotency-Key':String(idempotencyKey)},
+      headers:{authorization:`Bearer ${secret}`,'content-type':'application/x-www-form-urlencoded','Idempotency-Key':providerIdempotencyKey},
       body
     });
     const data=await r.json();
