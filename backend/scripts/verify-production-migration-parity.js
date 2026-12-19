@@ -5,6 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
 const { readSourceMigrations, reconcileMigrationLedger } = require('../src/production-migration-parity');
+const {
+  readProductionMigrationCatalog,
+  verifyLegacyMigrationCatalog,
+  failedLegacyMigrationCatalogVerification
+} = require('../src/production-migration-catalog-verifier');
 
 const migrationsDir = path.join(__dirname, '..', 'sql', 'postgres');
 
@@ -54,7 +59,27 @@ async function main(env = process.env) {
     const postgisResult = await client.query('SELECT postgis_full_version() AS v');
 
     const identity = identityResult.rows[0];
-    const reconciliation = reconcileMigrationLedger(sourceMigrations, ledgerResult.rows);
+    let catalogVerification;
+    await client.query('SAVEPOINT migration_catalog_verification');
+    try {
+      const catalog = await readProductionMigrationCatalog(client);
+      catalogVerification = verifyLegacyMigrationCatalog(sourceMigrations, ledgerResult.rows, catalog);
+      await client.query('RELEASE SAVEPOINT migration_catalog_verification');
+    } catch (catalogError) {
+      await client.query('ROLLBACK TO SAVEPOINT migration_catalog_verification');
+      await client.query('RELEASE SAVEPOINT migration_catalog_verification');
+      catalogVerification = failedLegacyMigrationCatalogVerification(
+        String(catalogError && catalogError.code || 'CATALOG_VERIFICATION_QUERY_FAILED')
+      );
+    }
+    const reconciliation = {
+      ...reconcileMigrationLedger(
+        sourceMigrations,
+        ledgerResult.rows,
+        catalogVerification.verifiedLegacyMigrations
+      ),
+      catalogVerification
+    };
     const evidence = {
       schemaVersion: 'opscore.production-migration-parity.v2',
       measuredAt: new Date().toISOString(),

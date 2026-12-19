@@ -23,8 +23,8 @@ function readSourceMigrations(directory) {
     }));
 }
 
-function reconcileMigrationLedger(sourceMigrations, ledgerRows) {
-  const plan = buildMigrationPlan(sourceMigrations, ledgerRows);
+function reconcileMigrationLedger(sourceMigrations, ledgerRows, verifiedLegacyMigrations = []) {
+  const plan = buildMigrationPlan(sourceMigrations, ledgerRows, verifiedLegacyMigrations);
   return {
     status: plan.blockers.length ? 'LEDGER_BLOCKED'
       : plan.pending.length ? 'LEDGER_PENDING'
@@ -36,7 +36,8 @@ function reconcileMigrationLedger(sourceMigrations, ledgerRows) {
     blockerCount: plan.blockers.length,
     pendingMigrations: plan.pending.map(({ filename, sha256 }) => ({ filename, sha256 })),
     blockers: plan.blockers,
-    skipped: plan.skipped
+    skipped: plan.skipped,
+    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort()
   };
 }
 
