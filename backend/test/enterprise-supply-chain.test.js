@@ -6,6 +6,14 @@ const { openDb } = require('../src/db');
 const { Store } = require('../src/store');
 const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
 
+
+function packAllPhysicalOrderLines(f,orderId){
+ const detail=f.supply.orderDetails(f.ctx,orderId);
+ const lines=detail.lines.filter(line=>!['service','digital'].includes(line.item_type));
+ if(!lines.length)return detail;
+ return f.supply.completeOrderPacking(f.ctx,orderId,{packages:[{packageNumber:'PKG-'+orderId.slice(-8),weightKg:0,lines:lines.map(line=>({orderLineId:line.id,quantity:Number(line.quantity)}))}]});
+}
+
 function fixture() {
   const db = openDb(':memory:');
   const now = new Date().toISOString();
