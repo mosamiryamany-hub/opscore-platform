@@ -373,3 +373,25 @@ test('WMS cycle count refuses approval when inventory changes after the snapshot
   assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
  }finally{f.db.close();}
 });
+
+
+test('commerce order invoice is issued once and exposed only in its owning customer portal',()=>{
+ const f=fixture();
+ try{
+  const item=f.supply.createItem(f.ctx,{sku:'INV-ORDER-01',name:'Order Invoice Part',itemType:'equipment',currency:'USD',listPrice:45,published:true});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  const invoice=f.supply.createOrderInvoice(f.ctx,order.id,{notes:'Buyer order invoice'});
+  assert.equal(invoice.status,'issued');
+  assert.equal(invoice.customer_id,'customer-a');
+  assert.equal(invoice.total,90);
+  const orderRow=f.db.prepare('SELECT invoice_id FROM sc_customer_orders WHERE id=? AND organization_id=?').get(order.id,'org-a');
+  assert.equal(orderRow.invoice_id,invoice.id);
+  assert.equal(f.supply.createOrderInvoice(f.ctx,order.id).id,invoice.id);
+  const portal=f.supply.portalOrderDetails(session.token,order.id);
+  assert.equal(portal.invoice.id,invoice.id);
+  assert.equal(portal.invoice.lines.length,1);
+  assert.equal(portal.invoice.total,90);
+ }finally{f.db.close();}
+});
