@@ -16,6 +16,9 @@ test('PostgreSQL operational worker is tenant-pinned and restricted to billing r
   assert.match(workerSource, /db\.setSession\(\{ tenantId, accessMode: 'system' \}\)/);
   assert.match(workerSource, /WHERE organization_id = \? AND queue_name = 'billing'/);
   assert.match(workerSource, /FOR UPDATE SKIP LOCKED/);
+  assert.match(workerSource, /status IN \\('queued','failed','processing'\\)/, 'due failed jobs must be eligible for retry');
+  assert.match(workerSource, /const backoffSeconds = Math\\.min/);
+  assert.match(workerSource, /'dead_letter'/);
   assert.match(workerSource, /WHERE id = \? AND organization_id = \? AND status = 'processing' AND lease_until = \?/);
   assert.match(workerSource, /BILLING_RECONCILIATION_CREATOR_REQUIRED/);
   assert.doesNotMatch(workerSource, /OPSC_POSTGRES_WORKER_NOT_IMPLEMENTED/);
