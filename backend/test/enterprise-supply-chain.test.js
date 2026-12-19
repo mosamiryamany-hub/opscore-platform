@@ -395,3 +395,19 @@ test('commerce order invoice is issued once and exposed only in its owning custo
   assert.equal(portal.invoice.total,90);
  }finally{f.db.close();}
 });
+
+
+test('customer portal order creation is idempotent and rejects key reuse with changed payload',()=>{
+ const f=fixture();
+ try{
+  const item=f.supply.createItem(f.ctx,{sku:'PORTAL-IDEM-01',name:'Portal Idempotency Item',itemType:'equipment',currency:'USD',listPrice:20,published:true});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const request={currency:'USD',lines:[{itemId:item.id,quantity:2}],notes:'one buyer request'};
+  const first=f.supply.createPortalOrder(session.token,request,'portal-order-key-01');
+  const retry=f.supply.createPortalOrder(session.token,request,'portal-order-key-01');
+  assert.equal(retry.id,first.id);
+  assert.throws(()=>f.supply.createPortalOrder(session.token,{...request,notes:'different request'},'portal-order-key-01'),/IDEMPOTENCY_KEY_REUSED/);
+  assert.equal(f.supply.portalOrders(session.token).length,1);
+ }finally{f.db.close();}
+});
