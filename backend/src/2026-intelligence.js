@@ -166,8 +166,11 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   if(!Number.isFinite(amountRemaining) || amountRemaining<=0) throw new Error('INVOICE_PAYMENT_COMPLETE');
   const amountMinor=stripeMinorUnits(inv.currency,amountRemaining);
   const factor=stripeCurrencyFactor(inv.currency);
+  // Collapse different browser retry keys onto one provider intent for the same
+  // tenant/invoice/outstanding amount. This prevents rapid double-clicks or
+  // multiple portal sessions from creating parallel chargeable intents.
   const scopedKey='opscore:'+crypto.createHash('sha256')
-    .update(String(ctx.organizationId)+'|'+String(invoiceId)+'|'+String(idempotencyKey))
+    .update(String(ctx.organizationId)+'|'+String(invoiceId)+'|'+String(inv.currency).toUpperCase()+'|'+String(amountMinor))
     .digest('hex');
   const body=new URLSearchParams();
   body.set('amount',String(amountMinor));
