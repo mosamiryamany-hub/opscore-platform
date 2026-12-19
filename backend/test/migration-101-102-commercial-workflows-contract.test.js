@@ -101,7 +101,7 @@ test('PostgreSQL and SQLite permit anonymous reconciliation actors only for Stri
  assert.match(sqlite,/created_by TEXT REFERENCES users\(id\) ON DELETE RESTRICT/);
  assert.match(sqlite,/CHECK\(created_by IS NOT NULL OR provider='stripe'\)/);
  const worker=read('scripts/operational-worker.js');
- assert.match(worker,/userId:job\.created_by\|\|null,source:'operational_worker'/);
+ assert.match(worker,/userId:\\s*provider\\s*===\\s*'stripe'\\s*\\?\\s*null\\s*:\\s*job\\.created_by/);\n assert.match(worker,/userId:\\s*job\\.created_by\\s*\\|\\|\\s*null,\\s*source:\\s*'operational_worker'/);
  assert.ok(worker.includes('store.reconcileCommercialStripe(reconciliationContext'));
 });
 
