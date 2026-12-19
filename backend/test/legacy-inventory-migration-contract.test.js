@@ -19,7 +19,7 @@ const requiredTables = [
 ];
 
 test('WMS legacy mapping migration is append-only and versioned', () => {
-  assert.match(versionSource, /CURRENT_SCHEMA_VERSION = \\d+/);
+  assert.ok(versionSource.includes('CURRENT_SCHEMA_VERSION = ' + CURRENT_SCHEMA_VERSION));
   assert.match(dbSource, /migrate39/);
   assert.match(dbSource, /migrate39\(db, storedVersion\)/);
   assert.match(sqliteMigration, /function migrate39\(db, storedVersion\)/);
