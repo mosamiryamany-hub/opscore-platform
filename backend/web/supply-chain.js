@@ -68,10 +68,21 @@
   const data=await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id));state.activeCycleCount=data;
   $('cycleCountTitle').textContent=data.count_number+' · '+data.sku+' · '+data.warehouse_name;
   $('cycleCountStatus').textContent=data.status;
+  const tracked=Boolean(Number(data.track_lot)||Number(data.track_serial));
+  const lotForm=$('cycleCountLotForm');
+  lotForm.hidden=!tracked||data.status!=='draft';
+  $('cycleCountLotCodeField').hidden=!Number(data.track_lot);
+  $('cycleCountLotSerialField')?.remove();
+  $('cycleCountSerialField').hidden=!Number(data.track_serial);
+  $('cycleCountLotCode').required=Boolean(Number(data.track_lot));
+  $('cycleCountSerialNumber').required=Boolean(Number(data.track_serial));
+  select('cycleCountLotBin',state.bins.filter(x=>x.warehouse_id===data.warehouse_id),'Unassigned bin',x=>x.bin_code);
   $('cycleCountLines').innerHTML=data.lines.map(line=>{
    const editable=data.status==='draft';
-   return '<tr><td>'+esc(line.bin_code||'Unassigned')+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="Counted quantity for '+esc(line.bin_code||'unassigned bin')+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+ (line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="Count note" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">Save count</button>':'—')+'</td></tr>';
-  }).join('')||'<tr><td colspan="6">No count lines.</td></tr>';
+   const identity=[line.lot_code,line.serial_number].filter(Boolean).join(' / ')||'—';
+   const label=(line.bin_code||'unassigned bin')+' '+identity;
+   return '<tr><td>'+esc(line.bin_code||'Unassigned')+'</td><td>'+esc(identity)+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="Counted quantity for '+esc(label)+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+(line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="Count note for '+esc(label)+'" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">Save count</button>':'—')+'</td></tr>';
+  }).join('')||'<tr><td colspan="7">No count lines.</td></tr>';
   $('submitCycleCount').disabled=data.status!=='draft'||data.lines.some(x=>x.counted_quantity==null);
   $('approveCycleCount').disabled=data.status!=='submitted'||!['owner','admin'].includes(state.identity?.role)||data.created_by===state.identity?.user?.id;
  }
@@ -79,6 +90,14 @@
   e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
   try{const v=formData(e.target),created=await api('/api/v1/supply/cycle-counts',{method:'POST',body:JSON.stringify(v)});e.target.reset();msg('Cycle count sheet created. Enter physical quantities, then submit for independent approval.','success');await load();await openCycleCount(created.id);}
   catch(err){msg(err.message,'error');}finally{button.disabled=false;}
+ });
+ $('cycleCountLotForm').addEventListener('submit',async e=>{
+  e.preventDefault();const id=state.activeCycleCount?.id;if(!id)return;
+  const button=e.target.querySelector('button');button.disabled=true;
+  try{const values=formData(e.target);if(!values.binId)delete values.binId;
+   await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/lines',{method:'POST',body:JSON.stringify(values)});
+   e.target.reset();await openCycleCount(id);msg('Tracked lot / serial line added. Count it before submitting.','success');
+  }catch(err){msg(err.message,'error');}finally{button.disabled=false;}
  });
  document.addEventListener('click',async e=>{
   const open=e.target.closest('[data-open-cycle-count]');if(open){try{await openCycleCount(open.dataset.openCycleCount)}catch(err){msg(err.message,'error')}return;}
