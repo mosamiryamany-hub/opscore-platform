@@ -1602,6 +1602,12 @@ class EnterpriseSupplyChain {
   }
 
 
+  _assertOrderCancellationBeforePicking(ctx,orderId) {
+    const picked=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId);
+    const pickRows=Number(this.db.prepare('SELECT COUNT(*) n FROM sc_customer_order_picks WHERE organization_id=? AND order_id=?').get(ctx.organizationId,orderId).n);
+    if(picked||pickRows>0)throw new Error('RETURN_AUTHORIZATION_REQUIRED');
+  }
+
   createPortalCancellationRequest(raw,orderId,d={},idempotencyKey) {
     const p=this._portalScope(raw),key=text(idempotencyKey,200),reason=text(d.reason,1000);
     if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
@@ -1610,6 +1616,7 @@ class EnterpriseSupplyChain {
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=? AND customer_id=?').get(orderId,p.organizationId,p.customerId);
       if(!order)throw new Error('ORDER_NOT_FOUND');
       if(!['submitted','accepted','processing'].includes(order.status))throw new Error('ORDER_CANCELLATION_NOT_ALLOWED');
+      this._assertOrderCancellationBeforePicking({organizationId:p.organizationId},orderId);
       if(order.invoice_id){
         const invoice=this.db.prepare('SELECT status,amount_paid FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(order.invoice_id,p.organizationId,p.customerId);
         if(invoice&&Number(invoice.amount_paid)>0)throw new Error('REFUND_REQUIRED_BEFORE_CANCELLATION');
@@ -1643,6 +1650,7 @@ class EnterpriseSupplyChain {
       if(!order)throw new Error('ORDER_NOT_FOUND');
       if(decision==='approved'){
         if(!['submitted','accepted','processing'].includes(order.status))throw new Error('ORDER_CANCELLATION_NOT_ALLOWED');
+        this._assertOrderCancellationBeforePicking(ctx,order.id);
         if(order.invoice_id){
           const invoice=this.db.prepare('SELECT status,amount_paid FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(order.invoice_id,ctx.organizationId,request.customer_id);
           if(invoice&&Number(invoice.amount_paid)>0)throw new Error('REFUND_REQUIRED_BEFORE_CANCELLATION');
