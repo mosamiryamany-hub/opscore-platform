@@ -20,7 +20,7 @@
   Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,cycleCounts});
   select('transferItem',items,'Choose item',x=>x.sku+' · '+x.name);select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
   select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('transferFromWarehouse',warehouses,'Source warehouse',x=>x.warehouse_code+' · '+x.name);select('transferToWarehouse',warehouses,'Destination warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
-  select('cycleCountWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('cycleCountItem',items,'Choose item',x=>x.sku+' · '+x.name);\n  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
+  select('cycleCountWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('cycleCountItem',items,'Choose item',x=>x.sku+' · '+x.name);  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
   select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
