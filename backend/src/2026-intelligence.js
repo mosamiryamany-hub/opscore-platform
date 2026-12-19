@@ -122,20 +122,53 @@ async function osrmRoute(d = {}, ctx = null) {
 }
 
 
+const STRIPE_ZERO_DECIMAL_CURRENCIES = new Set([
+  'BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'
+]);
+
+function stripeCurrencyFactor(currency){
+  const code=String(currency||'').toUpperCase();
+  if(!/^[A-Z]{3}$/.test(code)) throw new Error('INVALID_CURRENCY');
+  if(STRIPE_ZERO_DECIMAL_CURRENCIES.has(code)) return 1;
+  let digits;
+  try { digits=new Intl.NumberFormat('en-US',{style:'currency',currency:code}).resolvedOptions().maximumFractionDigits; }
+  catch { throw new Error('INVALID_CURRENCY'); }
+  // OpsCore invoice money is stored to two decimal places. Refuse 3-decimal
+  // currencies rather than silently rounding or undercharging.
+  if(digits!==2) throw new Error('STRIPE_CURRENCY_PRECISION_UNSUPPORTED');
+  return 100;
+}
+function stripeMinorUnits(currency, amount){
+  const factor=stripeCurrencyFactor(currency), value=Number(amount);
+  if(!Number.isFinite(value)||value<=0) throw new Error('INVALID_PAYMENT_AMOUNT');
+  const minor=Math.round(value*factor);
+  if(Math.abs(minor/factor-value)>0.000001) throw new Error('STRIPE_AMOUNT_PRECISION_UNSUPPORTED');
+  return minor;
+}
+function stripeMajorUnits(currency, amount){
+  const factor=stripeCurrencyFactor(currency), value=Number(amount);
+  if(!Number.isSafeInteger(value)||value<0) throw new Error('STRIPE_AMOUNT_INVALID');
+  return value/factor;
+}
+
 async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   const gateway='billing:stripe-payment-intent';
-  // A payment intent is unsafe without API access and signed settlement events.
   if(!stripePaymentProviderConfigured()) throw new Error('PAYMENT_PROVIDER_DISABLED');
   const secret=clean(process.env.STRIPE_SECRET_KEY);
   if(!breaker.allow(gateway,ctx?.organizationId)) throw new Error('GATEWAY_CIRCUIT_OPEN');
   if(!idempotencyKey || !/^[A-Za-z0-9._:-]{8,255}$/.test(String(idempotencyKey))) throw new Error('INVALID_IDEMPOTENCY_KEY');
+  if(!ctx?.organizationId) throw new Error('TENANT_CONTEXT_REQUIRED');
   const inv=store.getInvoice(ctx, invoiceId);
   if(['draft','void','paid'].includes(inv.status)) throw new Error('INVOICE_PAYMENT_NOT_ALLOWED');
   const amountRemaining=Math.max(0, Number(inv.total)-Number(inv.amount_paid));
   if(!Number.isFinite(amountRemaining) || amountRemaining<=0) throw new Error('INVOICE_PAYMENT_COMPLETE');
-  if(!/^[A-Z]{3}$/.test(String(inv.currency))) throw new Error('INVALID_CURRENCY');
+  const amountMinor=stripeMinorUnits(inv.currency,amountRemaining);
+  const factor=stripeCurrencyFactor(inv.currency);
+  const scopedKey='opscore:'+crypto.createHash('sha256')
+    .update(String(ctx.organizationId)+'|'+String(invoiceId)+'|'+String(idempotencyKey))
+    .digest('hex');
   const body=new URLSearchParams();
-  body.set('amount',String(Math.round(amountRemaining*100)));
+  body.set('amount',String(amountMinor));
   body.set('currency',String(inv.currency).toLowerCase());
   body.set('metadata[opscore_organization_id]',String(ctx.organizationId));
   body.set('metadata[opscore_invoice_id]',String(invoiceId));
@@ -145,14 +178,16 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
     const r=await fetch('https://api.stripe.com/v1/payment_intents',{
       method:'POST',
       signal:controller.signal,
-      headers:{authorization:`Bearer ${secret}`,'content-type':'application/x-www-form-urlencoded','Idempotency-Key':String(idempotencyKey)},
+      headers:{authorization:`Bearer ${secret}`,'content-type':'application/x-www-form-urlencoded','Idempotency-Key':scopedKey},
       body
     });
     const data=await r.json();
     if(!r.ok) throw new Error('STRIPE_API_ERROR');
+    if(!data.client_secret || !data.id || Number(data.amount)!==amountMinor
+        || String(data.currency||'').toUpperCase()!==String(inv.currency).toUpperCase())
+      throw new Error('STRIPE_PAYMENT_INTENT_RESPONSE_MISMATCH');
     breaker.success(gateway,ctx?.organizationId);
-    if(!data.client_secret) throw new Error('STRIPE_PAYMENT_INTENT_CLIENT_SECRET_MISSING');
-    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,clientSecret:data.client_secret,status:data.status,amount:Number(data.amount)/100,currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
+    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,clientSecret:data.client_secret,status:data.status,amount:Number(data.amount)/factor,currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
   }catch(e){ breaker.failure(gateway,ctx?.organizationId); throw e; }finally{ clearTimeout(timer); }
 }
-module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent};
+module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent,stripeCurrencyFactor,stripeMinorUnits,stripeMajorUnits};
