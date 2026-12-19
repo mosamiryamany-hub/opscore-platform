@@ -53,7 +53,7 @@ test('PostgreSQL sector authorization index migration covers all new foreign key
 test('SQLite schema migration 37 indexes remain present after schema 39', () => {
   const db = openDb(':memory:');
   try {
-    assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),39);
+    assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),42);
     const expected = [
       'uq_membership_sector_site_grants_org_id',
       'idx_organization_sector_assignments_created_by',
