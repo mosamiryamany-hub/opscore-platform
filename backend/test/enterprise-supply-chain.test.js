@@ -344,6 +344,7 @@ test('WMS cycle count requires complete count and independent admin approval bef
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
   const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
   f.store.grantMembershipSectorSite(admin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  f.store.grantMembershipSectorSite(admin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Cycle count warehouse site approval'});
   const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
   const approved=f.supply.approveCycleCount(approver,count.id,{reason:'Independent approval'});
   assert.equal(approved.status,'approved');
@@ -390,7 +391,9 @@ test('WMS cycle count refuses approval when inventory changes after the snapshot
   f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,reason:'Concurrent receipt'});
   f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-c','approver@example.test','not-a-login-hash','active',new Date().toISOString());
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-c','org-a','admin',new Date().toISOString());
-  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a'},{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  const grantAdmin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'api'};
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Cycle count warehouse site approval'});
   assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-c',role:'admin',sessionId:'session-c',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
   assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
  }finally{f.db.close();}
@@ -432,7 +435,9 @@ test('WMS tracked cycle counts capture lot and serial identities and post per-id
 
   f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','tracked-manager@example.test','not-a-login-hash','active',new Date().toISOString());
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
-  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked count approval'});
+  const grantAdmin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'api'};
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked count approval'});
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Tracked count warehouse site approval'});
   const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
   assert.equal(f.supply.approveCycleCount(approver,lotCount.id,{reason:'Lot-level variance verified'}).status,'approved');
   assert.equal(f.supply.approveCycleCount(approver,serialCount.id,{reason:'Serial absence verified'}).status,'approved');
@@ -455,7 +460,9 @@ test('WMS tracked cycle count rejects approval after a lot ledger changes from i
   f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,lotCode:'LOT-STALE',reason:'Concurrent receipt'});
   f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-d','tracked-approver@example.test','not-a-login-hash','active',new Date().toISOString());
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-d','org-a','admin',new Date().toISOString());
-  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-d',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked stale count approval'});
+  const grantAdmin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'api'};
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-d',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked stale count approval'});
+  f.store.grantMembershipSectorSite(grantAdmin,{userId:'user-d',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Tracked stale warehouse site approval'});
   assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-d',role:'admin',sessionId:'session-d',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
   assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
  }finally{f.db.close();}
@@ -465,6 +472,8 @@ test('commerce order invoice is issued once and exposed only in its owning custo
  const f=fixture();
  try{
   const item=f.supply.createItem(f.ctx,{sku:'INV-ORDER-01',name:'Order Invoice Part',itemType:'equipment',currency:'USD',listPrice:45,published:true});
+  const wh=f.supply.createWarehouse(f.ctx,{code:'INV-ORDER-WH',name:'Invoice Order Warehouse'});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:2,reason:'Opening invoice order stock'});
   const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
   const session=f.store.exchangePortalAccess(access.token);
   const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
