@@ -954,7 +954,7 @@ class EnterpriseSupplyChain {
   createPortalCase(raw,d,idempotencyKey) {
     const p=this._portalScope(raw);
     const key=text(idempotencyKey,200),subject=text(d.subject,200),description=text(d.description,4000);
-    const category=String(d.category||'general').trim().toLowerCase();
+    const category=text(d.category||'general',80).toLowerCase();
     const priority=String(d.priority||'normal');if(!['low','normal','high','urgent'].includes(priority))throw new Error('INVALID_CASE_PRIORITY');
     const request={subject,description,category,priority,siteId:d.siteId||null,workOrderId:d.workOrderId||null};
     const digest=this._caseMessageHash(request);
@@ -968,6 +968,8 @@ class EnterpriseSupplyChain {
         .run(id,p.organizationId,number,p.customerId,request.siteId,request.workOrderId,subject,category,priority,description,key,digest,null,t,t);
       this.db.prepare('INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?, ?,\'customer\',NULL,?,?,?,?)')
         .run(makeId('cmsg'),p.organizationId,id,p.customerId,description,'initial:'+key,digest,t);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,NULL,?,?,?,?,?,?)')
+        .run(makeId('act'),p.organizationId,'customer_case',id,'case_created',subject,JSON.stringify({caseNumber:number,customerId:p.customerId,category,priority}),t);
       return this._caseDetailsById(p.organizationId,id,p.customerId);
     });
   }
@@ -985,6 +987,8 @@ class EnterpriseSupplyChain {
         .run(makeId('cmsg'),p.organizationId,caseId,p.customerId,bodyText,key,digest,t);
       const nextStatus=record.status==='awaiting_customer'?'open':record.status;
       this.db.prepare('UPDATE sc_customer_cases SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(nextStatus,t,caseId,p.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,NULL,?,?,?,?,?,?)')
+        .run(makeId('act'),p.organizationId,'customer_case',caseId,'customer_case_message_added','Customer replied',JSON.stringify({senderType:'customer'}),t);
       return this._caseDetailsById(p.organizationId,caseId,p.customerId);
     });
   }
@@ -1015,6 +1019,8 @@ class EnterpriseSupplyChain {
       this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?,'staff',?,?,?,?,?)")
         .run(makeId('cmsg'),ctx.organizationId,caseId,record.customer_id,ctx.userId,bodyText,key,digest,t);
       this.db.prepare("UPDATE sc_customer_cases SET status='awaiting_customer',assigned_to=COALESCE(assigned_to,?),updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,t,caseId,ctx.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(makeId('act'),ctx.organizationId,ctx.userId,'customer_case',caseId,'staff_case_reply','Support replied',JSON.stringify({senderType:'staff'}),t);
       return this._caseDetailsById(ctx.organizationId,caseId);
     });
   }
@@ -1030,6 +1036,8 @@ class EnterpriseSupplyChain {
       const t=stamp();
       this.db.prepare('UPDATE sc_customer_cases SET status=?,resolved_at=?,closed_at=?,updated_at=? WHERE id=? AND organization_id=?')
         .run(target,target==='resolved'?t:record.resolved_at,target==='closed'?t:record.closed_at,t,caseId,ctx.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(makeId('act'),ctx.organizationId,ctx.userId,'customer_case',caseId,'case_status_changed','Case status changed to '+target,JSON.stringify({from:record.status,to:target}),t);
       return this._caseDetailsById(ctx.organizationId,caseId);
     });
   }
