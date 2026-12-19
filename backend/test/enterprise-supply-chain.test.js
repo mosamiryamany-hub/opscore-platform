@@ -468,6 +468,7 @@ test('commerce order invoice is issued once and exposed only in its owning custo
   const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
   const session=f.store.exchangePortalAccess(access.token);
   const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
   const invoice=f.supply.createOrderInvoice(f.ctx,order.id,{notes:'Buyer order invoice'});
   assert.equal(invoice.status,'issued');
   assert.equal(invoice.customer_id,'customer-a');
