@@ -171,7 +171,9 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   // Collapse different browser retry keys onto one provider intent for the same
   // tenant/invoice/outstanding amount. This prevents rapid double-clicks or
   // multiple portal sessions from creating parallel chargeable intents.
-  const scopedKey='opscore:'+crypto.createHash('sha256')
+  // HMAC the stable invoice scope with the Stripe secret so the provider key
+  // is deterministic across retries but does not expose tenant/invoice metadata.
+  const scopedKey='opscore:'+crypto.createHmac('sha256',secret)
     .update(String(ctx.organizationId)+'|'+String(invoiceId)+'|'+String(inv.currency).toUpperCase()+'|'+String(amountMinor))
     .digest('hex');
   const body=new URLSearchParams();
