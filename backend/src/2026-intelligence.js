@@ -151,7 +151,8 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
     const data=await r.json();
     if(!r.ok) throw new Error('STRIPE_API_ERROR');
     breaker.success(gateway,ctx?.organizationId);
-    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,status:data.status,amount:Number(data.amount)/100,currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
+    if(!data.client_secret) throw new Error('STRIPE_PAYMENT_INTENT_CLIENT_SECRET_MISSING');
+    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,clientSecret:data.client_secret,status:data.status,amount:Number(data.amount)/100,currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
   }catch(e){ breaker.failure(gateway,ctx?.organizationId); throw e; }finally{ clearTimeout(timer); }
 }
 module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent};
