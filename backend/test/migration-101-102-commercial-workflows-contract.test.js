@@ -52,14 +52,14 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('107_order_cancellation_requests.sql'));
  assert.ok(db.includes('108_portal_notification_preferences.sql'));
  assert.ok(db.includes('109_portal_documents.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 53/);
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 54/);
  assert.match(db,/function migrate52\(db, storedVersion\)/);
  assert.match(db,/function migrate53\(db, storedVersion\)/);
  assert.match(db,/migrate52\(db, storedVersion\);/);
  assert.match(db,/migrate53\(db, storedVersion\);/);
 });
 
-test('existing SQLite schema 51 upgrades cycle counts and customer cases to schema 53',()=>{
+test('existing SQLite schema 51 upgrades cycle counts and customer cases to schema 54',()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-sqlite-upgrade-'));
  const database=path.join(directory,'upgrade.sqlite');
  let db;
@@ -76,7 +76,7 @@ test('existing SQLite schema 51 upgrades cycle counts and customer cases to sche
   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
   for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
    assert.ok(tables.includes(table),table+' must be restored by forward migrations');
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),53);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
