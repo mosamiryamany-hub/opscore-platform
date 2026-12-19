@@ -1609,6 +1609,20 @@ class EnterpriseSupplyChain {
   }
 
 
+
+  storePortalDocument(raw,d={},key) {
+    const p=this._portalScope(raw);
+    return this.store.storePortalDocument({organizationId:p.organizationId,customerId:p.customerId,userId:null,role:'customer_portal'},d,key);
+  }
+  listPortalDocuments(raw) {
+    const p=this._portalScope(raw);
+    return this.store.listPortalDocuments({organizationId:p.organizationId,customerId:p.customerId,role:'customer_portal'});
+  }
+  portalDocument(raw,id) {
+    const p=this._portalScope(raw);
+    return this.store.getPortalDocument({organizationId:p.organizationId,customerId:p.customerId,role:'customer_portal'},id);
+  }
+
   portalPreferences(raw) {
     const p=this._portalScope(raw);
     return this.db.prepare('SELECT in_app_enabled,email_enabled,sms_enabled,whatsapp_enabled,order_updates,service_updates,marketing_opt_in,updated_at FROM sc_customer_portal_preferences WHERE organization_id=? AND customer_id=?').get(p.organizationId,p.customerId)
