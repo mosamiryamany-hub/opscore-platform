@@ -719,6 +719,11 @@ function migrate46(db, storedVersion) {
   db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/104_portal_order_idempotency.sql'), 'utf8'));
 }
 
+function migrate47(db, storedVersion) {
+  if (storedVersion >= 47) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/105_order_packing.sql'), 'utf8'));
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -779,6 +784,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate42(db, storedVersion);
   migrate45(db, storedVersion);
   migrate46(db, storedVersion);
+  migrate47(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
