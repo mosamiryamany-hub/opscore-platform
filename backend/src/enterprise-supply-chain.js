@@ -1371,11 +1371,12 @@ class EnterpriseSupplyChain {
       : this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.item_type,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
     const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
     const packages=this.db.prepare('SELECT id,package_number,weight_kg,dimensions_json,created_at FROM sc_customer_order_packages WHERE order_id=? AND organization_id=? ORDER BY created_at,id').all(orderId,ctx.organizationId);
-    const reservations=customerId?[]:this.db.prepare(`SELECT r.id,r.item_id,r.warehouse_id,r.bin_id,r.lot_id,r.quantity,r.status,w.warehouse_code,b.bin_code,i.sku,i.name item_name,
+    const reservations=customerId?[]:this.db.prepare(`SELECT r.id,r.item_id,r.warehouse_id,r.bin_id,r.lot_id,r.quantity,r.status,w.warehouse_code,b.bin_code,lot.lot_code,i.sku,i.name item_name,
       COALESCE((SELECT SUM(p.quantity) FROM sc_customer_order_picks p WHERE p.organization_id=r.organization_id AND p.reservation_id=r.id),0) picked_quantity
       FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id
       JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id
       LEFT JOIN sc_bins b ON b.id=r.bin_id AND b.organization_id=r.organization_id
+      LEFT JOIN sc_item_lots lot ON lot.id=r.lot_id AND lot.organization_id=r.organization_id
       WHERE r.organization_id=? AND r.reference_type='customer_order' AND r.reference_id=? ORDER BY r.id`).all(ctx.organizationId,orderId);
 
     for(const pack of packages) pack.lines=this.db.prepare('SELECT l.order_line_id,l.item_id,l.quantity,i.sku,i.name item_name FROM sc_customer_order_package_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.package_id=? ORDER BY i.sku').all(ctx.organizationId,pack.id);
