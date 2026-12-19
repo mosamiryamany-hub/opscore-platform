@@ -3,6 +3,7 @@
   const qs = new URLSearchParams(location.search);
   const bootstrapToken = qs.get('token');
   const $ = id => document.getElementById(id);
+  const state = { workOrders: [], cases: [], activeCaseId: null, pendingDocumentKey: null, pendingDocumentFingerprint: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function api(path, options = {}) {
     const response = await fetch(path, {
@@ -37,6 +38,8 @@
       $('portalStats').innerHTML =
         '<div><span>Work orders</span><strong>' + data.workOrders.length + '</strong></div>' +
         '<div><span>Appointments</span><strong>' + data.appointments.length + '</strong></div>';
+      state.workOrders=data.workOrders||[];
+      $('caseWorkOrder').innerHTML='<option value="">No work order</option>'+state.workOrders.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.number)+' · '+esc(x.title)+'</option>').join('');
       $('workOrders').innerHTML = data.workOrders.map(workOrder =>
         '<article class="notification"><b>' + esc(workOrder.number) + ' — ' + esc(workOrder.title) + '</b>' +
         '<p>' + esc(workOrder.status) + ' · ' + esc(workOrder.priority) + ' · ' + esc(workOrder.site_name || 'No site') +
@@ -49,12 +52,74 @@
         '</b><p>' + esc(appointment.status) + ' · ' + esc(appointment.site_name || 'No site') +
         '</p><button type="button" data-reschedule="' + esc(appointment.id) + '">Request reschedule</button></article>'
       ).join('') || '<p>No appointments.</p>';
+      await loadCases();
+      await loadPortalPreferences();
+      await loadPortalDocuments();
     } catch (error) {
       $('msg').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
         ? 'Your customer session is unavailable. Open the secure invitation link provided by the company.'
         : error.message;
     }
   }
+
+
+
+  async function loadPortalDocuments(){
+    const docs=await api('/api/v1/portal/documents');
+    const root=$('portalDocumentsList');if(!root)return;
+    root.innerHTML=docs.length?docs.map(doc=>'<article class="portal-document"><div><b>'+esc(doc.file_name)+'</b><p>'+esc(doc.media_type)+' · '+Number(doc.bytes)+' bytes · SHA-256 '+esc(doc.sha256.slice(0,16))+'…</p></div><a class="btn btn--sm" href="/api/v1/portal/documents/'+encodeURIComponent(doc.id)+'">Download</a></article>').join(''):'<p class="muted">No customer documents uploaded.</p>';
+  }
+  $('portalDocumentForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,file=form.elements.namedItem('document').files?.[0];
+    if(!file)return;
+    const message=$('portalDocumentsMessage'),button=form.querySelector('button');
+    if(file.size<=0||file.size>5*1024*1024){message.textContent='Choose a file up to 5 MB.';return;}
+    const fingerprint=file.name+'|'+file.size+'|'+file.lastModified;if(state.pendingDocumentFingerprint!==fingerprint){state.pendingDocumentFingerprint=fingerprint;state.pendingDocumentKey='portal-document:'+crypto.randomUUID();}
+    button.disabled=true;message.textContent='Uploading and verifying file integrity…';
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('FILE_READ_FAILED'));reader.readAsDataURL(file);});
+      const contentBase64=dataUrl.slice(dataUrl.indexOf(',')+1);
+      const ext=file.name.split('.').pop().toLowerCase(),mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',txt:'text/plain',csv:'text/csv',json:'application/json'}[ext];if(!mime)throw new Error('ATTACHMENT_TYPE_INVALID');
+      await api('/api/v1/portal/documents',{method:'POST',headers:{'Idempotency-Key':state.pendingDocumentKey},body:JSON.stringify({fileName:file.name,mediaType:mime,contentBase64})});
+      form.reset();state.pendingDocumentKey=null;state.pendingDocumentFingerprint=null;message.textContent='Document uploaded and integrity verified.';await loadPortalDocuments();
+    }catch(error){message.textContent=error.message;}
+    finally{button.disabled=false;}
+  });
+  async function loadPortalPreferences(){
+    const prefs=await api('/api/v1/portal/preferences');
+    const form=$('portalPreferencesForm');if(!form)return;
+    for(const [name,value] of Object.entries(prefs)){const field=form.elements.namedItem(name);if(field&&field.type==='checkbox')field.checked=Boolean(value);}
+  }
+  $('portalPreferencesForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,body={};
+    for(const field of form.querySelectorAll('input[type="checkbox"]'))body[field.name]=field.checked;
+    const button=form.querySelector('button');button.disabled=true;
+    try{await api('/api/v1/portal/preferences',{method:'PATCH',body:JSON.stringify(body)});$('portalPreferencesMessage').textContent='Notification preferences saved.';}
+    catch(error){$('portalPreferencesMessage').textContent=error.message;}
+    finally{button.disabled=false;}
+  });
+  async function loadCases() {
+    const rows=await api('/api/v1/portal/cases');state.cases=rows;
+    $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(item.status)+' · '+esc(item.priority)+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">Open conversation</button></article>').join('')||'<p>No support cases yet.</p>';
+    if(state.activeCaseId&&rows.some(x=>x.id===state.activeCaseId))await openCase(state.activeCaseId);
+  }
+  async function openCase(id) {
+    const item=await api('/api/v1/portal/cases/'+encodeURIComponent(id));state.activeCaseId=id;
+    $('caseDetail').innerHTML='<p><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b></p><p>Status: '+esc(item.status)+' · Priority: '+esc(item.priority)+'</p><div class="case-messages">'+item.messages.map(m=>'<article class="notification"><b>'+esc(m.sender_type==='customer'?'You':m.sender_type==='staff'?'OpsCore Support':'System')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></article>').join('')+'</div>';
+    $('caseReplyForm').hidden=item.status==='closed';
+    $('caseReplyBody').value='';
+  }
+  $('caseForm').addEventListener('submit',async e=>{
+    e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
+    try{const values=Object.fromEntries(new FormData(e.target).entries());const created=await api('/api/v1/portal/cases',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify(values)});e.target.reset();state.activeCaseId=created.id;await loadCases();await openCase(created.id);$('msg').textContent='Support case submitted. Your conversation is available below.';}
+    catch(error){$('msg').textContent=error.message;}finally{button.disabled=false;}
+  });
+  $('caseReplyForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!state.activeCaseId)return;const button=e.target.querySelector('button');button.disabled=true;
+    try{await api('/api/v1/portal/cases/'+encodeURIComponent(state.activeCaseId)+'/messages',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify({body:$('caseReplyBody').value})});await openCase(state.activeCaseId);await loadCases();$('msg').textContent='Reply sent.';}
+    catch(error){$('msg').textContent=error.message;}finally{button.disabled=false;}
+  });
+  document.addEventListener('click',event=>{const b=event.target.closest('[data-open-case]');if(b)openCase(b.dataset.openCase).catch(error=>$('msg').textContent=error.message);});
   async function reschedule(id) {
     const start = prompt('New start (ISO 8601)');
     const end = prompt('New end (ISO 8601)');

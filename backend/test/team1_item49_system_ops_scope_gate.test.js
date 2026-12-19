@@ -138,7 +138,35 @@ test('item49: route additions since the bound evidence are reported, not silentl
     // PR #1140: staff-authenticated, tenant-scoped WMS picking write. It is intentionally
     // outside the 68 signed-operational-route manifest: the Preview signed-context policy
     // does not admit marketplace order routes, so do not claim signed-route coverage for it.
-    'POST /api/v1/marketplace/orders/{id}/picking/complete'
+    'POST /api/v1/marketplace/orders/{id}/picking/complete',
+    // PR #1168 reviewed tenant/customer-scoped commerce, WMS cycle-count and support routes.
+    'GET /api/v1/customer-support/cases',
+    'GET /api/v1/customer-support/cases/{id}',
+    'POST /api/v1/customer-support/cases/{id}/replies',
+    'POST /api/v1/customer-support/cases/{id}/transition',
+    'POST /api/v1/marketplace/cancellation-requests/{id}/decision',
+    'POST /api/v1/marketplace/orders/{id}/invoice',
+    'POST /api/v1/marketplace/orders/{id}/packing/complete',
+    'POST /api/v1/marketplace/orders/{id}/picks',
+    'GET /api/v1/portal/billing/config',
+    'GET /api/v1/portal/cases',
+    'POST /api/v1/portal/cases',
+    'GET /api/v1/portal/cases/{id}',
+    'POST /api/v1/portal/cases/{id}/messages',
+    'GET /api/v1/portal/documents',
+    'POST /api/v1/portal/documents',
+    'GET /api/v1/portal/documents/{id}',
+    'POST /api/v1/portal/orders/{id}/cancellation-request',
+    'POST /api/v1/portal/orders/{id}/payment-intent',
+    'GET /api/v1/portal/preferences',
+    'PATCH /api/v1/portal/preferences',
+    'GET /api/v1/supply/cycle-counts',
+    'POST /api/v1/supply/cycle-counts',
+    'GET /api/v1/supply/cycle-counts/{id}',
+    'POST /api/v1/supply/cycle-counts/{id}/approve',
+    'POST /api/v1/supply/cycle-counts/{id}/lines',
+    'PATCH /api/v1/supply/cycle-counts/{id}/lines/{id}',
+    'POST /api/v1/supply/cycle-counts/{id}/submit'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],
