@@ -1201,7 +1201,7 @@ class EnterpriseSupplyChain {
       if(tracked&&line.lot_id) {
         const lot=this._resolveLot(ctx,item,{lotId:line.lot_id,quantity:Math.max(1,quantity),requireExisting:true});
         if(Number(item.track_lot)&&!lot.lot_code) throw new Error('CYCLE_COUNT_LOT_CODE_REQUIRED');
-        if(Number(item.track_serial)&&(!lot.serial_number||quantity>1))
+        if(Number(item.track_serial)&&(!lot.serial_number||(quantity!==0&&Math.abs(quantity-1)>0.000001)))
           throw new Error('CYCLE_COUNT_SERIAL_QUANTITY_INVALID');
       }
       const variance=quantity-Number(line.expected_quantity);
