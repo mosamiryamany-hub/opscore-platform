@@ -309,8 +309,12 @@ test('publish refuses unbound evidence and removes candidate credentials only af
   assert.equal(store.items.some(x => x.key === 'OPSC_PRODUCTION_ISOLATION_CERTIFICATION'), false,
     'the legacy text certification flag must not be published');
   assert.equal(store.items.find(x => x.key === 'OPSC_RELEASE_VERIFIED').value, 'true');
+  assert.equal(store.items.find(x => x.key === 'OPSC_RELEASE_VERIFIED').type, 'plain');
+  assert.equal(store.items.find(x => x.key === 'OPSC_PRODUCTION_NEON_BRANCH_ID').type, 'plain');
   assert.equal(store.items.find(x => x.key === 'OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID').value, 'dpl_Production123');
+  assert.equal(store.items.find(x => x.key === 'OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID').type, 'plain');
   assert.equal(store.items.find(x => x.key === 'OPSC_PRODUCTION_DATABASE_NAME').value, 'opscore_acceptance');
+  assert.equal(store.items.find(x => x.key === 'OPSC_PRODUCTION_DATABASE_NAME').type, 'plain');
   assert.equal(store.items.find(x => x.key === 'OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED').value, 'true');
   assert.equal(store.items.some(x => x.key === 'OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN'), false);
 });
