@@ -86,7 +86,7 @@
  });
  $('submitCycleCount').addEventListener('click',async()=>{const id=state.activeCycleCount?.id;if(!id)return;try{await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/submit',{method:'POST'});await load();await openCycleCount(id);msg('Count submitted. An independent owner/admin must approve it.','success')}catch(err){msg(err.message,'error')}});
  $('approveCycleCount').addEventListener('click',async()=>{const id=state.activeCycleCount?.id;if(!id)return;const reason=prompt('Approval reason');if(reason===null)return;try{await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/approve',{method:'POST',body:JSON.stringify({reason})});await load();await openCycleCount(id);msg('Count approved; variances posted to the inventory ledger.','success')}catch(err){msg(err.message,'error')}});
-\n $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
+ $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
  $('logout').addEventListener('click',async()=>{try{await api('/api/v1/auth/logout',{method:'POST'})}finally{location.reload()}});
  establish();
 })();
