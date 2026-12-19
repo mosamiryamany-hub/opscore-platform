@@ -1,0 +1,453 @@
+'use strict';
+
+const {
+  FORWARD_REPAIR_079_SHA256,
+  FORWARD_REPAIR_080_SHA256,
+  LEGACY_CHECKSUM_RECONCILIATIONS
+} = require('./postgres-migration-plan');
+
+const APP_ROLE_OPTIONAL_MIGRATIONS = Object.freeze([
+  '023_contextual_sync_and_rls.sql',
+  '043_work_order_context_privileged_definer.sql',
+  '044_system_tables_rls.sql',
+  '046_migration_ledger_access_lockdown.sql',
+  '047_control_plane_runtime_privileges.sql',
+  '048_system_table_app_grants.sql',
+  '049_app_role_table_privileges.sql',
+  '050_app_role_schema_create.sql',
+  '051_revoke_runtime_role_ddl_privileges.sql',
+  '061_operational_autopilot_tenant_persistence.sql'
+]);
+
+const FORWARD_REPAIR_079_MIGRATIONS = Object.freeze([
+  '071_signed_rls_context_all_access_modes.sql',
+  '075_signed_rls_spatial_viewport_query.sql',
+  '078_security_definer_execute_and_search_path_closure.sql'
+]);
+
+const ROLE_NAMES = Object.freeze([
+  'opscore_app', 'opscore_runtime', 'opscore_worker',
+  'opscore_auth_definer', 'neondb_owner'
+]);
+
+const TABLE_NAMES = Object.freeze([
+  'sync_blocks', 'operational_event_receipts', 'evidence_upload_chunks',
+  'work_orders', 'appointments', 'schema_migrations',
+  'feature_flags', 'safe_mode_states', 'control_plane_runs',
+  'firewall_rate_buckets', 'login_throttle', 'worker_guard_system_events',
+  'incident_replays', 'decision_memory', 'autopilot_proposals',
+  'spatial_features', 'spatial_ref_sys'
+]);
+
+async function readProductionMigrationCatalog(client) {
+  const [roles, tables, policies, functions, privileges, defaultPrivileges, databasePrivileges, constraints] = await Promise.all([
+    client.query(\`
+      SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolinherit
+      FROM pg_catalog.pg_roles
+      WHERE rolname = ANY($1::name[])
+      ORDER BY rolname
+    \`, [ROLE_NAMES]),
+    client.query(\`
+      SELECT c.relname AS table_name,
+             c.relrowsecurity AS rls_enabled,
+             c.relforcerowsecurity AS force_rls,
+             c.relkind AS relation_kind,
+             pg_catalog.pg_get_userbyid(c.relowner) AS owner_role
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relkind IN ('r', 'p')
+        AND c.relname = ANY($1::text[])
+      ORDER BY c.relname
+    \`, [TABLE_NAMES]),
+    client.query(\`
+      SELECT tablename AS table_name, policyname AS policy_name, permissive,
+             roles, cmd, qual, with_check
+      FROM pg_catalog.pg_policies
+      WHERE schemaname = 'public'
+        AND tablename = ANY($1::text[])
+      ORDER BY tablename, policyname
+    \`, [TABLE_NAMES]),
+    client.query(\`
+      SELECT n.nspname AS schema_name,
+             p.proname AS function_name,
+             pg_catalog.oidvectortypes(p.proargtypes) AS identity_args,
+             p.prosecdef AS security_definer,
+             pg_catalog.pg_get_userbyid(p.proowner) AS owner_role,
+             COALESCE(p.proconfig, ARRAY[]::text[]) AS function_config,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_function_privilege('opscore_runtime', p.oid, 'EXECUTE')
+               ELSE false END AS runtime_execute,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_worker')
+               THEN pg_catalog.has_function_privilege('opscore_worker', p.oid, 'EXECUTE')
+               ELSE false END AS worker_execute,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_auth_definer')
+               THEN pg_catalog.has_function_privilege('opscore_auth_definer', p.oid, 'EXECUTE')
+               ELSE false END AS auth_definer_execute,
+             EXISTS (
+               SELECT 1
+               FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) acl
+               WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+             ) AS public_execute
+      FROM pg_catalog.pg_proc p
+      JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+      WHERE (n.nspname = 'public' AND p.proname = ANY($1::text[]))
+         OR (n.nspname = 'opscore_security' AND p.proname = ANY($2::text[]))
+      ORDER BY n.nspname, p.proname, p.oidvectortypes(p.proargtypes)
+    \`, [
+      ['opscore_is_privileged', 'opscore_current_tenant', 'opscore_current_user', 'opscore_access_mode'],
+      ['verified_rls_context', 'spatial_features_in_viewport']
+    ]),
+    client.query(\`
+      SELECT c.relname AS table_name,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'SELECT') ELSE false END AS runtime_select,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'INSERT') ELSE false END AS runtime_insert,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'UPDATE') ELSE false END AS runtime_update,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'DELETE') ELSE false END AS runtime_delete,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+               THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'TRUNCATE') ELSE false END AS runtime_truncate,
+             CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_auth_definer')
+               THEN pg_catalog.has_table_privilege('opscore_auth_definer', c.oid, 'SELECT') ELSE false END AS auth_definer_select
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relkind IN ('r', 'p')
+        AND c.relname = ANY($1::text[])
+      ORDER BY c.relname
+    \`, [TABLE_NAMES]),
+    client.query(\`
+      SELECT CASE d.defaclobjtype WHEN 'r' THEN 'table' WHEN 'S' THEN 'sequence' ELSE d.defaclobjtype::text END AS object_type,
+             acl.privilege_type
+      FROM pg_catalog.pg_default_acl d
+      JOIN pg_catalog.pg_roles owner_role ON owner_role.oid = d.defaclrole
+      JOIN pg_catalog.pg_namespace n ON n.oid = d.defaclnamespace
+      CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) acl
+      JOIN pg_catalog.pg_roles grantee ON grantee.oid = acl.grantee
+      WHERE owner_role.rolname = 'neondb_owner'
+        AND n.nspname = 'public'
+        AND grantee.rolname = 'opscore_runtime'
+      ORDER BY object_type, acl.privilege_type
+    \`),
+    client.query(\`
+      SELECT
+        CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+          THEN pg_catalog.has_database_privilege('opscore_runtime', pg_catalog.current_database(), 'CREATE')
+          ELSE true END AS runtime_can_create_database,
+        CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
+          THEN pg_catalog.has_schema_privilege('opscore_runtime', 'public', 'CREATE')
+          ELSE true END AS runtime_can_create_schema
+    \`),
+    client.query(\`
+      SELECT conname AS constraint_name, pg_catalog.pg_get_constraintdef(oid) AS definition
+      FROM pg_catalog.pg_constraint
+      WHERE conname = ANY($1::text[])
+      ORDER BY conname
+    \`, [['sync_events_operation_check']])
+  ]);
+
+  return {
+    roles: roles.rows,
+    tables: tables.rows,
+    policies: policies.rows,
+    functions: functions.rows,
+    privileges: privileges.rows,
+    defaultPrivileges: defaultPrivileges.rows,
+    databasePrivileges: databasePrivileges.rows[0] || {},
+    constraints: constraints.rows
+  };
+}
+
+function asNames(value) {
+  if (Array.isArray(value)) return value.map(item => String(item).toLowerCase());
+  const raw = String(value || '').trim();
+  if (raw.startsWith('{') && raw.endsWith('}')) {
+    return raw.slice(1, -1).split(',').map(item => item.replace(/^"|"$/g, '').toLowerCase()).filter(Boolean);
+  }
+  return raw ? [raw.toLowerCase()] : [];
+}
+
+function includesText(value, fragment) {
+  return String(value || '').toLowerCase().includes(String(fragment || '').toLowerCase());
+}
+
+function exactMigrationRecorded(sourceMap, ledgerMap, filename, expectedSha) {
+  const source = sourceMap.get(filename);
+  const ledger = ledgerMap.get(filename);
+  if (!source || !ledger) return false;
+  if (expectedSha && source.sha256 !== expectedSha) return false;
+  return String(source.sha256).toLowerCase() === String(ledger.sha256).toLowerCase();
+}
+
+function tableRow(catalog, name) {
+  return (catalog.tables || []).find(row => row.table_name === name) || null;
+}
+
+function policyRow(catalog, tableName, policyName) {
+  return (catalog.policies || []).find(row => row.table_name === tableName && row.policy_name === policyName) || null;
+}
+
+function privilegeRow(catalog, tableName) {
+  return (catalog.privileges || []).find(row => row.table_name === tableName) || null;
+}
+
+function functionRow(catalog, schemaName, functionName, identityArgs) {
+  return (catalog.functions || []).find(row =>
+    row.schema_name === schemaName &&
+    row.function_name === functionName &&
+    (identityArgs === undefined || String(row.identity_args || '') === identityArgs)
+  ) || null;
+}
+
+function addCheck(checks, name, passed) {
+  checks.push({ name, status: passed === true ? 'PASS' : 'NOT_VERIFIED' });
+}
+
+function hasRls(catalog, name) {
+  const row = tableRow(catalog, name);
+  return Boolean(row && row.rls_enabled === true && row.force_rls === true);
+}
+
+function roleOkay(role) {
+  return Boolean(role &&
+    role.rolcanlogin === true &&
+    role.rolsuper === false &&
+    role.rolbypassrls === false &&
+    role.rolcreatedb === false &&
+    role.rolcreaterole === false);
+}
+
+function hasRuntimePolicy(catalog, tableName, policyName, { command, requiredText = [] } = {}) {
+  const policy = policyRow(catalog, tableName, policyName);
+  if (!policy) return false;
+  if (!asNames(policy.roles).includes('opscore_runtime')) return false;
+  if (command && String(policy.cmd).toUpperCase() !== command) return false;
+  return requiredText.every(fragment =>
+    includesText(policy.qual, fragment) && includesText(policy.with_check, fragment)
+  );
+}
+
+function tablePrivilegeSet(row, expected) {
+  if (!row) return false;
+  return ['select', 'insert', 'update', 'delete', 'truncate'].every(privilege =>
+    row['runtime_' + privilege] === expected.includes(privilege)
+  );
+}
+
+function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
+  const sourceMap = new Map((sourceMigrations || []).map(row => [row.filename, row]));
+  const ledgerMap = new Map((ledgerRows || []).map(row => [row.filename, row]));
+  const checkedCatalog = catalog || {};
+  const verifiedLegacyMigrations = [];
+  const verifiers = {};
+
+  function finishVerifier(name, filenames, checks) {
+    const pass = checks.length > 0 && checks.every(check => check.status === 'PASS');
+    if (pass) verifiedLegacyMigrations.push(...filenames);
+    verifiers[name] = {
+      status: pass ? 'PASS' : 'NOT_VERIFIED',
+      migrations: filenames,
+      checks
+    };
+  }
+
+  const appChecks = [];
+  const appRole = checkedCatalog.roles?.find(row => row.rolname === 'opscore_app');
+  const runtimeRole = checkedCatalog.roles?.find(row => row.rolname === 'opscore_runtime');
+  addCheck(appChecks, 'exact-059-runtime-alignment-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '059_runtime_system_table_policy_and_privilege_alignment.sql'));
+  addCheck(appChecks, 'exact-068-legacy-role-lockdown-ledger', exactMigrationRecorded(sourceMap, ledgerMap, '068_opscore_app_role_privilege_lockdown.sql'));
+  addCheck(appChecks, 'legacy-opscore-app-role-absent', !appRole);
+  addCheck(appChecks, 'runtime-role-non-bypass-login', roleOkay(runtimeRole));
+
+  for (const tableName of ['firewall_rate_buckets', 'login_throttle', 'worker_guard_system_events']) {
+    addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
+    addCheck(appChecks, 'runtime-system-policy-' + tableName,
+      hasRuntimePolicy(checkedCatalog, tableName, 'opscore_system_table_guard', {
+        command: 'ALL',
+        requiredText: ['true']
+      }));
+  }
+
+  for (const tableName of ['sync_blocks', 'operational_event_receipts']) {
+    addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
+    const policy = policyRow(checkedCatalog, tableName, 'opscore_tenant_isolation');
+    addCheck(appChecks, 'tenant-policy-' + tableName, Boolean(policy &&
+      includesText(policy.qual, 'app.tenant_id') &&
+      includesText(policy.with_check, 'app.tenant_id')));
+  }
+
+  if (tableRow(checkedCatalog, 'evidence_upload_chunks')) {
+    addCheck(appChecks, 'force-rls-evidence_upload_chunks', hasRls(checkedCatalog, 'evidence_upload_chunks'));
+    const policy = policyRow(checkedCatalog, 'evidence_upload_chunks', 'opscore_evidence_upload_chunks_tenant');
+    addCheck(appChecks, 'tenant-policy-evidence_upload_chunks', Boolean(policy &&
+      String(policy.permissive).toUpperCase() === 'RESTRICTIVE' &&
+      includesText(policy.qual, 'app.tenant_id') &&
+      includesText(policy.with_check, 'app.tenant_id')));
+  }
+
+  addCheck(appChecks, 'force-rls-schema_migrations', hasRls(checkedCatalog, 'schema_migrations'));
+  const ledgerPolicy = policyRow(checkedCatalog, 'schema_migrations', 'opscore_schema_migrations_owner_only');
+  addCheck(appChecks, 'owner-only-schema_migrations-policy', Boolean(ledgerPolicy &&
+    asNames(ledgerPolicy.roles).includes('neondb_owner') &&
+    !asNames(ledgerPolicy.roles).includes('opscore_runtime')));
+  const ledgerPrivileges = privilegeRow(checkedCatalog, 'schema_migrations');
+  addCheck(appChecks, 'schema_migrations-runtime-unreadable', Boolean(ledgerPrivileges &&
+    ['select', 'insert', 'update', 'delete', 'truncate'].every(key =>
+      ledgerPrivileges['runtime_' + key] === false
+    )));
+
+  for (const tableName of ['feature_flags', 'safe_mode_states', 'control_plane_runs']) {
+    const row = privilegeRow(checkedCatalog, tableName);
+    const expected = tableName === 'control_plane_runs' ? ['insert'] : ['select', 'insert', 'update'];
+    addCheck(appChecks, 'runtime-control-plane-privileges-' + tableName, Boolean(row &&
+      ['select', 'insert', 'update', 'delete', 'truncate'].every(key =>
+        row['runtime_' + key] === expected.includes(key)
+      )));
+  }
+
+  for (const tableName of ['login_throttle', 'firewall_rate_buckets']) {
+    addCheck(appChecks, 'runtime-system-dml-' + tableName,
+      tablePrivilegeSet(privilegeRow(checkedCatalog, tableName), ['select', 'insert', 'update', 'delete']));
+  }
+  addCheck(appChecks, 'runtime-worker-system-events-append-only',
+    tablePrivilegeSet(privilegeRow(checkedCatalog, 'worker_guard_system_events'), ['insert']));
+  const spatialRefPrivileges = privilegeRow(checkedCatalog, 'spatial_ref_sys');
+  addCheck(appChecks, 'runtime-spatial-reference-read-only', Boolean(spatialRefPrivileges &&
+    spatialRefPrivileges.runtime_select === true &&
+    ['insert', 'update', 'delete', 'truncate'].every(key => spatialRefPrivileges['runtime_' + key] === false)));
+
+  for (const tableName of ['incident_replays', 'decision_memory', 'autopilot_proposals']) {
+    addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
+    const policies = checkedCatalog.policies?.filter(row => row.table_name === tableName) || [];
+    addCheck(appChecks, 'dual-tenant-policies-' + tableName, Boolean(
+      policies.some(row => row.policy_name === 'opscore_tenant_permissive' &&
+        String(row.permissive).toUpperCase() === 'PERMISSIVE') &&
+      policies.some(row => row.policy_name === 'opscore_tenant_boundary_guard' &&
+        String(row.permissive).toUpperCase() === 'RESTRICTIVE')
+    ));
+  }
+
+  for (const [name, row, expected] of [
+    ['incident_replays', privilegeRow(checkedCatalog, 'incident_replays'), ['select', 'insert']],
+    ['decision_memory', privilegeRow(checkedCatalog, 'decision_memory'), ['select', 'insert']],
+    ['autopilot_proposals', privilegeRow(checkedCatalog, 'autopilot_proposals'), ['select', 'insert', 'update']]
+  ]) {
+    addCheck(appChecks, 'least-privilege-' + name, Boolean(row &&
+      ['select', 'insert', 'update', 'delete', 'truncate'].every(key =>
+        row['runtime_' + key] === expected.includes(key)
+      )));
+  }
+
+  addCheck(appChecks, 'runtime-database-and-schema-ddl-denied', Boolean(
+    checkedCatalog.databasePrivileges &&
+    checkedCatalog.databasePrivileges.runtime_can_create_database === false &&
+    checkedCatalog.databasePrivileges.runtime_can_create_schema === false
+  ));
+
+  const defaultPrivileges = checkedCatalog.defaultPrivileges || [];
+  addCheck(appChecks, 'runtime-default-table-dml', ['SELECT', 'INSERT', 'UPDATE', 'DELETE'].every(privilege =>
+    defaultPrivileges.some(row => row.object_type === 'table' && row.privilege_type === privilege)
+  ));
+  addCheck(appChecks, 'runtime-default-sequence-usage-select', ['USAGE', 'SELECT'].every(privilege =>
+    defaultPrivileges.some(row => row.object_type === 'sequence' && row.privilege_type === privilege)
+  ));
+  finishVerifier('legacy_app_role_optional_catalog_equivalence_v1', APP_ROLE_OPTIONAL_MIGRATIONS, appChecks);
+
+  const canonicalChecks = [];
+  addCheck(canonicalChecks, 'exact-080-forward-repair-ledger',
+    exactMigrationRecorded(sourceMap, ledgerMap, '080_sync_events_technician_trail.sql', FORWARD_REPAIR_080_SHA256));
+  const operationConstraint = checkedCatalog.constraints?.find(row => row.constraint_name === 'sync_events_operation_check');
+  addCheck(canonicalChecks, 'sync-events-technician-trail-check',
+    Boolean(operationConstraint && includesText(operationConstraint.definition, 'technician_trail')));
+  finishVerifier('canonical_000_technician_trail_forward_080_v1', ['000_canonical_schema.sql'], canonicalChecks);
+
+  const repairChecks = [];
+  addCheck(repairChecks, 'exact-079-forward-repair-ledger',
+    exactMigrationRecorded(sourceMap, ledgerMap, '079_forward_repair_security_definer_closure.sql', FORWARD_REPAIR_079_SHA256));
+  const definer = checkedCatalog.roles?.find(row => row.rolname === 'opscore_auth_definer');
+  addCheck(repairChecks, 'auth-definer-non-login-bypass-owner', Boolean(definer &&
+    definer.rolbypassrls === true &&
+    definer.rolsuper === false &&
+    definer.rolcanlogin === false &&
+    definer.rolcreatedb === false &&
+    definer.rolcreaterole === false));
+
+  const verifiedRls = functionRow(checkedCatalog, 'opscore_security', 'verified_rls_context', '');
+  addCheck(repairChecks, 'verified-rls-context-owner-and-search-path', Boolean(verifiedRls &&
+    verifiedRls.security_definer === true &&
+    verifiedRls.owner_role === 'opscore_auth_definer' &&
+    (verifiedRls.function_config || []).includes('search_path=pg_catalog, opscore_security, pg_temp') &&
+    verifiedRls.runtime_execute === true &&
+    verifiedRls.worker_execute === true &&
+    verifiedRls.public_execute === false));
+
+  const spatialViewport = functionRow(checkedCatalog, 'opscore_security', 'spatial_features_in_viewport',
+    'double precision, double precision, double precision, double precision, integer');
+  addCheck(repairChecks, 'spatial-viewport-owner-search-path-and-execution', Boolean(spatialViewport &&
+    spatialViewport.security_definer === true &&
+    spatialViewport.owner_role === 'opscore_auth_definer' &&
+    (spatialViewport.function_config || []).includes('search_path=pg_catalog, public, opscore_security, pg_temp') &&
+    (spatialViewport.function_config || []).includes('row_security=off') &&
+    spatialViewport.runtime_execute === true &&
+    spatialViewport.public_execute === false));
+
+  const privileged = functionRow(checkedCatalog, 'public', 'opscore_is_privileged');
+  addCheck(repairChecks, 'privileged-helper-pinned-and-not-public', Boolean(privileged &&
+    privileged.security_definer === true &&
+    (privileged.function_config || []).includes('search_path=pg_catalog, public, pg_temp') &&
+    privileged.runtime_execute === true &&
+    privileged.public_execute === false));
+
+  const spatialFeatures = tableRow(checkedCatalog, 'spatial_features');
+  const spatialPrivileges = privilegeRow(checkedCatalog, 'spatial_features');
+  addCheck(repairChecks, 'spatial-features-rls-and-definer-only-select', Boolean(
+    spatialFeatures && spatialFeatures.rls_enabled === true && spatialFeatures.force_rls === true &&
+    spatialPrivileges && spatialPrivileges.runtime_select === false && spatialPrivileges.auth_definer_select === true
+  ));
+  finishVerifier('forward_repair_079_v1', FORWARD_REPAIR_079_MIGRATIONS, repairChecks);
+
+  const relevantMismatches = [];
+  for (const [filename, record] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)) {
+    const source = sourceMap.get(filename);
+    const ledger = ledgerMap.get(filename);
+    if (!source || !ledger ||
+        String(source.sha256).toLowerCase() === String(ledger.sha256).toLowerCase() ||
+        String(source.sha256).toLowerCase() !== record.sourceSha256 ||
+        String(ledger.sha256).toLowerCase() !== record.ledgerSha256) continue;
+    relevantMismatches.push(filename);
+  }
+
+  return {
+    status: relevantMismatches.every(filename => verifiedLegacyMigrations.includes(filename)) ? 'PASS' : 'NOT_VERIFIED',
+    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort(),
+    relevantMismatches,
+    unverifiedMismatches: relevantMismatches.filter(filename => !verifiedLegacyMigrations.includes(filename)),
+    verifiers
+  };
+}
+
+function failedLegacyMigrationCatalogVerification(reason) {
+  return {
+    status: 'NOT_VERIFIED',
+    verifiedLegacyMigrations: [],
+    relevantMismatches: [],
+    unverifiedMismatches: [],
+    verifiers: {
+      catalogRead: {
+        status: 'NOT_VERIFIED',
+        checks: [{ name: 'catalog-query', status: 'NOT_VERIFIED', reason: String(reason || 'CATALOG_QUERY_FAILED') }]
+      }
+    }
+  };
+}
+
+module.exports = {
+  APP_ROLE_OPTIONAL_MIGRATIONS,
+  FORWARD_REPAIR_079_MIGRATIONS,
+  readProductionMigrationCatalog,
+  verifyLegacyMigrationCatalog,
+  failedLegacyMigrationCatalogVerification
+};
