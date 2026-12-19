@@ -29,6 +29,9 @@ test('customer support case migrations provide tenant RLS, durable message idemp
  assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
  assert.match(pg,/FORCE ROW LEVEL SECURITY/);
  assert.match(pg,/opscore_current_tenant\\(\\)/);
+ assert.ok(pg.includes('uq_customers_org_id'));
+ assert.ok(pg.includes('uq_sites_org_id'));
+ assert.ok(pg.includes('uq_work_orders_org_id'));
  assert.ok(pg.includes('uq_sc_customer_case_messages_customer_idem'));
  assert.ok(sqlite.includes('uq_sc_customer_case_messages_customer_idem'));
  assert.ok(pg.includes('UNIQUE(organization_id,id,customer_id)'));
@@ -42,7 +45,6 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('102_customer_support_cases.sql'));
  assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
  assert.ok(db.includes('104_portal_order_idempotency.sql'));
- assert.ok(db.includes('105_order_packing.sql'));
  assert.ok(db.includes('105_order_packing.sql'));
  assert.match(version,/CURRENT_SCHEMA_VERSION = 47/);
 });
