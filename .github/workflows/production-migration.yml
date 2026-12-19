@@ -547,12 +547,17 @@ jobs:
             const guards=(await c.query(`
               SELECT conname,convalidated,pg_get_constraintdef(oid) AS definition
               FROM pg_constraint WHERE conname=ANY($1::text[])
-            `,[['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk']])).rows;
-            const expected=['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk'];
+            `,[['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','invoice_payments_invoice_id_fkey','invoice_payments_actor_user_id_fkey','payment_reconciliation_runs_created_by_fkey','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk']])).rows;
+            const expected=['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','invoice_payments_invoice_id_fkey','invoice_payments_actor_user_id_fkey','payment_reconciliation_runs_created_by_fkey','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk'];
             if(guards.length!==expected.length||guards.some(x=>!x.convalidated))throw new Error('PRODUCTION_COMMERCE_WMS_CONSTRAINTS_FAILED');
-            if(!guards.find(x=>x.conname==='invoice_payments_system_actor_guard')?.definition.includes('stripe')||
-               !guards.find(x=>x.conname==='payment_reconciliation_runs_system_actor_guard')?.definition.includes('stripe'))
+            const byConstraint=new Map(guards.map(x=>[x.conname,x.definition]));
+            if(!byConstraint.get('invoice_payments_system_actor_guard')?.includes('stripe')||
+               !byConstraint.get('payment_reconciliation_runs_system_actor_guard')?.includes('stripe'))
               throw new Error('PRODUCTION_SYSTEM_ACTOR_GUARD_DEFINITION_FAILED');
+            if(!byConstraint.get('invoice_payments_invoice_id_fkey')?.includes('FOREIGN KEY (invoice_id, organization_id) REFERENCES invoices(id, organization_id)')||
+               !byConstraint.get('sc_customer_orders_invoice_tenant_fkey')?.includes('FOREIGN KEY (organization_id, invoice_id) REFERENCES invoices(organization_id, id)')||
+               !byConstraint.get('sc_cycle_count_lines_lot_fk')?.includes('FOREIGN KEY (organization_id, lot_id) REFERENCES sc_item_lots(organization_id, id)'))
+              throw new Error('PRODUCTION_COMMERCE_TENANT_FOREIGN_KEY_DEFINITION_FAILED');
             const trigger=(await c.query(`SELECT 1 FROM pg_trigger WHERE tgrelid='public.sc_cycle_count_lines'::regclass AND tgname='trg_sc_cycle_count_line_lot_guard' AND NOT tgisinternal`)).rowCount;
             if(trigger!==1)throw new Error('PRODUCTION_CYCLE_COUNT_LOT_TRIGGER_MISSING');
             const evidence={schemaVersion:'opscore.production-migration-evidence.v5',generatedAt:new Date().toISOString(),migrations105to116:rows,commerceWmsCatalog:catalog,systemActorColumns:columns,guardConstraints:guards,cycleCountLotTrigger:true,verified:true};
