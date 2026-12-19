@@ -1482,12 +1482,40 @@ class EnterpriseSupplyChain {
       return this.orderDetails(ctx,orderId);
     });
   }
+
+  createOrderInvoice(ctx,orderId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      this.orderDetails(ctx,orderId);
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(order.invoice_id)return this.store.getInvoice(ctx,order.invoice_id);
+      if(['cancelled'].includes(order.status))throw new Error('CANCELLED_ORDER_CANNOT_BE_INVOICED');
+      const lines=this.db.prepare(`SELECT i.sku,i.name,l.quantity,l.unit_price
+        FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.order_id=? AND l.organization_id=? ORDER BY l.id`).all(orderId,ctx.organizationId);
+      if(!lines.length)throw new Error('ORDER_LINES_REQUIRED');
+      const invoice=this.store.createInvoice(ctx,{customerId:order.customer_id,currency:order.currency,lines:lines.map(line=>({description:line.sku+' · '+line.name,quantity:Number(line.quantity),unitPrice:Number(line.unit_price)})),dueAt:d.dueAt||null,notes:'Commerce order '+order.order_number+(d.notes?' · '+String(d.notes).slice(0,500):'')});
+      const issued=this.store.updateInvoiceStatus(ctx,invoice.id,'issued');
+      const t=stamp();
+      this.db.prepare('UPDATE sc_customer_orders SET invoice_id=?,updated_at=? WHERE id=? AND organization_id=? AND invoice_id IS NULL').run(invoice.id,t,orderId,ctx.organizationId);
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,orderId,'invoice_issued',order.status,order.status,'staff',ctx.userId,'Invoice '+issued.number+' issued',json({invoiceId:issued.id,invoiceNumber:issued.number,total:issued.total}),t);
+      return issued;
+    });
+  }
+
   portalOrderDetails(raw,orderId) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw new Error('ORDER_NOT_FOUND');
     const details=this.orderDetails({organizationId:p.organizationId,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},orderId,p.customerId,p.sectorCodes);
     details.notifications=this.db.prepare('SELECT id,event_type,title,body,correlation_id,created_at,read_at FROM sc_customer_portal_notifications WHERE organization_id=? AND customer_id=? AND order_id=? ORDER BY created_at DESC,id DESC LIMIT 50')
       .all(p.organizationId,p.customerId,orderId);
+    if(details.order.invoice_id){
+      const invoice=this.db.prepare('SELECT id,number,status,currency,total,amount_paid,due_at FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(details.order.invoice_id,p.organizationId,p.customerId);
+      if(invoice) invoice.lines=this.db.prepare('SELECT description,quantity,unit_price,line_total FROM invoice_lines WHERE invoice_id=? AND organization_id=? ORDER BY created_at,id').all(invoice.id,p.organizationId);
+      details.invoice=invoice||null;
+    }else details.invoice=null;
     return details;
   }
   portalCatalog(raw,filters={}) {
