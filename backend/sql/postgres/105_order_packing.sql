@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS public.sc_customer_order_package_lines (
  FOREIGN KEY(organization_id,item_id) REFERENCES public.sc_items(organization_id,id) ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_sc_customer_order_packages_order ON public.sc_customer_order_packages(organization_id,order_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_packages_created_by ON public.sc_customer_order_packages(created_by);
 CREATE INDEX IF NOT EXISTS idx_sc_customer_order_package_lines_package ON public.sc_customer_order_package_lines(organization_id,package_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_package_lines_order ON public.sc_customer_order_package_lines(organization_id,order_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_package_lines_line ON public.sc_customer_order_package_lines(organization_id,order_line_id);
