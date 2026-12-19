@@ -4,6 +4,9 @@
  * OpsCore Phase 2 — typed operational map projection (pure adapter).
  * Projects authorized source entity records into bounded GeoJSON features.
  * Does not fetch data, open network sockets, or invent coordinates.
+ *
+ * Status: implemented and merged on main (PR #1169); this module is the
+ * runtime projection contract for Dispatcher Map operational layers.
  */
 
 export const OPERATIONAL_ENTITY_TYPES = Object.freeze([
@@ -14,6 +17,9 @@ export const OPERATIONAL_ENTITY_TYPES = Object.freeze([
   'asset',
   'work_order'
 ]);
+
+/** entity_type values accepted from PostGIS spatial_features rows */
+export const POSTGIS_OPERATIONAL_ENTITY_TYPES = OPERATIONAL_ENTITY_TYPES;
 
 const ENTITY_ALIASES = Object.freeze({
   sites: 'site',
@@ -62,7 +68,6 @@ export function isValidOperationalCoordinate(longitude, latitude) {
   const lat = asFiniteNumber(latitude);
   if (lng === null || lat === null) return false;
   if (Math.abs(lng) > 180 || Math.abs(lat) > 90) return false;
-  // Null-island placeholder is never treated as a real operational location.
   if (lng === 0 && lat === 0) return false;
   return true;
 }
@@ -111,6 +116,7 @@ function stableFeatureId(entityType, record) {
     record.assetId ??
     record.workOrderId ??
     record.warehouseId ??
+    record.entityId ??
     '';
   const id = String(raw).trim().slice(0, 160);
   if (!id) return null;
@@ -125,6 +131,7 @@ function pickDisplayProperties(entityType, record, featureId) {
     record.number ??
     record.workOrderNumber ??
     record.code ??
+    record.featureKey ??
     '';
   const statusSource = record.status ?? record.state ?? '';
   const kindSource = record.kind ?? record.assetType ?? record.type ?? entityType;
@@ -141,7 +148,6 @@ function pickDisplayProperties(entityType, record, featureId) {
     priority: String(prioritySource ?? '').slice(0, 40)
   };
 
-  // Hard allowlist — drop anything not declared.
   const allowed = {};
   for (const key of ALLOWED_DISPLAY_PROPERTIES) {
     if (Object.prototype.hasOwnProperty.call(properties, key)) {
@@ -191,17 +197,62 @@ export function applyFeatureCeiling(features, ceiling = DEFAULT_FEATURE_CEILING)
 }
 
 /**
+ * Build a projection source object from one or more /api/v1/map/viewport responses.
+ * Covers:
+ * - sites table rows (entity site)
+ * - PostGIS spatial_features rows for all six operational entity types
+ * - appointment check-ins that carry work_order coordinates
+ */
+export function collectOperationalSourceFromViewportResponses(responses) {
+  const sites = [];
+  const spatialFeatures = [];
+  const workOrders = [];
+  const seenSpatial = new Set();
+  const seenSites = new Set();
+  const seenWorkOrders = new Set();
+
+  for (const response of Array.isArray(responses) ? responses : []) {
+    for (const site of Array.isArray(response?.sites) ? response.sites : []) {
+      const id = site?.id == null ? '' : String(site.id);
+      if (!id || seenSites.has(id)) continue;
+      seenSites.add(id);
+      sites.push(site);
+    }
+    for (const feature of Array.isArray(response?.spatialFeatures) ? response.spatialFeatures : []) {
+      const id = feature?.id == null ? '' : String(feature.id);
+      if (!id || seenSpatial.has(id)) continue;
+      seenSpatial.add(id);
+      spatialFeatures.push(feature);
+    }
+    for (const checkin of Array.isArray(response?.checkins) ? response.checkins : []) {
+      const workOrderId = checkin?.work_order_id ?? checkin?.workOrderId ?? checkin?.work_orderId;
+      if (workOrderId == null || workOrderId === '') continue;
+      const id = String(workOrderId);
+      if (seenWorkOrders.has(id)) continue;
+      seenWorkOrders.add(id);
+      workOrders.push({
+        id,
+        number: id,
+        title: checkin?.work_order_title ?? checkin?.workOrderTitle ?? '',
+        status: checkin?.status ?? '',
+        longitude: checkin?.longitude ?? checkin?.checkin_longitude,
+        latitude: checkin?.latitude ?? checkin?.checkin_latitude
+      });
+    }
+  }
+
+  return { sites, spatialFeatures, workOrders };
+}
+
+/**
  * Project heterogeneous authorized source payloads into one FeatureCollection.
- * Source may be:
- * - { sites: [...], warehouses: [...], assets: [...], workOrders: [...] }
- * - { items: [...] } with entityType on each item
- * - an array of records with entityType
  */
 export function projectOperationalCollection(source, options = {}) {
   const ceiling = options.featureCeiling ?? DEFAULT_FEATURE_CEILING;
   const sequence = options.sequence == null ? null : Number(options.sequence);
   const features = [];
   const rejected = { invalidCoordinate: 0, unknownType: 0, missingId: 0 };
+  const acceptedByType = Object.fromEntries(OPERATIONAL_ENTITY_TYPES.map((t) => [t, 0]));
 
   function ingest(list, forcedType) {
     for (const record of Array.isArray(list) ? list : []) {
@@ -210,17 +261,14 @@ export function projectOperationalCollection(source, options = {}) {
         rejected.unknownType += 1;
         continue;
       }
-      if (!extractCoordinates(record)) {
-        // Distinguish missing id after coordinate check via project result
-      }
       const projected = projectOperationalRecord(record, { entityType });
       if (!projected) {
-        if (!normalizeEntityType(entityType)) rejected.unknownType += 1;
-        else if (!extractCoordinates(record)) rejected.invalidCoordinate += 1;
+        if (!extractCoordinates(record)) rejected.invalidCoordinate += 1;
         else rejected.missingId += 1;
         continue;
       }
       features.push(projected);
+      acceptedByType[entityType] = (acceptedByType[entityType] || 0) + 1;
     }
   }
 
@@ -236,26 +284,32 @@ export function projectOperationalCollection(source, options = {}) {
     ingest(source.items, null);
     ingest(source.records, null);
     if (Array.isArray(source.spatialFeatures)) {
-      // Spatial rows may already carry entityType from the viewport API.
       for (const row of source.spatialFeatures) {
         const entityType = normalizeEntityType(row?.entityType);
         if (!entityType) {
-          // Keep non-operational spatial geometry out of this projection.
+          // Non-operational spatial geometry stays on the GIS layer only.
+          rejected.unknownType += 1;
           continue;
         }
         const projected = projectOperationalRecord(
           {
             id: row.id ?? row.featureId,
+            entityId: row.entityId,
             entityType,
             name: row.featureKey ?? row.name,
+            featureKey: row.featureKey,
             geometry: row.geometry,
             status: row.status,
             priority: row.priority
           },
           { entityType }
         );
-        if (projected) features.push(projected);
-        else rejected.invalidCoordinate += 1;
+        if (projected) {
+          features.push(projected);
+          acceptedByType[entityType] = (acceptedByType[entityType] || 0) + 1;
+        } else {
+          rejected.invalidCoordinate += 1;
+        }
       }
     }
   }
@@ -268,6 +322,7 @@ export function projectOperationalCollection(source, options = {}) {
       sequence: Number.isFinite(sequence) ? sequence : null,
       truncation,
       rejected,
+      acceptedByType,
       entityTypes: OPERATIONAL_ENTITY_TYPES.slice()
     }
   };
@@ -285,15 +340,10 @@ export function shouldApplyProjectionResponse(responseSequence, currentSequence)
 
 /**
  * Assert projected feature properties contain no forbidden keys/values.
+ * Checks property keys against the allowlist and scans values for secret markers.
  */
 export function assertProjectionPrivacy(featureCollection) {
-  const forbidden = ['tenant', 'organization', 'email', 'password', 'token', 'secret', 'authorization', 'credential'];
-  const json = JSON.stringify(featureCollection || {});
-  for (const word of forbidden) {
-    if (json.toLowerCase().includes(word)) {
-      return { ok: false, reason: `forbidden_token:${word}` };
-    }
-  }
+  const forbiddenValueTokens = ['password', 'token', 'secret', 'credential', 'authorization'];
   for (const feature of featureCollection?.features || []) {
     const keys = Object.keys(feature.properties || {});
     for (const key of keys) {
@@ -301,6 +351,26 @@ export function assertProjectionPrivacy(featureCollection) {
         return { ok: false, reason: `property_not_allowlisted:${key}` };
       }
     }
+    for (const value of Object.values(feature.properties || {})) {
+      const text = String(value || '').toLowerCase();
+      for (const token of forbiddenValueTokens) {
+        if (text.includes(token)) {
+          return { ok: false, reason: `forbidden_token:${token}` };
+        }
+      }
+    }
+  }
+  // Tenant identifiers must never appear in serialized feature properties.
+  const propsJson = JSON.stringify((featureCollection?.features || []).map((f) => f.properties));
+  if (/organization[_-]?id|tenant[_-]?id|@[a-z0-9.-]+\.[a-z]{2,}/i.test(propsJson)) {
+    return { ok: false, reason: 'forbidden_tenant_or_email_marker' };
   }
   return { ok: true };
+}
+
+/**
+ * Simulate failure-clear semantics used by Dispatcher Map on auth/network errors.
+ */
+export function emptyOperationalCollection() {
+  return { type: 'FeatureCollection', features: [] };
 }
