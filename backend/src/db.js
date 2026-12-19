@@ -304,8 +304,7 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
 ` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/102_customer_support_cases.sql'), 'utf8');
+;
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
@@ -744,6 +743,16 @@ function migrate51(db, storedVersion) {
   db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/109_portal_documents.sql'), 'utf8'));
 }
 
+function migrate52(db, storedVersion) {
+  if (storedVersion >= 52) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8'));
+}
+
+function migrate53(db, storedVersion) {
+  if (storedVersion >= 53) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/102_customer_support_cases.sql'), 'utf8'));
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -809,6 +818,8 @@ function openDb(dbPath = config.sqlitePath) {
   migrate49(db, storedVersion);
   migrate50(db, storedVersion);
   migrate51(db, storedVersion);
+  migrate52(db, storedVersion);
+  migrate53(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
