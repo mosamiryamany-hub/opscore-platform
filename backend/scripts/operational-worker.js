@@ -21,11 +21,11 @@ const queues = String(process.env.OPSC_WORKER_QUEUES || (isPostgres ? 'billing' 
   .split(',').map((value) => value.trim()).filter((value, index, all) => value && all.indexOf(value) === index);
 
 if (isPostgres && !orgArg) {
-  process.stderr.write('OPSC_POSTGRES_WORKER_ORGANIZATION_REQUIRED\\n');
+  process.stderr.write('OPSC_POSTGRES_WORKER_ORGANIZATION_REQUIRED\n');
   process.exit(1);
 }
 if (isPostgres && queues.some((queue) => queue !== 'billing')) {
-  process.stderr.write('OPSC_POSTGRES_WORKER_BILLING_QUEUE_ONLY\\n');
+  process.stderr.write('OPSC_POSTGRES_WORKER_BILLING_QUEUE_ONLY\n');
   process.exit(1);
 }
 
@@ -157,13 +157,13 @@ async function tickPostgres() {
   try {
     const result = await withSystemTenant(job.organization_id, () => handlePostgresBillingJob(job));
     completePostgresJob(job, result);
-    process.stdout.write(JSON.stringify({ status: 'completed', engine: 'postgres', queue: 'billing', jobId: job.id, organizationId: job.organization_id }) + '\\n');
+    process.stdout.write(JSON.stringify({ status: 'completed', engine: 'postgres', queue: 'billing', jobId: job.id, organizationId: job.organization_id }) + '\n');
   } catch (error) {
     try {
       const outcome = failPostgresJob(job, error);
-      process.stderr.write(JSON.stringify({ status: outcome.status, engine: 'postgres', queue: 'billing', jobId: job.id, organizationId: job.organization_id, error: String(error?.code || error?.message || error) }) + '\\n');
+      process.stderr.write(JSON.stringify({ status: outcome.status, engine: 'postgres', queue: 'billing', jobId: job.id, organizationId: job.organization_id, error: String(error?.code || error?.message || error) }) + '\n');
     } catch (leaseError) {
-      process.stderr.write(JSON.stringify({ status: 'lease_lost', engine: 'postgres', jobId: job.id, organizationId: job.organization_id, error: String(leaseError?.message || leaseError) }) + '\\n');
+      process.stderr.write(JSON.stringify({ status: 'lease_lost', engine: 'postgres', jobId: job.id, organizationId: job.organization_id, error: String(leaseError?.message || leaseError) }) + '\n');
     }
   }
   return true;
@@ -175,11 +175,13 @@ async function tickPostgres() {
 if (isPostgres) {
   let busy = false;
   let stopped = false;
+  let timer = null;
   const shutdown = () => {
     if (stopped) return;
     stopped = true;
+    if (timer) clearInterval(timer);
     try { db.close(); } catch (error) {
-      process.stderr.write('OPSC_POSTGRES_WORKER_CLOSE_FAILED ' + String(error?.message || error) + '\\n');
+      process.stderr.write('OPSC_POSTGRES_WORKER_CLOSE_FAILED ' + String(error?.message || error) + '\n');
     }
   };
   const tick = async () => {
@@ -189,7 +191,7 @@ if (isPostgres) {
       const didWork = await tickPostgres();
       if (once && !didWork) shutdown();
     } catch (error) {
-      process.stderr.write('OPSC_POSTGRES_WORKER_TICK_FAILED ' + String(error?.code || error?.message || error) + '\\n');
+      process.stderr.write('OPSC_POSTGRES_WORKER_TICK_FAILED ' + String(error?.code || error?.message || error) + '\n');
       if (once) shutdown();
     } finally {
       busy = false;
@@ -200,13 +202,8 @@ if (isPostgres) {
   if (once) {
     tick().finally(() => { if (!stopped) shutdown(); });
   } else {
-    process.stdout.write(JSON.stringify({ event: 'OPSC_POSTGRES_BILLING_WORKER_STARTED', organizationId: orgArg, engine: 'postgres' }) + '\\n');
-    const timer = setInterval(() => { void tick(); }, interval);
-    const stop = () => { clearInterval(timer); shutdown(); };
-    process.removeAllListeners('SIGINT');
-    process.removeAllListeners('SIGTERM');
-    process.on('SIGINT', stop);
-    process.on('SIGTERM', stop);
+    process.stdout.write(JSON.stringify({ event: 'OPSC_POSTGRES_BILLING_WORKER_STARTED', organizationId: orgArg, engine: 'postgres' }) + '\n');
+    timer = setInterval(() => { void tick(); }, interval);
     void tick();
   }
 } else {
@@ -264,7 +261,7 @@ if (isPostgres) {
     try {
       if (Date.now() - lastRateBucketPurge >= Math.max(60000, Number(process.env.OPSC_FIREWALL_RATE_PURGE_MS || 300000))) {
         try { purgeExpiredRateBuckets(store.db, Date.now(), Math.max(60000, Number(process.env.FIREWALL_RATE_WINDOW_MS || 60000))); }
-        catch (error) { process.stderr.write(JSON.stringify({ status: 'rate_bucket_cleanup_failed', error: error.message }) + '\\n'); }
+        catch (error) { process.stderr.write(JSON.stringify({ status: 'rate_bucket_cleanup_failed', error: error.message }) + '\n'); }
         lastRateBucketPurge = Date.now();
       }
       for (const queue of queues) {
@@ -278,10 +275,10 @@ if (isPostgres) {
           try {
             const result = await handle(job);
             store.completeOperationalJob(job.id, result);
-            process.stdout.write(JSON.stringify({ status: 'completed', jobId: job.id, queue }) + '\\n');
+            process.stdout.write(JSON.stringify({ status: 'completed', jobId: job.id, queue }) + '\n');
           } catch (error) {
             store.failOperationalJob(job.id, error.message);
-            process.stderr.write(JSON.stringify({ status: 'failed', jobId: job.id, error: error.message, queue }) + '\\n');
+            process.stderr.write(JSON.stringify({ status: 'failed', jobId: job.id, error: error.message, queue }) + '\n');
           }
           break;
         } finally {
