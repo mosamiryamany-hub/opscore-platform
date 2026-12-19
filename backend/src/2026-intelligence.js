@@ -122,6 +122,40 @@ async function osrmRoute(d = {}, ctx = null) {
 }
 
 
+const STRIPE_ZERO_DECIMAL_CURRENCIES = new Set(['BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','VND','VUV','XAF','XOF','XPF']);
+const STRIPE_TWO_DECIMAL_EXCEPTIONS = new Set(['ISK','UGX']);
+const STRIPE_UNSUPPORTED_PRECISION_CURRENCIES = new Set(['BHD','JOD','KWD','OMR','TND','CLF']);
+
+function stripeCurrencyFactor(currency) {
+  const code = String(currency || '').trim().toUpperCase();
+  const supported = typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('currency')
+    : [];
+  if (!/^[A-Z]{3}$/.test(code) || !supported.includes(code))
+    throw new Error('INVALID_CURRENCY');
+  if (STRIPE_UNSUPPORTED_PRECISION_CURRENCIES.has(code))
+    throw new Error('STRIPE_CURRENCY_PRECISION_UNSUPPORTED');
+  return STRIPE_ZERO_DECIMAL_CURRENCIES.has(code) && !STRIPE_TWO_DECIMAL_EXCEPTIONS.has(code) ? 1 : 100;
+}
+
+function stripeMinorUnits(currency, majorAmount) {
+  const amount = Number(majorAmount);
+  if (!Number.isFinite(amount) || amount < 0)
+    throw new Error('STRIPE_AMOUNT_PRECISION_UNSUPPORTED');
+  const scaled = amount * stripeCurrencyFactor(currency);
+  const rounded = Math.round(scaled);
+  if (!Number.isSafeInteger(rounded) || Math.abs(scaled - rounded) > 1e-7)
+    throw new Error('STRIPE_AMOUNT_PRECISION_UNSUPPORTED');
+  return rounded;
+}
+
+function stripeMajorUnits(currency, minorAmount) {
+  const amount = Number(minorAmount);
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw new Error('STRIPE_AMOUNT_PRECISION_UNSUPPORTED');
+  return Number((amount / stripeCurrencyFactor(currency)).toFixed(2));
+}
+
 async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   const gateway='billing:stripe-payment-intent';
   // A payment intent is unsafe without API access and signed settlement events.
@@ -135,7 +169,7 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   if(!Number.isFinite(amountRemaining) || amountRemaining<=0) throw new Error('INVOICE_PAYMENT_COMPLETE');
   if(!/^[A-Z]{3}$/.test(String(inv.currency))) throw new Error('INVALID_CURRENCY');
   const body=new URLSearchParams();
-  body.set('amount',String(Math.round(amountRemaining*100)));
+  body.set('amount',String(stripeMinorUnits(inv.currency, amountRemaining)));
   body.set('currency',String(inv.currency).toLowerCase());
   body.set('metadata[opscore_organization_id]',String(ctx.organizationId));
   body.set('metadata[opscore_invoice_id]',String(invoiceId));
@@ -151,7 +185,7 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
     const data=await r.json();
     if(!r.ok) throw new Error('STRIPE_API_ERROR');
     breaker.success(gateway,ctx?.organizationId);
-    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,status:data.status,amount:Number(data.amount)/100,currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
+    return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,status:data.status,amount:stripeMajorUnits(inv.currency, Number(data.amount)),currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
   }catch(e){ breaker.failure(gateway,ctx?.organizationId); throw e; }finally{ clearTimeout(timer); }
 }
-module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent};
+module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent,stripeCurrencyFactor,stripeMinorUnits,stripeMajorUnits};
