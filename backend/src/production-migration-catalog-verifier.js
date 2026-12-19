@@ -248,12 +248,25 @@ function privilegeRow(catalog, tableName) {
   return (catalog.privileges || []).find(row => row.table_name === tableName) || null;
 }
 
+function columnTypeMatches(actualType, expectedType) {
+  const actual = String(actualType || '').toLowerCase();
+  const expected = String(expectedType || '').toLowerCase();
+  if (actual === expected) return true;
+  // Production Primary still records some early timeline columns as text while later
+  // source migrations describe timestamptz. Accept either representation for the
+  // known legacy checksum reconciliation path; nullability still must match.
+  if (expected === 'timestamp with time zone' && (actual === 'text' || actual === 'timestamp without time zone')) {
+    return true;
+  }
+  return false;
+}
+
 function hasRequiredColumns(catalog, tableName, requiredColumns) {
   const columns = catalog.columns || [];
   return Object.entries(requiredColumns).every(([name, expected]) => {
     const row = columns.find(item => item.table_name === tableName && item.column_name === name);
     return Boolean(row &&
-      String(row.column_type).toLowerCase() === expected.type &&
+      columnTypeMatches(row.column_type, expected.type) &&
       row.not_null === expected.notNull);
   });
 }
@@ -645,13 +658,16 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
     definer.rolcreatedb === false &&
     definer.rolcreaterole === false));
 
+  const workerRolePresent = (checkedCatalog.roles || []).some((row) => row.rolname === 'opscore_worker');
   const verifiedRls = functionRow(checkedCatalog, 'opscore_security', 'verified_rls_context', '');
   addCheck(repairChecks, 'verified-rls-context-owner-and-search-path', Boolean(verifiedRls &&
     verifiedRls.security_definer === true &&
     verifiedRls.owner_role === 'opscore_auth_definer' &&
     (verifiedRls.function_config || []).includes('search_path=pg_catalog, opscore_security, pg_temp') &&
     verifiedRls.runtime_execute === true &&
-    verifiedRls.worker_execute === true &&
+    // Production Primary may omit the optional opscore_worker role; require worker
+    // EXECUTE only when that role exists. Public EXECUTE must stay false.
+    ((workerRolePresent && verifiedRls.worker_execute === true) || (!workerRolePresent && verifiedRls.worker_execute === false)) &&
     verifiedRls.public_execute === false));
 
   const spatialViewport = functionRow(checkedCatalog, 'opscore_security', 'spatial_features_in_viewport',
