@@ -74,6 +74,7 @@ async function readProductionMigrationCatalog(client) {
              pg_catalog.oidvectortypes(p.proargtypes) AS identity_args,
              p.prosecdef AS security_definer,
              pg_catalog.pg_get_userbyid(p.proowner) AS owner_role,
+             pg_catalog.pg_get_functiondef(p.oid) AS function_definition,
              COALESCE(p.proconfig, ARRAY[]::text[]) AS function_config,
              CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
                THEN pg_catalog.has_function_privilege('opscore_runtime', p.oid, 'EXECUTE')
@@ -271,6 +272,32 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
       }));
   }
 
+  for (const tableName of ['work_orders', 'appointments']) {
+    addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
+  }
+
+  const workOrderPolicy = policyRow(checkedCatalog, 'work_orders', 'opscore_work_order_context');
+  addCheck(appChecks, 'signed-work-order-context-policy', Boolean(workOrderPolicy &&
+    String(workOrderPolicy.permissive).toUpperCase() === 'RESTRICTIVE' &&
+    String(workOrderPolicy.cmd).toUpperCase() === 'ALL' &&
+    asNames(workOrderPolicy.roles).includes('public') &&
+    includesText(workOrderPolicy.qual, 'opscore_current_tenant') &&
+    includesText(workOrderPolicy.qual, 'opscore_is_privileged') &&
+    includesText(workOrderPolicy.qual, 'opscore_current_user') &&
+    includesText(workOrderPolicy.with_check, 'opscore_current_tenant') &&
+    !includesText(workOrderPolicy.qual, 'current_setting') &&
+    !includesText(workOrderPolicy.with_check, 'current_setting')));
+
+  const appointmentPolicy = policyRow(checkedCatalog, 'appointments', 'opscore_appointment_context');
+  addCheck(appChecks, 'tenant-appointment-context-policy', Boolean(appointmentPolicy &&
+    String(appointmentPolicy.permissive).toUpperCase() === 'RESTRICTIVE' &&
+    String(appointmentPolicy.cmd).toUpperCase() === 'ALL' &&
+    includesText(appointmentPolicy.qual, 'opscore_current_tenant') &&
+    includesText(appointmentPolicy.qual, 'opscore_current_user') &&
+    includesText(appointmentPolicy.with_check, 'opscore_current_tenant') &&
+    !includesText(appointmentPolicy.qual, 'current_setting') &&
+    !includesText(appointmentPolicy.with_check, 'current_setting')));
+
   for (const tableName of ['sync_blocks', 'operational_event_receipts']) {
     addCheck(appChecks, 'force-rls-' + tableName, hasRls(checkedCatalog, tableName));
     const policy = policyRow(checkedCatalog, tableName, 'opscore_tenant_isolation');
@@ -393,6 +420,16 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
     (spatialViewport.function_config || []).includes('row_security=off') &&
     spatialViewport.runtime_execute === true &&
     spatialViewport.public_execute === false));
+
+  for (const functionName of ['opscore_current_tenant', 'opscore_current_user', 'opscore_access_mode']) {
+    const accessor = functionRow(checkedCatalog, 'public', functionName);
+    addCheck(repairChecks, 'signed-context-accessor-' + functionName, Boolean(accessor &&
+      accessor.security_definer === false &&
+      (accessor.function_config || []).includes('search_path=pg_catalog, public, opscore_security, pg_temp') &&
+      includesText(accessor.function_definition, 'opscore_security.verified_rls_context') &&
+      accessor.runtime_execute === true &&
+      accessor.public_execute === false));
+  }
 
   const privileged = functionRow(checkedCatalog, 'public', 'opscore_is_privileged');
   addCheck(repairChecks, 'privileged-helper-pinned-and-not-public', Boolean(privileged &&
