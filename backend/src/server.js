@@ -2237,9 +2237,20 @@ function route(req, res) {
         const ctx={organizationId,userId:null,role:'admin',source:'stripe_webhook'};
         const invoice=store.getInvoice(ctx,invoiceId);
         if(String(invoice.currency).toLowerCase()!==String(intent.currency||'').toLowerCase())throw new Error('STRIPE_PAYMENT_CURRENCY_MISMATCH');
+        const paymentAmount=stripeMajorUnits(invoice.currency,received);
+        // Stripe retries webhook deliveries. Return success for the exact event
+        // already committed instead of rejecting it because the invoice balance
+        // has since reached zero.
+        const priorPayment=store.db.prepare('SELECT amount,provider_reference FROM invoice_payments WHERE organization_id=? AND invoice_id=? AND idempotency_key=?').get(organizationId,invoiceId,event.id);
+        if(priorPayment){
+          if(Math.abs(Number(priorPayment.amount)-paymentAmount)>0.000001
+              ||String(priorPayment.provider_reference||'')!==String(intent.id))
+            throw new Error('STRIPE_PAYMENT_EVENT_IDEMPOTENCY_CONFLICT');
+          return {settled:true,duplicate:true,providerReference:intent.id,invoiceId,status:invoice.status,amountPaid:Number(invoice.amount_paid)};
+        }
         const remaining=Number(invoice.total)-Number(invoice.amount_paid);
         if(remaining<=0||stripeMinorUnits(invoice.currency,remaining)!==charged)throw new Error('STRIPE_PAYMENT_AMOUNT_MISMATCH');
-        const settled=store.recordInvoicePayment(ctx,invoiceId,stripeMajorUnits(invoice.currency,received),{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
+        const settled=store.recordInvoicePayment(ctx,invoiceId,paymentAmount,{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
         return {settled:true,providerReference:intent.id,invoiceId,status:settled.status,amountPaid:Number(settled.amount_paid)};
       }
       if(event.type==='payment_intent.payment_failed')return {settled:false,eventId:event.id,eventType:event.type};
