@@ -1076,14 +1076,12 @@ class EnterpriseSupplyChain {
       const warehouse=this._warehouse(ctx,d.warehouseId),item=this._item(ctx,d.itemId);
       if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
       if(Number(item.track_lot)||Number(item.track_serial)) throw new Error('CYCLE_COUNT_TRACKED_ITEM_REQUIRES_LOT_DETAIL');
-      const bin=d.binId?this._bin(ctx,d.binId,warehouse.id):null;
+      if(d.binId) throw new Error('CYCLE_COUNT_BIN_SCOPE_UNSUPPORTED');
       const t=stamp(),id=makeId('cc'),number='CC-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
       this.db.prepare("INSERT INTO sc_cycle_counts (id,organization_id,count_number,warehouse_id,item_id,status,note,created_by,approved_by,submitted_at,approved_at,created_at,updated_at) VALUES (?,?,?,?,?,'draft',?,?,NULL,NULL,NULL,?,?)")
         .run(id,ctx.organizationId,number,warehouse.id,item.id,String(d.note||'').slice(0,500),ctx.userId,t,t);
-      const balances=this.db.prepare(`SELECT b.bin_id,b.on_hand FROM sc_stock_balances b
-        WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? AND (${bin?'b.bin_id=?':'1=1'})
-        ORDER BY COALESCE(b.bin_id,'')`).all(...(bin?[ctx.organizationId,item.id,warehouse.id,bin.id]:[ctx.organizationId,item.id,warehouse.id]));
-      const snapshots=balances.length?balances:[{bin_id:bin?.id||null,on_hand:0}];
+      const balances=this.db.prepare('SELECT b.bin_id,b.on_hand FROM sc_stock_balances b WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? ORDER BY COALESCE(b.bin_id,\\'\\')').all(ctx.organizationId,item.id,warehouse.id);
+      const snapshots=balances.length?balances:[{bin_id:null,on_hand:0}];
       for(const balance of snapshots) this.db.prepare('INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,NULL,NULL,\'\',NULL,NULL)')
         .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id,Number(balance.on_hand));
       return this.cycleCountDetails(ctx,id);
@@ -1134,6 +1132,12 @@ class EnterpriseSupplyChain {
       if(count.created_by===ctx.userId) throw new Error('CYCLE_COUNT_APPROVER_MUST_DIFFER');
       const lines=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? ORDER BY id').all(ctx.organizationId,countId);
       if(!lines.length||lines.some(line=>line.counted_quantity===null)) throw new Error('CYCLE_COUNT_LINES_INCOMPLETE');
+      const currentBalances=this.db.prepare('SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,\\'\\')').all(ctx.organizationId,count.item_id,count.warehouse_id);
+      const sameSnapshot=currentBalances.length===lines.length&&lines.every(line=>{
+        const current=currentBalances.find(row=>(row.bin_id||null)===(line.bin_id||null));
+        return current&&Math.abs(Number(current.on_hand)-Number(line.expected_quantity))<0.000001;
+      });
+      if(!sameSnapshot) throw new Error('CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED');
       for(const line of lines) {
         const variance=Number(line.counted_quantity)-Number(line.expected_quantity);
         if(variance===0) continue;
