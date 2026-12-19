@@ -24,10 +24,16 @@
 <label>Inventory item<select name="itemId" id="cycleCountItem" required></select></label>
 <label>Count note<input name="note" maxlength="500" placeholder="e.g. monthly spot count"></label>
 <button class="btn btn--primary" type="submit">Create count sheet</button></form>
-<p class="sc-note">Count sheets snapshot expected stock by bin. Lot/serial-tracked items are blocked until lot-level count capture is enabled; no aggregate adjustment is allowed for tracked inventory.</p></article>
+<p class="sc-note">Count sheets snapshot expected stock by bin and lot/serial identity. Tracked inventory must be counted against an explicit lot or serial record; aggregate adjustments are blocked.</p></article>
 <article class="sc-card"><h2>Count sheets & approvals</h2><div id="cycleCountList" class="sc-orders"></div></article>
 </div>
 <article class="sc-card"><div class="sc-card-head"><h2 id="cycleCountTitle">Select a count sheet</h2><span id="cycleCountStatus" class="sc-count">—</span></div>
-<div class="sc-table-wrap"><table><thead><tr><th>Bin</th><th>Expected</th><th>Counted</th><th>Variance</th><th>Count note</th><th>Action</th></tr></thead><tbody id="cycleCountLines"><tr><td colspan="6">No count sheet selected.</td></tr></tbody></table></div>
+<form id="cycleCountLotForm" class="sc-form" hidden>
+  <label>Bin (optional)<select name="binId" id="cycleCountLotBin"><option value="">Unassigned</option></select></label>
+  <label id="cycleCountLotCodeField">Lot / batch<input name="lotCode" id="cycleCountLotCode" maxlength="120"></label>
+  <label id="cycleCountSerialField">Serial number<input name="serialNumber" id="cycleCountSerialNumber" maxlength="120"></label>
+  <button class="btn" type="submit">Add lot / serial count line</button>
+ </form>
+ <div class="sc-table-wrap"><table><thead><tr><th>Bin</th><th>Lot / serial</th><th>Expected</th><th>Counted</th><th>Variance</th><th>Count note</th><th>Action</th></tr></thead><tbody id="cycleCountLines"><tr><td colspan="7">No count sheet selected.</td></tr></tbody></table></div>
 <div class="sc-actions"><button class="btn" id="submitCycleCount" disabled>Submit for approval</button><button class="btn btn--primary" id="approveCycleCount" disabled>Approve & post variances</button></div></article>
 </section></section></main><script src="/branding.js"></script><script src="/supply-chain.js"></script></body></html>
