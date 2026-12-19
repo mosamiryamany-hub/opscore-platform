@@ -339,7 +339,8 @@ function attach(Store) {
         ],
         overdue: [
           'partially_paid',
-          'paid'
+          'paid',
+          'void'
         ],
         paid: [],
         void: []
@@ -351,6 +352,8 @@ function attach(Store) {
       throw new Error('INVALID_INVOICE_TRANSITION');
     if (next === 'paid' && Number(inv.amount_paid) < Number(inv.total))
       throw new Error('INVOICE_PAYMENT_INCOMPLETE');
+    if (next === 'void' && Number(inv.amount_paid) > 0)
+      throw new Error('INVOICE_REFUND_REQUIRED');
     const t = now();
     this.db.prepare('UPDATE invoices SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(next, t, idv, ctx.organizationId);
     audit(this.db, {
