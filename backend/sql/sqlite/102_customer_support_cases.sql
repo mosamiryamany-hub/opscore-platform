@@ -49,6 +49,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_case_messages_customer_idem ON 
 
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_case_messages_case_customer ON sc_customer_case_messages(organization_id,case_id,customer_id);
 
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_customer_id ON sc_customer_cases(customer_id);
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_site_id ON sc_customer_cases(site_id);
-CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_work_order_id ON sc_customer_cases(work_order_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_customer_ref ON sc_customer_cases(customer_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_site_ref ON sc_customer_cases(site_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_work_order_ref ON sc_customer_cases(work_order_id);
