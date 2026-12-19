@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS sc_customer_cases (
  description TEXT NOT NULL,
  idempotency_key TEXT NOT NULL,
  request_sha256 TEXT NOT NULL,
- created_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+ created_by_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT,
  assigned_to TEXT REFERENCES users(id) ON DELETE SET NULL,
  resolved_at TEXT,
  closed_at TEXT,
@@ -45,3 +45,4 @@ CREATE TABLE IF NOT EXISTS sc_customer_case_messages (
 CREATE INDEX IF NOT EXISTS idx_sc_customer_cases_status_updated ON sc_customer_cases(organization_id,status,updated_at);
 CREATE INDEX IF NOT EXISTS idx_sc_customer_cases_customer ON sc_customer_cases(organization_id,customer_id,updated_at);
 CREATE INDEX IF NOT EXISTS idx_sc_customer_case_messages_case ON sc_customer_case_messages(organization_id,case_id,created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_case_messages_customer_idem ON sc_customer_case_messages(organization_id,customer_id,idempotency_key);
