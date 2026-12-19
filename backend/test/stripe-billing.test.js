@@ -34,6 +34,30 @@ test('payment intent creation is disabled unless signed settlement is configured
   }
 });
 
+test('Stripe PaymentIntent provider idempotency is stable across portal retry keys',async()=>{
+  const previousKey=process.env.STRIPE_SECRET_KEY,previousWebhook=process.env.STRIPE_WEBHOOK_SECRET,previousFetch=global.fetch;
+  const headers=[];
+  try{
+    process.env.STRIPE_SECRET_KEY='sk_test_idempotency';
+    process.env.STRIPE_WEBHOOK_SECRET='whsec_idempotency';
+    global.fetch=async(_url,options)=>{
+      headers.push(options.headers['Idempotency-Key']);
+      return {ok:true,json:async()=>({id:'pi_same_invoice',client_secret:'pi_secret_test',status:'requires_payment_method',amount:1234,currency:'usd'})};
+    };
+    const invoice={id:'inv_same',organization_id:'org_same',number:'INV-1',currency:'USD',total:12.34,amount_paid:0,status:'issued'};
+    const fakeStore={getInvoice:()=>invoice};
+    const ctx={organizationId:'org_same',role:'viewer'};
+    await createStripePaymentIntent(fakeStore,ctx,'inv_same','portal-key-first-123');
+    await createStripePaymentIntent(fakeStore,ctx,'inv_same','portal-key-second-456');
+    assert.equal(headers.length,2);
+    assert.equal(headers[0],headers[1]);
+  }finally{
+    global.fetch=previousFetch;
+    if(previousKey===undefined)delete process.env.STRIPE_SECRET_KEY;else process.env.STRIPE_SECRET_KEY=previousKey;
+    if(previousWebhook===undefined)delete process.env.STRIPE_WEBHOOK_SECRET;else process.env.STRIPE_WEBHOOK_SECRET=previousWebhook;
+  }
+});
+
 test('Stripe signature verification rejects bad and stale signatures',()=>{const body='{"id":"evt_test"}',secret='whsec_test_secret';assert.equal(verifySignature(body,signed(body,secret),secret),true);assert.throws(()=>verifySignature(body,signed(body,'wrong'),secret),/STRIPE_SIGNATURE_INVALID/);assert.throws(()=>verifySignature(body,signed(body,secret,Math.floor(Date.now()/1000)-301),secret),/STRIPE_SIGNATURE_EXPIRED/);});
 
 test('Stripe routes explicitly disable payment operations when provider credentials are absent',async()=>{
