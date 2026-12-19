@@ -50,7 +50,7 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('107_order_cancellation_requests.sql'));
  assert.ok(db.includes('108_portal_notification_preferences.sql'));
  assert.ok(db.includes('109_portal_documents.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 51/);
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 53/);\n assert.match(db,/function migrate52\\(db, storedVersion\\)/);\n assert.match(db,/function migrate53\\(db, storedVersion\\)/);\n assert.match(db,/migrate52\\(db, storedVersion\\);/);\n assert.match(db,/migrate53\\(db, storedVersion\\);/);
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
