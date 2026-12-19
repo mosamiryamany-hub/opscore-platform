@@ -339,7 +339,8 @@ function attach(Store) {
         ],
         overdue: [
           'partially_paid',
-          'paid'
+          'paid',
+          'void'
         ],
         paid: [],
         void: []
@@ -351,6 +352,8 @@ function attach(Store) {
       throw new Error('INVALID_INVOICE_TRANSITION');
     if (next === 'paid' && Number(inv.amount_paid) < Number(inv.total))
       throw new Error('INVOICE_PAYMENT_INCOMPLETE');
+    if (next === 'void' && Number(inv.amount_paid) > 0)
+      throw new Error('INVOICE_REFUND_REQUIRED');
     const t = now();
     this.db.prepare('UPDATE invoices SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(next, t, idv, ctx.organizationId);
     audit(this.db, {
@@ -372,6 +375,10 @@ function attach(Store) {
     requireRole(ctx.role, 'write');
     const n = money(amount, -1);
     if (n <= 0) throw new Error('INVALID_PAYMENT_AMOUNT');
+    const source = text(meta?.source || 'local_manual');
+    if (!['local_manual','stripe'].includes(source)) throw new Error('INVALID_PAYMENT_SOURCE');
+    if (source === 'local_manual' && !ctx.userId) throw new Error('PAYMENT_ACTOR_REQUIRED');
+    if (source === 'stripe' && ctx.source !== 'stripe_webhook') throw new Error('STRIPE_WEBHOOK_ACTOR_REQUIRED');
     const outerTx = this._txDepth === 0;
     if (outerTx) this.db.exec('BEGIN IMMEDIATE');
     this._txDepth++;
@@ -381,9 +388,15 @@ function attach(Store) {
       if (['draft','void'].includes(inv.status)) throw new Error('INVOICE_PAYMENT_NOT_ALLOWED');
       const idem = meta?.idempotencyKey ? text(meta.idempotencyKey) : null;
       if (idem) {
-        const prior = this.db.prepare('SELECT amount FROM invoice_payments WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId, idem);
+        const prior = this.db.prepare('SELECT invoice_id,amount,source,provider_reference FROM invoice_payments WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId, idem);
         if (prior) {
-          if (Number(prior.amount) !== n) throw new Error('PAYMENT_IDEMPOTENCY_CONFLICT');
+          const requestedSource = source;
+          const requestedReference = meta?.providerReference ? text(meta.providerReference) : null;
+          if (prior.invoice_id !== idv || Number(prior.amount) !== n
+              || prior.source !== requestedSource
+              || (prior.provider_reference || null) !== requestedReference) {
+            throw new Error('PAYMENT_IDEMPOTENCY_CONFLICT');
+          }
           this._txDepth--; if (outerTx) this.db.exec('COMMIT');
           return this.getInvoice(ctx, idv);
         }
@@ -396,15 +409,13 @@ function attach(Store) {
       const next = newPaid >= Number(inv.total) ? 'paid' : 'partially_paid';
       const t = now();
       const paymentId = id('pay');
-      const source = text(meta?.source || 'local_manual');
-      if (!['local_manual','stripe'].includes(source)) throw new Error('INVALID_PAYMENT_SOURCE');
       this.db.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(paymentId,ctx.organizationId,idv,n,source,meta?.providerReference ? text(meta.providerReference) : null,idem,ctx.userId,t);
       this.db.prepare('UPDATE invoices SET amount_paid=?,status=?,updated_at=? WHERE id=? AND organization_id=?').run(newPaid,next,t,idv,ctx.organizationId);
       audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'invoice_payment_recorded',resourceType:'invoice',resourceId:idv,metadata:{amount:n,amountPaid:newPaid,status:next,paymentId,source}});
       this._activity(ctx,'invoice',idv,'invoice.payment_recorded','Invoice payment recorded',{amount:n,amountPaid:newPaid,status:next,number:inv.number,paymentId,source});
       const pendingRecon=this.db.prepare("SELECT id FROM operational_jobs WHERE organization_id=? AND queue_name='billing' AND job_type='invoice_reconciliation' AND status IN ('queued','processing') AND entity_type='invoice' AND entity_id=? LIMIT 1").get(ctx.organizationId,idv);
       if(!pendingRecon && typeof this.enqueueOperationalJob==='function')
-        this.enqueueOperationalJob(ctx,{queueName:'billing',jobType:'invoice_reconciliation',entityType:'invoice',entityId:idv,payload:{provider:'local'}});
+        this.enqueueOperationalJob(ctx,{queueName:'billing',jobType:'invoice_reconciliation',entityType:'invoice',entityId:idv,payload:{provider:source==='stripe'?'stripe':'local'}});
       this._txDepth--; if (outerTx) this.db.exec('COMMIT');
       return this.getInvoice(ctx, idv);
     } catch (e) {
