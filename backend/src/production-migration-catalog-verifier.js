@@ -41,13 +41,13 @@ const TABLE_NAMES = Object.freeze([
 
 async function readProductionMigrationCatalog(client) {
   const [roles, tables, policies, functions, privileges, defaultPrivileges, databasePrivileges, constraints] = await Promise.all([
-    client.query(\`
+    client.query(`
       SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolinherit
       FROM pg_catalog.pg_roles
       WHERE rolname = ANY($1::name[])
       ORDER BY rolname
-    \`, [ROLE_NAMES]),
-    client.query(\`
+    `, [ROLE_NAMES]),
+    client.query(`
       SELECT c.relname AS table_name,
              c.relrowsecurity AS rls_enabled,
              c.relforcerowsecurity AS force_rls,
@@ -59,16 +59,16 @@ async function readProductionMigrationCatalog(client) {
         AND c.relkind IN ('r', 'p')
         AND c.relname = ANY($1::text[])
       ORDER BY c.relname
-    \`, [TABLE_NAMES]),
-    client.query(\`
+    `, [TABLE_NAMES]),
+    client.query(`
       SELECT tablename AS table_name, policyname AS policy_name, permissive,
              roles, cmd, qual, with_check
       FROM pg_catalog.pg_policies
       WHERE schemaname = 'public'
         AND tablename = ANY($1::text[])
       ORDER BY tablename, policyname
-    \`, [TABLE_NAMES]),
-    client.query(\`
+    `, [TABLE_NAMES]),
+    client.query(`
       SELECT n.nspname AS schema_name,
              p.proname AS function_name,
              pg_catalog.oidvectortypes(p.proargtypes) AS identity_args,
@@ -95,11 +95,11 @@ async function readProductionMigrationCatalog(client) {
       WHERE (n.nspname = 'public' AND p.proname = ANY($1::text[]))
          OR (n.nspname = 'opscore_security' AND p.proname = ANY($2::text[]))
       ORDER BY n.nspname, p.proname, p.oidvectortypes(p.proargtypes)
-    \`, [
+    `, [
       ['opscore_is_privileged', 'opscore_current_tenant', 'opscore_current_user', 'opscore_access_mode'],
       ['verified_rls_context', 'spatial_features_in_viewport']
     ]),
-    client.query(\`
+    client.query(`
       SELECT c.relname AS table_name,
              CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
                THEN pg_catalog.has_table_privilege('opscore_runtime', c.oid, 'SELECT') ELSE false END AS runtime_select,
@@ -119,8 +119,8 @@ async function readProductionMigrationCatalog(client) {
         AND c.relkind IN ('r', 'p')
         AND c.relname = ANY($1::text[])
       ORDER BY c.relname
-    \`, [TABLE_NAMES]),
-    client.query(\`
+    `, [TABLE_NAMES]),
+    client.query(`
       SELECT CASE d.defaclobjtype WHEN 'r' THEN 'table' WHEN 'S' THEN 'sequence' ELSE d.defaclobjtype::text END AS object_type,
              acl.privilege_type
       FROM pg_catalog.pg_default_acl d
@@ -132,8 +132,8 @@ async function readProductionMigrationCatalog(client) {
         AND n.nspname = 'public'
         AND grantee.rolname = 'opscore_runtime'
       ORDER BY object_type, acl.privilege_type
-    \`),
-    client.query(\`
+    `),
+    client.query(`
       SELECT
         CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
           THEN pg_catalog.has_database_privilege('opscore_runtime', pg_catalog.current_database(), 'CREATE')
@@ -141,13 +141,13 @@ async function readProductionMigrationCatalog(client) {
         CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime')
           THEN pg_catalog.has_schema_privilege('opscore_runtime', 'public', 'CREATE')
           ELSE true END AS runtime_can_create_schema
-    \`),
-    client.query(\`
+    `),
+    client.query(`
       SELECT conname AS constraint_name, pg_catalog.pg_get_constraintdef(oid) AS definition
       FROM pg_catalog.pg_constraint
       WHERE conname = ANY($1::text[])
       ORDER BY conname
-    \`, [['sync_events_operation_check']])
+    `, [['sync_events_operation_check']])
   ]);
 
   return {
