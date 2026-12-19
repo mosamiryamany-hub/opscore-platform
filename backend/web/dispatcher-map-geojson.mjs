@@ -3,14 +3,19 @@ const ALLOWED_GEOMETRIES = new Set([
 ]);
 
 function validPosition(position) {
-  return Array.isArray(position)
+  if (!(Array.isArray(position)
     && position.length === 2
     && typeof position[0] === 'number'
     && typeof position[1] === 'number'
     && Number.isFinite(position[0])
     && Number.isFinite(position[1])
     && position[0] >= -180 && position[0] <= 180
-    && position[1] >= -90 && position[1] <= 90;
+    && position[1] >= -90 && position[1] <= 90)) {
+    return false;
+  }
+  // Reject null-island placeholders; operational and GIS layers must not render (0,0).
+  if (position[0] === 0 && position[1] === 0) return false;
+  return true;
 }
 
 function validLine(line) {
