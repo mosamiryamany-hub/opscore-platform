@@ -83,6 +83,7 @@ test('catalog and RLS evidence compares every public table/partition and makes t
 });
 
 test('native PITR restore duration equals the exact wall-clock interval between its timestamps', () => {
+  assert.match(collector, /restoreDurationMs = elapsedDurationMs\\(restoreStartedAt, restoreCompletedAt\\)/);
   const startedAt = '2026-12-19T06:15:00.000Z';
   const completedAt = '2026-12-19T06:16:16.072Z';
   assert.equal(elapsedDurationMs(startedAt, completedAt), 76072);
