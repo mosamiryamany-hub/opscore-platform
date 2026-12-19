@@ -1530,15 +1530,22 @@ class EnterpriseSupplyChain {
       allowedWarehouseIds:p.warehouseIds
     },filters);
   }
-  createPortalOrder(raw,d) {
+  createPortalOrder(raw,d,idempotencyKey=null) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw this._forbidden();
-    return this.createOrder({
-      organizationId:p.organizationId,
-      userId:null,
-      portalCustomerId:p.customerId,
-      allowedSectorCodes:p.sectorCodes
-    },d,'customer_portal',p.customerId);
+    if(!idempotencyKey) throw new Error('IDEMPOTENCY_KEY_REQUIRED');
+    const key=String(idempotencyKey).trim();
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key)) throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const request={currency:String(d.currency||'USD').toUpperCase(),lines:(Array.isArray(d.lines)?d.lines:[]).map(line=>({itemId:String(line.itemId||''),quantity:Number(line.quantity)})),notes:String(d.notes||'').slice(0,2000),requestedDeliveryAt:d.requestedDeliveryAt||null,shippingAddress:d.shippingAddress||null,fulfillment:d.fulfillment||'delivery'};
+    const digest=crypto.createHash('sha256').update(JSON.stringify(request)).digest('hex');
+    return this._atomic(()=>{
+      const prior=this.db.prepare('SELECT id,portal_request_sha256 FROM sc_customer_orders WHERE organization_id=? AND customer_id=? AND portal_idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.portal_request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(prior.id,p.organizationId);}
+      const order=this.createOrder({organizationId:p.organizationId,userId:null,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},d,'customer_portal',p.customerId);
+      const updated=this.db.prepare('UPDATE sc_customer_orders SET portal_idempotency_key=?,portal_request_sha256=? WHERE id=? AND organization_id=? AND portal_idempotency_key IS NULL').run(key,digest,order.id,p.organizationId);
+      if(updated.changes!==1)throw new Error('ORDER_IDEMPOTENCY_STATE_CHANGED');
+      return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(order.id,p.organizationId);
+    });
   }
   portalOrders(raw) {
     const p=this._portalScope(raw);
