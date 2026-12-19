@@ -15,7 +15,7 @@ test('WMS cycle count migrations preserve tenant isolation and FK index coverage
   assert.match(pg,new RegExp('CREATE TABLE IF NOT EXISTS public\\.'+table));
   assert.match(pg,new RegExp('ALTER TABLE public\\.%I ENABLE ROW LEVEL SECURITY'));
   assert.match(pg,new RegExp('ALTER TABLE public\\.%I FORCE ROW LEVEL SECURITY'));
-  assert.match(pg,/opscore_current_tenant\\(\\)/);
+  assert.match(pg,/opscore_current_tenant\(\)/);
   assert.match(sqlite,new RegExp('CREATE TABLE IF NOT EXISTS '+table));
  }
  for(const index of ['idx_fk_sc_cycle_counts_item_id','idx_fk_sc_cycle_count_lines_item_id','idx_fk_sc_cycle_count_lines_bin_id'])assert.ok(pg.includes(index));
@@ -46,7 +46,7 @@ test('customer support case migrations provide tenant RLS, durable message idemp
  }
  assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
  assert.match(pg,/FORCE ROW LEVEL SECURITY/);
- assert.match(pg,/opscore_current_tenant\\(\\)/);
+ assert.match(pg,/opscore_current_tenant\(\)/);
  assert.ok(pg.includes('uq_customers_org_id'));
  assert.ok(pg.includes('uq_sites_org_id'));
  assert.ok(pg.includes('uq_work_orders_org_id'));
