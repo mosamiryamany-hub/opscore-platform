@@ -41,7 +41,8 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('101_wms_cycle_counts.sql'));
  assert.ok(db.includes('102_customer_support_cases.sql'));
  assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 45/);
+ assert.ok(db.includes('104_portal_order_idempotency.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 46/);
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
@@ -52,4 +53,13 @@ test('commerce invoice link migration preserves one-to-one tenant relation',()=>
  assert.ok(pg.includes('uq_sc_customer_orders_invoice_id'));
  assert.ok(sqlite.includes('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT'));
  assert.ok(sqlite.includes('uq_sc_customer_orders_invoice_id'));
+});
+
+test('portal order idempotency migration adds a tenant/customer unique key',()=>{
+ const pg=read('sql/postgres/104_portal_order_idempotency.sql');
+ const sqlite=read('sql/sqlite/104_portal_order_idempotency.sql');
+ assert.ok(pg.includes('portal_idempotency_key'));
+ assert.ok(pg.includes('portal_request_sha256'));
+ assert.ok(pg.includes('uq_sc_customer_orders_portal_idem'));
+ assert.ok(sqlite.includes('uq_sc_customer_orders_portal_idem'));
 });
