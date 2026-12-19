@@ -30,6 +30,8 @@ test('cycle-count lot/serial migration binds each line to the same tenant and it
  assert.ok(pg.includes('SC_CYCLE_COUNT_LINE_LOT_ITEM_MISMATCH'));
  assert.ok(pg.includes('idx_fk_sc_cycle_count_lines_lot_id'));
  assert.ok(sqlite.includes('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT'));
+ assert.ok(sqlite.includes('trg_sc_cycle_count_line_parent_insert'));
+ assert.ok(sqlite.includes('trg_sc_cycle_count_line_bin_insert'));
  assert.ok(sqlite.includes('trg_sc_cycle_count_line_lot_insert'));
  assert.ok(sqlite.includes('trg_sc_cycle_count_line_lot_update'));
  assert.ok(sqlite.includes('uq_sc_cycle_count_lines_bin_lot'));
