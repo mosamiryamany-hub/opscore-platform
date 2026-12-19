@@ -1,4 +1,7 @@
 -- 102: tenant-scoped customer support cases and durable conversations.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_customers_org_id ON customers(organization_id,id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sites_org_id ON sites(organization_id,id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_work_orders_org_id ON work_orders(organization_id,id);
 CREATE TABLE IF NOT EXISTS sc_customer_cases (
  id TEXT PRIMARY KEY,
  organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -23,9 +26,9 @@ CREATE TABLE IF NOT EXISTS sc_customer_cases (
  UNIQUE(organization_id,case_number),
  UNIQUE(organization_id,customer_id,idempotency_key),
  UNIQUE(organization_id,id,customer_id),
- FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE,
- FOREIGN KEY(site_id) REFERENCES sites(id) ON DELETE RESTRICT,
- FOREIGN KEY(work_order_id) REFERENCES work_orders(id) ON DELETE RESTRICT
+ FOREIGN KEY(organization_id,customer_id) REFERENCES customers(organization_id,id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id,site_id) REFERENCES sites(organization_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY(organization_id,work_order_id) REFERENCES work_orders(organization_id,id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS sc_customer_case_messages (
  id TEXT PRIMARY KEY,
