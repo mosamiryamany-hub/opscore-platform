@@ -102,6 +102,8 @@ test('order cancellation request migration enforces tenant and customer scope',(
  const sqlite=read('sql/sqlite/107_order_cancellation_requests.sql');
  assert.ok(pg.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
  assert.ok(sqlite.includes('UNIQUE(organization_id,order_id,idempotency_key)'));
+ assert.ok(pg.includes('uq_sc_customer_order_cancel_open'));
+ assert.ok(sqlite.includes('uq_sc_customer_order_cancel_open'));
  assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
  assert.match(pg,/FORCE ROW LEVEL SECURITY/);
  assert.ok(pg.includes('FOREIGN KEY(organization_id,customer_id)'));
