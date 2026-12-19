@@ -764,7 +764,10 @@ function migrate54(db, storedVersion) {
     db.exec(hasLotId ? migration.replace('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;\n', '') : migration);
     db.exec('COMMIT');
   } catch (error) {
-    try { db.exec('ROLLBACK'); } catch {}
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 110 failed and rollback also failed', { cause: error });
+    }
     throw error;
   }
 }
