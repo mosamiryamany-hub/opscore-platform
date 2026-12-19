@@ -112,6 +112,10 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
                 0,5,?,NULL,NULL,NULL,NULL,?,?,NULL)
       `).run(jobId, organizationId, JSON.stringify({ provider: 'unsupported-fixture-provider' }), now, now, now));
     }
+    // Job A is configured to dead-letter on its second failed attempt.
+    withSystemTenant(tenantA, () => db.prepare(
+      'UPDATE operational_jobs SET max_attempts=2 WHERE id=? AND organization_id=?'
+    ).run(jobA, tenantA));
 
     await Promise.all([runWorkerAsync(tenantA), runWorkerAsync(tenantA)]);
 
@@ -136,6 +140,22 @@ test('PostgreSQL billing worker claims only the pinned tenant and records a retr
     assert.equal(b.status, 'queued', 'tenant A worker must not claim or mutate tenant B job');
     assert.equal(Number(b.attempts), 0);
     assert.equal(b.lease_until, null);
+
+    // Make only job A due again; the worker must reclaim `failed` and dead-letter it at max_attempts.
+    withSystemTenant(tenantA, () => db.prepare(
+      'UPDATE operational_jobs SET available_at=? WHERE id=? AND organization_id=?'
+    ).run(new Date(Date.now() - 1000).toISOString(), jobA, tenantA));
+    withSystemTenant(tenantA, () => db.prepare(
+      'UPDATE operational_jobs SET available_at=? WHERE id=? AND organization_id=?'
+    ).run(new Date(Date.now() + 3600_000).toISOString(), jobA2, tenantA));
+    runWorker(tenantA);
+    const retried = withSystemTenant(tenantA, () => db.prepare(
+      'SELECT status,attempts,lease_until,last_error FROM operational_jobs WHERE id=? AND organization_id=?'
+    ).get(jobA, tenantA));
+    assert.equal(retried.status, 'dead_letter', 'second failed attempt must enter dead-letter state');
+    assert.equal(Number(retried.attempts), 2, 'retry claim increments attempts exactly once');
+    assert.equal(retried.lease_until, null, 'dead-letter transition must release its lease');
+    assert.equal(retried.last_error, 'BILLING_RECONCILIATION_PROVIDER_UNSUPPORTED');
   } finally {
     try {
       await admin.query('DELETE FROM organizations WHERE id = ANY($1::text[])', [[tenantA, tenantB]]);
