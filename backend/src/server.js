@@ -2142,6 +2142,8 @@ function route(req, res) {
     }
   }
   const supply = new EnterpriseSupplyChain(store);
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/preferences'){try{return json(res,200,supply.portalPreferences(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
+  if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences'){return body(req).then(b=>json(res,200,supply.updatePortalPreferences(portalToken,b||{}))).catch(e=>fail(res,e));}
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
