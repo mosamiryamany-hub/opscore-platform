@@ -133,6 +133,18 @@ test('Stripe succeeded payment webhook retries return 200 without double-settlin
     const child=spawn(process.execPath,['src/server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),SQLITE_PATH:db,STRIPE_SECRET_KEY:'sk_test_replay',STRIPE_WEBHOOK_SECRET:secret,STRIPE_WEBHOOK_TOLERANCE_SECONDS:'300'},stdio:['ignore','pipe','pipe']});
     try{
       await new Promise((resolve,reject)=>{let output='';const onData=chunk=>{output+=chunk.toString();if(output.includes(`OpsCore Starter: http://127.0.0.1:${port}`)){child.stdout.off('data',onData);resolve();}};child.stdout.on('data',onData);child.once('exit',code=>reject(new Error(`server exited ${code}: ${output}`)));});
+      const mismatchEvent={id:'evt_payment_amount_mismatch',type:'payment_intent.succeeded',created:Math.floor(Date.now()/1000),data:{object:{id:'pi_wrong_amount',status:'succeeded',amount:1000,amount_received:1000,currency:'usd',metadata:{opscore_organization_id:owner.organizationId,opscore_invoice_id:invoice.id}}}};
+      const mismatchRaw=JSON.stringify(mismatchEvent);
+      const mismatch=await fetch(`http://127.0.0.1:${port}/api/v1/billing/stripe/webhook`,{method:'POST',headers:{'content-type':'application/json','stripe-signature':signed(mismatchRaw,secret)},body:mismatchRaw});
+      assert.equal(mismatch.status,409,'a valid Stripe signature must not authorize a partial or mismatched invoice amount');
+      const afterMismatch=require('../src/db').openDb(db);
+      try {
+        const unchanged=afterMismatch.prepare('SELECT amount_paid,status FROM invoices WHERE id=? AND organization_id=?').get(invoice.id,owner.organizationId);
+        assert.equal(Number(unchanged.amount_paid),0);
+        assert.equal(unchanged.status,'issued');
+        assert.equal(Number(afterMismatch.prepare('SELECT COUNT(*) n FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id).n),0);
+      } finally { afterMismatch.close(); }
+
       const event={id:'evt_payment_replay_1',type:'payment_intent.succeeded',created:Math.floor(Date.now()/1000),data:{object:{id:'pi_replay_123',status:'succeeded',amount:1250,amount_received:1250,currency:'usd',metadata:{opscore_organization_id:owner.organizationId,opscore_invoice_id:invoice.id}}}};
       const raw=JSON.stringify(event);
       const send=()=>fetch(`http://127.0.0.1:${port}/api/v1/billing/stripe/webhook`,{method:'POST',headers:{'content-type':'application/json','stripe-signature':signed(raw,secret)},body:raw});
