@@ -37,3 +37,6 @@ CREATE TABLE IF NOT EXISTS sc_cycle_count_lines (
 );
 CREATE INDEX IF NOT EXISTS idx_sc_cycle_counts_warehouse_status ON sc_cycle_counts(organization_id,warehouse_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_cycle_count_lines_count ON sc_cycle_count_lines(organization_id,count_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_cycle_counts_item_id ON sc_cycle_counts(organization_id,item_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_cycle_count_lines_item_id ON sc_cycle_count_lines(organization_id,item_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_cycle_count_lines_bin_id ON sc_cycle_count_lines(organization_id,bin_id);
