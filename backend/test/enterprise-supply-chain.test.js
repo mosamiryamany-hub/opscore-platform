@@ -342,7 +342,7 @@ test('WMS cycle count requires complete count and independent admin approval bef
   assert.throws(()=>f.supply.approveCycleCount(f.ctx,count.id),/CYCLE_COUNT_APPROVER_MUST_DIFFER/);
   f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','manager@example.test','not-a-login-hash','active',new Date().toISOString());
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
-  const admin={organizationId:'org-a',userId:'user-a',role:'admin',source:'test'};
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
   f.store.grantMembershipSectorSite(admin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
   const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
   const approved=f.supply.approveCycleCount(approver,count.id,{reason:'Independent approval'});
@@ -390,7 +390,7 @@ test('WMS cycle count refuses approval when inventory changes after the snapshot
   f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,reason:'Concurrent receipt'});
   f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-c','approver@example.test','not-a-login-hash','active',new Date().toISOString());
   f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-c','org-a','admin',new Date().toISOString());
-  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a'},{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
   assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-c',role:'admin',sessionId:'session-c',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
   assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
  }finally{f.db.close();}
