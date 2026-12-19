@@ -12,7 +12,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -49,7 +49,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
           .filter(([, id]) => Boolean(state.map.getLayer(id)))
           .map(([name, id]) => [name, visibility(id)])
       );
-      return { checkins: visibility('technician-checkins'), spatial };
+      return { checkins: visibility('technician-checkins'), spatial, geofences: visibility('tenant-geofences-fill') };
     },
     projectedPointAt(longitude, latitude) {
       if (!state.map) return null;
@@ -116,7 +116,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
         layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
-        trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))),
+        trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))), geofenceLayer: Boolean(state.map?.getLayer('tenant-geofences-fill')), geofenceFeatureCount: state.geofences.features.length,
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
       };
@@ -296,6 +296,9 @@ async function ensureMap() {
       type: 'geojson',
       data: state.spatialFeatures
     });
+    state.map.addSource('tenant-geofences', { type: 'geojson', data: state.geofences });
+    state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
+    state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
     state.map.addLayer({
       id: 'tenant-spatial-polygons',
       type: 'fill',
@@ -340,6 +343,7 @@ async function ensureMap() {
     state.map.on('mouseleave', 'technician-checkins', () => { state.map.getCanvas().style.cursor = ''; });
     updateMapPoints();
     refreshSpatialFeatures();
+    refreshGeofences();
     if ($('showTechnicianTrails')?.checked) refreshTechnicianTrails();
   });
   state.map.on('error', event => {
@@ -351,7 +355,8 @@ function applyLayerVisibility() {
   if (!state.map) return;
   const groups = [
     { ids: ['technician-checkins'], visible: state.showCheckins },
-    { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures }
+    { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures },
+    { ids: ['tenant-geofences-fill', 'tenant-geofences-outline'], visible: state.showGeofences }
   ];
   for (const group of groups) {
     for (const id of group.ids) {
@@ -435,6 +440,28 @@ async function refreshSpatialFeatures() {
   }
 }
 
+
+async function refreshGeofences() {
+  const sequence = ++state.geofenceSequence;
+  const count = $('geofenceCount');
+  try {
+    const payload = await request('/api/v1/geofences');
+    if (sequence !== state.geofenceSequence) return;
+    const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.geofences) ? payload.geofences : Array.isArray(payload?.items) ? payload.items : [];
+    const safeRows = rows.filter(row => row && row.enabled !== false && row.geometry && typeof row.geometry === 'object')
+      .map(row => ({ id: safe(row.id), entityType: 'geofence', featureKey: safe(row.name || row.id), geometry: row.geometry }));
+    state.geofences = toSpatialFeatureCollection(safeRows);
+    state.map?.getSource('tenant-geofences')?.setData(state.geofences);
+    if (count) count.textContent = state.geofences.features.length + ' tenant geofences';
+    applyLayerVisibility();
+  } catch (error) {
+    if (sequence !== state.geofenceSequence) return;
+    state.geofences = { type: 'FeatureCollection', features: [] };
+    state.map?.getSource('tenant-geofences')?.setData(state.geofences);
+    if (count) count.textContent = 'Geofences unavailable';
+    message(error.status === 401 ? 'Sign in to view tenant geofences.' : error.status === 403 ? 'Your role is not authorized to view geofences.' : 'Tenant geofence boundaries could not be loaded. No sample geometry is displayed.', 'warning');
+  }
+}
 
 async function refreshTechnicianTrails() {
   const toggle = $('showTechnicianTrails');
@@ -524,6 +551,10 @@ $('showCheckins')?.addEventListener('change', event => {
 });
 $('showSpatialFeatures')?.addEventListener('change', event => {
   state.showSpatialFeatures = Boolean(event.currentTarget.checked);
+  applyLayerVisibility();
+});
+$('showGeofences')?.addEventListener('change', event => {
+  state.showGeofences = Boolean(event.currentTarget.checked);
   applyLayerVisibility();
 });
 $('refreshMap').addEventListener('click', refresh);
