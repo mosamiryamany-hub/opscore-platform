@@ -18,7 +18,7 @@ const requiredTables = [
 ];
 
 test('WMS legacy mapping migration is append-only and versioned', () => {
-  assert.match(versionSource, /CURRENT_SCHEMA_VERSION = 39/);
+  assert.match(versionSource, /CURRENT_SCHEMA_VERSION = 42/);
   assert.match(dbSource, /migrate39/);
   assert.match(dbSource, /migrate39\(db, storedVersion\)/);
   assert.match(sqliteMigration, /function migrate39\(db, storedVersion\)/);
@@ -65,7 +65,7 @@ test('SQLite openDb applies schema 39 and exposes the WMS mapping tables', () =>
   const db = openDb(':memory:');
   try {
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    assert.equal(version, 39);
+    assert.equal(version, 42);
     const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
     for (const table of requiredTables) assert.ok(tables.has(table), 'SQLite runtime missing ' + table);
     assert.ok(tables.has('sc_stock_reservations'), 'SQLite WMS reservation parent table missing');
