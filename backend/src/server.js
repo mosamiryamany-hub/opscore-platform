@@ -1943,6 +1943,8 @@ function route(req, res) {
     return (async () => {
     const clearStateCookie = '__Host-opscore_oidc_state=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0';
     const failCallback = () => { res.writeHead(303, { location: '/control-plane.html?sso_error=identity_login_failed', 'set-cookie': clearStateCookie, 'cache-control': 'no-store' }); res.end(); };
+    let pending = null;
+    let verifiedIdentity = null;
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const code = String(url.searchParams.get('code') || '');
@@ -1960,7 +1962,7 @@ function route(req, res) {
       const expected = crypto.createHmac('sha256', stateSecret).update(payloadPart).digest();
       const actual = Buffer.from(signature, 'base64url');
       if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) throw new Error('OIDC_STATE_SIGNATURE_INVALID');
-      const pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
+      pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
       if (pending.state !== returnedState || Date.now() - Number(pending.createdAt) > 10 * 60 * 1000 || Date.now() < Number(pending.createdAt)) throw new Error('OIDC_STATE_INVALID');
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -1980,14 +1982,32 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      const identity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
+      verifiedIdentity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out = await store.loginOidc(identity);
+      const out = await store.loginOidc(verifiedIdentity);
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
       res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
       return res.end();
     } catch (error) {
+      const code = String(error?.code || error?.message || '');
+      if (verifiedIdentity && ['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'].includes(code)) {
+        try {
+          const { notifyOwnerOfIdentityAccessRequest } = require('./identity-access-notification');
+          await notifyOwnerOfIdentityAccessRequest(verifiedIdentity, pending?.provider);
+          res.writeHead(303, {
+            location: '/control-plane.html?sso_status=access_request_sent',
+            'set-cookie': clearStateCookie,
+            'cache-control': 'no-store',
+            pragma: 'no-cache'
+          });
+          return res.end();
+        } catch (notificationError) {
+          console.error('auth.oidc.access_request_notification_failed', {
+            code: String(notificationError?.code || notificationError?.message || 'UNKNOWN').slice(0, 100)
+          });
+        }
+      }
       return failCallback();
     }
     })();
