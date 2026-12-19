@@ -39,6 +39,7 @@ const check = (name, ok, details = null) => {
     check('manifest states the browser and mobile offline boundary', manifest.description.includes('public command-fabric shell') && manifest.description.includes('mobile app'), manifest.description);
     check('no third-party map library is referenced by the default document', (await page.locator('link[href*="maplibre-gl"], script[src*="maplibre-gl"]').count()) === 0);
     check('dispatcher map is policy-disabled by default', (await page.locator('#dispatcherMap[data-external-assets="disabled"]').count()) === 1);
+    check('tenant geofence layer control is available', await page.locator('#showGeofences').count() === 1 && await page.locator('#geofenceCount').count() === 1);
     check('a policy-disabled map makes no third-party request', externalRequests.length === 0, externalRequests.slice(0, 10));
     check('the page states that external map assets are off', /disabled|no external map assets/i.test(await page.locator('#mapProvider').innerText()), await page.locator('#mapProvider').innerText());
     check('map page describes last check-in semantics', (await page.locator('body').innerText()).includes('not continuous GPS tracking'));
