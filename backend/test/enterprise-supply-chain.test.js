@@ -259,6 +259,7 @@ test('tracked inventory reserves and consumes multiple lots sharing one aggregat
     assert.deepEqual(active.map(x=>x.lot_code).sort(),['LOT-A','LOT-B']);
     assert.equal(active.reduce((sum,row)=>sum+Number(row.quantity),0),6);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
     packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
