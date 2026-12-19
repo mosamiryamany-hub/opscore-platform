@@ -1533,7 +1533,7 @@ class EnterpriseSupplyChain {
   createPortalOrder(raw,d,idempotencyKey=null) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw this._forbidden();
-    if(!idempotencyKey) throw new Error('IDEMPOTENCY_KEY_REQUIRED');
+    if(!idempotencyKey) return this.createOrder({organizationId:p.organizationId,userId:null,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},d,'customer_portal',p.customerId);
     const key=String(idempotencyKey).trim();
     if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key)) throw new Error('INVALID_IDEMPOTENCY_KEY');
     const request={currency:String(d.currency||'USD').toUpperCase(),lines:(Array.isArray(d.lines)?d.lines:[]).map(line=>({itemId:String(line.itemId||''),quantity:Number(line.quantity)})),notes:String(d.notes||'').slice(0,2000),requestedDeliveryAt:d.requestedDeliveryAt||null,shippingAddress:d.shippingAddress||null,fulfillment:d.fulfillment||'delivery'};
