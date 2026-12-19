@@ -1467,8 +1467,8 @@ class EnterpriseSupplyChain {
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order)throw new Error('ORDER_NOT_FOUND');
       if(!['accepted','processing'].includes(order.status))throw new Error('INVALID_PICKING_STATE');
-      const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_order_pick_batches WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
-      if(prior){if(prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.orderDetails(ctx,orderId);}
+      const prior=this.db.prepare('SELECT id,order_id,request_sha256 FROM sc_customer_order_pick_batches WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
+      if(prior){if(prior.order_id!==orderId||prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.orderDetails(ctx,orderId);}
       const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
         FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
         WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')
