@@ -1022,8 +1022,6 @@ class EnterpriseSupplyChain {
       const t=stamp();
       const changed=this.db.prepare("UPDATE sc_cycle_counts SET status='approved',approved_by=?,approved_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='submitted'").run(ctx.userId,t,t,countId,ctx.organizationId);
       if(changed.changes!==1) throw new Error('CYCLE_COUNT_STATE_CHANGED');
-      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) SELECT ?,organization_id,?,\'cycle_count_approved\',\'submitted\',\'approved\',\'staff\',?,?,?,? FROM sc_customer_orders WHERE 1=0')
-        .run(makeId('unused'),countId,ctx.userId,'', '{}',t);
       return this.cycleCountDetails(ctx,countId);
     });
   }
