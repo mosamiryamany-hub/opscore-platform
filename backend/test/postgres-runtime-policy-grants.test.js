@@ -101,3 +101,15 @@ test('migration 058 pins every public SECURITY DEFINER routine to a catalog-firs
   assert.doesNotMatch(migration, /GRANT\s+EXECUTE\s+ON\s+FUNCTION[^;]*TO\s+PUBLIC/i);
   assert.doesNotMatch(migration, /GRANT\s+SELECT\s+ON\s+(?:TABLE\s+)?public\.schema_migrations/i);
 });
+
+test('migration 101 revokes inherited runtime grants and keeps geofence events append-only', () => {
+  const migration = read('sql/postgres/101_geofence_transition_persistence.sql');
+  const normalized = migration.replace(/\\s+/g, ' ');
+  const revokeState = normalized.indexOf('REVOKE ALL PRIVILEGES ON TABLE public.geofence_transition_states FROM opscore_runtime');
+  const revokeEvents = normalized.indexOf('REVOKE ALL PRIVILEGES ON TABLE public.geofence_transition_events FROM opscore_runtime');
+  const grantState = normalized.indexOf('GRANT SELECT,INSERT,UPDATE ON public.geofence_transition_states TO opscore_runtime');
+  const grantEvents = normalized.indexOf('GRANT SELECT,INSERT ON public.geofence_transition_events TO opscore_runtime');
+  assert.ok(revokeState >= 0 && revokeEvents > revokeState, 'both runtime grants must be revoked first');
+  assert.ok(grantState > revokeEvents && grantEvents > grantState, 'only the explicit least-privilege grants may follow');
+  assert.doesNotMatch(migration, /GRANT\\s+[^;]*\\b(?:UPDATE|DELETE|TRUNCATE)\\b[^;]*ON public\\.geofence_transition_events/i);
+});
