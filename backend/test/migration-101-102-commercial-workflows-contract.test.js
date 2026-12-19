@@ -42,7 +42,8 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('102_customer_support_cases.sql'));
  assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
  assert.ok(db.includes('104_portal_order_idempotency.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 46/);
+ assert.ok(db.includes('105_order_packing.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 47/);
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
@@ -62,4 +63,17 @@ test('portal order idempotency migration adds a tenant/customer unique key',()=>
  assert.ok(pg.includes('portal_request_sha256'));
  assert.ok(pg.includes('uq_sc_customer_orders_portal_idem'));
  assert.ok(sqlite.includes('uq_sc_customer_orders_portal_idem'));
+});
+
+test('order packing migration applies tenant RLS and package-line indexes',()=>{
+ const pg=read('sql/postgres/105_order_packing.sql');
+ const sqlite=read('sql/sqlite/105_order_packing.sql');
+ for(const table of ['sc_customer_order_packages','sc_customer_order_package_lines']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.ok(pg.includes('idx_fk_sc_customer_order_package_lines_line'));
+ assert.ok(sqlite.includes('idx_fk_sc_customer_order_package_lines_line'));
 });
