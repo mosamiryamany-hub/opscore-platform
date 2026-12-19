@@ -248,6 +248,25 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'CYCLE-COUNT-LOT-HTTP',name:'Cycle Count Lot Item',itemType:'material',sectorCode,trackLot:true}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const cycleCountItem=x.data;
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:cycleCountItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:4,lotCode:'LOT-HTTP-01',reason:'Cycle count tracked opening balance'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/cycle-counts',{method:'POST',cookie:staffCookie,body:{warehouseId:central.id,itemId:cycleCountItem.id,note:'HTTP tracked lot count'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const cycleCount=x.data;
+    assert.equal(cycleCount.lines.length,1);
+    assert.equal(cycleCount.lines[0].lot_code,'LOT-HTTP-01');
+    const cycleCountLineKey='cycle-count-lot-add-http-0001';
+    const cycleCountLinePath='/api/v1/supply/cycle-counts/'+encodeURIComponent(cycleCount.id)+'/lines';
+    const cycleCountLineBody={binId:centralBin.id,lotCode:'LOT-HTTP-02'};
+    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'Idempotency-Key':cycleCountLineKey},body:cycleCountLineBody});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    assert.ok(x.data.lines.some(line=>line.lot_code==='LOT-HTTP-02'&&Number(line.expected_quantity)===0));
+    x=await call(cycleCountLinePath,{method:'POST',cookie:staffCookie,headers:{'Idempotency-Key':cycleCountLineKey},body:cycleCountLineBody});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    assert.equal(x.data.lines.filter(line=>line.lot_code==='LOT-HTTP-02').length,1,'retry must return the same tracked count line without duplication');
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:restrictedWarehouse.id,quantityDelta:100,reason:'Restricted site stock fixture'}});
     assert.equal(x.response.status,200);
     x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
