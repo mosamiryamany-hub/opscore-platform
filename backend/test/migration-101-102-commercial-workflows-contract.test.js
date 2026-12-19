@@ -86,6 +86,13 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.match(db,/migrate53\(db, storedVersion\);/);
 });
 
+test('commerce order invoice foreign key has a full leading-column PostgreSQL index',()=>{
+ const pg=read('sql/postgres/107_commerce_order_invoice_link.sql');
+ assert.match(pg,/FOREIGN KEY\(organization_id,invoice_id\)/);
+ assert.ok(pg.includes('CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_orders_invoice_tenant ON public.sc_customer_orders(organization_id,invoice_id);'));
+ assert.ok(pg.includes('CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_orders_invoice_id'));
+});
+
 test('PostgreSQL and SQLite permit anonymous reconciliation actors only for Stripe provider runs',()=>{
  const postgres=read('sql/postgres/116_payment_reconciliation_system_actor.sql');
  const sqlite=read('sql/sqlite/112_payment_reconciliation_system_actor.sql');
