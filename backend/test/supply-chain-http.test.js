@@ -248,7 +248,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
-    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'CYCLE-COUNT-LOT-HTTP',name:'Cycle Count Lot Item',itemType:'material',sectorCode,trackLot:true}});
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'CYCLE-COUNT-LOT-HTTP',name:'Cycle Count Lot Item',itemType:'material',sectorCode,unitCode:'unit',currency:'USD',trackLot:true}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     const cycleCountItem=x.data;
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:cycleCountItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:4,lotCode:'LOT-HTTP-01',reason:'Cycle count tracked opening balance'}});
