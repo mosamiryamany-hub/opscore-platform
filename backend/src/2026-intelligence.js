@@ -129,6 +129,8 @@ const STRIPE_ZERO_DECIMAL_CURRENCIES = new Set([
 function stripeCurrencyFactor(currency){
   const code=String(currency||'').toUpperCase();
   if(!/^[A-Z]{3}$/.test(code)) throw new Error('INVALID_CURRENCY');
+  if(typeof Intl.supportedValuesOf==='function' && !Intl.supportedValuesOf('currency').includes(code))
+    throw new Error('INVALID_CURRENCY');
   // Stripe keeps ISK and UGX in two-decimal API units for backwards compatibility.\n  if(code==='ISK'||code==='UGX') return 100;\n  if(STRIPE_ZERO_DECIMAL_CURRENCIES.has(code)) return 1;
   let digits;
   try { digits=new Intl.NumberFormat('en-US',{style:'currency',currency:code}).resolvedOptions().maximumFractionDigits; }
