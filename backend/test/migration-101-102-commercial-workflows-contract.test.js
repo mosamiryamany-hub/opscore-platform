@@ -3,6 +3,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const os=require('node:os');
+const {openDb}=require('../src/db');
 const root=path.resolve(__dirname,'..');
 const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
 
@@ -55,6 +57,30 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.match(db,/function migrate53\(db, storedVersion\)/);
  assert.match(db,/migrate52\(db, storedVersion\);/);
  assert.match(db,/migrate53\(db, storedVersion\);/);
+});
+
+test('existing SQLite schema 51 upgrades cycle counts and customer cases to schema 53',()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-sqlite-upgrade-'));
+ const database=path.join(directory,'upgrade.sqlite');
+ let db;
+ try{
+  db=openDb(database);
+  db.exec('PRAGMA foreign_keys=OFF');
+  for(const table of ['sc_customer_case_messages','sc_customer_cases','sc_cycle_count_lines','sc_cycle_counts'])
+   db.exec('DROP TABLE IF EXISTS '+table);
+  db.exec('PRAGMA user_version=51');
+  db.close();
+  db=null;
+
+  db=openDb(database);
+  const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
+  for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
+   assert.ok(tables.includes(table),table+' must be restored by forward migrations');
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),53);
+ }finally{
+  if(db)db.close();
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
