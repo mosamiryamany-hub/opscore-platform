@@ -23,9 +23,9 @@ CREATE TABLE IF NOT EXISTS sc_customer_cases (
  UNIQUE(organization_id,case_number),
  UNIQUE(organization_id,customer_id,idempotency_key),
  UNIQUE(organization_id,id,customer_id),
- FOREIGN KEY(organization_id,customer_id) REFERENCES customers(organization_id,id) ON DELETE CASCADE,
- FOREIGN KEY(organization_id,site_id) REFERENCES sites(organization_id,id) ON DELETE RESTRICT,
- FOREIGN KEY(organization_id,work_order_id) REFERENCES work_orders(organization_id,id) ON DELETE RESTRICT
+ FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+ FOREIGN KEY(site_id) REFERENCES sites(id) ON DELETE RESTRICT,
+ FOREIGN KEY(work_order_id) REFERENCES work_orders(id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS sc_customer_case_messages (
  id TEXT PRIMARY KEY,
@@ -48,3 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_sc_customer_case_messages_case ON sc_customer_cas
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_case_messages_customer_idem ON sc_customer_case_messages(organization_id,customer_id,idempotency_key);
 
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_case_messages_case_customer ON sc_customer_case_messages(organization_id,case_id,customer_id);
+
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_customer_id ON sc_customer_cases(customer_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_site_id ON sc_customer_cases(site_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_work_order_id ON sc_customer_cases(work_order_id);
