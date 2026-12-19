@@ -26,6 +26,10 @@ function sourceAndLedger() {
     ...FORWARD_REPAIR_079_MIGRATIONS,
     '000_canonical_schema.sql',
     '059_runtime_system_table_policy_and_privilege_alignment.sql',
+    '062_autopilot_table_privilege_minimization.sql',
+    '064_signed_tenant_context_work_orders_routing.sql',
+    '065_signed_tenant_context_evidence_upload_chunks.sql',
+    '067_signed_tenant_context_rls_policy_accessor_alignment.sql',
     '068_opscore_app_role_privilege_lockdown.sql',
     '079_forward_repair_security_definer_closure.sql',
     '080_sync_events_technician_trail.sql'
@@ -85,27 +89,27 @@ function catalogFixture() {
   for (const name of ['sync_blocks','operational_event_receipts']) {
     policies.push(policy(name, 'opscore_tenant_isolation', {
       roles: ['public'],
-      qual: "organization_id = current_setting('app.tenant_id', true)",
-      with_check: "organization_id = current_setting('app.tenant_id', true)"
+      qual: 'organization_id = public.opscore_current_tenant()',
+      with_check: 'organization_id = public.opscore_current_tenant()'
     }));
   }
   policies.push(policy('evidence_upload_chunks','opscore_evidence_upload_chunks_tenant',{
     permissive:'RESTRICTIVE',
     roles:['public'],
-    qual:"EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = current_setting('app.tenant_id', true))",
-    with_check:"EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = current_setting('app.tenant_id', true))"
+    qual:'EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = public.opscore_current_tenant())',
+    with_check:'EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = public.opscore_current_tenant())'
   }));
   policies.push(policy('work_orders','opscore_work_order_context',{
     permissive:'RESTRICTIVE',
     roles:['public'],
-    qual:"organization_id = current_setting('app.tenant_id', true) AND opscore_is_privileged()",
-    with_check:"organization_id = current_setting('app.tenant_id', true)"
+    qual:'organization_id = public.opscore_current_tenant() AND (public.opscore_is_privileged() OR assigned_to = public.opscore_current_user() OR created_by = public.opscore_current_user())',
+    with_check:'organization_id = public.opscore_current_tenant()'
   }));
   policies.push(policy('appointments','opscore_appointment_context',{
     permissive:'RESTRICTIVE',
     roles:['public'],
-    qual:"organization_id = current_setting('app.tenant_id', true)",
-    with_check:"organization_id = current_setting('app.tenant_id', true)"
+    qual:'organization_id = public.opscore_current_tenant() AND (public.opscore_is_privileged() OR technician_id = public.opscore_current_user())',
+    with_check:'organization_id = public.opscore_current_tenant()'
   }));
   policies.push(policy('schema_migrations','opscore_schema_migrations_owner_only',{
     roles:['neondb_owner']
@@ -157,6 +161,7 @@ function catalogFixture() {
   const functions = [
     {schema_name:'opscore_security',function_name:'verified_rls_context',identity_args:'',security_definer:true,owner_role:'opscore_auth_definer',function_config:['search_path=pg_catalog, opscore_security, pg_temp'],runtime_execute:true,worker_execute:true,public_execute:false},
     {schema_name:'opscore_security',function_name:'spatial_features_in_viewport',identity_args:'double precision, double precision, double precision, double precision, integer',security_definer:true,owner_role:'opscore_auth_definer',function_config:['search_path=pg_catalog, public, opscore_security, pg_temp','row_security=off'],runtime_execute:true,public_execute:false},
+    ...['opscore_current_tenant','opscore_current_user','opscore_access_mode'].map(function_name=>({schema_name:'public',function_name,identity_args:'',security_definer:false,owner_role:'neondb_owner',function_config:['search_path=pg_catalog, public, opscore_security, pg_temp'],function_definition:'SELECT opscore_security.verified_rls_context()',runtime_execute:true,public_execute:false})),
     {schema_name:'public',function_name:'opscore_is_privileged',identity_args:'',security_definer:true,owner_role:'neondb_owner',function_config:['search_path=pg_catalog, public, pg_temp'],runtime_execute:true,public_execute:false}
   ];
 
@@ -285,6 +290,25 @@ test('canonical 000 and 071/075 checksum drift require exact forward repair plus
   badConstraint.constraints[0].definition = "CHECK (operation IN ('status_update'))";
   const failedCanonical = verifyLegacyMigrationCatalog(source, ledger, badConstraint);
   assert.ok(!failedCanonical.verifiedLegacyMigrations.includes('000_canonical_schema.sql'));
+});
+
+test('signed tenant policy catalog rejects direct caller-controlled tenant GUCs', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.policies.find(row => row.table_name === 'work_orders' && row.policy_name === 'opscore_work_order_context')
+    .qual = "organization_id = current_setting('app.tenant_id', true)";
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('023_contextual_sync_and_rls.sql'));
+});
+
+test('signed accessor functions must be verifier-backed, pinned and not executable by PUBLIC', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.functions.find(row => row.function_name === 'opscore_current_tenant').public_execute = true;
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.forward_repair_079_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('071_signed_rls_context_all_access_modes.sql'));
 });
 
 test('unknown historical checksum drift is never accepted by catalog verifier or migration plan', () => {
