@@ -419,3 +419,26 @@ test('customer portal order creation is idempotent and rejects key reuse with ch
   assert.equal(f.supply.portalOrders(session.token).length,1);
  }finally{f.db.close();}
 });
+
+
+test('physical shipment is blocked until every order line is assigned to a package',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'PACK-WH',name:'Packing Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'PACK-ITEM-01',name:'Packing Item',itemType:'equipment',currency:'USD',listPrice:15,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:3,reason:'Packing test stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  f.supply.completeOrderPicking(f.ctx,order.id,{note:'Pick complete'});
+  assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PACKING_NOT_COMPLETE/);
+  const line=f.supply.orderDetails(f.ctx,order.id).lines[0];
+  f.supply.completeOrderPacking(f.ctx,order.id,{packages:[{packageNumber:'PACK-TEST-1',weightKg:1.2,dimensions:{lengthCm:20,widthCm:15,heightCm:10},lines:[{orderLineId:line.id,quantity:2}]}]});
+  const detail=f.supply.orderDetails(f.ctx,order.id);
+  assert.equal(detail.packages.length,1);
+  assert.equal(detail.packages[0].lines[0].quantity,2);
+  assert.equal(f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}).order.status,'ready_to_ship');
+ }finally{f.db.close();}
+});
