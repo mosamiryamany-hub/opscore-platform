@@ -176,6 +176,14 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   assert.deepEqual(preserved,{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
   assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_invoice_payments_org_invoice'").get());
+  // Simulate a crash after migration DDL committed but before user_version advanced.
+  db.exec('PRAGMA user_version=54');
+  db.close();
+  db=null;
+  db=openDb(database);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),55);
+  assert.deepEqual(db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor'),preserved);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
