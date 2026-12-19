@@ -1470,6 +1470,7 @@ class EnterpriseSupplyChain {
       if(!['accepted','processing'].includes(order.status))throw new Error('INVALID_PICKING_STATE');
       const prior=this.db.prepare('SELECT id,order_id,request_sha256 FROM sc_customer_order_pick_batches WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
       if(prior){if(prior.order_id!==orderId||prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.orderDetails(ctx,orderId);}
+      if(this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId))throw new Error('PICKING_ALREADY_COMPLETED');
       const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
         FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
         WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')
