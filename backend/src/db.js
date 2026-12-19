@@ -755,7 +755,14 @@ function migrate53(db, storedVersion) {
 
 function migrate54(db, storedVersion) {
   if (storedVersion >= 54) return;
-  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/110_cycle_count_lot_serial_detail.sql'), 'utf8'));
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/110_cycle_count_lot_serial_detail.sql'), 'utf8'));
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw error;
+  }
 }
 
 function openDb(dbPath = config.sqlitePath) {
