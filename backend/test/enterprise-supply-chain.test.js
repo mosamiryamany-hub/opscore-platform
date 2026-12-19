@@ -523,3 +523,21 @@ test('customer cancellation is blocked after physical picking requires a return 
   assert.throws(()=>f.supply.createPortalCancellationRequest(session.token,order.id,{reason:'Cancel after picking'},'cancel-after-pick-01'),/RETURN_AUTHORIZATION_REQUIRED/);
  }finally{f.db.close();}
 });
+
+
+test('customer notification preferences are portal-scoped and persist explicit channel consent',()=>{
+ const f=fixture();
+ try{
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const defaults=f.supply.portalPreferences(session.token);
+  assert.equal(defaults.in_app_enabled,1);
+  assert.equal(defaults.email_enabled,0);
+  const saved=f.supply.updatePortalPreferences(session.token,{email_enabled:true,whatsapp_enabled:true,marketing_opt_in:false,order_updates:true,service_updates:false});
+  assert.equal(saved.email_enabled,1);
+  assert.equal(saved.whatsapp_enabled,1);
+  assert.equal(saved.service_updates,0);
+  assert.equal(f.supply.portalPreferences(session.token).marketing_opt_in,0);
+  assert.throws(()=>f.supply.updatePortalPreferences(session.token,{email_enabled:'yes'}),/INVALID_PORTAL_PREFERENCE/);
+ }finally{f.db.close();}
+});
