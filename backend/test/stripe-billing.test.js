@@ -37,6 +37,10 @@ test('invoice payment actor policy distinguishes human actions from signed Strip
     assert.equal(settled.status,'paid');
     const payment=f.d.prepare('SELECT source,actor_user_id,provider_reference,idempotency_key FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id);
     assert.deepEqual(payment,{source:'stripe',actor_user_id:null,provider_reference:'pi_verified',idempotency_key:'evt_verified'});
+    const reconciliation=f.d.prepare("SELECT payload_json,created_by FROM operational_jobs WHERE organization_id=? AND queue_name='billing' AND job_type='invoice_reconciliation' AND entity_type='invoice' AND entity_id=? ORDER BY created_at DESC LIMIT 1").get(owner.organizationId,invoice.id);
+    assert.ok(reconciliation,'Stripe settlement must enqueue invoice reconciliation');
+    assert.equal(JSON.parse(reconciliation.payload_json).provider,'stripe');
+    assert.equal(reconciliation.created_by,null,'system reconciliation work must not invent a human creator');
     assert.throws(()=>f.d.prepare('INSERT INTO invoice_payments(id,organization_id,invoice_id,amount,source,provider_reference,idempotency_key,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
       .run('pay_invalid_null_human',owner.organizationId,invoice.id,1,'local_manual',null,'raw-null-human-key',null,new Date().toISOString()),/CHECK constraint failed/);
   }finally{close(f);}
