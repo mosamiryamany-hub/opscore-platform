@@ -2,7 +2,6 @@
 'use strict';
 
 const config = require('../src/config');
-const { openDb } = require('../src/db');
 const { openDatabase } = require('../src/db-open');
 const { runWithRequest } = require('../src/pg-database-sync');
 const { Store } = require('../src/store');
@@ -29,7 +28,13 @@ if (isPostgres && queues.some((queue) => queue !== 'billing')) {
   process.exit(1);
 }
 
-const opened = isPostgres ? openDatabase(config) : { engine: 'sqlite', db: openDb(config.sqlitePath) };
+const opened = isPostgres
+  ? openDatabase(config)
+  : (() => {
+      // Keep node:sqlite out of PostgreSQL runtime module initialization.
+      const { openDb } = require('../src/db');
+      return { engine: 'sqlite', db: openDb(config.sqlitePath) };
+    })();
 const db = opened.db;
 const store = new Store(db, config);
 
