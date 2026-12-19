@@ -7301,6 +7301,8 @@ attachGeofencing(Store);
 const {install: installPlatformIntelligence} = require('./platform-intelligence-layer');
 const {install: installWorldModelPhase3} = require('./world-model-operational-phase3');
 installPlatformIntelligence(Store); installWorldModelPhase3(Store);
+const {install: installWorldModelPredictivePhase4} = require('./world-model-predictive-phase4');
+installWorldModelPredictivePhase4(Store);
 const {attach: attachControlPlane} = require('./local-control-plane');
 attachControlPlane(Store);
 const {install: installOperationalFabric} = require('./operational-intelligence-fabric');
