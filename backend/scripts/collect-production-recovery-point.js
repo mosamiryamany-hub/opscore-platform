@@ -43,6 +43,17 @@ function sourceCommit() {
   return String(process.env.GITHUB_SHA || process.env.CI_COMMIT_SHA || '').trim().toLowerCase();
 }
 
+function elapsedDurationMs(startedAt, completedAt) {
+  const startMs = Date.parse(String(startedAt || ''));
+  const completedMs = Date.parse(String(completedAt || ''));
+  if (!Number.isFinite(startMs) || !Number.isFinite(completedMs) || completedMs < startMs) {
+    throw new Error('PITR_RESTORE_TIMING_INVALID');
+  }
+  const elapsedMs = completedMs - startMs;
+  if (!Number.isSafeInteger(elapsedMs)) throw new Error('PITR_RESTORE_TIMING_INVALID');
+  return elapsedMs;
+}
+
 function safeToken(value, pattern, code) {
   const normalized = String(value || '').trim();
   if (!pattern.test(normalized)) throw new Error(code);
@@ -569,7 +580,11 @@ async function main() {
     recoveryBranch = await waitForBranch(projectId, recovery);
     const recoveryMaterializationDurationMs = Date.now() - recoveryMaterializationStartedAt;
     restoreCompletedAt = new Date().toISOString();
-    restoreDurationMs = referenceMaterializationDurationMs + recoveryMaterializationDurationMs;
+    // The measured restore window starts before reference-branch creation and ends
+    // when the second historical clone is ready. It includes the waits, reference
+    // inspection, and serial cleanup between the two materializations; summing only
+    // the two create-call durations undercounts that wall-clock interval.
+    restoreDurationMs = elapsedDurationMs(restoreStartedAt, restoreCompletedAt);
     targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
     const recoverySnapshot = await inspectBranch(recovery);
     recoveryCatalog = recoverySnapshot.catalog;
@@ -941,5 +956,6 @@ if (require.main === module) {
 module.exports = {
   quoteIdentifier,
   manifestDigest,
+  elapsedDurationMs,
   safeReason
 };
