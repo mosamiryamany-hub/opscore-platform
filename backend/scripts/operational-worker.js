@@ -24,7 +24,14 @@ async function handle(job){
   const system={organizationId:job.organization_id,userId:job.created_by||'system-worker',role:'admin',apiKeyId:null,scopes:['*'],worker:true};
   if(job.job_type==='invoice_reconciliation'){
     const provider=job.payload?.provider||'local';
-    return breaker.execute(`billing:${provider}`,()=>provider==='stripe'?store.reconcileCommercialStripe(system,{}):store.reconcileCommercial(system,{provider}));
+    // Stripe reconciliation is provider evidence; do not substitute a fake human
+    // principal when the originating signed webhook was a system actor.
+    const reconciliationContext=provider==='stripe'
+      ? {...system,userId:job.created_by||null,source:'operational_worker'}
+      : system;
+    return breaker.execute(`billing:${provider}`,()=>provider==='stripe'
+      ?store.reconcileCommercialStripe(reconciliationContext,{})
+      :store.reconcileCommercial(reconciliationContext,{provider}));
   }
   if(job.job_type==='closure_sheet_compile'){
     return store.compileClosureSheet(system,{date:job.payload?.date,technicianId:job.payload?.technicianId||null});
