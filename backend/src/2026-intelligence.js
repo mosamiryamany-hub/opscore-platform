@@ -169,8 +169,11 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   if(!Number.isFinite(amountRemaining) || amountRemaining<=0) throw new Error('INVOICE_PAYMENT_COMPLETE');
   if(!/^[A-Z]{3}$/.test(String(inv.currency))) throw new Error('INVALID_CURRENCY');
   const amountMinor = stripeMinorUnits(inv.currency, amountRemaining);
-  const providerIdempotencyKey = 'opscore:' + crypto.createHmac('sha256', secret)
-    .update(`${ctx.organizationId}|${invoiceId}|${String(inv.currency).toUpperCase()}|${amountMinor}`)
+  // Deterministic Stripe Idempotency-Key material (not a password or credential hash).
+  // HMAC-SHA256 over org/invoice/currency/amount with the Stripe secret as key material.
+  const providerIdempotencyKey = 'opscore:' + crypto
+    .createHmac('sha256', secret)
+    .update(['idempotency', String(ctx.organizationId), String(invoiceId), String(inv.currency).toUpperCase(), String(amountMinor)].join('|'))
     .digest('hex');
   const body=new URLSearchParams();
   body.set('amount',String(amountMinor));

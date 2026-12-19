@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "opscore.neon-production-identity.v1",
+  "purpose": "Single source of truth for Production Neon identity. All production migration, deploy, PITR and hygiene workflows must match these exact values or fail closed.",
+  "projectId": "summer-leaf-18448271",
+  "primaryBranchId": "br-proud-salad-bcshhdap",
+  "databaseName": "opscore_acceptance",
+  "forbiddenProjectIds": [
+    "super-bread-96405412"
+  ],
+  "notes": [
+    "super-bread-96405412 is a non-production connected project (latest migration ~051) and must never receive production DDL or be used as DATABASE_URL for production certification.",
+    "Changing this file does not change live Neon secrets; reconcile GitHub environment secrets NEON_API_KEY / DATABASE_URL / OPSC_DATABASE_URL to this identity before any protected production action."
+  ]
+}
