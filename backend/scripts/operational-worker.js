@@ -71,7 +71,7 @@ function claimPostgresBillingJob(organizationId) {
           FROM operational_jobs
          WHERE organization_id = ? AND queue_name = 'billing'
            AND job_type = 'invoice_reconciliation'
-           AND status IN ('queued','processing')
+           AND status IN ('queued','failed','processing')
            AND available_at <= ?
            AND (status = 'queued' OR lease_until IS NULL OR lease_until < ?)
            AND attempts < max_attempts
