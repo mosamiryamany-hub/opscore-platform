@@ -12,6 +12,7 @@ const collector = fs.readFileSync(collectorPath, 'utf8');
 const releaseProof = fs.readFileSync(path.join(root, 'src', 'release-proof.js'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '..', '.github', 'workflows', 'collect-production-isolation-evidence.yml'), 'utf8');
 const deployWorkflow = fs.readFileSync(path.join(root, '..', '.github', 'workflows', 'vercel-deploy.yml'), 'utf8');
+const { elapsedDurationMs } = require(collectorPath);
 
 test('collector binds the exact Production deployment, root branch, database, role, commit and pipeline', () => {
   assert.match(collector, /OPSC_PRODUCTION_DATABASE_NAME/);
@@ -81,6 +82,20 @@ test('catalog and RLS evidence compares every public table/partition and makes t
   assert.match(collector, /rlsExceptionTables/);
 });
 
+test('native PITR restore duration equals the exact wall-clock interval between its timestamps', () => {
+  const startedAt = '2026-12-19T06:15:00.000Z';
+  const completedAt = '2026-12-19T06:16:16.072Z';
+  assert.equal(elapsedDurationMs(startedAt, completedAt), 76072);
+  assert.throws(
+    () => elapsedDurationMs('2026-12-19T06:16:16.072Z', startedAt),
+    /PITR_RESTORE_TIMING_INVALID/
+  );
+  assert.throws(
+    () => elapsedDurationMs('not-a-time', completedAt),
+    /PITR_RESTORE_TIMING_INVALID/
+  );
+});
+
 test('recovery and PITR evidence are both v2/v4, source-bound, content-bound and cleanup-bound', () => {
   assert.match(collector, /opscore\.production-recovery-point\.v4/);
   assert.match(collector, /opscore\.production-native-pitr\.v2/);
@@ -147,6 +162,17 @@ test('recovery collector parses as a Node.js program', () => {
     timeout: 10000
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test('authorized release pre-embed gate invokes the same strict native PITR release-proof validator', () => {
+  const start = deployWorkflow.indexOf('      - name: Verify collector-produced full-data PITR evidence before embed');
+  const end = deployWorkflow.indexOf('      - name: Install pinned Cosign', start);
+  assert.ok(start >= 0 && end > start, 'the pre-embed PITR validation step must exist');
+  const step = deployWorkflow.slice(start, end);
+  assert.match(step, /readProductionNativePitrEvidence/);
+  assert.match(step, /OPSC_EXPECTED_PARENT_BRANCH_ID/);
+  assert.match(step, /OPSC_EXPECTED_DATABASE_NAME/);
+  assert.match(step, /FULL_DATA_PITR_RELEASE_PROOF_VALIDATION_FAILED/);
 });
 
 test('candidate-only manifest validates and uploads exact full-data PITR plus explicitly scoped API route probes', () => {

@@ -1043,6 +1043,8 @@ jobs:
           OPSC_EXPECTED_COMMIT: ${{ github.sha }}
           OPSC_EXPECTED_PIPELINE_ID: ${{ github.run_id }}
           OPSC_EXPECTED_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+          OPSC_EXPECTED_PARENT_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_EXPECTED_DATABASE_NAME: opscore_acceptance
         run: |
           set -euo pipefail
           node <<'NODE'
@@ -1063,7 +1065,7 @@ jobs:
               evidence.sourceCommit !== expectedCommit ||
               String(evidence.pipelineId || '') !== expectedPipeline ||
               String(evidence.deploymentId || '') !== expectedDeployment ||
-              evidence.sourceBranchId !== 'br-proud-salad-bcshhdap' ||
+              evidence.sourceBranchId !== process.env.OPSC_EXPECTED_PARENT_BRANCH_ID ||
               evidence.cleanup?.status !== 'PASS' ||
               evidence.cleanup?.restoredBranchDeleted !== true ||
               evidence.cleanup?.comparisonBranchDeleted !== true ||
@@ -1079,6 +1081,17 @@ jobs:
               Number(evidence.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
               Number(evidence.contentIntegrity?.forceRlsMismatchCount) !== 0) {
             throw new Error('FULL_DATA_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          const { readProductionNativePitrEvidence } = require('./backend/src/release-proof');
+          const strictPitrValidation = readProductionNativePitrEvidence(file, {
+            OPSC_RELEASE_CI_COMMIT: expectedCommit,
+            OPSC_RELEASE_CI_PIPELINE_ID: expectedPipeline,
+            OPSC_PRODUCTION_NEON_BRANCH_ID: process.env.OPSC_EXPECTED_PARENT_BRANCH_ID,
+            OPSC_PRODUCTION_DATABASE_NAME: process.env.OPSC_EXPECTED_DATABASE_NAME,
+            OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: expectedDeployment
+          });
+          if (strictPitrValidation.status !== 'PASS') {
+            throw new Error('FULL_DATA_PITR_RELEASE_PROOF_VALIDATION_FAILED');
           }
           fs.copyFileSync(file, 'backend/src/embedded-evidence/PRODUCTION_NATIVE_PITR_EVIDENCE.json');
           console.log('FULL_DATA_PITR_EVIDENCE=PASS schema=v2 tables=' + evidence.contentIntegrity.tableCountCompared);
