@@ -68,7 +68,7 @@ const {verifyAuditChain} = require('./audit');
 const {info, warn, prometheusMetrics, exportOtlp} = require('./observability');
 const {status: postgresStatus} = require('./postgres-runtime');
 const {runAgenticCopilot} = require('./agentic-copilot');
-const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymentIntent} = require('./2026-intelligence');
+const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymentIntent, stripeCurrencyFactor, stripeMinorUnits, stripeMajorUnits} = require('./2026-intelligence');
 const {status: intelligenceStatus, predictWorkOrder} = require('./2026-intelligence-core');
 const {COMMANDS: SLASH_COMMANDS} = require('./general-control');
 const contactCenter = require('./ai-contact-center');
@@ -215,6 +215,62 @@ function fail(res, err) {
     ORDER_STATE_CHANGED: [409, 'ORDER_STATE_CHANGED'],
     SUPPLIER_SELECTION_NOT_ALLOWED: [403, 'SUPPLIER_SELECTION_NOT_ALLOWED'],
     PORTAL_TOKEN_INVALID: [401, 'PORTAL_TOKEN_INVALID'],
+    CUSTOMER_CASE_NOT_FOUND: [404, 'CUSTOMER_CASE_NOT_FOUND'],
+    CASE_SITE_NOT_FOUND: [404, 'CASE_SITE_NOT_FOUND'],
+    CASE_WORK_ORDER_NOT_FOUND: [404, 'CASE_WORK_ORDER_NOT_FOUND'],
+    CYCLE_COUNT_NOT_FOUND: [404, 'CYCLE_COUNT_NOT_FOUND'],
+    CYCLE_COUNT_LINE_NOT_FOUND: [404, 'CYCLE_COUNT_LINE_NOT_FOUND'],
+    CYCLE_COUNT_TRACKED_LOT_NOT_FOUND: [404, 'CYCLE_COUNT_TRACKED_LOT_NOT_FOUND'],
+    CANCELLATION_REQUEST_NOT_FOUND: [404, 'CANCELLATION_REQUEST_NOT_FOUND'],
+    CUSTOMER_CASE_CLOSED: [409, 'CUSTOMER_CASE_CLOSED'],
+    INVALID_CUSTOMER_CASE_TRANSITION: [409, 'INVALID_CUSTOMER_CASE_TRANSITION'],
+    CYCLE_COUNT_BIN_SCOPE_UNSUPPORTED: [409, 'CYCLE_COUNT_BIN_SCOPE_UNSUPPORTED'],
+    CYCLE_COUNT_TRACKED_LEDGER_RECONCILIATION_REQUIRED: [409, 'CYCLE_COUNT_TRACKED_LEDGER_RECONCILIATION_REQUIRED'],
+    CYCLE_COUNT_TRACKED_LOT_DETAIL_MISSING: [409, 'CYCLE_COUNT_TRACKED_LOT_DETAIL_MISSING'],
+    CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE: [409, 'CYCLE_COUNT_TRACKED_LEDGER_NEGATIVE'],
+    CYCLE_COUNT_NOT_EDITABLE: [409, 'CYCLE_COUNT_NOT_EDITABLE'],
+    CYCLE_COUNT_TRACKED_ITEM_REQUIRED: [409, 'CYCLE_COUNT_TRACKED_ITEM_REQUIRED'],
+    CYCLE_COUNT_LINE_ALREADY_EXISTS: [409, 'CYCLE_COUNT_LINE_ALREADY_EXISTS'],
+    CYCLE_COUNT_NOT_DRAFT: [409, 'CYCLE_COUNT_NOT_DRAFT'],
+    CYCLE_COUNT_LINES_INCOMPLETE: [409, 'CYCLE_COUNT_LINES_INCOMPLETE'],
+    CYCLE_COUNT_STATE_CHANGED: [409, 'CYCLE_COUNT_STATE_CHANGED'],
+    CYCLE_COUNT_NOT_SUBMITTED: [409, 'CYCLE_COUNT_NOT_SUBMITTED'],
+    CYCLE_COUNT_APPROVER_MUST_DIFFER: [409, 'CYCLE_COUNT_APPROVER_MUST_DIFFER'],
+    CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED: [409, 'CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED'],
+    PACKING_NOT_COMPLETE: [409, 'PACKING_NOT_COMPLETE'],
+    PACKING_QUANTITY_INCOMPLETE: [409, 'PACKING_QUANTITY_INCOMPLETE'],
+    INVALID_PACKING_STATE: [409, 'INVALID_PACKING_STATE'],
+    INVALID_PACKAGE_COUNT: [409, 'INVALID_PACKAGE_COUNT'],
+    ORDER_REQUIRES_NO_PACKING: [409, 'ORDER_REQUIRES_NO_PACKING'],
+    PACKAGE_LINES_REQUIRED: [409, 'PACKAGE_LINES_REQUIRED'],
+    PACKAGE_ORDER_LINE_NOT_FOUND: [409, 'PACKAGE_ORDER_LINE_NOT_FOUND'],
+    PACKED_QUANTITY_EXCEEDS_ORDER_LINE: [409, 'PACKED_QUANTITY_EXCEEDS_ORDER_LINE'],
+    INVALID_PICK_LINES: [409, 'INVALID_PICK_LINES'],
+    PICKING_ALREADY_COMPLETED: [409, 'PICKING_ALREADY_COMPLETED'],
+    ORDER_REQUIRES_NO_PICKING: [409, 'ORDER_REQUIRES_NO_PICKING'],
+    PICK_RESERVATION_NOT_ACTIVE: [409, 'PICK_RESERVATION_NOT_ACTIVE'],
+    PICK_QUANTITY_EXCEEDS_RESERVATION: [409, 'PICK_QUANTITY_EXCEEDS_RESERVATION'],
+    PICK_QUANTITY_EXCEEDS_ORDER_LINE: [409, 'PICK_QUANTITY_EXCEEDS_ORDER_LINE'],
+    PICKING_QUANTITY_INCOMPLETE: [409, 'PICKING_QUANTITY_INCOMPLETE'],
+    CANCELLATION_REQUEST_ALREADY_OPEN: [409, 'CANCELLATION_REQUEST_ALREADY_OPEN'],
+    INVALID_CANCELLATION_DECISION: [409, 'INVALID_CANCELLATION_DECISION'],
+    CANCELLATION_REQUEST_ALREADY_DECIDED: [409, 'CANCELLATION_REQUEST_ALREADY_DECIDED'],
+    CANCELLED_ORDER_CANNOT_BE_INVOICED: [409, 'CANCELLED_ORDER_CANNOT_BE_INVOICED'],
+    ORDER_NOT_ACCEPTED_FOR_INVOICE: [409, 'ORDER_NOT_ACCEPTED_FOR_INVOICE'],
+    ORDER_IDEMPOTENCY_STATE_CHANGED: [409, 'ORDER_IDEMPOTENCY_STATE_CHANGED'],
+    ORDER_INVOICE_TOTAL_MISMATCH: [409, 'ORDER_INVOICE_TOTAL_MISMATCH'],
+    INVALID_CASE_PRIORITY: [422, 'INVALID_CASE_PRIORITY'],
+    CYCLE_COUNT_LOT_CODE_REQUIRED: [422, 'CYCLE_COUNT_LOT_CODE_REQUIRED'],
+    CYCLE_COUNT_SERIAL_NUMBER_REQUIRED: [422, 'CYCLE_COUNT_SERIAL_NUMBER_REQUIRED'],
+    CYCLE_COUNT_SERIAL_QUANTITY_INVALID: [422, 'CYCLE_COUNT_SERIAL_QUANTITY_INVALID'],
+    CYCLE_COUNT_LOT_IDENTITY_TOO_LONG: [422, 'CYCLE_COUNT_LOT_IDENTITY_TOO_LONG'],
+    INVALID_COUNTED_QUANTITY: [422, 'INVALID_COUNTED_QUANTITY'],
+    CYCLE_COUNT_LOT_DETAIL_REQUIRED: [422, 'CYCLE_COUNT_LOT_DETAIL_REQUIRED'],
+    CYCLE_COUNT_UNEXPECTED_LOT_DETAIL: [422, 'CYCLE_COUNT_UNEXPECTED_LOT_DETAIL'],
+    INVALID_PORTAL_PREFERENCE: [422, 'INVALID_PORTAL_PREFERENCE'],
+    ORDER_LINES_REQUIRED: [422, 'ORDER_LINES_REQUIRED'],
+    INVALID_PACKAGE_WEIGHT: [422, 'INVALID_PACKAGE_WEIGHT'],
+    INVALID_PACKAGE_DIMENSIONS: [422, 'INVALID_PACKAGE_DIMENSIONS'],
 
     UNASSIGNED_RESOURCE_TYPE_INVALID: [422, 'UNASSIGNED_RESOURCE_TYPE_INVALID'],
     SECTOR_DISABLE_REASON_INVALID: [422, 'SECTOR_DISABLE_REASON_INVALID'],
@@ -920,6 +976,10 @@ function fail(res, err) {
       409,
       'INVALID_INVOICE_TRANSITION'
     ],
+    INVOICE_REFUND_REQUIRED: [409, 'INVOICE_REFUND_REQUIRED'],
+    REFUND_REQUIRED_BEFORE_CANCELLATION: [409, 'REFUND_REQUIRED_BEFORE_CANCELLATION'],
+    ORDER_CANCELLATION_NOT_ALLOWED: [409, 'ORDER_CANCELLATION_NOT_ALLOWED'],
+    RETURN_AUTHORIZATION_REQUIRED: [409, 'RETURN_AUTHORIZATION_REQUIRED'],
     INVOICE_PAYMENT_INCOMPLETE: [
       409,
       'INVOICE_PAYMENT_INCOMPLETE'
@@ -968,6 +1028,10 @@ function fail(res, err) {
       400,
       'STRIPE_EVENT_INVALID_TIMESTAMP'
     ],
+    STRIPE_PAYMENT_INTENT_INVALID: [400, 'STRIPE_PAYMENT_INTENT_INVALID'],
+    STRIPE_PAYMENT_CURRENCY_MISMATCH: [409, 'STRIPE_PAYMENT_CURRENCY_MISMATCH'],
+    STRIPE_PAYMENT_AMOUNT_MISMATCH: [409, 'STRIPE_PAYMENT_AMOUNT_MISMATCH'],
+    STRIPE_PAYMENT_EVENT_IDEMPOTENCY_CONFLICT: [409, 'STRIPE_PAYMENT_EVENT_IDEMPOTENCY_CONFLICT'],
     INVALID_CONFLICT_ACTION: [422,'INVALID_CONFLICT_ACTION'],
     CONFLICT_RETRY_FORBIDDEN: [409,'CONFLICT_RETRY_FORBIDDEN'],
     TIME_ENTRY_ALREADY_RUNNING: [409,'TIME_ENTRY_ALREADY_RUNNING'],
@@ -1492,6 +1556,9 @@ function sendFile(res, file, download) {
     'permissions-policy': 'camera=(),microphone=(),geolocation=(self)',
     'content-security-policy': 'default-src \'self\'; base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; form-action \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\'' + mapTileOrigin()
   };
+  if (path.basename(file) === 'store.html') {
+    headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com";
+  }
   if (path.basename(file) === 'contact-center.html') {
     headers['permissions-policy'] = 'camera=(),microphone=(self),geolocation=(self)';
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
@@ -1943,6 +2010,8 @@ function route(req, res) {
     return (async () => {
     const clearStateCookie = '__Host-opscore_oidc_state=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0';
     const failCallback = () => { res.writeHead(303, { location: '/control-plane.html?sso_error=identity_login_failed', 'set-cookie': clearStateCookie, 'cache-control': 'no-store' }); res.end(); };
+    let pending = null;
+    let verifiedIdentity = null;
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const code = String(url.searchParams.get('code') || '');
@@ -1960,7 +2029,7 @@ function route(req, res) {
       const expected = crypto.createHmac('sha256', stateSecret).update(payloadPart).digest();
       const actual = Buffer.from(signature, 'base64url');
       if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) throw new Error('OIDC_STATE_SIGNATURE_INVALID');
-      const pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
+      pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
       if (pending.state !== returnedState || Date.now() - Number(pending.createdAt) > 10 * 60 * 1000 || Date.now() < Number(pending.createdAt)) throw new Error('OIDC_STATE_INVALID');
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -1980,14 +2049,32 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      const identity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
+      verifiedIdentity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out = await store.loginOidc(identity);
+      const out = await store.loginOidc(verifiedIdentity);
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
       res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
       return res.end();
     } catch (error) {
+      const code = String(error?.code || error?.message || '');
+      if (verifiedIdentity && ['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'].includes(code)) {
+        try {
+          const { notifyOwnerOfIdentityAccessRequest } = require('./identity-access-notification');
+          await notifyOwnerOfIdentityAccessRequest(verifiedIdentity, pending?.provider);
+          res.writeHead(303, {
+            location: '/control-plane.html?sso_status=access_request_sent',
+            'set-cookie': clearStateCookie,
+            'cache-control': 'no-store',
+            pragma: 'no-cache'
+          });
+          return res.end();
+        } catch (notificationError) {
+          console.error('auth.oidc.access_request_notification_failed', {
+            code: String(notificationError?.code || notificationError?.message || 'UNKNOWN').slice(0, 100)
+          });
+        }
+      }
       return failCallback();
     }
     })();
@@ -2115,16 +2202,55 @@ function route(req, res) {
     }
   }
   const supply = new EnterpriseSupplyChain(store);
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/documents'){try{return json(res,200,supply.listPortalDocuments(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
+  if(req.method==='POST'&&url.pathname==='/api/v1/portal/documents'){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req,8000000).then(b=>json(res,201,supply.storePortalDocument(portalToken,b||{},key))).catch(e=>fail(res,e));}
+  const portalDocument=url.pathname.match(/^\/api\/v1\/portal\/documents\/([^/]+)$/);
+  if(req.method==='GET'&&portalDocument){try{return sendAttachment(res,supply.portalDocument(portalToken,decodeURIComponent(portalDocument[1])));}catch(e){return fail(res,e);}}
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/preferences'){try{return json(res,200,supply.portalPreferences(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
+  if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences'){return body(req).then(b=>json(res,200,supply.updatePortalPreferences(portalToken,b||{}))).catch(e=>fail(res,e));}
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
     catch (e) { return fail(res,e); }
   }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/cases') { try { return json(res,200,supply.listPortalCases(portalToken)); } catch(e) { return fail(res,e); } }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/cases') {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,201,supply.createPortalCase(portalToken,b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseMessage=url.pathname.match(/^\/api\/v1\/portal\/cases\/([^/]+)\/messages$/);
+  if (req.method === 'POST' && portalCaseMessage) {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,200,supply.addPortalCaseMessage(portalToken,decodeURIComponent(portalCaseMessage[1]),b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseDetails=url.pathname.match(/^\/api\/v1\/portal\/cases\/([^/]+)$/);
+  if (req.method === 'GET' && portalCaseDetails) { try { return json(res,200,supply.portalCaseDetails(portalToken,decodeURIComponent(portalCaseDetails[1]))); } catch(e) { return fail(res,e); } }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/orders') {
     try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
-    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
+    // Authenticate the customer before validating request metadata so unauthenticated
+    // probes are consistently denied with 401, even when the idempotency key is absent.
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b,key))).catch(e => fail(res,e));
   }
+
+  const portalOrderCancel=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/cancellation-request$/);
+  if(req.method==='POST'&&portalOrderCancel){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,201,supply.createPortalCancellationRequest(portalToken,decodeURIComponent(portalOrderCancel[1]),b||{},key))).catch(e=>fail(res,e));}
+  const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
+  if(req.method==='POST'&&portalOrderPayment){
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    try{
+      const details=supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrderPayment[1]));
+      if(!details.invoice||!['issued','partially_paid','overdue'].includes(details.invoice.status))return json(res,409,{error:{code:'ORDER_INVOICE_NOT_PAYABLE'}});
+      return createStripePaymentIntent(store,{organizationId:details.order.organization_id,role:'viewer'},details.invoice.id,key)
+        .then(out=>json(res,200,out)).catch(e=>fail(res,e));
+    }catch(e){return fail(res,e);}
+  }
+
   const portalOrder = url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)$/);
   if (req.method === 'GET' && portalOrder) {
     try { return json(res,200,supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))); }
@@ -2147,7 +2273,7 @@ function route(req, res) {
     return sendFile(res, file, false);
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/billing/stripe/webhook') {
-    // No payment provider is enabled in the initial release. Do not read or process events.
+    // Signed Stripe events are the only authority for external invoice settlement.
     if (!stripePaymentProviderConfigured())
       return json(res, 409, { error: { code: 'PAYMENT_PROVIDER_DISABLED' } });
     return rawBody(req).then(raw => {
@@ -2162,6 +2288,35 @@ function route(req, res) {
         throw new Error('INVALID_JSON');
       if (!Number.isSafeInteger(Number(event.created)) || Number(event.created) <= 0)
         throw new Error('STRIPE_EVENT_INVALID_TIMESTAMP');
+      if(event.type==='payment_intent.succeeded'){
+        const intent=event.data.object;
+        const organizationId=String(intent.metadata?.opscore_organization_id||'').trim();
+        const invoiceId=String(intent.metadata?.opscore_invoice_id||'').trim();
+        const received=Number(intent.amount_received||0), charged=Number(intent.amount);
+        if(!organizationId||!invoiceId||!intent.id||intent.status!=='succeeded'
+            ||!Number.isSafeInteger(received)||received<=0||!Number.isSafeInteger(charged)||charged<=0
+            ||received!==charged)throw new Error('STRIPE_PAYMENT_INTENT_INVALID');
+        if(store.db&&typeof store.db.setSession==='function')store.db.setSession({tenantId:organizationId,accessMode:'system'});
+        const ctx={organizationId,userId:null,role:'admin',source:'stripe_webhook'};
+        const invoice=store.getInvoice(ctx,invoiceId);
+        if(String(invoice.currency).toLowerCase()!==String(intent.currency||'').toLowerCase())throw new Error('STRIPE_PAYMENT_CURRENCY_MISMATCH');
+        const paymentAmount=stripeMajorUnits(invoice.currency,received);
+        // Stripe retries webhook deliveries. Return success for the exact event
+        // already committed instead of rejecting it because the invoice balance
+        // has since reached zero.
+        const priorPayment=store.db.prepare('SELECT amount,provider_reference FROM invoice_payments WHERE organization_id=? AND invoice_id=? AND idempotency_key=?').get(organizationId,invoiceId,event.id);
+        if(priorPayment){
+          if(Math.abs(Number(priorPayment.amount)-paymentAmount)>0.000001
+              ||String(priorPayment.provider_reference||'')!==String(intent.id))
+            throw new Error('STRIPE_PAYMENT_EVENT_IDEMPOTENCY_CONFLICT');
+          return {settled:true,duplicate:true,providerReference:intent.id,invoiceId,status:invoice.status,amountPaid:Number(invoice.amount_paid)};
+        }
+        const remaining=Number(invoice.total)-Number(invoice.amount_paid);
+        if(remaining<=0||stripeMinorUnits(invoice.currency,remaining)!==charged)throw new Error('STRIPE_PAYMENT_AMOUNT_MISMATCH');
+        const settled=store.recordInvoicePayment(ctx,invoiceId,paymentAmount,{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
+        return {settled:true,providerReference:intent.id,invoiceId,status:settled.status,amountPaid:Number(settled.amount_paid)};
+      }
+      if(event.type==='payment_intent.payment_failed')return {settled:false,eventId:event.id,eventType:event.type};
       if ([
           'customer.subscription.created',
           'customer.subscription.updated',
@@ -3272,6 +3427,36 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { requireScope(c,'read'); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+
+
+      if (req.method==='GET' && url.pathname==='/api/v1/customer-support/cases') { requireScope(c,'read'); return json(res,200,supplyApi.listCustomerCases(c,{status:url.searchParams.get('status')})); }
+      const staffCaseDetails=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)$/);
+      if (req.method==='GET' && staffCaseDetails) { requireScope(c,'read'); return json(res,200,supplyApi.customerCaseDetails(c,decodeURIComponent(staffCaseDetails[1]))); }
+      const staffCaseReply=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)\/replies$/);
+      if (req.method==='POST' && staffCaseReply) { requireScope(c,'write'); const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>json(res,200,supplyApi.replyCustomerCase(c,decodeURIComponent(staffCaseReply[1]),b,key))).catch(e=>fail(res,e)); }
+      const staffCaseTransition=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)\/transition$/);
+      if (req.method==='POST' && staffCaseTransition) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,supplyApi.transitionCustomerCase(c,decodeURIComponent(staffCaseTransition[1]),b))).catch(e=>fail(res,e)); }
+
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'read'); return json(res,200,supplyApi.listCycleCounts(c)); }
+      const cycleCountDetails=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)$/);
+      if (req.method==='GET' && cycleCountDetails) { requireScope(c,'read'); return json(res,200,supplyApi.cycleCountDetails(c,decodeURIComponent(cycleCountDetails[1]))); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_create',b,()=>supplyApi.createCycleCount(c,b)))).catch(e=>fail(res,e)); }
+      const cycleCountLineAdd=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/lines$/);
+      if (req.method==='POST' && cycleCountLineAdd) {
+         requireScope(c,'write');
+         return body(req).then(b=>idemJson(
+           res,
+           store.idempotentWrite(c,'supply_cycle_count_line_add',idempotencyKey(req),{countId:cycleCountLineAdd[1],...b},()=>supplyApi.addCycleCountLine(c,decodeURIComponent(cycleCountLineAdd[1]),b)),
+           201
+         )).catch(e=>fail(res,e));
+       }
+      const cycleCountLine=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/lines\/([^/]+)$/);
+      if (req.method==='PATCH' && cycleCountLine) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_line',{countId:cycleCountLine[1],lineId:cycleCountLine[2],...b},()=>supplyApi.recordCycleCountLine(c,decodeURIComponent(cycleCountLine[1]),decodeURIComponent(cycleCountLine[2]),b)))).catch(e=>fail(res,e)); }
+      const cycleCountSubmit=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/submit$/);
+      if (req.method==='POST' && cycleCountSubmit) { requireScope(c,'write'); return json(res,200,writeOnce('supply_cycle_count_submit',{id:cycleCountSubmit[1]},()=>supplyApi.submitCycleCount(c,decodeURIComponent(cycleCountSubmit[1])))); }
+      const cycleCountApprove=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/approve$/);
+      if (req.method==='POST' && cycleCountApprove) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_approve',{id:cycleCountApprove[1],...b},()=>supplyApi.approveCycleCount(c,decodeURIComponent(cycleCountApprove[1]),b||{})))).catch(e=>fail(res,e)); }
+
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { requireScope(c,'read'); return json(res,200,supplyApi.listStock(c)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/ledger') { requireScope(c,'read'); return json(res,200,supplyApi.listInventoryLedger(c,{itemId:url.searchParams.get('itemId'),orderId:url.searchParams.get('orderId'),limit:url.searchParams.get('limit')})); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/reservations') { requireScope(c,'read'); return json(res,200,supplyApi.listReservations(c,url.searchParams.get('orderId'))); }
@@ -3292,6 +3477,16 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
       const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
       if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
+
+      const orderInvoice=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/invoice$/);
+      if(req.method==='POST'&&orderInvoice){requireScope(c,'write');return body(req).then(b=>json(res,201,writeOnce('marketplace_order_invoice',{orderId:orderInvoice[1],...b},()=>supplyApi.createOrderInvoice(c,decodeURIComponent(orderInvoice[1]),b||{})))).catch(e=>fail(res,e));}
+
+      const cancellationDecision=url.pathname.match(/^\/api\/v1\/marketplace\/cancellation-requests\/([^/]+)\/decision$/);
+      if(req.method==='POST'&&cancellationDecision){requireScope(c,'admin');return body(req).then(b=>json(res,200,writeOnce('marketplace_cancellation_decision',{requestId:cancellationDecision[1],...b},()=>supplyApi.decideOrderCancellationRequest(c,decodeURIComponent(cancellationDecision[1]),b||{})))).catch(e=>fail(res,e));}
+      const marketplacePicks=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picks$/);
+      if(req.method==='POST'&&marketplacePicks){requireScope(c,'write');const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,200,supplyApi.recordOrderPick(c,decodeURIComponent(marketplacePicks[1]),b||{},key))).catch(e=>fail(res,e));}
+      const marketplacePacking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/packing\/complete$/);
+      if(req.method==='POST'&&marketplacePacking){requireScope(c,'write');return body(req).then(b=>json(res,200,writeOnce('marketplace_order_packing',{orderId:marketplacePacking[1],...b},()=>supplyApi.completeOrderPacking(c,decodeURIComponent(marketplacePacking[1]),b||{})))).catch(e=>fail(res,e));}
       const marketplacePicking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picking\/complete$/);
       if (req.method==='POST' && marketplacePicking) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_picking',{orderId:marketplacePicking[1],...b},()=>supplyApi.completeOrderPicking(c,decodeURIComponent(marketplacePicking[1]),b||{})))).catch(e=>fail(res,e)); }
       const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);
