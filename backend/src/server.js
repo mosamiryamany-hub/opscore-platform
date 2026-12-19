@@ -2139,6 +2139,20 @@ function route(req, res) {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
     catch (e) { return fail(res,e); }
   }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/cases') { try { return json(res,200,supply.listPortalCases(portalToken)); } catch(e) { return fail(res,e); } }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/cases') {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,201,supply.createPortalCase(portalToken,b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseMessage=url.pathname.match(/^\\/api\\/v1\\/portal\\/cases\\/([^/]+)\\/messages$/);
+  if (req.method === 'POST' && portalCaseMessage) {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,200,supply.addPortalCaseMessage(portalToken,decodeURIComponent(portalCaseMessage[1]),b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseDetails=url.pathname.match(/^\\/api\\/v1\\/portal\\/cases\\/([^/]+)$/);
+  if (req.method === 'GET' && portalCaseDetails) { try { return json(res,200,supply.portalCaseDetails(portalToken,decodeURIComponent(portalCaseDetails[1]))); } catch(e) { return fail(res,e); } }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/orders') {
     try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
   }
@@ -3292,6 +3306,15 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { requireScope(c,'read'); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+
+
+      if (req.method==='GET' && url.pathname==='/api/v1/customer-support/cases') { requireScope(c,'read'); return json(res,200,supplyApi.listCustomerCases(c,{status:url.searchParams.get('status')})); }
+      const staffCaseDetails=url.pathname.match(/^\\/api\\/v1\\/customer-support\\/cases\\/([^/]+)$/);
+      if (req.method==='GET' && staffCaseDetails) { requireScope(c,'read'); return json(res,200,supplyApi.customerCaseDetails(c,decodeURIComponent(staffCaseDetails[1]))); }
+      const staffCaseReply=url.pathname.match(/^\\/api\\/v1\\/customer-support\\/cases\\/([^/]+)\\/replies$/);
+      if (req.method==='POST' && staffCaseReply) { requireScope(c,'write'); const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>json(res,200,supplyApi.replyCustomerCase(c,decodeURIComponent(staffCaseReply[1]),b,key))).catch(e=>fail(res,e)); }
+      const staffCaseTransition=url.pathname.match(/^\\/api\\/v1\\/customer-support\\/cases\\/([^/]+)\\/transition$/);
+      if (req.method==='POST' && staffCaseTransition) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,supplyApi.transitionCustomerCase(c,decodeURIComponent(staffCaseTransition[1]),b))).catch(e=>fail(res,e)); }
 
       if (req.method==='GET' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'read'); return json(res,200,supplyApi.listCycleCounts(c)); }
       const cycleCountDetails=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)$/);
