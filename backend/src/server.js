@@ -2142,6 +2142,10 @@ function route(req, res) {
     }
   }
   const supply = new EnterpriseSupplyChain(store);
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/documents'){try{return json(res,200,supply.listPortalDocuments(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
+  if(req.method==='POST'&&url.pathname==='/api/v1/portal/documents'){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req,8000000).then(b=>json(res,201,supply.storePortalDocument(portalToken,b||{},key))).catch(e=>fail(res,e));}
+  const portalDocument=url.pathname.match(/^\/api\/v1\/portal\/documents\/([^/]+)$/);
+  if(req.method==='GET'&&portalDocument){try{return sendAttachment(res,supply.portalDocument(portalToken,decodeURIComponent(portalDocument[1])));}catch(e){return fail(res,e);}}
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/preferences'){try{return json(res,200,supply.portalPreferences(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
   if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences'){return body(req).then(b=>json(res,200,supply.updatePortalPreferences(portalToken,b||{}))).catch(e=>fail(res,e));}
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
