@@ -482,3 +482,26 @@ test('WMS pick confirmation is reservation-bound, quantity-complete and idempote
   assert.equal(f.supply.orderDetails(f.ctx,order.id).events.some(e=>e.event_type==='picking_completed'),true);
  }finally{f.db.close();}
 });
+
+
+test('customer cancellation request is idempotent and approval releases reservations',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CANCEL-WH',name:'Cancellation Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CANCEL-ITEM-01',name:'Cancellation Item',itemType:'equipment',currency:'USD',listPrice:25,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:4,reason:'Cancellation test stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  const payload={reason:'Customer no longer needs this order.'};
+  const first=f.supply.createPortalCancellationRequest(session.token,order.id,payload,'cancel-request-01');
+  const retry=f.supply.createPortalCancellationRequest(session.token,order.id,payload,'cancel-request-01');
+  assert.equal(retry.id,first.id);
+  assert.throws(()=>f.supply.createPortalCancellationRequest(session.token,order.id,{reason:'Changed reason'},'cancel-request-01'),/IDEMPOTENCY_KEY_REUSED/);
+  const decided=f.supply.decideOrderCancellationRequest(f.ctx,first.id,{decision:'approved',reason:'Approved before dispatch.'});
+  assert.equal(decided.status,'approved');
+  assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'cancelled');
+  assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,0);
+ }finally{f.db.close();}
+});
