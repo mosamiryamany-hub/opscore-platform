@@ -505,3 +505,21 @@ test('customer cancellation request is idempotent and approval releases reservat
   assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,0);
  }finally{f.db.close();}
 });
+
+
+test('customer cancellation is blocked after physical picking requires a return authorization',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CANCEL-PICK-WH',name:'Picked Cancellation Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CANCEL-PICK-01',name:'Picked Item',itemType:'equipment',currency:'USD',listPrice:12,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:3,reason:'Picked cancellation stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:1}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  recordAllPhysicalOrderPicks(f,order.id);
+  f.supply.completeOrderPicking(f.ctx,order.id);
+  assert.throws(()=>f.supply.createPortalCancellationRequest(session.token,order.id,{reason:'Cancel after picking'},'cancel-after-pick-01'),/RETURN_AUTHORIZATION_REQUIRED/);
+ }finally{f.db.close();}
+});
