@@ -985,7 +985,7 @@ class EnterpriseSupplyChain {
       const t=stamp();
       this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?, 'customer',NULL,?,?,?,?)")
         .run(makeId('cmsg'),p.organizationId,caseId,p.customerId,bodyText,key,digest,t);
-      const nextStatus=record.status==='awaiting_customer'?'open':record.status;
+      const nextStatus=['awaiting_customer','resolved'].includes(record.status)?'open':record.status;
       this.db.prepare('UPDATE sc_customer_cases SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(nextStatus,t,caseId,p.organizationId);
       this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,NULL,?,?,?,?,?,?)')
         .run(makeId('act'),p.organizationId,'customer_case',caseId,'customer_case_message_added','Customer replied',JSON.stringify({senderType:'customer'}),t);
