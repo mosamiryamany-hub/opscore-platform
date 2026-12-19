@@ -311,17 +311,45 @@ async function ensureMap() {
     });
     state.map.addSource('tenant-operational-features', {
       type: 'geojson',
-      data: state.operationalFeatures
+      data: state.operationalFeatures,
+      cluster: true,
+      clusterMaxZoom: 14,
+      clusterRadius: 48
     });
     state.operationalSourceReady = true;
     state.map.addSource('tenant-geofences', { type: 'geojson', data: state.geofences });
     state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
     state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
     state.map.addLayer({
+      id: 'tenant-operational-clusters',
+      type: 'circle',
+      source: 'tenant-operational-features',
+      filter: ['has', 'point_count'],
+      paint: {
+        'circle-color': '#16a34a',
+        'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 100, 24],
+        'circle-stroke-color': '#052e16',
+        'circle-stroke-width': 2
+      }
+    });
+    state.map.addLayer({
+      id: 'tenant-operational-cluster-count',
+      type: 'symbol',
+      source: 'tenant-operational-features',
+      filter: ['has', 'point_count'],
+      layout: {
+        'text-field': ['get', 'point_count_abbreviated'],
+        'text-size': 11
+      },
+      paint: {
+        'text-color': '#f0fdf4'
+      }
+    });
+    state.map.addLayer({
       id: 'tenant-operational-points',
       type: 'circle',
       source: 'tenant-operational-features',
-      filter: ['==', ['geometry-type'], 'Point'],
+      filter: ['!', ['has', 'point_count']],
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 12, 8, 16, 11],
         'circle-color': '#22c55e',
@@ -387,7 +415,7 @@ function applyLayerVisibility() {
   const groups = [
     { ids: ['technician-checkins'], visible: state.showCheckins },
     { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures },
-    { ids: ['tenant-operational-points'], visible: state.showOperationalLayer },
+    { ids: ['tenant-operational-clusters', 'tenant-operational-cluster-count', 'tenant-operational-points'], visible: state.showOperationalLayer },
     { ids: ['tenant-geofences-fill', 'tenant-geofences-outline'], visible: state.showGeofences }
   ];
   for (const group of groups) {
