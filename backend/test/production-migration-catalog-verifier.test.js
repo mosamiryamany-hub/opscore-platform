@@ -77,7 +77,7 @@ function privilege(table_name, enabled) {
 
 function catalogFixture() {
   const tableNames = [
-    'sync_blocks','operational_event_receipts','evidence_upload_chunks','work_orders','appointments',
+    'sync_blocks','operational_event_receipts','evidence_uploads','evidence_upload_chunks','work_orders','appointments',
     'schema_migrations','feature_flags','safe_mode_states','control_plane_runs',
     'firewall_rate_buckets','login_throttle','worker_guard_system_events',
     'incident_replays','decision_memory','autopilot_proposals','spatial_features','spatial_ref_sys'
@@ -93,7 +93,19 @@ function catalogFixture() {
       with_check: 'organization_id = public.opscore_current_tenant()'
     }));
   }
-  policies.push(policy('evidence_upload_chunks','opscore_evidence_upload_chunks_tenant',{
+  policies.push(policy('evidence_uploads','opscore_tenant_boundary_guard',{
+    permissive:'RESTRICTIVE',
+    roles:['public'],
+    qual:'organization_id::text = public.opscore_current_tenant()',
+    with_check:'organization_id::text = public.opscore_current_tenant()'
+  }));
+  policies.push(policy('evidence_upload_chunks','opscore_evidence_upload_chunks_signed_tenant',{
+    permissive:'PERMISSIVE',
+    roles:['public'],
+    qual:'EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = public.opscore_current_tenant())',
+    with_check:'EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = public.opscore_current_tenant())'
+  }));
+  policies.push(policy('evidence_upload_chunks','opscore_evidence_upload_chunks_signed_guard',{
     permissive:'RESTRICTIVE',
     roles:['public'],
     qual:'EXISTS (SELECT 1 FROM evidence_uploads WHERE organization_id = public.opscore_current_tenant())',
@@ -290,6 +302,17 @@ test('canonical 000 and 071/075 checksum drift require exact forward repair plus
   badConstraint.constraints[0].definition = "CHECK (operation IN ('status_update'))";
   const failedCanonical = verifyLegacyMigrationCatalog(source, ledger, badConstraint);
   assert.ok(!failedCanonical.verifiedLegacyMigrations.includes('000_canonical_schema.sql'));
+});
+
+test('evidence chunk catalog rejects a missing parent RLS or signed restrictive guard policy', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.policies = catalog.policies.filter(row =>
+    !(row.table_name === 'evidence_upload_chunks' && row.policy_name === 'opscore_evidence_upload_chunks_signed_guard')
+  );
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('061_operational_autopilot_tenant_persistence.sql'));
 });
 
 test('signed tenant policy catalog rejects direct caller-controlled tenant GUCs', () => {
