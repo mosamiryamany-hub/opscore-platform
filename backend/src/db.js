@@ -712,7 +712,8 @@ function migrate45(db, storedVersion) {
   if (storedVersion >= 45) return;
   const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/103_commerce_order_invoice_link.sql'), 'utf8');
   const hasInvoiceId = db.prepare('PRAGMA table_info(sc_customer_orders)').all().some(column => column.name === 'invoice_id');
-  db.exec(hasInvoiceId ? migration.replace('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT;\\n', '') : migration);
+  const compatibleMigration = hasInvoiceId ? migration.split(/\\r?\\n/).filter(line => !line.trim().startsWith('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT;')).join('\\n') : migration;
+  db.exec(compatibleMigration);
 }
 
 function migrate46(db, storedVersion) {
