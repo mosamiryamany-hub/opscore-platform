@@ -102,7 +102,7 @@ test('PostgreSQL and SQLite permit anonymous reconciliation actors only for Stri
  assert.match(sqlite,/CHECK\(created_by IS NOT NULL OR provider='stripe'\)/);
  const worker=read('scripts/operational-worker.js');
  assert.match(worker,/userId:\s*provider\s*===\s*'stripe'\s*\?\s*null\s*:\s*job\.created_by/);
- assert.match(worker,/userId:\s*job\.created_by\s*\|\|\s*null,\s*source:\s*'operational_worker'/); assert.ok(worker.includes('store.reconcileCommercialStripe(reconciliationContext'));
+ assert.match(worker,/userId:\s*job\.created_by\s*\|\|\s*null,\s*source:\s*'operational_worker'/);\n assert.ok(worker.includes('store.reconcileCommercialStripe(reconciliationContext'));
 });
 
 test('PostgreSQL and SQLite permit anonymous invoice actors only for Stripe source',()=>{
