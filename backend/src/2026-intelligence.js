@@ -173,8 +173,10 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
   // multiple portal sessions from creating parallel chargeable intents.
   // HMAC the stable invoice scope with the Stripe secret so the provider key
   // is deterministic across retries but does not expose tenant/invoice metadata.
+  // Derive the scope from the tenant-filtered invoice row, never from the
+  // bearer/API-key context. This keeps the idempotency material non-credential data.
   const scopedKey='opscore:'+crypto.createHmac('sha256',secret)
-    .update(String(ctx.organizationId)+'|'+String(invoiceId)+'|'+String(inv.currency).toUpperCase()+'|'+String(amountMinor))
+    .update(String(inv.organization_id)+'|'+String(inv.id)+'|'+String(inv.currency).toUpperCase()+'|'+String(amountMinor))
     .digest('hex');
   const body=new URLSearchParams();
   body.set('amount',String(amountMinor));
