@@ -139,7 +139,7 @@ async function readProductionMigrationCatalog(client) {
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
       WHERE (n.nspname = 'public' AND p.proname = ANY($1::text[]))
          OR (n.nspname = 'opscore_security' AND p.proname = ANY($2::text[]))
-      ORDER BY n.nspname, p.proname, p.oidvectortypes(p.proargtypes)
+      ORDER BY n.nspname, p.proname, pg_catalog.oidvectortypes(p.proargtypes)
     `, [
       ['opscore_is_privileged', 'opscore_current_tenant', 'opscore_current_user', 'opscore_access_mode'],
       ['verified_rls_context', 'spatial_features_in_viewport']
