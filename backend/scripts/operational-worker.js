@@ -88,7 +88,7 @@ function claimPostgresBillingJob(organizationId) {
            SET status = 'processing', attempts = attempts + 1,
                lease_until = ?, updated_at = ?
          WHERE id = ? AND organization_id = ?
-           AND status IN ('queued','processing') AND attempts < max_attempts
+           AND status IN ('queued','failed','processing') AND attempts < max_attempts
          RETURNING id, organization_id, queue_name, job_type, entity_type, entity_id,
                    payload_json, attempts, max_attempts, created_by, lease_until
       `).get(leaseUntil, now, row.id, organizationId);
