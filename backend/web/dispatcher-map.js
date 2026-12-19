@@ -431,6 +431,8 @@ async function refreshSpatialFeatures() {
     applyLayerVisibility();
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS viewport unavailable';
+    const operationalCountNode = $('operationalFeatureCount');
+    if (operationalCountNode) operationalCountNode.textContent = 'Operational layer cleared';
     message('The current map does not have a valid geographic viewport.', 'warning');
     return;
   }
@@ -465,6 +467,12 @@ async function refreshSpatialFeatures() {
     }
     state.lastAppliedOperationalSequence = operationalSequence;
     state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
+    const operationalCountNode = $('operationalFeatureCount');
+    if (operationalCountNode) {
+      operationalCountNode.textContent = state.operationalFeatures.features.length
+        ? (state.operationalFeatures.features.length + ' operational features')
+        : 'No operational coordinates in view';
+    }
 
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
@@ -611,6 +619,10 @@ $('showSpatialFeatures')?.addEventListener('change', event => {
 });
 $('showGeofences')?.addEventListener('change', event => {
   state.showGeofences = Boolean(event.currentTarget.checked);
+  applyLayerVisibility();
+});
+$('showOperationalLayer')?.addEventListener('change', event => {
+  state.showOperationalLayer = Boolean(event.currentTarget.checked);
   applyLayerVisibility();
 });
 $('refreshMap').addEventListener('click', refresh);
