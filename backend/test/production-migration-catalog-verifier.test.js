@@ -77,7 +77,7 @@ function privilege(table_name, enabled) {
 
 function catalogFixture() {
   const tableNames = [
-    'sync_blocks','operational_event_receipts','evidence_uploads','evidence_upload_chunks','work_orders','appointments',
+    'sync_blocks','operational_event_receipts','evidence_uploads','evidence_upload_chunks','work_orders','appointments','decision_replays',
     'schema_migrations','feature_flags','safe_mode_states','control_plane_runs',
     'firewall_rate_buckets','login_throttle','worker_guard_system_events',
     'incident_replays','decision_memory','autopilot_proposals','spatial_features','spatial_ref_sys'
@@ -129,14 +129,14 @@ function catalogFixture() {
   for (const name of ['incident_replays','decision_memory','autopilot_proposals']) {
     policies.push(policy(name,'opscore_tenant_permissive',{
       roles:['public'],
-      qual:'organization_id = opscore_current_tenant()',
-      with_check:'organization_id = opscore_current_tenant()'
+      qual:"organization_id = opscore_current_tenant() OR (organization_id IS NULL AND opscore_access_mode() = ANY (ARRAY['system'::text, 'backoffice'::text]))",
+      with_check:"organization_id = opscore_current_tenant() OR (organization_id IS NULL AND opscore_access_mode() = ANY (ARRAY['system'::text, 'backoffice'::text]))"
     }));
     policies.push(policy(name,'opscore_tenant_boundary_guard',{
       permissive:'RESTRICTIVE',
       roles:['public'],
-      qual:'organization_id = opscore_current_tenant()',
-      with_check:'organization_id = opscore_current_tenant()'
+      qual:"organization_id = opscore_current_tenant() OR (organization_id IS NULL AND opscore_access_mode() = ANY (ARRAY['system'::text, 'backoffice'::text]))",
+      with_check:"organization_id = opscore_current_tenant() OR (organization_id IS NULL AND opscore_access_mode() = ANY (ARRAY['system'::text, 'backoffice'::text]))"
     }));
   }
 
@@ -153,6 +153,54 @@ function catalogFixture() {
     force_rls: !['spatial_ref_sys'].includes(table_name),
     relation_kind:'r'
   }));
+
+  const columnManifest = {
+    sync_blocks: {
+      id:['text',true], organization_id:['text',true], actor_user_id:['text',true],
+      block_id:['text',true], block_hash:['text',true], event_count:['bigint',true],
+      first_client_event_id:['text',false], last_client_event_id:['text',false],
+      received_at:['timestamp with time zone',true]
+    },
+    operational_event_receipts: {
+      id:['text',true], organization_id:['text',true], event_key:['text',true],
+      event_type:['text',true], aggregate_type:['text',true], aggregate_id:['text',true],
+      payload_json:['text',true], event_sha256:['text',true],
+      observed_at:['timestamp with time zone',true]
+    },
+    decision_replays: { id:['text',true], organization_id:['text',true] },
+    incident_replays: {
+      id:['text',true], organization_id:['text',true], incident_ref:['text',true],
+      from_at:['text',true], to_at:['text',true], timeline_json:['text',true],
+      timeline_sha256:['text',true], created_by:['text',true], created_at:['text',true]
+    },
+    decision_memory: {
+      id:['text',true], organization_id:['text',true], decision_id:['text',true],
+      learning_key:['text',true], summary:['text',true], success:['integer',true],
+      confidence:['real',true], created_by:['text',true], created_at:['text',true]
+    },
+    autopilot_proposals: {
+      id:['text',true], organization_id:['text',true], incident_ref:['text',false],
+      action_type:['text',true], target_json:['text',true], reasons_json:['text',true],
+      risk:['text',true], approval_required:['integer',true], status:['text',true],
+      proposal_json:['text',true], proposal_sha256:['text',true],
+      created_by:['text',true], approved_by:['text',false], approved_at:['text',false],
+      executed_by:['text',false], executed_at:['text',false], created_at:['text',true]
+    }
+  };
+  const columns = Object.entries(columnManifest).flatMap(([table_name, values]) =>
+    Object.entries(values).map(([column_name, [column_type, not_null]]) =>
+      ({table_name,column_name,column_type,not_null})
+    )
+  );
+
+  const indexes = [
+    {table_name:'sync_blocks',index_name:'idx_sync_blocks_org_actor_received',is_unique:false,is_valid:true,definition:'CREATE INDEX idx_sync_blocks_org_actor_received ON public.sync_blocks (organization_id, actor_user_id, received_at)'},
+    {table_name:'operational_event_receipts',index_name:'idx_operational_event_receipts_org_observed',is_unique:false,is_valid:true,definition:'CREATE INDEX idx_operational_event_receipts_org_observed ON public.operational_event_receipts (organization_id, observed_at)'},
+    {table_name:'decision_replays',index_name:'idx_decision_replays_id_org_uq',is_unique:true,is_valid:true,definition:'CREATE UNIQUE INDEX idx_decision_replays_id_org_uq ON public.decision_replays (id, organization_id)'},
+    {table_name:'incident_replays',index_name:'idx_incident_replays_org_created',is_unique:false,is_valid:true,definition:'CREATE INDEX idx_incident_replays_org_created ON public.incident_replays (organization_id, created_at)'},
+    {table_name:'decision_memory',index_name:'idx_decision_memory_org_key',is_unique:false,is_valid:true,definition:'CREATE INDEX idx_decision_memory_org_key ON public.decision_memory (organization_id, learning_key, created_at)'},
+    {table_name:'autopilot_proposals',index_name:'idx_autopilot_org_status',is_unique:false,is_valid:true,definition:'CREATE INDEX idx_autopilot_org_status ON public.autopilot_proposals (organization_id, status, created_at)'}
+  ];
 
   const privileges = [
     privilege('schema_migrations',[]),
@@ -184,7 +232,22 @@ function catalogFixture() {
       ...['USAGE','SELECT'].map(privilege_type=>({object_type:'sequence',privilege_type}))
     ],
     databasePrivileges:{runtime_can_create_database:false,runtime_can_create_schema:false},
-    constraints:[{constraint_name:'sync_events_operation_check',definition:"CHECK (operation = ANY (ARRAY['status_update','technician_trail','signoff']))"}]
+    columns,
+    indexes,
+    constraints:[
+      {table_name:'sync_events',constraint_name:'sync_events_operation_check',definition:"CHECK (operation = ANY (ARRAY['status_update','technician_trail','signoff']))"},
+      {table_name:'sync_blocks',constraint_name:'sync_blocks_organization_id_actor_user_id_block_id_key',definition:'UNIQUE (organization_id, actor_user_id, block_id)'},
+      {table_name:'operational_event_receipts',constraint_name:'operational_event_receipts_organization_id_event_key_key',definition:'UNIQUE (organization_id, event_key)'},
+      {table_name:'incident_replays',constraint_name:'incident_replays_timeline_sha256_check',definition:"CHECK (timeline_sha256 ~ '^[0-9a-f]{64}$')"},
+      {table_name:'decision_memory',constraint_name:'decision_memory_success_check',definition:'CHECK (success IN (0, 1))'},
+      {table_name:'decision_memory',constraint_name:'decision_memory_confidence_check',definition:'CHECK (confidence >= 0 AND confidence <= 1)'},
+      {table_name:'decision_memory',constraint_name:'decision_memory_tenant_decision_fkey',definition:'FOREIGN KEY (decision_id, organization_id) REFERENCES public.decision_replays(id, organization_id)'},
+      {table_name:'decision_memory',constraint_name:'decision_memory_tenant_decision_learning_uq',definition:'UNIQUE (organization_id, decision_id, learning_key)'},
+      {table_name:'autopilot_proposals',constraint_name:'autopilot_proposals_risk_check',definition:"CHECK (risk IN ('low', 'medium', 'high', 'critical'))"},
+      {table_name:'autopilot_proposals',constraint_name:'autopilot_proposals_approval_required_check',definition:'CHECK (approval_required IN (0, 1))'},
+      {table_name:'autopilot_proposals',constraint_name:'autopilot_proposals_status_check',definition:"CHECK (status IN ('pending', 'approved', 'rejected', 'executed', 'expired'))"},
+      {table_name:'autopilot_proposals',constraint_name:'autopilot_proposals_proposal_sha256_check',definition:"CHECK (proposal_sha256 ~ '^[0-9a-f]{64}$')"}
+    ]
   };
 }
 
@@ -309,6 +372,29 @@ test('evidence chunk catalog rejects a missing parent RLS or signed restrictive 
   const catalog = catalogFixture();
   catalog.policies = catalog.policies.filter(row =>
     !(row.table_name === 'evidence_upload_chunks' && row.policy_name === 'opscore_evidence_upload_chunks_signed_guard')
+  );
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('061_operational_autopilot_tenant_persistence.sql'));
+});
+
+test('autopilot catalog rejects broad tenant predicates even when policy names exist', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  const policy = catalog.policies.find(row =>
+    row.table_name === 'autopilot_proposals' && row.policy_name === 'opscore_tenant_boundary_guard'
+  );
+  policy.qual = 'true';
+  const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
+  assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
+  assert.ok(result.unverifiedMismatches.includes('061_operational_autopilot_tenant_persistence.sql'));
+});
+
+test('autopilot catalog rejects missing tenant table columns or indexes', () => {
+  const { source, ledger } = sourceAndLedger();
+  const catalog = catalogFixture();
+  catalog.columns = catalog.columns.filter(row =>
+    !(row.table_name === 'decision_memory' && row.column_name === 'decision_id')
   );
   const result = verifyLegacyMigrationCatalog(source, ledger, catalog);
   assert.equal(result.verifiers.legacy_app_role_optional_catalog_equivalence_v1.status, 'NOT_VERIFIED');
