@@ -163,9 +163,13 @@ jobs:
             '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql')
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               echo "PRODUCTION_PENDING_SET_KIND=geofence_101_104" >> "$GITHUB_OUTPUT"
-            ;;
+              ;;
+            '105_wms_cycle_counts.sql,106_customer_support_cases.sql,107_commerce_order_invoice_link.sql,108_portal_order_idempotency.sql,109_order_packing.sql,110_order_pick_confirmation.sql,111_order_cancellation_requests.sql,112_portal_notification_preferences.sql,113_portal_documents.sql,114_cycle_count_lot_serial_detail.sql,115_invoice_payment_system_actor.sql,116_payment_reconciliation_system_actor.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=commerce_wms_105_116" >> "$GITHUB_OUTPUT"
+              ;;
             *)
-              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104" >&2
+              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116" >&2
               exit 1
               ;;
           esac
@@ -183,6 +187,29 @@ jobs:
             fi
           done
           echo "PRODUCTION_MIGRATION_PIN_OK 101_104"
+          if [ "$pending" = '105_wms_cycle_counts.sql,106_customer_support_cases.sql,107_commerce_order_invoice_link.sql,108_portal_order_idempotency.sql,109_order_packing.sql,110_order_pick_confirmation.sql,111_order_cancellation_requests.sql,112_portal_notification_preferences.sql,113_portal_documents.sql,114_cycle_count_lot_serial_detail.sql,115_invoice_payment_system_actor.sql,116_payment_reconciliation_system_actor.sql' ]; then
+            for pair in \
+              "105_wms_cycle_counts.sql:ad628bfeb23f38d1a4cfd69f10f61c8c062f1b8e465b5ef297b807975199c136" \
+              "106_customer_support_cases.sql:196332211881e7b96b123c6b3cfddceac2d08d623bc2659e33e4efbde69394fc" \
+              "107_commerce_order_invoice_link.sql:1ac7652838506c5323b4e7ed7bcdd298f9f7a7ac916e38e0fe5f632149949486" \
+              "108_portal_order_idempotency.sql:7093375b75fb1b228fe35f72376714f60b082e4411ace3330f6b37927f58dbdc" \
+              "109_order_packing.sql:5bfa39d82bb42000c43412c80e0df4f92bbbfb1a420628cc124dfcb341ec7aa7" \
+              "110_order_pick_confirmation.sql:1681ab768ef92ee9d1dfdf2d881aafd453e5aebbcc7380893571acab75b42a7c" \
+              "111_order_cancellation_requests.sql:652cb465bdeee351c98b378b92bfe040c65299918e69009c91c379d1cb6fadbb" \
+              "112_portal_notification_preferences.sql:5e6b1acb59a06cd951fad29185e3c500c2a10a3f686910f62e6efeb5bfc2fa66" \
+              "113_portal_documents.sql:99f27a35ab263f2edf91b7fd06cc13183f95149f1a297dc5b8cfa27431208f19" \
+              "114_cycle_count_lot_serial_detail.sql:5f690b938297680dda90d29b27c1d490bb02ff2ceade8ad35ab1fda6e5a5d691" \
+              "115_invoice_payment_system_actor.sql:be94a1f4154182b12fced5bfa37de0d6e4812618dcc2672cf5f1f9b35e8ba24f" \
+              "116_payment_reconciliation_system_actor.sql:bdb06607289ab1112cee0a31c80654b92ce24cb8a3c1a87dbe2a1b5f8029fc85"; do
+              name="${pair%%:*}"; want="${pair##*:}"
+              got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+                exit 1
+              fi
+            done
+            echo "PRODUCTION_MIGRATION_PIN_OK 105_116"
+          fi
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
               echo "MIGRATION_068_REQUIRES_SEPARATE_AUTHORIZED_WINDOW (app-role privilege repair must be scheduled deliberately)"; exit 1;;
@@ -259,6 +286,35 @@ jobs:
           echo "APPLY_OK status=$status"
       - name: Apply exact pending geofence migrations 101-104
         if: needs.rehearse.outputs.pending == '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql'
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          OPSC_MIGRATION_TARGET_CLASS: production
+          OPSC_MIGRATION_ALLOW_PRODUCTION: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_EXPECTED_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_CONFIRM_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/apply-postgres-migrations.js --apply > /tmp/apply.json
+          rc=$?
+          set -e
+          cat /tmp/apply.json || true
+          status=$(node -e "let d={};try{d=JSON.parse(require('fs').readFileSync('/tmp/apply.json','utf8'))}catch{};console.log(d.status||'')")
+          if [ "$rc" -ne 0 ] || [ "$status" = "FAIL" ] || [ "$status" = "BLOCKED" ]; then
+            echo "APPLY_FAILED status=$status rc=$rc"
+            exit 1
+          fi
+          echo "APPLY_OK status=$status"
+      - name: Apply exact pending commerce/WMS migrations 105-116
+        if: needs.rehearse.outputs.pending == '105_wms_cycle_counts.sql,106_customer_support_cases.sql,107_commerce_order_invoice_link.sql,108_portal_order_idempotency.sql,109_order_packing.sql,110_order_pick_confirmation.sql,111_order_cancellation_requests.sql,112_portal_notification_preferences.sql,113_portal_documents.sql,114_cycle_count_lot_serial_detail.sql,115_invoice_payment_system_actor.sql,116_payment_reconciliation_system_actor.sql'
         working-directory: backend
         env:
           OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
@@ -412,8 +468,102 @@ jobs:
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
+      - name: Verify commerce/WMS 105-116 migration ledger and catalog postconditions
+        if: needs.rehearse.outputs.pending == '105_wms_cycle_counts.sql,106_customer_support_cases.sql,107_commerce_order_invoice_link.sql,108_portal_order_idempotency.sql,109_order_packing.sql,110_order_pick_confirmation.sql,111_order_cancellation_requests.sql,112_portal_notification_preferences.sql,113_portal_documents.sql,114_cycle_count_lot_serial_detail.sql,115_invoice_payment_system_actor.sql,116_payment_reconciliation_system_actor.sql'
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+        run: |
+          set -euo pipefail
+          node <<'EOF'
+          const fs=require('fs');
+          const crypto=require('crypto');
+          const {Client}=require('pg');
+          const need=[
+            ['105_wms_cycle_counts.sql','ad628bfeb23f38d1a4cfd69f10f61c8c062f1b8e465b5ef297b807975199c136'],
+            ['106_customer_support_cases.sql','196332211881e7b96b123c6b3cfddceac2d08d623bc2659e33e4efbde69394fc'],
+            ['107_commerce_order_invoice_link.sql','1ac7652838506c5323b4e7ed7bcdd298f9f7a7ac916e38e0fe5f632149949486'],
+            ['108_portal_order_idempotency.sql','7093375b75fb1b228fe35f72376714f60b082e4411ace3330f6b37927f58dbdc'],
+            ['109_order_packing.sql','5bfa39d82bb42000c43412c80e0df4f92bbbfb1a420628cc124dfcb341ec7aa7'],
+            ['110_order_pick_confirmation.sql','1681ab768ef92ee9d1dfdf2d881aafd453e5aebbcc7380893571acab75b42a7c'],
+            ['111_order_cancellation_requests.sql','652cb465bdeee351c98b378b92bfe040c65299918e69009c91c379d1cb6fadbb'],
+            ['112_portal_notification_preferences.sql','5e6b1acb59a06cd951fad29185e3c500c2a10a3f686910f62e6efeb5bfc2fa66'],
+            ['113_portal_documents.sql','99f27a35ab263f2edf91b7fd06cc13183f95149f1a297dc5b8cfa27431208f19'],
+            ['114_cycle_count_lot_serial_detail.sql','5f690b938297680dda90d29b27c1d490bb02ff2ceade8ad35ab1fda6e5a5d691'],
+            ['115_invoice_payment_system_actor.sql','be94a1f4154182b12fced5bfa37de0d6e4812618dcc2672cf5f1f9b35e8ba24f'],
+            ['116_payment_reconciliation_system_actor.sql','bdb06607289ab1112cee0a31c80654b92ce24cb8a3c1a87dbe2a1b5f8029fc85']
+          ];
+          const tables=[
+            'sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages',
+            'sc_customer_order_cancellation_requests','sc_customer_order_package_lines',
+            'sc_customer_order_packages','sc_customer_order_pick_batches','sc_customer_order_picks',
+            'sc_customer_portal_documents','sc_customer_portal_preferences'
+          ];
+          (async()=>{
+            for(const [name,want] of need){
+              const got=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+name)).digest('hex');
+              if(got!==want)throw new Error('SOURCE_PIN_MISMATCH '+name);
+            }
+            const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
+            await c.connect();
+            const names=need.map(x=>x[0]);
+            const rows=(await c.query('SELECT filename,lower(sha256) AS sha256 FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[names])).rows;
+            if(rows.length!==need.length)throw new Error('PRODUCTION_MIGRATION_105_116_LEDGER_COUNT '+rows.length);
+            for(const [name,want] of need){
+              const row=rows.find(x=>x.filename===name);
+              if(!row||row.sha256!==want)throw new Error('PRODUCTION_MIGRATION_105_116_LEDGER_MISMATCH '+name);
+            }
+            const catalog=(await c.query(`
+              SELECT c.relname AS table_name,c.relrowsecurity,c.relforcerowsecurity,
+                count(p.policyname)::int AS policy_count,
+                bool_or(p.policyname='opscore_tenant_isolation' AND p.permissive='PERMISSIVE'
+                  AND p.qual LIKE '%opscore_current_tenant%' AND p.with_check LIKE '%opscore_current_tenant%') AS permissive_tenant_policy,
+                bool_or(p.policyname='opscore_tenant_boundary_guard' AND p.permissive='RESTRICTIVE'
+                  AND p.qual LIKE '%opscore_current_tenant%' AND p.with_check LIKE '%opscore_current_tenant%') AS restrictive_tenant_guard,
+                has_table_privilege('opscore_runtime',c.oid,'SELECT') AS runtime_select,
+                has_table_privilege('opscore_runtime',c.oid,'INSERT') AS runtime_insert,
+                has_table_privilege('opscore_runtime',c.oid,'UPDATE') AS runtime_update
+              FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+              LEFT JOIN pg_policies p ON p.schemaname=n.nspname AND p.tablename=c.relname
+              WHERE n.nspname='public' AND c.relname=ANY($1::text[])
+              GROUP BY c.relname,c.relrowsecurity,c.relforcerowsecurity,c.oid
+              ORDER BY c.relname
+            `,[tables])).rows;
+            if(catalog.length!==tables.length)throw new Error('PRODUCTION_COMMERCE_WMS_TABLE_COUNT '+catalog.length);
+            for(const t of catalog){
+              if(!t.relrowsecurity||!t.relforcerowsecurity||Number(t.policy_count)!==2||
+                 !t.permissive_tenant_policy||!t.restrictive_tenant_guard||
+                 !t.runtime_select||!t.runtime_insert||!t.runtime_update)
+                throw new Error('PRODUCTION_COMMERCE_WMS_RLS_POSTCONDITION_FAILED '+t.table_name);
+            }
+            const columns=(await c.query(`
+              SELECT table_name,column_name,is_nullable FROM information_schema.columns
+              WHERE table_schema='public' AND ((table_name='invoice_payments' AND column_name='actor_user_id')
+                OR (table_name='payment_reconciliation_runs' AND column_name='created_by'))
+            `)).rows;
+            if(!columns.some(x=>x.table_name==='invoice_payments'&&x.column_name==='actor_user_id'&&x.is_nullable==='YES')||
+               !columns.some(x=>x.table_name==='payment_reconciliation_runs'&&x.column_name==='created_by'&&x.is_nullable==='YES'))
+              throw new Error('PRODUCTION_SYSTEM_ACTOR_NULLABILITY_FAILED');
+            const guards=(await c.query(`
+              SELECT conname,convalidated,pg_get_constraintdef(oid) AS definition
+              FROM pg_constraint WHERE conname=ANY($1::text[])
+            `,[['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk']])).rows;
+            const expected=['invoice_payments_system_actor_guard','payment_reconciliation_runs_system_actor_guard','sc_customer_orders_invoice_tenant_fkey','sc_cycle_count_lines_lot_fk'];
+            if(guards.length!==expected.length||guards.some(x=>!x.convalidated))throw new Error('PRODUCTION_COMMERCE_WMS_CONSTRAINTS_FAILED');
+            if(!guards.find(x=>x.conname==='invoice_payments_system_actor_guard')?.definition.includes('stripe')||
+               !guards.find(x=>x.conname==='payment_reconciliation_runs_system_actor_guard')?.definition.includes('stripe'))
+              throw new Error('PRODUCTION_SYSTEM_ACTOR_GUARD_DEFINITION_FAILED');
+            const trigger=(await c.query(`SELECT 1 FROM pg_trigger WHERE tgrelid='public.sc_cycle_count_lines'::regclass AND tgname='trg_sc_cycle_count_line_lot_guard' AND NOT tgisinternal`)).rowCount;
+            if(trigger!==1)throw new Error('PRODUCTION_CYCLE_COUNT_LOT_TRIGGER_MISSING');
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v5',generatedAt:new Date().toISOString(),migrations105to116:rows,commerceWmsCatalog:catalog,systemActorColumns:columns,guardConstraints:guards,cycleCountLotTrigger:true,verified:true};
+            fs.mkdirSync('docs/verification',{recursive:true});
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
+            console.log('PRODUCTION_MIGRATION_105_116_VERIFIED',rows.length,'migrations',catalog.length,'RLS tables');
+            await c.end();
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          EOF
       - name: Seed production HMAC key (32 bytes, masked)
-        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql' && needs.rehearse.outputs.pending != '100_repair_portal_notifications_rls.sql'
+        if: needs.rehearse.outputs.pending == '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql'
         id: hmac
         working-directory: backend
         env:
@@ -439,7 +589,7 @@ jobs:
           echo "key_id=$KEY_ID" >> "$GITHUB_OUTPUT"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
       - name: Publish HMAC env to Vercel production
-        if: needs.rehearse.outputs.pending != '099_customer_portal_shipment_notifications.sql' && needs.rehearse.outputs.pending != '100_repair_portal_notifications_rls.sql'
+        if: needs.rehearse.outputs.pending == '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -457,5 +607,6 @@ jobs:
           name: production-migration-evidence-${{ github.run_id }}
           path: |
             backend/docs/verification/PRODUCTION_MIGRATION_101_104_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json
           if-no-files-found: error
           retention-days: 30
