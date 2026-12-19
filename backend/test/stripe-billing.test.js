@@ -46,6 +46,40 @@ test('invoice payment actor policy distinguishes human actions from signed Strip
   }finally{close(f);}
 });
 
+test('Stripe reconciliation can persist a provider-system run without a fabricated user',async()=>{
+  const f=fixture();
+  const previousKey=process.env.STRIPE_SECRET_KEY;
+  const previousFetch=global.fetch;
+  try{
+    const store=new Store(f.d,{sessionTtlHours:24});
+    store.bootstrap({orgName:'Stripe Reconciliation Actor',email:'recon-owner@example.com',password:'Reconciliation-strong-2026'});
+    const owner=store.login('recon-owner@example.com','Reconciliation-strong-2026');
+    const customer=store.createCustomer(owner,{name:'Reconciliation Buyer'});
+    const invoice=store.createInvoice(owner,{customerId:customer.id,currency:'USD',lines:[{description:'Reconciliation actor invoice',quantity:1,unitPrice:18}]});
+    f.d.prepare("UPDATE invoices SET status='issued' WHERE id=? AND organization_id=?").run(invoice.id,owner.organizationId);
+
+    process.env.STRIPE_SECRET_KEY='sk_test_reconciliation';
+    global.fetch=async(url,options)=>{
+      assert.match(String(url),/^https:\/\/api\.stripe\.com\/v1\/payment_intents\?/);
+      assert.equal(options.headers.authorization,'Bearer sk_test_reconciliation');
+      return {ok:true,json:async()=>({data:[],has_more:false})};
+    };
+    const systemContext={organizationId:owner.organizationId,userId:null,role:'admin',worker:true,source:'operational_worker'};
+    const report=await store.reconcileCommercialStripe(systemContext,{});
+    assert.equal(report.provider,'stripe');
+    assert.equal(report.matchedCount,1);
+    assert.equal(report.mismatchCount,0);
+    const run=f.d.prepare('SELECT provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(report.id);
+    assert.deepEqual(run,{provider:'stripe',created_by:null,status:'completed'});
+    assert.throws(()=>f.d.prepare('INSERT INTO payment_reconciliation_runs(id,organization_id,provider,scope_json,matched_count,mismatch_count,unmatched_count,report_json,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run('recon_invalid_local_system',owner.organizationId,'local','{}',0,0,0,'{}','completed',null,new Date().toISOString()),/CHECK constraint failed/);
+  }finally{
+    if(previousKey===undefined)delete process.env.STRIPE_SECRET_KEY;else process.env.STRIPE_SECRET_KEY=previousKey;
+    global.fetch=previousFetch;
+    close(f);
+  }
+});
+
 test('payment intent creation is disabled unless signed settlement is configured',async()=>{
   const previousKey=process.env.STRIPE_SECRET_KEY;
   const previousWebhook=process.env.STRIPE_WEBHOOK_SECRET;
