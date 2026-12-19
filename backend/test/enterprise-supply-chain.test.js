@@ -541,3 +541,24 @@ test('customer notification preferences are portal-scoped and persist explicit c
   assert.throws(()=>f.supply.updatePortalPreferences(session.token,{email_enabled:'yes'}),/INVALID_PORTAL_PREFERENCE/);
  }finally{f.db.close();}
 });
+
+
+test('customer portal documents are customer-scoped, idempotent and integrity checked',()=>{
+ const f=fixture();
+ try{
+  const ctx={organizationId:'org-a',customerId:'customer-a',userId:null,role:'customer_portal'};
+  const content='customer evidence document';
+  const payload={fileName:'proof.txt',mediaType:'text/plain',contentBase64:Buffer.from(content).toString('base64')};
+  const first=f.store.storePortalDocument(ctx,payload,'portal-document-0001');
+  const retry=f.store.storePortalDocument(ctx,payload,'portal-document-0001');
+  assert.equal(retry.id,first.id);
+  assert.equal(f.store.listPortalDocuments(ctx).length,1);
+  const downloaded=f.store.getPortalDocument(ctx,first.id);
+  assert.equal(downloaded.buffer.toString('utf8'),content);
+  assert.equal(downloaded.meta.file_name,'proof.txt');
+  assert.throws(()=>f.store.storePortalDocument(ctx,{...payload,contentBase64:Buffer.from('different').toString('base64')},'portal-document-0001'),/IDEMPOTENCY_KEY_REUSED/);
+  const other={organizationId:'org-a',customerId:'customer-b',userId:null,role:'customer_portal'};
+  assert.equal(f.store.listPortalDocuments(other).length,0);
+  assert.throws(()=>f.store.getPortalDocument(other,first.id),/NOT_FOUND/);
+ }finally{f.db.close();}
+});
