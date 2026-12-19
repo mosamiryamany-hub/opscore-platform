@@ -3292,6 +3292,16 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { requireScope(c,'read'); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'read'); return json(res,200,supplyApi.listCycleCounts(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_create',b,()=>supplyApi.createCycleCount(c,b)))).catch(e=>fail(res,e)); }
+      const cycleCountLine=url.pathname.match(/^\\/api\\/v1\\/supply\\/cycle-counts\\/([^/]+)\\/lines\\/([^/]+)$/);
+      if (req.method==='PATCH' && cycleCountLine) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_line',{countId:cycleCountLine[1],lineId:cycleCountLine[2],...b},()=>supplyApi.recordCycleCountLine(c,decodeURIComponent(cycleCountLine[1]),decodeURIComponent(cycleCountLine[2]),b)))).catch(e=>fail(res,e)); }
+      const cycleCountSubmit=url.pathname.match(/^\\/api\\/v1\\/supply\\/cycle-counts\\/([^/]+)\\/submit$/);
+      if (req.method==='POST' && cycleCountSubmit) { requireScope(c,'write'); return json(res,200,writeOnce('supply_cycle_count_submit',{id:cycleCountSubmit[1]},()=>supplyApi.submitCycleCount(c,decodeURIComponent(cycleCountSubmit[1])))); }
+      const cycleCountApprove=url.pathname.match(/^\\/api\\/v1\\/supply\\/cycle-counts\\/([^/]+)\\/approve$/);
+      if (req.method==='POST' && cycleCountApprove) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_approve',{id:cycleCountApprove[1],...b},()=>supplyApi.approveCycleCount(c,decodeURIComponent(cycleCountApprove[1]),b||{})))).catch(e=>fail(res,e)); }
+
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { requireScope(c,'read'); return json(res,200,supplyApi.listStock(c)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/ledger') { requireScope(c,'read'); return json(res,200,supplyApi.listInventoryLedger(c,{itemId:url.searchParams.get('itemId'),orderId:url.searchParams.get('orderId'),limit:url.searchParams.get('limit')})); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/reservations') { requireScope(c,'read'); return json(res,200,supplyApi.listReservations(c,url.searchParams.get('orderId'))); }
