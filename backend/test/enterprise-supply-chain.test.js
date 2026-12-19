@@ -397,6 +397,65 @@ test('WMS cycle count refuses approval when inventory changes after the snapshot
 });
 
 
+test('WMS tracked cycle counts capture lot and serial identities and post per-identity variances',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-TRACKED',name:'Tracked Count Warehouse'});
+  const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'TRACKED-A'});
+  const lotItem=f.supply.createItem(f.ctx,{sku:'CC-LOT-01',name:'Lot Tracked Material',trackLot:true});
+  f.supply.adjustStock(f.ctx,{itemId:lotItem.id,warehouseId:wh.id,binId:bin.id,quantityDelta:10,lotCode:'LOT-CC-01',reason:'Tracked opening receipt'});
+  const lotCount=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:lotItem.id,note:'Lot-specific count'});
+  assert.equal(lotCount.lines.length,1);
+  assert.equal(lotCount.lines[0].lot_code,'LOT-CC-01');
+  assert.equal(Number(lotCount.lines[0].expected_quantity),10);
+  const extra=f.supply.addCycleCountLine(f.ctx,lotCount.id,{binId:bin.id,lotCode:'LOT-CC-02'}).lines.find(x=>x.lot_code==='LOT-CC-02');
+  assert.ok(extra);
+  assert.equal(Number(extra.expected_quantity),0);
+  const original=lotCount.lines[0];
+  f.supply.recordCycleCountLine(f.ctx,lotCount.id,original.id,{countedQuantity:8,note:'Two units missing'});
+  f.supply.recordCycleCountLine(f.ctx,lotCount.id,extra.id,{countedQuantity:1,note:'One unregistered lot unit found'});
+  f.supply.submitCycleCount(f.ctx,lotCount.id);
+
+  const serialItem=f.supply.createItem(f.ctx,{sku:'CC-SERIAL-01',name:'Serialized Equipment',trackSerial:true});
+  f.supply.adjustStock(f.ctx,{itemId:serialItem.id,warehouseId:wh.id,binId:bin.id,quantityDelta:1,serialNumber:'SN-CC-01',reason:'Serialized opening receipt'});
+  const serialCount=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:serialItem.id,note:'Serial verification'});
+  assert.equal(serialCount.lines.length,1);
+  assert.equal(serialCount.lines[0].serial_number,'SN-CC-01');
+  assert.equal(Number(serialCount.lines[0].expected_quantity),1);
+  f.supply.recordCycleCountLine(f.ctx,serialCount.id,serialCount.lines[0].id,{countedQuantity:0,note:'Serial not present'});
+  f.supply.submitCycleCount(f.ctx,serialCount.id);
+
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','tracked-manager@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
+  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked count approval'});
+  const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
+  assert.equal(f.supply.approveCycleCount(approver,lotCount.id,{reason:'Lot-level variance verified'}).status,'approved');
+  assert.equal(f.supply.approveCycleCount(approver,serialCount.id,{reason:'Serial absence verified'}).status,'approved');
+  const lotBalances=f.db.prepare('SELECT l.lot_code,COALESCE(SUM(g.quantity_delta),0) quantity FROM sc_item_lots l LEFT JOIN sc_inventory_ledger g ON g.lot_id=l.id AND g.organization_id=l.organization_id AND g.item_id=l.item_id AND g.warehouse_id=? AND g.entry_type IN (\'receipt\',\'adjustment\',\'transfer_in\',\'transfer_out\',\'consumption\') WHERE l.organization_id=? AND l.item_id=? GROUP BY l.id,l.lot_code ORDER BY l.lot_code').all(wh.id,'org-a',lotItem.id);
+  assert.deepEqual(lotBalances.map(x=>[x.lot_code,Number(x.quantity)]),[['LOT-CC-01',8],['LOT-CC-02',1]]);
+  assert.equal(f.db.prepare("SELECT COALESCE(SUM(quantity_delta),0) quantity FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND entry_type IN ('receipt','adjustment','transfer_in','transfer_out','consumption')").get('org-a',serialItem.id).quantity,0);
+  assert.throws(()=>f.supply.adjustStock(f.ctx,{itemId:lotItem.id,warehouseId:wh.id,quantityDelta:1,reason:'Missing lot identity'}),/LOT_TRACKING_REQUIRED/);
+ }finally{f.db.close();}
+});
+
+test('WMS tracked cycle count rejects approval after a lot ledger changes from its snapshot',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-TRACKED-STALE',name:'Tracked Stale Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CC-TRACKED-STALE-01',name:'Tracked Stale Item',trackLot:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,lotCode:'LOT-STALE',reason:'Opening tracked stock'});
+  const count=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:item.id});
+  f.supply.recordCycleCountLine(f.ctx,count.id,count.lines[0].id,{countedQuantity:4});
+  f.supply.submitCycleCount(f.ctx,count.id);
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,lotCode:'LOT-STALE',reason:'Concurrent receipt'});
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-d','tracked-approver@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-d','org-a','admin',new Date().toISOString());
+  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-d',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tracked stale count approval'});
+  assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-d',role:'admin',sessionId:'session-d',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
+  assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
+ }finally{f.db.close();}
+});
+
 test('commerce order invoice is issued once and exposed only in its owning customer portal',()=>{
  const f=fixture();
  try{
