@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS public.sc_customer_case_messages (
 CREATE INDEX IF NOT EXISTS idx_sc_customer_cases_status_updated ON public.sc_customer_cases(organization_id,status,updated_at);
 CREATE INDEX IF NOT EXISTS idx_sc_customer_cases_customer ON public.sc_customer_cases(organization_id,customer_id,updated_at);
 CREATE INDEX IF NOT EXISTS idx_sc_customer_case_messages_case ON public.sc_customer_case_messages(organization_id,case_id,created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_case_messages_customer_idem ON public.sc_customer_case_messages(organization_id,customer_id,idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_created_by ON public.sc_customer_cases(created_by_user_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_cases_assigned_to ON public.sc_customer_cases(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_case_messages_sender_user_id ON public.sc_customer_case_messages(sender_user_id);
