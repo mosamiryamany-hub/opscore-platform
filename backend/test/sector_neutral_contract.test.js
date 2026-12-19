@@ -2,6 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {Store}=require('../src/store');
+const {CURRENT_SCHEMA_VERSION}=require('../src/schema-version');
 function fixture(){const p=path.join(os.tmpdir(),`opscore-sector-${crypto.randomUUID()}.db`);const old=process.env.SQLITE_PATH;process.env.SQLITE_PATH=p;delete require.cache[require.resolve('../src/config')];delete require.cache[require.resolve('../src/db')];const d=require('../src/db').openDb();if(old===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=old;return {d,p};}
 function clean(p){for(const x of [p,p+'-wal',p+'-shm'])try{fs.rmSync(x,{force:true})}catch{}}
 
@@ -49,7 +50,7 @@ test('legacy service reference column migrates forward to the generic field',()=
     delete require.cache[require.resolve('../src/config')]; delete require.cache[require.resolve('../src/db')];
     const d=require('../src/db').openDb(f.p);
     const cols=d.prepare('PRAGMA table_info(service_lines)').all().map(x=>x.name);
-    assert.ok(cols.includes('service_ref')); assert.equal(cols.includes('network_ref'),false); assert.equal(Number(d.prepare('PRAGMA user_version').get().user_version),42);
+    assert.ok(cols.includes('service_ref')); assert.equal(cols.includes('network_ref'),false); assert.equal(Number(d.prepare('PRAGMA user_version').get().user_version),CURRENT_SCHEMA_VERSION);
     d.close(); if(old===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=old;
   } finally { try{f.d.close()}catch{} clean(f.p); }
 });
