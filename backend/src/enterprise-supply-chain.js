@@ -921,6 +921,235 @@ class EnterpriseSupplyChain {
     });
   }
 
+
+
+  _caseMessageHash(value) {
+    return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  }
+
+  _caseDetailsById(organizationId,caseId,customerId=null) {
+    const args=[caseId,organizationId];let customerFilter='';
+    if(customerId){customerFilter=' AND c.customer_id=?';args.push(customerId);}
+    const record=this.db.prepare(`SELECT c.*,cu.name customer_name,cu.email customer_email,s.name site_name,w.number work_order_number
+      FROM sc_customer_cases c
+      JOIN customers cu ON cu.id=c.customer_id AND cu.organization_id=c.organization_id
+      LEFT JOIN sites s ON s.id=c.site_id AND s.organization_id=c.organization_id
+      LEFT JOIN work_orders w ON w.id=c.work_order_id AND w.organization_id=c.organization_id
+      WHERE c.id=? AND c.organization_id=?${customerFilter}`).get(...args);
+    if(!record) throw new Error('CUSTOMER_CASE_NOT_FOUND');
+    record.messages=this.db.prepare('SELECT id,sender_type,sender_user_id,body,created_at FROM sc_customer_case_messages WHERE organization_id=? AND case_id=? ORDER BY created_at,id').all(organizationId,caseId);
+    return record;
+  }
+
+  listPortalCases(raw) {
+    const p=this._portalScope(raw);
+    return this.db.prepare('SELECT id,case_number,subject,category,priority,status,site_id,work_order_id,created_at,updated_at FROM sc_customer_cases WHERE organization_id=? AND customer_id=? ORDER BY updated_at DESC,id DESC LIMIT 100').all(p.organizationId,p.customerId);
+  }
+
+  portalCaseDetails(raw,caseId) {
+    const p=this._portalScope(raw);
+    return this._caseDetailsById(p.organizationId,caseId,p.customerId);
+  }
+
+  createPortalCase(raw,d,idempotencyKey) {
+    const p=this._portalScope(raw);
+    const key=text(idempotencyKey,200),subject=text(d.subject,200),description=text(d.description,4000);
+    const category=text(d.category||'general',80).toLowerCase();
+    const priority=String(d.priority||'normal');if(!['low','normal','high','urgent'].includes(priority))throw new Error('INVALID_CASE_PRIORITY');
+    const request={subject,description,category,priority,siteId:d.siteId||null,workOrderId:d.workOrderId||null};
+    const digest=this._caseMessageHash(request);
+    return this._atomic(()=>{
+      const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_cases WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,prior.id,p.customerId);}
+      if(request.siteId&&!this.db.prepare('SELECT id FROM sites WHERE id=? AND organization_id=? AND customer_id=?').get(request.siteId,p.organizationId,p.customerId))throw new Error('CASE_SITE_NOT_FOUND');
+      if(request.workOrderId&&!this.db.prepare('SELECT id FROM work_orders WHERE id=? AND organization_id=? AND customer_id=?').get(request.workOrderId,p.organizationId,p.customerId))throw new Error('CASE_WORK_ORDER_NOT_FOUND');
+      const id=makeId('case'),t=stamp(),number='CS-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
+      this.db.prepare("INSERT INTO sc_customer_cases (id,organization_id,case_number,customer_id,site_id,work_order_id,subject,category,priority,status,description,idempotency_key,request_sha256,created_by_user_id,assigned_to,resolved_at,closed_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'open',?,?,?,?,NULL,NULL,NULL,?,?)")
+        .run(id,p.organizationId,number,p.customerId,request.siteId,request.workOrderId,subject,category,priority,description,key,digest,null,t,t);
+      this.db.prepare('INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?, ?,\'customer\',NULL,?,?,?,?)')
+        .run(makeId('cmsg'),p.organizationId,id,p.customerId,description,'initial:'+key,digest,t);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,NULL,?,?,?,?,?,?)')
+        .run(makeId('act'),p.organizationId,'customer_case',id,'case_created',subject,JSON.stringify({caseNumber:number,customerId:p.customerId,category,priority}),t);
+      return this._caseDetailsById(p.organizationId,id,p.customerId);
+    });
+  }
+
+  addPortalCaseMessage(raw,caseId,d,idempotencyKey) {
+    const p=this._portalScope(raw),key=text(idempotencyKey,200),bodyText=text(d.body,4000),digest=this._caseMessageHash({body:bodyText});
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=? AND customer_id=?').get(caseId,p.organizationId,p.customerId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(record.status==='closed')throw new Error('CUSTOMER_CASE_CLOSED');
+      const prior=this.db.prepare('SELECT case_id,payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.case_id!==caseId||prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(p.organizationId,caseId,p.customerId);}
+      const t=stamp();
+      this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?, 'customer',NULL,?,?,?,?)")
+        .run(makeId('cmsg'),p.organizationId,caseId,p.customerId,bodyText,key,digest,t);
+      const nextStatus=['awaiting_customer','resolved'].includes(record.status)?'open':record.status;
+      this.db.prepare('UPDATE sc_customer_cases SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(nextStatus,t,caseId,p.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,NULL,?,?,?,?,?,?)')
+        .run(makeId('act'),p.organizationId,'customer_case',caseId,'customer_case_message_added','Customer replied',JSON.stringify({senderType:'customer'}),t);
+      return this._caseDetailsById(p.organizationId,caseId,p.customerId);
+    });
+  }
+
+  listCustomerCases(ctx,filters={}) {
+    requireRole(ctx.role,'read');
+    const status=String(filters.status||'').trim();
+    return this.db.prepare(`SELECT c.id,c.case_number,c.subject,c.category,c.priority,c.status,c.customer_id,cu.name customer_name,c.assigned_to,c.created_at,c.updated_at
+      FROM sc_customer_cases c JOIN customers cu ON cu.id=c.customer_id AND cu.organization_id=c.organization_id
+      WHERE c.organization_id=? AND (?='' OR c.status=?) ORDER BY CASE c.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,c.updated_at ASC LIMIT 200`).all(ctx.organizationId,status,status);
+  }
+
+  customerCaseDetails(ctx,caseId) {
+    requireRole(ctx.role,'read');
+    return this._caseDetailsById(ctx.organizationId,caseId);
+  }
+
+  replyCustomerCase(ctx,caseId,d,idempotencyKey) {
+    requireRole(ctx.role,'write');
+    const key=text(idempotencyKey,200),bodyText=text(d.body,4000),digest=this._caseMessageHash({body:bodyText});
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=?').get(caseId,ctx.organizationId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(record.status==='closed')throw new Error('CUSTOMER_CASE_CLOSED');
+      const prior=this.db.prepare('SELECT payload_sha256 FROM sc_customer_case_messages WHERE organization_id=? AND case_id=? AND idempotency_key=?').get(ctx.organizationId,caseId,key);
+      if(prior){if(prior.payload_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this._caseDetailsById(ctx.organizationId,caseId);}
+      const t=stamp();
+      this.db.prepare("INSERT INTO sc_customer_case_messages (id,organization_id,case_id,customer_id,sender_type,sender_user_id,body,idempotency_key,payload_sha256,created_at) VALUES (?,?,?,?,'staff',?,?,?,?,?)")
+        .run(makeId('cmsg'),ctx.organizationId,caseId,record.customer_id,ctx.userId,bodyText,key,digest,t);
+      this.db.prepare("UPDATE sc_customer_cases SET status='awaiting_customer',assigned_to=COALESCE(assigned_to,?),updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,t,caseId,ctx.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(makeId('act'),ctx.organizationId,ctx.userId,'customer_case',caseId,'staff_case_reply','Support replied',JSON.stringify({senderType:'staff'}),t);
+      return this._caseDetailsById(ctx.organizationId,caseId);
+    });
+  }
+
+  transitionCustomerCase(ctx,caseId,d) {
+    requireRole(ctx.role,'admin');
+    const target=String(d.status||'');
+    const allowed={open:['awaiting_customer','resolved','closed'],awaiting_customer:['open','resolved','closed'],resolved:['open','closed'],closed:[]};
+    return this._atomic(()=>{
+      const record=this.db.prepare('SELECT * FROM sc_customer_cases WHERE id=? AND organization_id=?').get(caseId,ctx.organizationId);
+      if(!record)throw new Error('CUSTOMER_CASE_NOT_FOUND');
+      if(!allowed[record.status]?.includes(target))throw new Error('INVALID_CUSTOMER_CASE_TRANSITION');
+      const t=stamp();
+      this.db.prepare('UPDATE sc_customer_cases SET status=?,resolved_at=?,closed_at=?,updated_at=? WHERE id=? AND organization_id=?')
+        .run(target,target==='resolved'?t:record.resolved_at,target==='closed'?t:record.closed_at,t,caseId,ctx.organizationId);
+      this.db.prepare('INSERT INTO activity_log (id,organization_id,actor_user_id,entity_type,entity_id,event_type,message,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(makeId('act'),ctx.organizationId,ctx.userId,'customer_case',caseId,'case_status_changed','Case status changed to '+target,JSON.stringify({from:record.status,to:target}),t);
+      return this._caseDetailsById(ctx.organizationId,caseId);
+    });
+  }
+
+  listCycleCounts(ctx) {
+    const warehouses=this._authorizedWarehouses(ctx).map(w=>w.id);
+    if(!warehouses.length) return [];
+    return this.db.prepare(`SELECT c.*,w.warehouse_code,w.name warehouse_name,i.sku,i.name item_name,
+      (SELECT COUNT(*) FROM sc_cycle_count_lines l WHERE l.organization_id=c.organization_id AND l.count_id=c.id) line_count,
+      (SELECT COUNT(*) FROM sc_cycle_count_lines l WHERE l.organization_id=c.organization_id AND l.count_id=c.id AND l.counted_quantity IS NOT NULL) counted_line_count
+      FROM sc_cycle_counts c
+      JOIN sc_warehouses w ON w.id=c.warehouse_id AND w.organization_id=c.organization_id
+      JOIN sc_items i ON i.id=c.item_id AND i.organization_id=c.organization_id
+      WHERE c.organization_id=? AND c.warehouse_id IN (${warehouses.map(()=>'?').join(',')})
+      ORDER BY c.created_at DESC LIMIT 200`).all(ctx.organizationId,...warehouses);
+  }
+
+  cycleCountDetails(ctx,countId) {
+    const count=this.db.prepare(`SELECT c.*,w.warehouse_code,w.name warehouse_name,i.sku,i.name item_name
+      FROM sc_cycle_counts c
+      JOIN sc_warehouses w ON w.id=c.warehouse_id AND w.organization_id=c.organization_id
+      JOIN sc_items i ON i.id=c.item_id AND i.organization_id=c.organization_id
+      WHERE c.id=? AND c.organization_id=?`).get(countId,ctx.organizationId);
+    if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
+    this._warehouse(ctx,count.warehouse_id);
+    this._item(ctx,count.item_id);
+    count.lines=this.db.prepare(`SELECT l.*,b.bin_code
+      FROM sc_cycle_count_lines l LEFT JOIN sc_bins b ON b.id=l.bin_id AND b.organization_id=l.organization_id
+      WHERE l.organization_id=? AND l.count_id=? ORDER BY COALESCE(b.bin_code,''),l.id`).all(ctx.organizationId,countId);
+    return count;
+  }
+
+  createCycleCount(ctx,d) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      const warehouse=this._warehouse(ctx,d.warehouseId),item=this._item(ctx,d.itemId);
+      if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
+      if(Number(item.track_lot)||Number(item.track_serial)) throw new Error('CYCLE_COUNT_TRACKED_ITEM_REQUIRES_LOT_DETAIL');
+      if(d.binId) throw new Error('CYCLE_COUNT_BIN_SCOPE_UNSUPPORTED');
+      const t=stamp(),id=makeId('cc'),number='CC-'+t.replace(/[-:.TZ]/g,'').slice(0,14)+'-'+id.slice(-6).toUpperCase();
+      this.db.prepare("INSERT INTO sc_cycle_counts (id,organization_id,count_number,warehouse_id,item_id,status,note,created_by,approved_by,submitted_at,approved_at,created_at,updated_at) VALUES (?,?,?,?,?,'draft',?,?,NULL,NULL,NULL,?,?)")
+        .run(id,ctx.organizationId,number,warehouse.id,item.id,String(d.note||'').slice(0,500),ctx.userId,t,t);
+      const balances=this.db.prepare('SELECT b.bin_id,b.on_hand FROM sc_stock_balances b WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id=? ORDER BY COALESCE(b.bin_id,\\'\\')').all(ctx.organizationId,item.id,warehouse.id);
+      const snapshots=balances.length?balances:[{bin_id:null,on_hand:0}];
+      for(const balance of snapshots) this.db.prepare('INSERT INTO sc_cycle_count_lines (id,organization_id,count_id,item_id,bin_id,expected_quantity,counted_quantity,variance,note,counted_by,counted_at) VALUES (?,?,?,?,?,?,NULL,NULL,\'\',NULL,NULL)')
+        .run(makeId('ccl'),ctx.organizationId,id,item.id,balance.bin_id,Number(balance.on_hand));
+      return this.cycleCountDetails(ctx,id);
+    });
+  }
+
+  recordCycleCountLine(ctx,countId,lineId,d) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      const count=this.db.prepare('SELECT * FROM sc_cycle_counts WHERE id=? AND organization_id=?').get(countId,ctx.organizationId);
+      if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
+      if(count.status!=='draft') throw new Error('CYCLE_COUNT_NOT_EDITABLE');
+      this._warehouse(ctx,count.warehouse_id);
+      const line=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE id=? AND count_id=? AND organization_id=?').get(lineId,countId,ctx.organizationId);
+      if(!line) throw new Error('CYCLE_COUNT_LINE_NOT_FOUND');
+      const quantity=Number(d.countedQuantity);
+      if(!Number.isFinite(quantity)||quantity<0) throw new Error('INVALID_COUNTED_QUANTITY');
+      const variance=quantity-Number(line.expected_quantity);
+      this.db.prepare('UPDATE sc_cycle_count_lines SET counted_quantity=?,variance=?,note=?,counted_by=?,counted_at=? WHERE id=? AND count_id=? AND organization_id=?')
+        .run(quantity,variance,String(d.note||'').slice(0,500),ctx.userId,stamp(),lineId,countId,ctx.organizationId);
+      return this.cycleCountDetails(ctx,countId);
+    });
+  }
+
+  submitCycleCount(ctx,countId) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      const count=this.db.prepare('SELECT * FROM sc_cycle_counts WHERE id=? AND organization_id=?').get(countId,ctx.organizationId);
+      if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
+      this._warehouse(ctx,count.warehouse_id);
+      if(count.status!=='draft') throw new Error('CYCLE_COUNT_NOT_DRAFT');
+      const incomplete=this.db.prepare('SELECT COUNT(*) n FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? AND counted_quantity IS NULL').get(ctx.organizationId,countId).n;
+      if(Number(incomplete)>0) throw new Error('CYCLE_COUNT_LINES_INCOMPLETE');
+      const t=stamp();
+      const changed=this.db.prepare("UPDATE sc_cycle_counts SET status='submitted',submitted_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='draft'").run(t,t,countId,ctx.organizationId);
+      if(changed.changes!==1) throw new Error('CYCLE_COUNT_STATE_CHANGED');
+      return this.cycleCountDetails(ctx,countId);
+    });
+  }
+
+  approveCycleCount(ctx,countId,d={}) {
+    requireRole(ctx.role,'admin');
+    return this._atomic(()=>{
+      const count=this.db.prepare('SELECT * FROM sc_cycle_counts WHERE id=? AND organization_id=?').get(countId,ctx.organizationId);
+      if(!count) throw new Error('CYCLE_COUNT_NOT_FOUND');
+      this._warehouse(ctx,count.warehouse_id);
+      if(count.status!=='submitted') throw new Error('CYCLE_COUNT_NOT_SUBMITTED');
+      if(count.created_by===ctx.userId) throw new Error('CYCLE_COUNT_APPROVER_MUST_DIFFER');
+      const lines=this.db.prepare('SELECT * FROM sc_cycle_count_lines WHERE organization_id=? AND count_id=? ORDER BY id').all(ctx.organizationId,countId);
+      if(!lines.length||lines.some(line=>line.counted_quantity===null)) throw new Error('CYCLE_COUNT_LINES_INCOMPLETE');
+      const currentBalances=this.db.prepare('SELECT bin_id,on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? ORDER BY COALESCE(bin_id,\\'\\')').all(ctx.organizationId,count.item_id,count.warehouse_id);
+      const sameSnapshot=(currentBalances.length===0&&lines.length===1&&lines[0].bin_id===null&&Number(lines[0].expected_quantity)===0)||(currentBalances.length===lines.length&&lines.every(line=>{
+        const current=currentBalances.find(row=>(row.bin_id||null)===(line.bin_id||null));
+        return current&&Math.abs(Number(current.on_hand)-Number(line.expected_quantity))<0.000001;
+      }));
+      if(!sameSnapshot) throw new Error('CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED');
+      for(const line of lines) {
+        const variance=Number(line.counted_quantity)-Number(line.expected_quantity);
+        if(variance===0) continue;
+        this.adjustStock(ctx,{itemId:line.item_id,warehouseId:count.warehouse_id,binId:line.bin_id,quantityDelta:variance,reason:'Approved cycle count '+count.count_number+': '+String(d.reason||'').slice(0,300)});
+      }
+      const t=stamp();
+      const changed=this.db.prepare("UPDATE sc_cycle_counts SET status='approved',approved_by=?,approved_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='submitted'").run(ctx.userId,t,t,countId,ctx.organizationId);
+      if(changed.changes!==1) throw new Error('CYCLE_COUNT_STATE_CHANGED');
+      return this.cycleCountDetails(ctx,countId);
+    });
+  }
+
   listStock(ctx) {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
@@ -1139,12 +1368,22 @@ class EnterpriseSupplyChain {
     if(outsideScope) throw new Error('ORDER_NOT_FOUND');
     const lines=customerId
       ? this.db.prepare('SELECT l.id,l.item_id,l.quantity,l.unit_price,l.line_total,l.currency,i.sku,i.name item_name,i.item_type,i.unit_code FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId)
-      : this.db.prepare('SELECT l.*,i.sku,i.name item_name,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
+      : this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.item_type,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
     const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
+    const packages=this.db.prepare('SELECT id,package_number,weight_kg,dimensions_json,created_at FROM sc_customer_order_packages WHERE order_id=? AND organization_id=? ORDER BY created_at,id').all(orderId,ctx.organizationId);
+    const reservations=customerId?[]:this.db.prepare(`SELECT r.id,r.item_id,r.warehouse_id,r.bin_id,r.lot_id,r.quantity,r.status,w.warehouse_code,b.bin_code,lot.lot_code,i.sku,i.name item_name,
+      COALESCE((SELECT SUM(p.quantity) FROM sc_customer_order_picks p WHERE p.organization_id=r.organization_id AND p.reservation_id=r.id),0) picked_quantity
+      FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id
+      JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id
+      LEFT JOIN sc_bins b ON b.id=r.bin_id AND b.organization_id=r.organization_id
+      LEFT JOIN sc_item_lots lot ON lot.id=r.lot_id AND lot.organization_id=r.organization_id
+      WHERE r.organization_id=? AND r.reference_type='customer_order' AND r.reference_id=? ORDER BY r.id`).all(ctx.organizationId,orderId);
+
+    for(const pack of packages) pack.lines=this.db.prepare('SELECT l.order_line_id,l.item_id,l.quantity,i.sku,i.name item_name FROM sc_customer_order_package_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.package_id=? ORDER BY i.sku').all(ctx.organizationId,pack.id);
     const events=customerId
       ? this.db.prepare('SELECT event_type,from_status,to_status,created_at FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
-    return {order,lines,shipment,events};
+    return {order,lines,shipment,packages,reservations,events};
   }
   _orderRequiresShipment(orderId,organizationId) {
     const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,organizationId);
@@ -1155,6 +1394,106 @@ class EnterpriseSupplyChain {
     if(!this._orderRequiresShipment(orderId,ctx.organizationId)) return;
     const done=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId);
     if(!done) throw new Error('PICKING_NOT_COMPLETE');
+  }
+
+
+  _assertOrderPackingComplete(ctx,orderId) {
+    if(!this._orderRequiresShipment(orderId,ctx.organizationId)) return;
+    const done=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='packing_completed' LIMIT 1").get(ctx.organizationId,orderId);
+    if(!done) throw new Error('PACKING_NOT_COMPLETE');
+    const expected=this.db.prepare(`SELECT l.id,l.quantity FROM sc_customer_order_lines l
+      JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+      WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')`).all(ctx.organizationId,orderId);
+    const valid=expected.length>0&&expected.every(line=>{
+      const packed=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_package_lines WHERE organization_id=? AND order_id=? AND order_line_id=?').get(ctx.organizationId,orderId,line.id)?.quantity||0);
+      return Math.abs(packed-Number(line.quantity))<0.000001;
+    });
+    if(!valid) throw new Error('PACKING_QUANTITY_INCOMPLETE');
+  }
+
+  completeOrderPacking(ctx,orderId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      this.orderDetails(ctx,orderId);
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(!['processing','ready_to_ship'].includes(order.status))throw new Error('INVALID_PACKING_STATE');
+      this._assertOrderPickingComplete(ctx,orderId);
+      const existing=this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='packing_completed' LIMIT 1").get(ctx.organizationId,orderId);
+      if(existing)return this.orderDetails(ctx,orderId);
+      const packages=Array.isArray(d.packages)?d.packages:[];
+      if(!packages.length||packages.length>50)throw new Error('INVALID_PACKAGE_COUNT');
+      const expected=this.db.prepare(`SELECT l.id,l.item_id,l.quantity FROM sc_customer_order_lines l
+        JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')`).all(ctx.organizationId,orderId);
+      if(!expected.length)throw new Error('ORDER_REQUIRES_NO_PACKING');
+      const packed=new Map(expected.map(line=>[line.id,0])),t=stamp(),packageIds=[];
+      for(const pack of packages){
+        const number=text(pack.packageNumber,80),weight=Number(pack.weightKg??0);
+        if(!Number.isFinite(weight)||weight<0||weight>100000)throw new Error('INVALID_PACKAGE_WEIGHT');
+        const dims=pack.dimensions||{};
+        for(const key of ['lengthCm','widthCm','heightCm'])if(dims[key]!==undefined&&(!Number.isFinite(Number(dims[key]))||Number(dims[key])<=0||Number(dims[key])>100000))throw new Error('INVALID_PACKAGE_DIMENSIONS');
+        if(!Array.isArray(pack.lines)||!pack.lines.length||pack.lines.length>100)throw new Error('PACKAGE_LINES_REQUIRED');
+        const packageId=makeId('pkg');
+        this.db.prepare('INSERT INTO sc_customer_order_packages (id,organization_id,order_id,package_number,weight_kg,dimensions_json,created_by,created_at) VALUES (?,?,?,?,?,?,?,?)')
+          .run(packageId,ctx.organizationId,orderId,number,weight,json(dims),ctx.userId,t);
+        packageIds.push(packageId);
+        for(const item of pack.lines){
+          const lineId=String(item.orderLineId||''),qty=positive(item.quantity),line=expected.find(x=>x.id===lineId);
+          if(!line)throw new Error('PACKAGE_ORDER_LINE_NOT_FOUND');
+          packed.set(lineId,(packed.get(lineId)||0)+qty);
+          if(packed.get(lineId)>Number(line.quantity)+0.000001)throw new Error('PACKED_QUANTITY_EXCEEDS_ORDER_LINE');
+          this.db.prepare('INSERT INTO sc_customer_order_package_lines (id,organization_id,package_id,order_id,order_line_id,item_id,quantity,created_at) VALUES (?,?,?,?,?,?,?,?)')
+            .run(makeId('pkgl'),ctx.organizationId,packageId,orderId,line.id,line.item_id,qty,t);
+        }
+      }
+      if(expected.some(line=>Math.abs(Number(packed.get(line.id)||0)-Number(line.quantity))>0.000001))throw new Error('PACKING_QUANTITY_INCOMPLETE');
+      const metadata={packageIds,packageCount:packageIds.length,packedLineCount:expected.length,correlationId:String(d.correlationId||orderId)};
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,orderId,'packing_completed',order.status,order.status,'staff',ctx.userId,String(d.note||'Packing completed').slice(0,500),json(metadata),t);
+      return this.orderDetails(ctx,orderId);
+    });
+  }
+
+
+  recordOrderPick(ctx,orderId,d={},idempotencyKey) {
+    requireRole(ctx.role,'write');
+    const key=text(idempotencyKey,200);
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const lines=Array.isArray(d.lines)?d.lines:[];
+    if(!lines.length||lines.length>100)throw new Error('INVALID_PICK_LINES');
+    const request={lines:lines.map(line=>({reservationId:String(line.reservationId||''),quantity:Number(line.quantity)})).sort((a,b)=>a.reservationId.localeCompare(b.reservationId))};
+    const digest=crypto.createHash('sha256').update(JSON.stringify(request)).digest('hex');
+    return this._atomic(()=>{
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(!['accepted','processing'].includes(order.status))throw new Error('INVALID_PICKING_STATE');
+      const prior=this.db.prepare('SELECT id,order_id,request_sha256 FROM sc_customer_order_pick_batches WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
+      if(prior){if(prior.order_id!==orderId||prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.orderDetails(ctx,orderId);}
+      if(this.db.prepare("SELECT id FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='picking_completed' LIMIT 1").get(ctx.organizationId,orderId))throw new Error('PICKING_ALREADY_COMPLETED');
+      const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
+        FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')
+        GROUP BY l.item_id`).all(ctx.organizationId,orderId);
+      if(!expected.length)throw new Error('ORDER_REQUIRES_NO_PICKING');
+      const batchId=makeId('pickbatch'),t=stamp();
+      this.db.prepare('INSERT INTO sc_customer_order_pick_batches (id,organization_id,order_id,idempotency_key,request_sha256,picked_by,created_at) VALUES (?,?,?,?,?,?,?)')
+        .run(batchId,ctx.organizationId,orderId,key,digest,ctx.userId,t);
+      const itemTotals=new Map(expected.map(row=>[row.item_id,Number(row.quantity)]));
+      for(const line of request.lines){
+        const reservation=this.db.prepare(`SELECT * FROM sc_stock_reservations WHERE id=? AND organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active'`).get(line.reservationId,ctx.organizationId,orderId);
+        if(!reservation)throw new Error('PICK_RESERVATION_NOT_ACTIVE');
+        const qty=positive(line.quantity);
+        const alreadyReservation=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_picks WHERE organization_id=? AND reservation_id=?').get(ctx.organizationId,reservation.id).quantity);
+        if(alreadyReservation+qty>Number(reservation.quantity)+0.000001)throw new Error('PICK_QUANTITY_EXCEEDS_RESERVATION');
+        const alreadyItem=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_picks WHERE organization_id=? AND order_id=? AND item_id=?').get(ctx.organizationId,orderId,reservation.item_id).quantity);
+        const expectedQty=itemTotals.get(reservation.item_id);
+        if(expectedQty===undefined||alreadyItem+qty>expectedQty+0.000001)throw new Error('PICK_QUANTITY_EXCEEDS_ORDER_LINE');
+        this.db.prepare('INSERT INTO sc_customer_order_picks (id,organization_id,batch_id,order_id,reservation_id,item_id,quantity,picked_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+          .run(makeId('pick'),ctx.organizationId,batchId,orderId,reservation.id,reservation.item_id,qty,ctx.userId,t);
+      }
+      return this.orderDetails(ctx,orderId);
+    });
   }
 
   completeOrderPicking(ctx,orderId,d={}) {
@@ -1170,6 +1509,13 @@ class EnterpriseSupplyChain {
       if(this._orderRequiresShipment(orderId,ctx.organizationId)) {
         const reservations=this.db.prepare("SELECT id,item_id,quantity,warehouse_id,bin_id,lot_id FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
         if(!reservations.length) throw new Error('PICKING_NO_ACTIVE_RESERVATIONS');
+        const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
+          FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+          WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital') GROUP BY l.item_id`).all(ctx.organizationId,orderId);
+        const picked=this.db.prepare('SELECT item_id,SUM(quantity) quantity FROM sc_customer_order_picks WHERE organization_id=? AND order_id=? GROUP BY item_id').all(ctx.organizationId,orderId);
+        const pickedByItem=new Map(picked.map(row=>[row.item_id,Number(row.quantity)]));
+        if(expected.some(row=>Math.abs(Number(row.quantity)-Number(pickedByItem.get(row.item_id)||0))>0.000001))throw new Error('PICKING_QUANTITY_INCOMPLETE');
+
         const meta={
           reservationIds:reservations.map(r=>r.id),
           lines:reservations.map(r=>({reservationId:r.id,itemId:r.item_id,quantity:Number(r.quantity),warehouseId:r.warehouse_id,binId:r.bin_id,lotId:r.lot_id})),
@@ -1226,7 +1572,7 @@ class EnterpriseSupplyChain {
       const requiresShipment=lines.some(line=>!['service','digital'].includes(line.item_type));
       const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:requiresShipment?['shipped']:['delivered'],shipped:['delivered'],delivered:[],cancelled:[]};
       if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
-      if(target==='ready_to_ship' || target==='shipped') this._assertOrderPickingComplete(ctx,orderId);
+      if(target==='ready_to_ship' || target==='shipped') { this._assertOrderPickingComplete(ctx,orderId); this._assertOrderPackingComplete(ctx,orderId); }
       if(target==='accepted') this.reserveOrder(ctx,orderId);
       if(target==='cancelled') this.releaseOrderReservations(ctx,orderId);
       if(target==='shipped') this.consumeOrderReservations(ctx,orderId);
@@ -1253,12 +1599,42 @@ class EnterpriseSupplyChain {
       return this.orderDetails(ctx,orderId);
     });
   }
+
+  createOrderInvoice(ctx,orderId,d={}) {
+    requireRole(ctx.role,'write');
+    return this._atomic(()=>{
+      this.orderDetails(ctx,orderId);
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(order.invoice_id)return this.store.getInvoice(ctx,order.invoice_id);
+      if(order.status==='cancelled')throw new Error('CANCELLED_ORDER_CANNOT_BE_INVOICED');
+      if(order.status==='submitted')throw new Error('ORDER_NOT_ACCEPTED_FOR_INVOICE');
+      const lines=this.db.prepare(`SELECT i.sku,i.name,l.quantity,l.unit_price
+        FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.order_id=? AND l.organization_id=? ORDER BY l.id`).all(orderId,ctx.organizationId);
+      if(!lines.length)throw new Error('ORDER_LINES_REQUIRED');
+      const invoice=this.store.createInvoice(ctx,{customerId:order.customer_id,currency:order.currency,lines:lines.map(line=>({description:line.sku+' · '+line.name,quantity:Number(line.quantity),unitPrice:Number(line.unit_price)})),taxRate:Number(order.subtotal)>0?Number(order.tax)/Number(order.subtotal)*100:0,dueAt:d.dueAt||null,notes:'Commerce order '+order.order_number+(d.notes?' · '+String(d.notes).slice(0,500):'')});
+      if(Math.abs(Number(invoice.total)-Number(order.total))>0.01)throw new Error('ORDER_INVOICE_TOTAL_MISMATCH');
+      const issued=this.store.updateInvoiceStatus(ctx,invoice.id,'issued');
+      const t=stamp();
+      this.db.prepare('UPDATE sc_customer_orders SET invoice_id=?,updated_at=? WHERE id=? AND organization_id=? AND invoice_id IS NULL').run(invoice.id,t,orderId,ctx.organizationId);
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,orderId,'invoice_issued',order.status,order.status,'staff',ctx.userId,'Invoice '+issued.number+' issued',json({invoiceId:issued.id,invoiceNumber:issued.number,total:issued.total}),t);
+      return issued;
+    });
+  }
+
   portalOrderDetails(raw,orderId) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw new Error('ORDER_NOT_FOUND');
     const details=this.orderDetails({organizationId:p.organizationId,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},orderId,p.customerId,p.sectorCodes);
     details.notifications=this.db.prepare('SELECT id,event_type,title,body,correlation_id,created_at,read_at FROM sc_customer_portal_notifications WHERE organization_id=? AND customer_id=? AND order_id=? ORDER BY created_at DESC,id DESC LIMIT 50')
       .all(p.organizationId,p.customerId,orderId);
+    if(details.order.invoice_id){
+      const invoice=this.db.prepare('SELECT id,number,status,currency,total,amount_paid,due_at FROM invoices WHERE id=? AND organization_id=? AND customer_id=?').get(details.order.invoice_id,p.organizationId,p.customerId);
+      if(invoice) invoice.lines=this.db.prepare('SELECT description,quantity,unit_price,line_total FROM invoice_lines WHERE invoice_id=? AND organization_id=? ORDER BY created_at,id').all(invoice.id,p.organizationId);
+      details.invoice=invoice||null;
+    }else details.invoice=null;
     return details;
   }
   portalCatalog(raw,filters={}) {
@@ -1271,15 +1647,22 @@ class EnterpriseSupplyChain {
       allowedWarehouseIds:p.warehouseIds
     },filters);
   }
-  createPortalOrder(raw,d) {
+  createPortalOrder(raw,d,idempotencyKey=null) {
     const p=this._portalScope(raw);
     if(!p.sectorCodes.length) throw this._forbidden();
-    return this.createOrder({
-      organizationId:p.organizationId,
-      userId:null,
-      portalCustomerId:p.customerId,
-      allowedSectorCodes:p.sectorCodes
-    },d,'customer_portal',p.customerId);
+    if(!idempotencyKey) return this.createOrder({organizationId:p.organizationId,userId:null,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},d,'customer_portal',p.customerId);
+    const key=String(idempotencyKey).trim();
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key)) throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const request={currency:String(d.currency||'USD').toUpperCase(),lines:(Array.isArray(d.lines)?d.lines:[]).map(line=>({itemId:String(line.itemId||''),quantity:Number(line.quantity)})),notes:String(d.notes||'').slice(0,2000),requestedDeliveryAt:d.requestedDeliveryAt||null,shippingAddress:d.shippingAddress||null,fulfillment:d.fulfillment||'delivery'};
+    const digest=crypto.createHash('sha256').update(JSON.stringify(request)).digest('hex');
+    return this._atomic(()=>{
+      const prior=this.db.prepare('SELECT id,portal_request_sha256 FROM sc_customer_orders WHERE organization_id=? AND customer_id=? AND portal_idempotency_key=?').get(p.organizationId,p.customerId,key);
+      if(prior){if(prior.portal_request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(prior.id,p.organizationId);}
+      const order=this.createOrder({organizationId:p.organizationId,userId:null,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},d,'customer_portal',p.customerId);
+      const updated=this.db.prepare('UPDATE sc_customer_orders SET portal_idempotency_key=?,portal_request_sha256=? WHERE id=? AND organization_id=? AND portal_idempotency_key IS NULL').run(key,digest,order.id,p.organizationId);
+      if(updated.changes!==1)throw new Error('ORDER_IDEMPOTENCY_STATE_CHANGED');
+      return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(order.id,p.organizationId);
+    });
   }
   portalOrders(raw) {
     const p=this._portalScope(raw);

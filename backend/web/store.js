@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
   const bootstrapToken = qs.get('token');
-  const state = { catalog: [], cart: new Map() };
+  const state = { catalog: [], cart: new Map(), stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null, checkoutIdempotencyKey: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
@@ -71,6 +71,36 @@
     ).join('');
     $('placeOrder').disabled = false;
   }
+
+  async function startPayment(orderId) {
+    const message=$('paymentMessage');if(message)message.textContent='Preparing secure payment…';
+    try {
+      const config=await api('/api/v1/portal/billing/config');
+      if(!config.enabled||!config.publishableKey)throw new Error('PAYMENT_PROVIDER_DISABLED');
+      if(typeof window.Stripe!=='function')throw new Error('STRIPE_JS_UNAVAILABLE');
+      state.stripe=window.Stripe(config.publishableKey);
+      const intent=await api('/api/v1/portal/orders/'+encodeURIComponent(orderId)+'/payment-intent',{method:'POST',headers:{'Idempotency-Key':'payment-intent:'+orderId+':'+String(Number(state.currentInvoice.total)-Number(state.currentInvoice.amount_paid))}});
+      if(!intent.clientSecret)throw new Error('PAYMENT_CLIENT_SECRET_MISSING');
+      state.paymentIntent=intent;
+      const mount=$('paymentMount');if(state.stripeCard){try{state.stripeCard.unmount();}catch{}}mount.innerHTML='<div id="stripeCardElement" class="stripe-card-element"></div><button id="confirmStripePayment" class="btn btn--primary" type="button">Confirm card payment</button>';
+      const elements=state.stripe.elements();
+      state.stripeCard=elements.create('card',{hidePostalCode:false});
+      state.stripeCard.mount('#stripeCardElement');
+      $('confirmStripePayment').addEventListener('click',async()=>{
+        const button=$('confirmStripePayment');button.disabled=true;
+        try{
+          const result=await state.stripe.confirmCardPayment(intent.clientSecret,{payment_method:{card:state.stripeCard}});
+          if(result.error)throw new Error(result.error.message||'STRIPE_CONFIRMATION_FAILED');
+          if(result.paymentIntent?.status==='succeeded'){
+            message.textContent='Payment received by Stripe. OpsCore will mark the invoice paid only after the signed settlement webhook is verified.';
+            state.stripeCard.unmount();mount.innerHTML='';
+            await loadOrders();
+          }else message.textContent='Payment status: '+String(result.paymentIntent?.status||'processing')+'. Settlement is pending the verified webhook.';
+        }catch(error){message.textContent=error.message;button.disabled=false;}
+      });
+      if(message)message.textContent='Enter card details below. Payment settlement is confirmed only by the signed Stripe webhook.';
+    } catch(error) { if(message)message.textContent=error.message; }
+  }
   async function loadOrders() {
     const root = $('portalOrders');
     try {
@@ -93,6 +123,17 @@
         ' × ' + Number(line.quantity) + '</span><strong>' + money(line.line_total, line.currency) + '</strong></div>').join('');
       const events = data.events.map(event => '<li><strong>' + esc(String(event.to_status || event.event_type).replaceAll('_', ' ')) +
         '</strong><time>' + new Date(event.created_at).toLocaleString() + '</time></li>').join('');
+      state.currentInvoice=data.invoice||null;
+      const invoicePanel = data.invoice
+        ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">INVOICE</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
+          (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">Pay invoice securely</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
+        : '';
+      const packagePanel = (data.packages || []).length
+        ? '<h4>Fulfillment packages</h4><div class="package-list">' + data.packages.map(pack =>
+          '<article class="shipment-panel"><b>' + esc(pack.package_number) + '</b><span>' + Number(pack.weight_kg) + ' kg · ' +
+          pack.lines.map(line => esc(line.sku) + ' × ' + Number(line.quantity)).join(', ') + '</span></article>'
+        ).join('') + '</div>'
+        : '';
       const shipment = data.shipment
         ? '<div class="shipment-panel"><b>' + esc(data.shipment.carrier) + ' · ' + esc(data.shipment.tracking_number) +
           '</b><span>' + esc(String(data.shipment.shipment_status).replaceAll('_', ' ')) + '</span>' +
@@ -107,22 +148,24 @@
         : '';
       root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>' +
         esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
-        '</strong></div><div class="order-lines">' + lines + '</div><h4>Delivery & tracking</h4>' + shipment +
-        notificationPanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
+        '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>Delivery & tracking</h4>' + shipment +
+        notificationPanel + invoicePanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) { root.textContent = error.message; }
   }
   document.addEventListener('click', async event => {
+    const pay=event.target.closest('[data-start-payment]');if(pay){await startPayment(pay.dataset.startPayment);return;}
     const add = event.target.closest('[data-add-item]');
     if (add) {
       const product = state.catalog.find(item => item.id === add.dataset.addItem);
       const quantity = Number($('qty-' + product?.id)?.value);
       if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999) return;
       state.cart.set(product.id, { id: product.id, name: product.name, quantity, price: Number(product.list_price), currency: product.currency });
+      state.checkoutIdempotencyKey=null;
       renderCart();
     }
     const remove = event.target.closest('[data-remove-item]');
-    if (remove) { state.cart.delete(remove.dataset.removeItem); renderCatalog(); renderCart(); }
+    if (remove) { state.cart.delete(remove.dataset.removeItem); state.checkoutIdempotencyKey=null; renderCatalog(); renderCart(); }
     const view = event.target.closest('[data-view-order]');
     if (view) await viewOrder(view.dataset.viewOrder);
   });
@@ -136,6 +179,7 @@
     const button = $('placeOrder');
     const message = $('cartMessage');
     button.disabled = true;
+    state.checkoutIdempotencyKey ||= crypto.randomUUID();
     message.textContent = 'Submitting your purchase request…';
     try {
       const lines = [...state.cart.values()].map(line => ({ itemId: line.id, quantity: line.quantity }));
@@ -143,10 +187,11 @@
       if (currencies.size !== 1) throw new Error('Please place separate orders for different currencies.');
       const result = await api('/api/v1/portal/orders', {
         method: 'POST',
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        headers: { 'Idempotency-Key': state.checkoutIdempotencyKey },
         body: JSON.stringify({ currency: [...currencies][0], lines, notes: $('orderNotes').value })
       });
       state.cart.clear();
+      state.checkoutIdempotencyKey=null;
       renderCart();
       message.textContent = 'Purchase request ' + result.order_number + ' submitted.';
       await loadOrders();

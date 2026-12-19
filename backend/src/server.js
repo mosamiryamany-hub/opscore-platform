@@ -1492,6 +1492,9 @@ function sendFile(res, file, download) {
     'permissions-policy': 'camera=(),microphone=(),geolocation=(self)',
     'content-security-policy': 'default-src \'self\'; base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; form-action \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\'' + mapTileOrigin()
   };
+  if (path.basename(file) === 'store.html') {
+    headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com";
+  }
   if (path.basename(file) === 'contact-center.html') {
     headers['permissions-policy'] = 'camera=(),microphone=(self),geolocation=(self)';
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
@@ -1943,6 +1946,8 @@ function route(req, res) {
     return (async () => {
     const clearStateCookie = '__Host-opscore_oidc_state=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0';
     const failCallback = () => { res.writeHead(303, { location: '/control-plane.html?sso_error=identity_login_failed', 'set-cookie': clearStateCookie, 'cache-control': 'no-store' }); res.end(); };
+    let pending = null;
+    let verifiedIdentity = null;
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const code = String(url.searchParams.get('code') || '');
@@ -1960,7 +1965,7 @@ function route(req, res) {
       const expected = crypto.createHmac('sha256', stateSecret).update(payloadPart).digest();
       const actual = Buffer.from(signature, 'base64url');
       if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) throw new Error('OIDC_STATE_SIGNATURE_INVALID');
-      const pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
+      pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
       if (pending.state !== returnedState || Date.now() - Number(pending.createdAt) > 10 * 60 * 1000 || Date.now() < Number(pending.createdAt)) throw new Error('OIDC_STATE_INVALID');
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -1980,14 +1985,32 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      const identity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
+      verifiedIdentity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out = await store.loginOidc(identity);
+      const out = await store.loginOidc(verifiedIdentity);
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
       res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
       return res.end();
     } catch (error) {
+      const code = String(error?.code || error?.message || '');
+      if (verifiedIdentity && ['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'].includes(code)) {
+        try {
+          const { notifyOwnerOfIdentityAccessRequest } = require('./identity-access-notification');
+          await notifyOwnerOfIdentityAccessRequest(verifiedIdentity, pending?.provider);
+          res.writeHead(303, {
+            location: '/control-plane.html?sso_status=access_request_sent',
+            'set-cookie': clearStateCookie,
+            'cache-control': 'no-store',
+            pragma: 'no-cache'
+          });
+          return res.end();
+        } catch (notificationError) {
+          console.error('auth.oidc.access_request_notification_failed', {
+            code: String(notificationError?.code || notificationError?.message || 'UNKNOWN').slice(0, 100)
+          });
+        }
+      }
       return failCallback();
     }
     })();
@@ -2115,16 +2138,44 @@ function route(req, res) {
     }
   }
   const supply = new EnterpriseSupplyChain(store);
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
     catch (e) { return fail(res,e); }
   }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/cases') { try { return json(res,200,supply.listPortalCases(portalToken)); } catch(e) { return fail(res,e); } }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/cases') {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,201,supply.createPortalCase(portalToken,b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseMessage=url.pathname.match(/^\/api\/v1\/portal\/cases\/([^/]+)\/messages$/);
+  if (req.method === 'POST' && portalCaseMessage) {
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b=>json(res,200,supply.addPortalCaseMessage(portalToken,decodeURIComponent(portalCaseMessage[1]),b,key))).catch(e=>fail(res,e));
+  }
+  const portalCaseDetails=url.pathname.match(/^\/api\/v1\/portal\/cases\/([^/]+)$/);
+  if (req.method === 'GET' && portalCaseDetails) { try { return json(res,200,supply.portalCaseDetails(portalToken,decodeURIComponent(portalCaseDetails[1]))); } catch(e) { return fail(res,e); } }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/orders') {
     try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
-    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b,key))).catch(e => fail(res,e));
   }
+
+  const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
+  if(req.method==='POST'&&portalOrderPayment){
+    const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    try{
+      const details=supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrderPayment[1]));
+      if(!details.invoice||!['issued','partially_paid','overdue'].includes(details.invoice.status))return json(res,409,{error:{code:'ORDER_INVOICE_NOT_PAYABLE'}});
+      return createStripePaymentIntent(store,{organizationId:details.order.organization_id,role:'viewer'},details.invoice.id,key)
+        .then(out=>json(res,200,out)).catch(e=>fail(res,e));
+    }catch(e){return fail(res,e);}
+  }
+
   const portalOrder = url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)$/);
   if (req.method === 'GET' && portalOrder) {
     try { return json(res,200,supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))); }
@@ -2147,7 +2198,7 @@ function route(req, res) {
     return sendFile(res, file, false);
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/billing/stripe/webhook') {
-    // No payment provider is enabled in the initial release. Do not read or process events.
+    // Signed Stripe events are the only authority for external invoice settlement.
     if (!stripePaymentProviderConfigured())
       return json(res, 409, { error: { code: 'PAYMENT_PROVIDER_DISABLED' } });
     return rawBody(req).then(raw => {
@@ -2162,6 +2213,20 @@ function route(req, res) {
         throw new Error('INVALID_JSON');
       if (!Number.isSafeInteger(Number(event.created)) || Number(event.created) <= 0)
         throw new Error('STRIPE_EVENT_INVALID_TIMESTAMP');
+      if(event.type==='payment_intent.succeeded'){
+        const intent=event.data.object;
+        const organizationId=String(intent.metadata?.opscore_organization_id||'').trim();
+        const invoiceId=String(intent.metadata?.opscore_invoice_id||'').trim();
+        const received=Number(intent.amount_received||0);
+        if(!organizationId||!invoiceId||!intent.id||intent.status!=='succeeded'||!Number.isSafeInteger(received)||received<=0)throw new Error('STRIPE_PAYMENT_INTENT_INVALID');
+        if(store.db&&typeof store.db.setSession==='function')store.db.setSession({tenantId:organizationId,accessMode:'system'});
+        const ctx={organizationId,userId:null,role:'admin',source:'stripe_webhook'};
+        const invoice=store.getInvoice(ctx,invoiceId);
+        if(String(invoice.currency).toLowerCase()!==String(intent.currency||'').toLowerCase())throw new Error('STRIPE_PAYMENT_CURRENCY_MISMATCH');
+        const settled=store.recordInvoicePayment(ctx,invoiceId,received/100,{source:'stripe',providerReference:intent.id,idempotencyKey:event.id});
+        return {settled:true,providerReference:intent.id,invoiceId,status:settled.status,amountPaid:Number(settled.amount_paid)};
+      }
+      if(event.type==='payment_intent.payment_failed')return {settled:false,eventId:event.id,eventType:event.type};
       if ([
           'customer.subscription.created',
           'customer.subscription.updated',
@@ -3272,6 +3337,27 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { requireScope(c,'read'); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+
+
+      if (req.method==='GET' && url.pathname==='/api/v1/customer-support/cases') { requireScope(c,'read'); return json(res,200,supplyApi.listCustomerCases(c,{status:url.searchParams.get('status')})); }
+      const staffCaseDetails=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)$/);
+      if (req.method==='GET' && staffCaseDetails) { requireScope(c,'read'); return json(res,200,supplyApi.customerCaseDetails(c,decodeURIComponent(staffCaseDetails[1]))); }
+      const staffCaseReply=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)\/replies$/);
+      if (req.method==='POST' && staffCaseReply) { requireScope(c,'write'); const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>json(res,200,supplyApi.replyCustomerCase(c,decodeURIComponent(staffCaseReply[1]),b,key))).catch(e=>fail(res,e)); }
+      const staffCaseTransition=url.pathname.match(/^\/api\/v1\/customer-support\/cases\/([^/]+)\/transition$/);
+      if (req.method==='POST' && staffCaseTransition) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,supplyApi.transitionCustomerCase(c,decodeURIComponent(staffCaseTransition[1]),b))).catch(e=>fail(res,e)); }
+
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'read'); return json(res,200,supplyApi.listCycleCounts(c)); }
+      const cycleCountDetails=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)$/);
+      if (req.method==='GET' && cycleCountDetails) { requireScope(c,'read'); return json(res,200,supplyApi.cycleCountDetails(c,decodeURIComponent(cycleCountDetails[1]))); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/cycle-counts') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_cycle_count_create',b,()=>supplyApi.createCycleCount(c,b)))).catch(e=>fail(res,e)); }
+      const cycleCountLine=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/lines\/([^/]+)$/);
+      if (req.method==='PATCH' && cycleCountLine) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_line',{countId:cycleCountLine[1],lineId:cycleCountLine[2],...b},()=>supplyApi.recordCycleCountLine(c,decodeURIComponent(cycleCountLine[1]),decodeURIComponent(cycleCountLine[2]),b)))).catch(e=>fail(res,e)); }
+      const cycleCountSubmit=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/submit$/);
+      if (req.method==='POST' && cycleCountSubmit) { requireScope(c,'write'); return json(res,200,writeOnce('supply_cycle_count_submit',{id:cycleCountSubmit[1]},()=>supplyApi.submitCycleCount(c,decodeURIComponent(cycleCountSubmit[1])))); }
+      const cycleCountApprove=url.pathname.match(/^\/api\/v1\/supply\/cycle-counts\/([^/]+)\/approve$/);
+      if (req.method==='POST' && cycleCountApprove) { requireScope(c,'admin'); return body(req).then(b=>json(res,200,writeOnce('supply_cycle_count_approve',{id:cycleCountApprove[1],...b},()=>supplyApi.approveCycleCount(c,decodeURIComponent(cycleCountApprove[1]),b||{})))).catch(e=>fail(res,e)); }
+
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { requireScope(c,'read'); return json(res,200,supplyApi.listStock(c)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/ledger') { requireScope(c,'read'); return json(res,200,supplyApi.listInventoryLedger(c,{itemId:url.searchParams.get('itemId'),orderId:url.searchParams.get('orderId'),limit:url.searchParams.get('limit')})); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/reservations') { requireScope(c,'read'); return json(res,200,supplyApi.listReservations(c,url.searchParams.get('orderId'))); }
@@ -3292,6 +3378,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
       const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
       if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
+
+      const orderInvoice=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/invoice$/);
+      if(req.method==='POST'&&orderInvoice){requireScope(c,'write');return body(req).then(b=>json(res,201,writeOnce('marketplace_order_invoice',{orderId:orderInvoice[1],...b},()=>supplyApi.createOrderInvoice(c,decodeURIComponent(orderInvoice[1]),b||{})))).catch(e=>fail(res,e));}
+
+      const marketplacePicks=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picks$/);
+      if(req.method==='POST'&&marketplacePicks){requireScope(c,'write');const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,200,supplyApi.recordOrderPick(c,decodeURIComponent(marketplacePicks[1]),b||{},key))).catch(e=>fail(res,e));}
+      const marketplacePacking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/packing\/complete$/);
+      if(req.method==='POST'&&marketplacePacking){requireScope(c,'write');return body(req).then(b=>json(res,200,writeOnce('marketplace_order_packing',{orderId:marketplacePacking[1],...b},()=>supplyApi.completeOrderPacking(c,decodeURIComponent(marketplacePacking[1]),b||{})))).catch(e=>fail(res,e));}
       const marketplacePicking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picking\/complete$/);
       if (req.method==='POST' && marketplacePicking) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_picking',{orderId:marketplacePicking[1],...b},()=>supplyApi.completeOrderPicking(c,decodeURIComponent(marketplacePicking[1]),b||{})))).catch(e=>fail(res,e)); }
       const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);

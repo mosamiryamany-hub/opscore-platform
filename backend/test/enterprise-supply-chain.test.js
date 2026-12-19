@@ -6,6 +6,21 @@ const { openDb } = require('../src/db');
 const { Store } = require('../src/store');
 const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
 
+
+
+function recordAllPhysicalOrderPicks(f,orderId){
+ const reservations=f.db.prepare("SELECT id,quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all('org-a',orderId);
+ if(!reservations.length)return null;
+ return f.supply.recordOrderPick(f.ctx,orderId,{lines:reservations.map(r=>({reservationId:r.id,quantity:Number(r.quantity)}))},'test-picks-'+orderId);
+}
+
+function packAllPhysicalOrderLines(f,orderId){
+ const detail=f.supply.orderDetails(f.ctx,orderId);
+ const lines=detail.lines.filter(line=>!['service','digital'].includes(line.item_type));
+ if(!lines.length)return detail;
+ return f.supply.completeOrderPacking(f.ctx,orderId,{packages:[{packageNumber:'PKG-'+orderId.slice(-8),weightKg:0,lines:lines.map(line=>({orderLineId:line.id,quantity:Number(line.quantity)}))}]});
+}
+
 function fixture() {
   const db = openDb(':memory:');
   const now = new Date().toISOString();
@@ -140,7 +155,9 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,1);
     assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),2);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL'}),/INVALID_INPUT/);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-TRACK-01',trackingUrl:'https://track.example.test/DHL-TRACK-01'});
@@ -242,7 +259,9 @@ test('tracked inventory reserves and consumes multiple lots sharing one aggregat
     assert.deepEqual(active.map(x=>x.lot_code).sort(),['LOT-A','LOT-B']);
     assert.equal(active.reduce((sum,row)=>sum+Number(row.quantity),0),6);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'MULTI-LOT-01'});
     const consumed=f.supply.listReservations(f.ctx,order.id).filter(x=>x.status==='consumed');
@@ -266,6 +285,7 @@ test('service and digital marketplace items do not require physical stock reserv
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=?').get('org-a',order.id).n,0);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'test-pick'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'delivered'});
     assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'delivered');
@@ -286,8 +306,10 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PICKING_NOT_COMPLETE/);
+    recordAllPhysicalOrderPicks(f,order.id);
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'pick-1',correlationId:'corr-'+order.id});
     f.supply.completeOrderPicking(f.ctx,order.id,{note:'idempotent'});
+    packAllPhysicalOrderLines(f,order.id);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'PICK-1',trackingUrl:'https://tracking.example.test/PICK-1'});
     const outbox=f.db.prepare("SELECT event_type,status,payload_json FROM integration_outbox WHERE organization_id=? AND event_type='commerce.order.shipped.v1'").all('org-a');
@@ -301,4 +323,162 @@ test('physical orders require picking before ready_to_ship and emit shipment out
     assert.ok(events.includes('shipment_notification_queued'));
     assert.equal(events.includes('portal_notified'),false,'queueing an outbox event must not claim customer notification delivery');
   } finally { f.db.close(); }
+});
+
+
+test('WMS cycle count requires complete count and independent admin approval before posting variance',()=>{
+ const f=fixture();
+ try {
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-WH',name:'Count Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CC-ITEM',name:'Counted Item',listPrice:10,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:10,reason:'Opening stock'});
+  const count=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:item.id,note:'Quarterly count'});
+  assert.equal(count.status,'draft');
+  assert.equal(count.lines.length,1);
+  assert.equal(count.lines[0].expected_quantity,10);
+  assert.throws(()=>f.supply.submitCycleCount(f.ctx,count.id),/CYCLE_COUNT_LINES_INCOMPLETE/);
+  f.supply.recordCycleCountLine(f.ctx,count.id,count.lines[0].id,{countedQuantity:8,note:'Physical count'});
+  assert.equal(f.supply.submitCycleCount(f.ctx,count.id).status,'submitted');
+  assert.throws(()=>f.supply.approveCycleCount(f.ctx,count.id),/CYCLE_COUNT_APPROVER_MUST_DIFFER/);
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','manager@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-a','admin',new Date().toISOString());
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',source:'test'};
+  f.store.grantMembershipSectorSite(admin,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  const approver={organizationId:'org-a',userId:'user-b',role:'admin',sessionId:'session-b',source:'api'};
+  const approved=f.supply.approveCycleCount(approver,count.id,{reason:'Independent approval'});
+  assert.equal(approved.status,'approved');
+  assert.equal(approved.approved_by,'user-b');
+  assert.equal(f.supply.listStock(f.ctx).find(x=>x.item_id===item.id).on_hand,8);
+  assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND entry_type='adjustment'").get('org-a',item.id).n,2);
+ } finally { f.db.close(); }
+});
+
+
+test('customer support cases are tenant/customer scoped, idempotent and conversational',()=>{
+ const f=fixture();
+ try{
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const created=f.supply.createPortalCase(session.token,{subject:'Delivery issue',description:'Shipment has not arrived',category:'delivery',priority:'high'},'case-create-1');
+  assert.equal(created.customer_id,'customer-a');
+  assert.equal(created.status,'open');
+  assert.equal(created.messages.length,1);
+  assert.equal(f.supply.createPortalCase(session.token,{subject:'Delivery issue',description:'Shipment has not arrived',category:'delivery',priority:'high'},'case-create-1').id,created.id);
+  assert.throws(()=>f.supply.createPortalCase(session.token,{subject:'Different payload',description:'Different',category:'delivery',priority:'high'},'case-create-1'),/IDEMPOTENCY_KEY_REUSED/);
+  const replied=f.supply.addPortalCaseMessage(session.token,created.id,{body:'Here is more information'},'case-message-1');
+  assert.equal(replied.messages.length,2);
+  const staff=f.supply.replyCustomerCase(f.ctx,created.id,{body:'We are investigating'},'staff-reply-1');
+  assert.equal(staff.status,'awaiting_customer');
+  assert.equal(staff.messages.length,3);
+  const final=f.supply.addPortalCaseMessage(session.token,created.id,{body:'Thank you'},'case-message-2');
+  assert.equal(final.status,'open');
+  assert.equal(f.supply.listPortalCases(session.token).length,1);
+  assert.throws(()=>f.supply.portalCaseDetails('invalid-token',created.id),/PORTAL_TOKEN_INVALID/);
+ }finally{f.db.close();}
+});
+
+
+test('WMS cycle count refuses approval when inventory changes after the snapshot',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'CC-STALE',name:'Stale Count Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'CC-STALE-ITEM',name:'Stale Count Item',listPrice:5,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,reason:'Opening stock'});
+  const count=f.supply.createCycleCount(f.ctx,{warehouseId:wh.id,itemId:item.id});
+  f.supply.recordCycleCountLine(f.ctx,count.id,count.lines[0].id,{countedQuantity:4});
+  f.supply.submitCycleCount(f.ctx,count.id);
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,reason:'Concurrent receipt'});
+  f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-c','approver@example.test','not-a-login-hash','active',new Date().toISOString());
+  f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-c','org-a','admin',new Date().toISOString());
+  f.store.grantMembershipSectorSite({organizationId:'org-a',userId:'user-a',role:'admin'},{userId:'user-c',sectorCode:'manufacturing_industrial',siteId:null,reason:'Cycle count approval test'});
+  assert.throws(()=>f.supply.approveCycleCount({organizationId:'org-a',userId:'user-c',role:'admin',sessionId:'session-c',source:'api'},count.id),/CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED/);
+  assert.equal(f.supply.cycleCountDetails(f.ctx,count.id).status,'submitted');
+ }finally{f.db.close();}
+});
+
+
+test('commerce order invoice is issued once and exposed only in its owning customer portal',()=>{
+ const f=fixture();
+ try{
+  const item=f.supply.createItem(f.ctx,{sku:'INV-ORDER-01',name:'Order Invoice Part',itemType:'equipment',currency:'USD',listPrice:45,published:true});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  const invoice=f.supply.createOrderInvoice(f.ctx,order.id,{notes:'Buyer order invoice'});
+  assert.equal(invoice.status,'issued');
+  assert.equal(invoice.customer_id,'customer-a');
+  assert.equal(invoice.total,90);
+  const orderRow=f.db.prepare('SELECT invoice_id FROM sc_customer_orders WHERE id=? AND organization_id=?').get(order.id,'org-a');
+  assert.equal(orderRow.invoice_id,invoice.id);
+  assert.equal(f.supply.createOrderInvoice(f.ctx,order.id).id,invoice.id);
+  const portal=f.supply.portalOrderDetails(session.token,order.id);
+  assert.equal(portal.invoice.id,invoice.id);
+  assert.equal(portal.invoice.lines.length,1);
+  assert.equal(portal.invoice.total,90);
+ }finally{f.db.close();}
+});
+
+
+test('customer portal order creation is idempotent and rejects key reuse with changed payload',()=>{
+ const f=fixture();
+ try{
+  const item=f.supply.createItem(f.ctx,{sku:'PORTAL-IDEM-01',name:'Portal Idempotency Item',itemType:'equipment',currency:'USD',listPrice:20,published:true});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const request={currency:'USD',lines:[{itemId:item.id,quantity:2}],notes:'one buyer request'};
+  const first=f.supply.createPortalOrder(session.token,request,'portal-order-key-01');
+  const retry=f.supply.createPortalOrder(session.token,request,'portal-order-key-01');
+  assert.equal(retry.id,first.id);
+  assert.throws(()=>f.supply.createPortalOrder(session.token,{...request,notes:'different request'},'portal-order-key-01'),/IDEMPOTENCY_KEY_REUSED/);
+  assert.equal(f.supply.portalOrders(session.token).length,1);
+ }finally{f.db.close();}
+});
+
+
+test('physical shipment is blocked until every order line is assigned to a package',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'PACK-WH',name:'Packing Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'PACK-ITEM-01',name:'Packing Item',itemType:'equipment',currency:'USD',listPrice:15,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:3,reason:'Packing test stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  recordAllPhysicalOrderPicks(f,order.id);
+  f.supply.completeOrderPicking(f.ctx,order.id,{note:'Pick complete'});
+  assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}),/PACKING_NOT_COMPLETE/);
+  const line=f.supply.orderDetails(f.ctx,order.id).lines[0];
+  f.supply.completeOrderPacking(f.ctx,order.id,{packages:[{packageNumber:'PACK-TEST-1',weightKg:1.2,dimensions:{lengthCm:20,widthCm:15,heightCm:10},lines:[{orderLineId:line.id,quantity:2}]}]});
+  const detail=f.supply.orderDetails(f.ctx,order.id);
+  assert.equal(detail.packages.length,1);
+  assert.equal(detail.packages[0].lines[0].quantity,2);
+  assert.equal(f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'}).order.status,'ready_to_ship');
+ }finally{f.db.close();}
+});
+
+
+test('WMS pick confirmation is reservation-bound, quantity-complete and idempotent',()=>{
+ const f=fixture();
+ try{
+  const wh=f.supply.createWarehouse(f.ctx,{code:'PICK-WH',name:'Pick Warehouse'});
+  const item=f.supply.createItem(f.ctx,{sku:'PICK-ITEM-01',name:'Pick Item',itemType:'material',currency:'USD',listPrice:10,published:true});
+  f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,reason:'Pick test stock'});
+  const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+  const session=f.store.exchangePortalAccess(access.token);
+  const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+  f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+  const reservation=f.db.prepare("SELECT id,quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active'").get('org-a',order.id);
+  const partial={lines:[{reservationId:reservation.id,quantity:1}]};
+  f.supply.recordOrderPick(f.ctx,order.id,partial,'pick-batch-01');
+  f.supply.recordOrderPick(f.ctx,order.id,partial,'pick-batch-01');
+  assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_customer_order_picks WHERE organization_id=? AND order_id=?').get('org-a',order.id).n,1);
+  assert.throws(()=>f.supply.completeOrderPicking(f.ctx,order.id),/PICKING_QUANTITY_INCOMPLETE/);
+  assert.throws(()=>f.supply.recordOrderPick(f.ctx,order.id,{lines:[{reservationId:reservation.id,quantity:2}]},'pick-batch-01'),/IDEMPOTENCY_KEY_REUSED/);
+  f.supply.recordOrderPick(f.ctx,order.id,{lines:[{reservationId:reservation.id,quantity:1}]},'pick-batch-02');
+  f.supply.completeOrderPicking(f.ctx,order.id);
+  assert.equal(f.supply.orderDetails(f.ctx,order.id).events.some(e=>e.event_type==='picking_completed'),true);
+ }finally{f.db.close();}
 });

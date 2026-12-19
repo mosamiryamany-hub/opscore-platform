@@ -12,6 +12,14 @@ Set the following variables in the intended Vercel environment (Preview first; P
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_AUTO_LINK_EMAIL=false` unless a separately reviewed account-linking policy approves verified-email linking.
 
+For owner review of verified but unlinked sign-ins, configure:
+
+- `OPSC_IDENTITY_OWNER_EMAIL` — the owner's approved notification mailbox.
+- `OPSC_NOTIFY_EMAIL_PROVIDER=sendgrid` or `mailgun`.
+- `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (plus `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun).
+
+These values belong in the server-side Vercel environment only. When a verified identity is not linked or its OpsCore user is not provisioned, OpsCore sends an access-request email to the owner and does not create a user, membership, role, identity link, or session. The sign-in page reports that the request email was accepted by the configured provider; this is provider acceptance, not proof of inbox delivery. If the owner mailbox or email provider is missing, the request fails closed and no success message is shown.
+
 The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce before creating the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
 
 ## Keycloak client

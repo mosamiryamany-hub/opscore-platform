@@ -1,0 +1,97 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
+
+test('WMS cycle count migrations preserve tenant isolation and FK index coverage',()=>{
+ const pg=read('sql/postgres/101_wms_cycle_counts.sql');
+ const sqlite=read('sql/sqlite/101_wms_cycle_counts.sql');
+ for(const table of ['sc_cycle_counts','sc_cycle_count_lines']){
+  assert.match(pg,new RegExp('CREATE TABLE IF NOT EXISTS public\\.'+table));
+  assert.match(pg,new RegExp('ALTER TABLE public\\.%I ENABLE ROW LEVEL SECURITY'));
+  assert.match(pg,new RegExp('ALTER TABLE public\\.%I FORCE ROW LEVEL SECURITY'));
+  assert.match(pg,/opscore_current_tenant\\(\\)/);
+  assert.match(sqlite,new RegExp('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ for(const index of ['idx_fk_sc_cycle_counts_item_id','idx_fk_sc_cycle_count_lines_item_id','idx_fk_sc_cycle_count_lines_bin_id'])assert.ok(pg.includes(index));
+});
+
+test('customer support case migrations provide tenant RLS, durable message idempotency and scoped relations',()=>{
+ const pg=read('sql/postgres/102_customer_support_cases.sql');
+ const sqlite=read('sql/sqlite/102_customer_support_cases.sql');
+ for(const table of ['sc_customer_cases','sc_customer_case_messages']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.match(pg,/opscore_current_tenant\\(\\)/);
+ assert.ok(pg.includes('uq_customers_org_id'));
+ assert.ok(pg.includes('uq_sites_org_id'));
+ assert.ok(pg.includes('uq_work_orders_org_id'));
+ assert.ok(pg.includes('uq_sc_customer_case_messages_customer_idem'));
+ assert.ok(sqlite.includes('uq_sc_customer_case_messages_customer_idem'));
+ assert.ok(pg.includes('UNIQUE(organization_id,id,customer_id)'));
+ assert.ok(sqlite.includes('UNIQUE(organization_id,id,customer_id)'));
+});
+
+test('SQLite runtime loads new commercial schemas and advances schema version',()=>{
+ const db=read('src/db.js');
+ const version=read('src/schema-version.js');
+ assert.ok(db.includes('101_wms_cycle_counts.sql'));
+ assert.ok(db.includes('102_customer_support_cases.sql'));
+ assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
+ assert.ok(db.includes('104_portal_order_idempotency.sql'));
+ assert.ok(db.includes('105_order_packing.sql'));
+ assert.ok(db.includes('106_order_pick_confirmation.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 48/);
+});
+
+test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
+ const pg=read('sql/postgres/103_commerce_order_invoice_link.sql');
+ const sqlite=read('sql/sqlite/103_commerce_order_invoice_link.sql');
+ assert.match(pg,/ADD COLUMN IF NOT EXISTS invoice_id/);
+ assert.match(pg,/FOREIGN KEY\\(organization_id,invoice_id\\)/);
+ assert.ok(pg.includes('uq_sc_customer_orders_invoice_id'));
+ assert.ok(sqlite.includes('ALTER TABLE sc_customer_orders ADD COLUMN invoice_id TEXT'));
+ assert.ok(sqlite.includes('uq_sc_customer_orders_invoice_id'));
+});
+
+test('portal order idempotency migration adds a tenant/customer unique key',()=>{
+ const pg=read('sql/postgres/104_portal_order_idempotency.sql');
+ const sqlite=read('sql/sqlite/104_portal_order_idempotency.sql');
+ assert.ok(pg.includes('portal_idempotency_key'));
+ assert.ok(pg.includes('portal_request_sha256'));
+ assert.ok(pg.includes('uq_sc_customer_orders_portal_idem'));
+ assert.ok(sqlite.includes('uq_sc_customer_orders_portal_idem'));
+});
+
+test('order packing migration applies tenant RLS and package-line indexes',()=>{
+ const pg=read('sql/postgres/105_order_packing.sql');
+ const sqlite=read('sql/sqlite/105_order_packing.sql');
+ for(const table of ['sc_customer_order_packages','sc_customer_order_package_lines']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.ok(pg.includes('idx_fk_sc_customer_order_package_lines_line'));
+ assert.ok(pg.includes('idx_fk_sc_customer_order_packages_created_by'));
+ assert.ok(sqlite.includes('idx_fk_sc_customer_order_package_lines_line'));
+});
+
+test('order pick confirmation migration is tenant-isolated and indexed by reservation',()=>{
+ const pg=read('sql/postgres/106_order_pick_confirmation.sql');
+ const sqlite=read('sql/sqlite/106_order_pick_confirmation.sql');
+ for(const table of ['sc_customer_order_pick_batches','sc_customer_order_picks']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.ok(pg.includes('idx_fk_sc_customer_order_picks_reservation'));
+ assert.ok(sqlite.includes('idx_sc_customer_order_picks_reservation'));
+});

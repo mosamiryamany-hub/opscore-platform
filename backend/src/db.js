@@ -303,7 +303,9 @@ CREATE INDEX IF NOT EXISTS idx_recon_org_created ON payment_reconciliation_runs(
     CREATE TABLE IF NOT EXISTS field_signoff_assurance (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, work_order_id TEXT NOT NULL REFERENCES work_orders(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, assurance_mode TEXT NOT NULL CHECK(assurance_mode IN ('os_local_biometric_gate','device_pin_gate','none')), verified_at TEXT, client_reference TEXT, document_sha256 TEXT, metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
 ` + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/090_supply_chain_customer_marketplace.sql'), 'utf8')
   + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/098_commerce_order_inbox.sql'), 'utf8')
-  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8');
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/099_customer_portal_shipment_notifications.sql'), 'utf8')
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/101_wms_cycle_counts.sql'), 'utf8')
+  + fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/102_customer_support_cases.sql'), 'utf8');
 function migrate14(db, storedVersion) {
   if (storedVersion >= 14) return;
   db.exec(`
@@ -707,6 +709,26 @@ function migrate33(db, storedVersion) {
   if (failure) throw failure;
 }
 
+function migrate45(db, storedVersion) {
+  if (storedVersion >= 45) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/103_commerce_order_invoice_link.sql'), 'utf8'));
+}
+
+function migrate46(db, storedVersion) {
+  if (storedVersion >= 46) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/104_portal_order_idempotency.sql'), 'utf8'));
+}
+
+function migrate47(db, storedVersion) {
+  if (storedVersion >= 47) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/105_order_packing.sql'), 'utf8'));
+}
+
+function migrate48(db, storedVersion) {
+  if (storedVersion >= 48) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/106_order_pick_confirmation.sql'), 'utf8'));
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -765,6 +787,10 @@ function openDb(dbPath = config.sqlitePath) {
   migrate40(db, storedVersion);
   migrate41(db, storedVersion);
   migrate42(db, storedVersion);
+  migrate45(db, storedVersion);
+  migrate46(db, storedVersion);
+  migrate47(db, storedVersion);
+  migrate48(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
