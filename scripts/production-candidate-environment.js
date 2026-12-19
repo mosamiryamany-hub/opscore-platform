@@ -259,8 +259,12 @@ async function publish(options = {}) {
       || !/^dpl_[A-Za-z0-9]+$/.test(String(values.OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID || ''))) {
     throw new Error('PRODUCTION_RELEASE_ENV_IDENTITY_INVALID');
   }
+  // These are non-secret release identity and gate values. Keep them plain so
+  // `vercel pull` can materialize the exact branch/deployment pins for the
+  // prebuilt Production function; encrypted values are redacted as [SENSITIVE]
+  // and cannot satisfy runtime evidence binding in a CLI-built deployment.
   for (const [key, value] of Object.entries(values)) {
-    await upsertProductionEnv(key, value, 'encrypted', options);
+    await upsertProductionEnv(key, value, 'plain', options);
   }
   for (const key of CANDIDATE_KEYS) await deleteProductionEnv(key, options);
   process.stdout.write('PRODUCTION_CANDIDATE_FLAGS_REMOVED=PASS\n');
