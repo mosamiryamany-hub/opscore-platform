@@ -1,6 +1,11 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
 import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map-viewport.mjs';
 import { validateTechnicianTrailCollection } from './dispatcher-map-trails.mjs';
+import {
+  projectOperationalCollection,
+  shouldApplyProjectionResponse,
+  assertProjectionPrivacy
+} from './operational-map-projection.mjs';
 let maplibregl = null;
 
 const $ = id => document.getElementById(id);
@@ -12,7 +17,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -21,6 +26,14 @@ const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 // credentials or mutable application state.
 if (new URLSearchParams(window.location.search).get('e2e') === '1') {
   window.__opscoreDispatcherMapE2E = Object.freeze({
+    renderedOperationalFeatureIds() {
+      if (!state.map || !state.operationalSourceReady) return [];
+      return (state.operationalFeatures.features || []).map(f => f.id).filter(Boolean);
+    },
+    operationalFeatureCount() {
+      return state.operationalFeatures.features.length;
+    },
+
     renderedSpatialFeatureIds() {
       if (!state.map || !state.spatialSourceReady) return [];
       const layers = new Set(['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points']);
@@ -296,6 +309,11 @@ async function ensureMap() {
       type: 'geojson',
       data: state.spatialFeatures
     });
+    state.map.addSource('tenant-operational-features', {
+      type: 'geojson',
+      data: state.operationalFeatures
+    });
+    state.operationalSourceReady = true;
     state.map.addSource('tenant-geofences', { type: 'geojson', data: state.geofences });
     state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
     state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
@@ -325,8 +343,21 @@ async function ensureMap() {
         'circle-stroke-width': 2
       }
     });
+    state.map.addLayer({
+      id: 'tenant-operational-points',
+      type: 'circle',
+      source: 'tenant-operational-features',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 12, 8, 16, 11],
+        'circle-color': '#22c55e',
+        'circle-stroke-color': '#052e16',
+        'circle-stroke-width': 2
+      }
+    });
     state.sourceReady = true;
     state.spatialSourceReady = true;
+    state.operationalSourceReady = true;
     applyLayerVisibility();
     state.trailSourceReady = true;
     const trailToggle = $('showTechnicianTrails');
@@ -356,6 +387,7 @@ function applyLayerVisibility() {
   const groups = [
     { ids: ['technician-checkins'], visible: state.showCheckins },
     { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures },
+    { ids: ['tenant-operational-points'], visible: state.showOperationalLayer },
     { ids: ['tenant-geofences-fill', 'tenant-geofences-outline'], visible: state.showGeofences }
   ];
   for (const group of groups) {
@@ -392,8 +424,10 @@ async function refreshSpatialFeatures() {
   const queries = currentViewportQueries();
   if (!queries?.length) {
     state.spatialFeatures = { type: 'FeatureCollection', features: [] };
+    state.operationalFeatures = { type: 'FeatureCollection', features: [] };
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
+    state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
     applyLayerVisibility();
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS viewport unavailable';
@@ -412,6 +446,26 @@ async function refreshSpatialFeatures() {
     // Stable feature IDs are deduplicated and the global cap is retained.
     const boundedRows = mergeViewportFeatureRows(responses, 1000);
     state.spatialFeatures = toSpatialFeatureCollection(boundedRows);
+    const operationalSequence = ++state.operationalSequence;
+    const projected = projectOperationalCollection(
+      { spatialFeatures: boundedRows },
+      { featureCeiling: 1000, sequence: operationalSequence }
+    );
+    if (!shouldApplyProjectionResponse(projected.meta.sequence, state.operationalSequence)) {
+      return;
+    }
+    const privacy = assertProjectionPrivacy(projected);
+    if (!privacy.ok) {
+      state.operationalFeatures = { type: 'FeatureCollection', features: [] };
+    } else {
+      state.operationalFeatures = {
+        type: 'FeatureCollection',
+        features: projected.features
+      };
+    }
+    state.lastAppliedOperationalSequence = operationalSequence;
+    state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
+
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
     applyLayerVisibility();
@@ -428,8 +482,10 @@ async function refreshSpatialFeatures() {
   } catch (error) {
     if (sequence !== state.viewportSequence) return;
     state.spatialFeatures = { type: 'FeatureCollection', features: [] };
+    state.operationalFeatures = { type: 'FeatureCollection', features: [] };
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
+    state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS layer unavailable';
     message(error.status === 401
