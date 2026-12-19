@@ -157,6 +157,7 @@ test('Stripe succeeded payment webhook retries return 200 without double-settlin
         const row=verifyDb.prepare('SELECT amount_paid,status FROM invoices WHERE id=? AND organization_id=?').get(invoice.id,owner.organizationId);
         assert.equal(Number(row.amount_paid),12.5); assert.equal(row.status,'paid');
         assert.equal(Number(verifyDb.prepare('SELECT COUNT(*) n FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id).n),1);
+        assert.equal(verifyDb.prepare('SELECT actor_user_id FROM invoice_payments WHERE organization_id=? AND invoice_id=?').get(owner.organizationId,invoice.id).actor_user_id,null,'Stripe webhook settlement is a system actor, not a fabricated human action');
       }finally{verifyDb.close();}
     }finally{
       child.kill('SIGTERM');
