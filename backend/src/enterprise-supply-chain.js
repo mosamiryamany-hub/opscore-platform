@@ -1371,11 +1371,18 @@ class EnterpriseSupplyChain {
       : this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.item_type,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
     const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
     const packages=this.db.prepare('SELECT id,package_number,weight_kg,dimensions_json,created_at FROM sc_customer_order_packages WHERE order_id=? AND organization_id=? ORDER BY created_at,id').all(orderId,ctx.organizationId);
+    const reservations=customerId?[]:this.db.prepare(`SELECT r.id,r.item_id,r.warehouse_id,r.bin_id,r.lot_id,r.quantity,r.status,w.warehouse_code,b.bin_code,i.sku,i.name item_name,
+      COALESCE((SELECT SUM(p.quantity) FROM sc_customer_order_picks p WHERE p.organization_id=r.organization_id AND p.reservation_id=r.id),0) picked_quantity
+      FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id
+      JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id
+      LEFT JOIN sc_bins b ON b.id=r.bin_id AND b.organization_id=r.organization_id
+      WHERE r.organization_id=? AND r.reference_type='customer_order' AND r.reference_id=? ORDER BY r.id`).all(ctx.organizationId,orderId);
+
     for(const pack of packages) pack.lines=this.db.prepare('SELECT l.order_line_id,l.item_id,l.quantity,i.sku,i.name item_name FROM sc_customer_order_package_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.package_id=? ORDER BY i.sku').all(ctx.organizationId,pack.id);
     const events=customerId
       ? this.db.prepare('SELECT event_type,from_status,to_status,created_at FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
-    return {order,lines,shipment,packages,events};
+    return {order,lines,shipment,packages,reservations,events};
   }
   _orderRequiresShipment(orderId,organizationId) {
     const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,organizationId);
@@ -1447,6 +1454,46 @@ class EnterpriseSupplyChain {
     });
   }
 
+
+  recordOrderPick(ctx,orderId,d={},idempotencyKey) {
+    requireRole(ctx.role,'write');
+    const key=text(idempotencyKey,200);
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const lines=Array.isArray(d.lines)?d.lines:[];
+    if(!lines.length||lines.length>100)throw new Error('INVALID_PICK_LINES');
+    const request={lines:lines.map(line=>({reservationId:String(line.reservationId||''),quantity:Number(line.quantity)})).sort((a,b)=>a.reservationId.localeCompare(b.reservationId))};
+    const digest=crypto.createHash('sha256').update(JSON.stringify(request)).digest('hex');
+    return this._atomic(()=>{
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order)throw new Error('ORDER_NOT_FOUND');
+      if(!['accepted','processing'].includes(order.status))throw new Error('INVALID_PICKING_STATE');
+      const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_order_pick_batches WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
+      if(prior){if(prior.request_sha256!==digest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.orderDetails(ctx,orderId);}
+      const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
+        FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+        WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital')
+        GROUP BY l.item_id`).all(ctx.organizationId,orderId);
+      if(!expected.length)throw new Error('ORDER_REQUIRES_NO_PICKING');
+      const batchId=makeId('pickbatch'),t=stamp();
+      this.db.prepare('INSERT INTO sc_customer_order_pick_batches (id,organization_id,order_id,idempotency_key,request_sha256,picked_by,created_at) VALUES (?,?,?,?,?,?,?)')
+        .run(batchId,ctx.organizationId,orderId,key,digest,ctx.userId,t);
+      const itemTotals=new Map(expected.map(row=>[row.item_id,Number(row.quantity)]));
+      for(const line of request.lines){
+        const reservation=this.db.prepare(`SELECT * FROM sc_stock_reservations WHERE id=? AND organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active'`).get(line.reservationId,ctx.organizationId,orderId);
+        if(!reservation)throw new Error('PICK_RESERVATION_NOT_ACTIVE');
+        const qty=positive(line.quantity);
+        const alreadyReservation=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_picks WHERE organization_id=? AND reservation_id=?').get(ctx.organizationId,reservation.id).quantity);
+        if(alreadyReservation+qty>Number(reservation.quantity)+0.000001)throw new Error('PICK_QUANTITY_EXCEEDS_RESERVATION');
+        const alreadyItem=Number(this.db.prepare('SELECT COALESCE(SUM(quantity),0) quantity FROM sc_customer_order_picks WHERE organization_id=? AND order_id=? AND item_id=?').get(ctx.organizationId,orderId,reservation.item_id).quantity);
+        const expectedQty=itemTotals.get(reservation.item_id);
+        if(expectedQty===undefined||alreadyItem+qty>expectedQty+0.000001)throw new Error('PICK_QUANTITY_EXCEEDS_ORDER_LINE');
+        this.db.prepare('INSERT INTO sc_customer_order_picks (id,organization_id,batch_id,order_id,reservation_id,item_id,quantity,picked_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+          .run(makeId('pick'),ctx.organizationId,batchId,orderId,reservation.id,reservation.item_id,qty,ctx.userId,t);
+      }
+      return this.orderDetails(ctx,orderId);
+    });
+  }
+
   completeOrderPicking(ctx,orderId,d={}) {
     requireRole(ctx.role,'write');
     return this._atomic(()=>{
@@ -1460,6 +1507,13 @@ class EnterpriseSupplyChain {
       if(this._orderRequiresShipment(orderId,ctx.organizationId)) {
         const reservations=this.db.prepare("SELECT id,item_id,quantity,warehouse_id,bin_id,lot_id FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
         if(!reservations.length) throw new Error('PICKING_NO_ACTIVE_RESERVATIONS');
+        const expected=this.db.prepare(`SELECT l.item_id,SUM(l.quantity) quantity
+          FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+          WHERE l.organization_id=? AND l.order_id=? AND i.item_type NOT IN ('service','digital') GROUP BY l.item_id`).all(ctx.organizationId,orderId);
+        const picked=this.db.prepare('SELECT item_id,SUM(quantity) quantity FROM sc_customer_order_picks WHERE organization_id=? AND order_id=? GROUP BY item_id').all(ctx.organizationId,orderId);
+        const pickedByItem=new Map(picked.map(row=>[row.item_id,Number(row.quantity)]));
+        if(expected.some(row=>Math.abs(Number(row.quantity)-Number(pickedByItem.get(row.item_id)||0))>0.000001))throw new Error('PICKING_QUANTITY_INCOMPLETE');
+
         const meta={
           reservationIds:reservations.map(r=>r.id),
           lines:reservations.map(r=>({reservationId:r.id,itemId:r.item_id,quantity:Number(r.quantity),warehouseId:r.warehouse_id,binId:r.bin_id,lotId:r.lot_id})),
