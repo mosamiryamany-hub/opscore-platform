@@ -26,6 +26,19 @@ LANGUAGE plpgsql
 SET search_path=pg_catalog,public
 AS $function$
 BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.sc_cycle_counts
+    WHERE organization_id=NEW.organization_id AND id=NEW.count_id AND item_id=NEW.item_id
+  ) THEN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='SC_CYCLE_COUNT_LINE_ITEM_MISMATCH';
+  END IF;
+  IF NEW.bin_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.sc_bins b
+    JOIN public.sc_cycle_counts c ON c.organization_id=b.organization_id AND c.warehouse_id=b.warehouse_id
+    WHERE b.organization_id=NEW.organization_id AND b.id=NEW.bin_id AND c.id=NEW.count_id
+  ) THEN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='SC_CYCLE_COUNT_LINE_BIN_WAREHOUSE_MISMATCH';
+  END IF;
   IF NEW.lot_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM public.sc_item_lots
     WHERE organization_id=NEW.organization_id
@@ -39,7 +52,7 @@ END;
 $function$;
 DROP TRIGGER IF EXISTS trg_sc_cycle_count_line_lot_guard ON public.sc_cycle_count_lines;
 CREATE TRIGGER trg_sc_cycle_count_line_lot_guard
-BEFORE INSERT OR UPDATE OF organization_id,item_id,lot_id
+BEFORE INSERT OR UPDATE OF organization_id,count_id,item_id,bin_id,lot_id
 ON public.sc_cycle_count_lines
 FOR EACH ROW EXECUTE FUNCTION public.opscore_guard_sc_cycle_count_line_lot();
 COMMIT;
