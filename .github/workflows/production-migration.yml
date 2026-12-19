@@ -184,11 +184,29 @@ jobs:
             '099_customer_portal_shipment_notifications.sql'|'100_repair_portal_notifications_rls.sql'|'')
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               ;;
+            '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=geofence_101_104" >> "$GITHUB_OUTPUT"
+            ;;
             *)
-              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_empty" >&2
+              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104" >&2
               exit 1
               ;;
           esac
+          # Pin the exact bytes of the authorized geofence transition window (101-104).
+          for pair in \
+            "101_geofence_transition_persistence.sql:e1211eb442ad53ad7122ef3fb0f8815e0cc2b5e144943398bfa4b36bfcc055cc" \
+            "102_geofence_transition_tenant_guards.sql:4d7051a0d9f72be73b8623bdec6ed3a651a82636564323f6b1d55e7623a114a8" \
+            "103_geofence_transition_policy.sql:2c44f8003bd02ff2740e9fbca144e9683c298c601646f1fc65f36dc8bc934721" \
+            "104_geofence_transition_tenant_fk_indexes.sql:95580db5803bbc6a0db3363feb4aa2c47952d2653a5c3627c18abd1450ea5cae"; do
+            name="${pair%%:*}"; want="${pair##*:}"
+            got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+            if [ "$got" != "$want" ]; then
+              echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+              exit 1
+            fi
+          done
+          echo "PRODUCTION_MIGRATION_PIN_OK 101_104"
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
               echo "MIGRATION_068_REQUIRES_SEPARATE_AUTHORIZED_WINDOW (app-role privilege repair must be scheduled deliberately)"; exit 1;;
