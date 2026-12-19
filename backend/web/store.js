@@ -163,7 +163,7 @@
     } catch (error) { root.textContent = error.message; }
   }
   document.addEventListener('click', async event => {
-    const cancel=event.target.closest('[data-cancel-order]');if(cancel){const reason=$('cancelReason')?.value?.trim();if(!reason){$('cancelReason')?.focus();return;}cancel.disabled=true;try{await api('/api/v1/portal/orders/'+encodeURIComponent(cancel.dataset.cancelOrder)+'/cancellation-request',{method:'POST',headers:{'Idempotency-Key':'cancel-request:'+cancel.dataset.cancelOrder+':'+crypto.randomUUID()},body:JSON.stringify({reason})});await viewOrder(cancel.dataset.cancelOrder);}catch(error){$('cancellationMessage')?.textContent=error.message;cancel.disabled=false;}return;}
+    const cancel=event.target.closest('[data-cancel-order]');if(cancel){const reason=$('cancelReason')?.value?.trim();if(!reason){$('cancelReason')?.focus();return;}cancel.disabled=true;try{await api('/api/v1/portal/orders/'+encodeURIComponent(cancel.dataset.cancelOrder)+'/cancellation-request',{method:'POST',headers:{'Idempotency-Key':'cancel-request:'+cancel.dataset.cancelOrder+':'+crypto.randomUUID()},body:JSON.stringify({reason})});await viewOrder(cancel.dataset.cancelOrder);}catch(error){const status=$('cancellationMessage');if(status)status.textContent=error.message;cancel.disabled=false;}return;}
     const pay=event.target.closest('[data-start-payment]');if(pay){await startPayment(pay.dataset.startPayment);return;}
     const add = event.target.closest('[data-add-item]');
     if (add) {
