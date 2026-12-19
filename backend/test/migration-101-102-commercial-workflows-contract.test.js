@@ -46,7 +46,8 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('103_commerce_order_invoice_link.sql'));
  assert.ok(db.includes('104_portal_order_idempotency.sql'));
  assert.ok(db.includes('105_order_packing.sql'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 47/);
+ assert.ok(db.includes('106_order_pick_confirmation.sql'));
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 48/);
 });
 
 test('commerce invoice link migration preserves one-to-one tenant relation',()=>{
@@ -80,4 +81,17 @@ test('order packing migration applies tenant RLS and package-line indexes',()=>{
  assert.ok(pg.includes('idx_fk_sc_customer_order_package_lines_line'));
  assert.ok(pg.includes('idx_fk_sc_customer_order_packages_created_by'));
  assert.ok(sqlite.includes('idx_fk_sc_customer_order_package_lines_line'));
+});
+
+test('order pick confirmation migration is tenant-isolated and indexed by reservation',()=>{
+ const pg=read('sql/postgres/106_order_pick_confirmation.sql');
+ const sqlite=read('sql/sqlite/106_order_pick_confirmation.sql');
+ for(const table of ['sc_customer_order_pick_batches','sc_customer_order_picks']){
+  assert.ok(pg.includes('CREATE TABLE IF NOT EXISTS public.'+table));
+  assert.ok(sqlite.includes('CREATE TABLE IF NOT EXISTS '+table));
+ }
+ assert.match(pg,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(pg,/FORCE ROW LEVEL SECURITY/);
+ assert.ok(pg.includes('idx_fk_sc_customer_order_picks_reservation'));
+ assert.ok(sqlite.includes('idx_sc_customer_order_picks_reservation'));
 });
