@@ -318,6 +318,18 @@ async function ensureMap() {
     state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
     state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
     state.map.addLayer({
+      id: 'tenant-operational-points',
+      type: 'circle',
+      source: 'tenant-operational-features',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 12, 8, 16, 11],
+        'circle-color': '#22c55e',
+        'circle-stroke-color': '#052e16',
+        'circle-stroke-width': 2
+      }
+    });
+    state.map.addLayer({
       id: 'tenant-spatial-polygons',
       type: 'fill',
       source: 'tenant-spatial-features',
@@ -340,18 +352,6 @@ async function ensureMap() {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 4, 12, 7, 16, 10],
         'circle-color': '#b69cff',
         'circle-stroke-color': '#17132a',
-        'circle-stroke-width': 2
-      }
-    });
-    state.map.addLayer({
-      id: 'tenant-operational-points',
-      type: 'circle',
-      source: 'tenant-operational-features',
-      filter: ['==', ['geometry-type'], 'Point'],
-      paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 12, 8, 16, 11],
-        'circle-color': '#22c55e',
-        'circle-stroke-color': '#052e16',
         'circle-stroke-width': 2
       }
     });
@@ -447,35 +447,32 @@ async function refreshSpatialFeatures() {
     // Each antimeridian half is independently tenant-authorized by the server.
     // Stable feature IDs are deduplicated and the global cap is retained.
     const boundedRows = mergeViewportFeatureRows(responses, 1000);
+    // Spatial layer is authoritative for signed GIS geometry. Always apply it first
+    // so operational projection failures can never blank the PostGIS canvas.
     state.spatialFeatures = toSpatialFeatureCollection(boundedRows);
+    const spatialSource = state.map.getSource('tenant-spatial-features');
+    if (spatialSource) spatialSource.setData(state.spatialFeatures);
+
     const operationalSequence = ++state.operationalSequence;
     const projected = projectOperationalCollection(
       { spatialFeatures: boundedRows },
       { featureCeiling: 1000, sequence: operationalSequence }
     );
-    if (!shouldApplyProjectionResponse(projected.meta.sequence, state.operationalSequence)) {
-      return;
-    }
-    const privacy = assertProjectionPrivacy(projected);
-    if (!privacy.ok) {
-      state.operationalFeatures = { type: 'FeatureCollection', features: [] };
-    } else {
+    if (shouldApplyProjectionResponse(projected.meta.sequence, state.operationalSequence)) {
+      const privacy = assertProjectionPrivacy(projected);
       state.operationalFeatures = {
         type: 'FeatureCollection',
-        features: projected.features
+        features: privacy.ok ? projected.features : []
       };
+      state.lastAppliedOperationalSequence = operationalSequence;
+      state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
+      const operationalCountNode = $('operationalFeatureCount');
+      if (operationalCountNode) {
+        operationalCountNode.textContent = state.operationalFeatures.features.length
+          ? (state.operationalFeatures.features.length + ' operational features')
+          : 'No operational coordinates in view';
+      }
     }
-    state.lastAppliedOperationalSequence = operationalSequence;
-    state.map?.getSource('tenant-operational-features')?.setData(state.operationalFeatures);
-    const operationalCountNode = $('operationalFeatureCount');
-    if (operationalCountNode) {
-      operationalCountNode.textContent = state.operationalFeatures.features.length
-        ? (state.operationalFeatures.features.length + ' operational features')
-        : 'No operational coordinates in view';
-    }
-
-    const source = state.map.getSource('tenant-spatial-features');
-    if (source) source.setData(state.spatialFeatures);
     applyLayerVisibility();
     const count = state.spatialFeatures.features.length;
     const countNode = $('spatialFeatureCount');
