@@ -100,6 +100,14 @@ test('existing SQLite schema 51 upgrades cycle counts and customer cases to sche
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
   const cycleCountLineColumns=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().map(row=>row.name);
   assert.ok(cycleCountLineColumns.includes('lot_id'));
+
+  // Simulate a crash after the DDL transaction committed but before user_version advanced.
+  db.exec('PRAGMA user_version=53');
+  db.close();
+  db=null;
+  db=openDb(database);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),54);
+  assert.ok(db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().some(row=>row.name==='lot_id'));
  }finally{
   if(db)db.close();
   fs.rmSync(directory,{recursive:true,force:true});
