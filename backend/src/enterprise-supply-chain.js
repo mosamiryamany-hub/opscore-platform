@@ -275,6 +275,11 @@ class EnterpriseSupplyChain {
     };
   }
 
+  assertPortalSession(raw) {
+    this._portalScope(raw);
+    return true;
+  }
+
   _portalScope(raw) {
     const portal = this.store.portalContext(raw);
     if (!portal) {
