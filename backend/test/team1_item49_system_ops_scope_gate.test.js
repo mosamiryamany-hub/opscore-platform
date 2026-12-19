@@ -164,6 +164,7 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/supply/cycle-counts',
     'GET /api/v1/supply/cycle-counts/{id}',
     'POST /api/v1/supply/cycle-counts/{id}/approve',
+    'POST /api/v1/supply/cycle-counts/{id}/lines',
     'PATCH /api/v1/supply/cycle-counts/{id}/lines/{id}',
     'POST /api/v1/supply/cycle-counts/{id}/submit'
   ]);
