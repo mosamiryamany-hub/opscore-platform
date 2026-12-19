@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createIdentityAccessNotifier } = require('../src/identity-access-notification');
 
 test('verified unlinked OIDC identity sends an owner review email without auto-provisioning', async () => {
@@ -59,4 +61,17 @@ test('provider rejection is not represented as a successful request', async () =
     notify({ email: 'user@example.com', emailVerified: true, issuer: 'https://id.example', subject: 'sub' }, 'microsoft'),
     error => error.code === 'OIDC_ACCESS_REQUEST_EMAIL_NOT_ACCEPTED'
   );
+});
+
+test('web OIDC callback notifies the configured owner only for verified unlinked identities', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
+  const start = source.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')");
+  const end = source.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')", start);
+  assert.ok(start >= 0 && end > start, 'web OIDC callback must exist');
+  const route = source.slice(start, end);
+  assert.match(route, /verifyOidcIdToken\(tokenPayload\.id_token, pending\.nonce\)/);
+  assert.match(route, /\['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'\]/);
+  assert.match(route, /notifyOwnerOfIdentityAccessRequest\(verifiedIdentity, pending\?\.provider\)/);
+  assert.match(route, /sso_status=access_request_sent/);
+  assert.doesNotMatch(route, /OIDC_AUTO_LINK_EMAIL\s*=\s*['"]true/);
 });
