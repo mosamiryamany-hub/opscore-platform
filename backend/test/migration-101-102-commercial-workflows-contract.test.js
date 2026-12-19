@@ -328,8 +328,8 @@ test('SQLite repairs partially applied Stripe actor guards even when schema vers
 
   db=openDb(database);
   assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
-  const paymentSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get().sql.replace(/\\s+/g,' ').toLowerCase();
-  const runSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get().sql.replace(/\\s+/g,' ').toLowerCase();
+  const paymentSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get().sql.replace(/\s+/g,' ').toLowerCase();
+  const runSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get().sql.replace(/\s+/g,' ').toLowerCase();
   assert.ok(paymentSql.includes("check(actor_user_id is not null or source='stripe')"));
   assert.ok(runSql.includes("check(created_by is not null or provider='stripe')"));
   assert.deepEqual(db.prepare('SELECT amount,source,actor_user_id FROM invoice_payments WHERE id=?').get('pay_partial_guard'),{amount:2,source:'local_manual',actor_user_id:owner.userId});
