@@ -759,7 +759,7 @@ function migrate54(db, storedVersion) {
   try {
     const migration=fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/110_cycle_count_lot_serial_detail.sql'), 'utf8');
     const hasLotId=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().some(column=>column.name==='lot_id');
-    db.exec(hasLotId ? migration.replace(/^ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;\\s*/, '') : migration);
+    db.exec(hasLotId ? migration.replace('ALTER TABLE sc_cycle_count_lines ADD COLUMN lot_id TEXT;\n', '') : migration);
     db.exec('COMMIT');
   } catch (error) {
     try { db.exec('ROLLBACK'); } catch {}
