@@ -131,7 +131,7 @@
       const cancellationPanel='<section class="payment-card"><h4>Order cancellation</h4>'+
         (latestCancellation?'<p>Status: <b>'+esc(latestCancellation.status)+'</b></p><p>'+esc(latestCancellation.reason)+'</p>'+(latestCancellation.decision_reason?'<p>'+esc(latestCancellation.decision_reason)+'</p>':''):'')+
         (canRequestCancellation?'<label for="cancelReason">Why do you need to cancel?</label><textarea id="cancelReason" rows="3" required maxlength="1000"></textarea><button type="button" class="btn" data-cancel-order="'+esc(id)+'">Request cancellation review</button>':'')+
-        (data.invoice&&Number(data.invoice.amount_paid)>0?'<p>Refund review is required before this order can be cancelled.</p>':'')+
+        (data.invoice&&Number(data.invoice.amount_paid)>0?'<p>Refund review is required before this order can be cancelled.</p>':'')+'<p id="cancellationMessage" role="status"></p>'+
         (cancellationPending?'<p>Your request is awaiting staff approval.</p>':'')+'</section>';
       const invoicePanel = data.invoice
         ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">INVOICE</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
@@ -163,7 +163,7 @@
     } catch (error) { root.textContent = error.message; }
   }
   document.addEventListener('click', async event => {
-    const cancel=event.target.closest('[data-cancel-order]');if(cancel){const reason=$('cancelReason')?.value?.trim();if(!reason){$('cancelReason')?.focus();return;}cancel.disabled=true;try{await api('/api/v1/portal/orders/'+encodeURIComponent(cancel.dataset.cancelOrder)+'/cancellation-request',{method:'POST',headers:{'Idempotency-Key':'cancel-request:'+cancel.dataset.cancelOrder+':'+crypto.randomUUID()},body:JSON.stringify({reason})});await viewOrder(cancel.dataset.cancelOrder);}catch(error){$('paymentMessage')?.textContent=error.message;cancel.disabled=false;}return;}
+    const cancel=event.target.closest('[data-cancel-order]');if(cancel){const reason=$('cancelReason')?.value?.trim();if(!reason){$('cancelReason')?.focus();return;}cancel.disabled=true;try{await api('/api/v1/portal/orders/'+encodeURIComponent(cancel.dataset.cancelOrder)+'/cancellation-request',{method:'POST',headers:{'Idempotency-Key':'cancel-request:'+cancel.dataset.cancelOrder+':'+crypto.randomUUID()},body:JSON.stringify({reason})});await viewOrder(cancel.dataset.cancelOrder);}catch(error){$('cancellationMessage')?.textContent=error.message;cancel.disabled=false;}return;}
     const pay=event.target.closest('[data-start-payment]');if(pay){await startPayment(pay.dataset.startPayment);return;}
     const add = event.target.closest('[data-add-item]');
     if (add) {
