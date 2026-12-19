@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS sc_customer_order_cancellation_requests (
  FOREIGN KEY(organization_id,order_id) REFERENCES sc_customer_orders(organization_id,id) ON DELETE CASCADE,
  FOREIGN KEY(organization_id,customer_id) REFERENCES customers(organization_id,id) ON DELETE CASCADE
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_customer_order_cancel_open ON sc_customer_order_cancellation_requests(organization_id,order_id) WHERE status='requested';
 CREATE INDEX IF NOT EXISTS idx_sc_customer_order_cancel_requests_order ON sc_customer_order_cancellation_requests(organization_id,order_id,status,requested_at);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_cancel_requests_customer ON sc_customer_order_cancellation_requests(organization_id,customer_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_cancel_requests_reviewed_by ON sc_customer_order_cancellation_requests(reviewed_by);
