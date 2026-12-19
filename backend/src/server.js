@@ -2165,6 +2165,8 @@ function route(req, res) {
     return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b,key))).catch(e => fail(res,e));
   }
 
+  const portalOrderCancel=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/cancellation-request$/);
+  if(req.method==='POST'&&portalOrderCancel){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,201,supply.createPortalCancellationRequest(portalToken,decodeURIComponent(portalOrderCancel[1]),b||{},key))).catch(e=>fail(res,e));}
   const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
   if(req.method==='POST'&&portalOrderPayment){
     const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
@@ -3382,6 +3384,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       const orderInvoice=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/invoice$/);
       if(req.method==='POST'&&orderInvoice){requireScope(c,'write');return body(req).then(b=>json(res,201,writeOnce('marketplace_order_invoice',{orderId:orderInvoice[1],...b},()=>supplyApi.createOrderInvoice(c,decodeURIComponent(orderInvoice[1]),b||{})))).catch(e=>fail(res,e));}
 
+      const cancellationDecision=url.pathname.match(/^\/api\/v1\/marketplace\/cancellation-requests\/([^/]+)\/decision$/);
+      if(req.method==='POST'&&cancellationDecision){requireScope(c,'admin');return body(req).then(b=>json(res,200,writeOnce('marketplace_cancellation_decision',{requestId:cancellationDecision[1],...b},()=>supplyApi.decideOrderCancellationRequest(c,decodeURIComponent(cancellationDecision[1]),b||{})))).catch(e=>fail(res,e));}
       const marketplacePicks=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/picks$/);
       if(req.method==='POST'&&marketplacePicks){requireScope(c,'write');const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,200,supplyApi.recordOrderPick(c,decodeURIComponent(marketplacePicks[1]),b||{},key))).catch(e=>fail(res,e));}
       const marketplacePacking=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/packing\/complete$/);
