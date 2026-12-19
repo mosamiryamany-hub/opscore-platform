@@ -3443,7 +3443,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
          requireScope(c,'write');
          return body(req).then(b=>idemJson(
            res,
-           store.idempotentWrite(c,'supply_cycle_count_line_add',{countId:cycleCountLineAdd[1],...b},()=>supplyApi.addCycleCountLine(c,decodeURIComponent(cycleCountLineAdd[1]),b)),
+           store.idempotentWrite(c,'supply_cycle_count_line_add',idempotencyKey(req),{countId:cycleCountLineAdd[1],...b},()=>supplyApi.addCycleCountLine(c,decodeURIComponent(cycleCountLineAdd[1]),b)),
            201
          )).catch(e=>fail(res,e));
        }
