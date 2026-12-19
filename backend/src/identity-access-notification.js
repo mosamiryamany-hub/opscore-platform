@@ -25,7 +25,7 @@ function createIdentityAccessNotifier({ sendEmail, env = process.env, clock = ()
     }
 
     const identityFingerprint = crypto.createHash('sha256')
-      .update(issuer + '\\0' + subject)
+      .update(issuer + '|' + subject)
       .digest('hex');
     const requestId = crypto.randomUUID();
     const createdAt = clock().toISOString();
@@ -46,7 +46,7 @@ function createIdentityAccessNotifier({ sendEmail, env = process.env, clock = ()
       '',
       'No user, organization, membership, role, or session was created by this request.',
       'Do not enable automatic email linking to bypass owner review.'
-    ].join('\\n');
+    ].join('\n');
 
     const delivery = await sendEmail({
       to: ownerEmail,
