@@ -35,12 +35,12 @@ const TABLE_NAMES = Object.freeze([
   'work_orders', 'appointments', 'schema_migrations',
   'feature_flags', 'safe_mode_states', 'control_plane_runs',
   'firewall_rate_buckets', 'login_throttle', 'worker_guard_system_events',
-  'incident_replays', 'decision_memory', 'autopilot_proposals',
+  'decision_replays', 'incident_replays', 'decision_memory', 'autopilot_proposals',
   'spatial_features', 'spatial_ref_sys'
 ]);
 
 async function readProductionMigrationCatalog(client) {
-  const [roles, tables, policies, functions, privileges, defaultPrivileges, databasePrivileges, constraints] = await Promise.all([
+  const [roles, tables, columns, indexes, policies, functions, privileges, defaultPrivileges, databasePrivileges, constraints] = await Promise.all([
     client.query(`
       SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolinherit
       FROM pg_catalog.pg_roles
@@ -59,6 +59,37 @@ async function readProductionMigrationCatalog(client) {
         AND c.relkind IN ('r', 'p')
         AND c.relname = ANY($1::text[])
       ORDER BY c.relname
+    `, [TABLE_NAMES]),
+    client.query(`
+      SELECT c.relname AS table_name,
+             a.attname AS column_name,
+             pg_catalog.format_type(a.atttypid, a.atttypmod) AS column_type,
+             a.attnotnull AS not_null,
+             pg_catalog.pg_get_expr(d.adbin, d.adrelid) AS default_expression
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid
+      LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
+      WHERE n.nspname = 'public'
+        AND c.relkind IN ('r', 'p')
+        AND c.relname = ANY($1::text[])
+        AND a.attnum > 0
+        AND NOT a.attisdropped
+      ORDER BY c.relname, a.attnum
+    `, [TABLE_NAMES]),
+    client.query(`
+      SELECT t.relname AS table_name,
+             i.relname AS index_name,
+             ix.indisunique AS is_unique,
+             ix.indisvalid AS is_valid,
+             pg_catalog.pg_get_indexdef(ix.indexrelid) AS definition
+      FROM pg_catalog.pg_index ix
+      JOIN pg_catalog.pg_class t ON t.oid = ix.indrelid
+      JOIN pg_catalog.pg_class i ON i.oid = ix.indexrelid
+      JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+      WHERE n.nspname = 'public'
+        AND t.relname = ANY($1::text[])
+      ORDER BY t.relname, i.relname
     `, [TABLE_NAMES]),
     client.query(`
       SELECT tablename AS table_name, policyname AS policy_name, permissive,
@@ -143,16 +174,24 @@ async function readProductionMigrationCatalog(client) {
           ELSE true END AS runtime_can_create_schema
     `),
     client.query(`
-      SELECT conname AS constraint_name, pg_catalog.pg_get_constraintdef(oid) AS definition
-      FROM pg_catalog.pg_constraint
-      WHERE conname = ANY($1::text[])
-      ORDER BY conname
-    `, [['sync_events_operation_check']])
+      SELECT c.relname AS table_name,
+             con.conname AS constraint_name,
+             con.contype AS constraint_type,
+             pg_catalog.pg_get_constraintdef(con.oid) AS definition
+      FROM pg_catalog.pg_constraint con
+      LEFT JOIN pg_catalog.pg_class c ON c.oid = con.conrelid
+      LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE con.conname = 'sync_events_operation_check'
+         OR (n.nspname = 'public' AND c.relname = ANY($1::text[]))
+      ORDER BY c.relname, con.conname
+    `, [TABLE_NAMES])
   ]);
 
   return {
     roles: roles.rows,
     tables: tables.rows,
+    columns: columns.rows,
+    indexes: indexes.rows,
     policies: policies.rows,
     functions: functions.rows,
     privileges: privileges.rows,
@@ -193,6 +232,30 @@ function policyRow(catalog, tableName, policyName) {
 
 function privilegeRow(catalog, tableName) {
   return (catalog.privileges || []).find(row => row.table_name === tableName) || null;
+}
+
+function hasRequiredColumns(catalog, tableName, requiredColumns) {
+  const columns = catalog.columns || [];
+  return Object.entries(requiredColumns).every(([name, expected]) => {
+    const row = columns.find(item => item.table_name === tableName && item.column_name === name);
+    return Boolean(row &&
+      String(row.column_type).toLowerCase() === expected.type &&
+      row.not_null === expected.notNull);
+  });
+}
+
+function hasRequiredIndex(catalog, indexName, { unique = false, fragments = [] } = {}) {
+  const row = (catalog.indexes || []).find(item => item.index_name === indexName);
+  return Boolean(row && row.is_valid === true &&
+    (!unique || row.is_unique === true) &&
+    fragments.every(fragment => includesText(row.definition, fragment)));
+}
+
+function hasConstraint(catalog, tableName, constraintName, fragments = []) {
+  const row = (catalog.constraints || []).find(item =>
+    item.table_name === tableName && item.constraint_name === constraintName
+  );
+  return Boolean(row && fragments.every(fragment => includesText(row.definition, fragment)));
 }
 
 function functionRow(catalog, schemaName, functionName, identityArgs) {
