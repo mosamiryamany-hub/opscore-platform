@@ -11,6 +11,14 @@ on:
         description: Exact dpl_ deployment ID reported by the canonical Production release proof
         required: true
         type: string
+      neon_project_id:
+        description: Exact Neon project ID independently verified for the Production database
+        required: true
+        type: string
+      production_branch_id:
+        description: Exact primary Production branch ID in the selected Neon project
+        required: true
+        type: string
       production_database_name:
         description: Exact application database name independently confirmed for the configured Production Neon branch
         required: true
@@ -58,8 +66,8 @@ jobs:
       - name: Create historical reference and exact clone; compare every public table and RLS policy
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: summer-leaf-18448271
-          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          NEON_PROJECT_ID: ${{ inputs.neon_project_id }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: ${{ inputs.production_branch_id }}
           OPSC_PRODUCTION_DATABASE_NAME: ${{ inputs.production_database_name }}
           OPSC_PRODUCTION_OWNER_ROLE: ${{ inputs.production_owner_role }}
           OPSC_PRODUCTION_HTTP_BASE: https://opscore-platform.vercel.app
@@ -100,8 +108,8 @@ jobs:
       - name: Verify served deployment and Neon target before live dual-tenant HTTP writes
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: summer-leaf-18448271
-          OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          NEON_PROJECT_ID: ${{ inputs.neon_project_id }}
+          OPSC_PRODUCTION_NEON_BRANCH_ID: ${{ inputs.production_branch_id }}
           OPSC_PRODUCTION_DATABASE_NAME: ${{ inputs.production_database_name }}
           OPSC_PRODUCTION_OWNER_ROLE: ${{ inputs.production_owner_role }}
           OPSC_PRODUCTION_HTTP_BASE: https://opscore-platform.vercel.app
