@@ -56,9 +56,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$CONFIRM_PRIMARY_MIGRATION" = "I_AUTHORIZE_PRIMARY_MIGRATION"
-          test "$EXPECTED_PROJECT_ID" = "super-bread-96405412"
-          test "$EXPECTED_BRANCH_ID" = "br-calm-king-b4lk20xx"
-          test "$EXPECTED_DATABASE" = "neondb"
+          test "$EXPECTED_PROJECT_ID" = "summer-leaf-18448271"
+          test "$EXPECTED_BRANCH_ID" = "br-proud-salad-bcshhdap"
+          test "$EXPECTED_DATABASE" = "opscore_acceptance"
           echo "AUTHORIZED_PRIMARY_IDENTITY=PASS"
       - name: Create rollback point (snapshot or disposable branch)
         id: snap
@@ -113,7 +113,7 @@ jobs:
           resp=$(curl -sSf -G -H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json" \
             --data-urlencode "branch_id=${EXPECTED_BRANCH_ID}" \
             --data-urlencode "database_name=${EXPECTED_DATABASE}" \
-            --data-urlencode "role_name=neondb_owner" \
+            --data-urlencode "role_name=opscore_acceptance_owner" \
             --data-urlencode "pooled=false" \
             "https://console.neon.tech/api/v2/projects/${EXPECTED_PROJECT_ID}/connection_uri")
           uri=$(node -e "let d=null;try{d=JSON.parse(process.argv[1])}catch{};const u=(d&&d.uri)||process.argv[1];if(!/^postgres(ql)?:\/\//.test(u||''))process.exit(1);console.log(u)" "$resp")
@@ -243,7 +243,7 @@ jobs:
           resp=$(curl -sSf -G -H "Authorization: Bearer ${NEON_API_KEY}" -H "Accept: application/json" \
             --data-urlencode "branch_id=${EXPECTED_BRANCH_ID}" \
             --data-urlencode "database_name=${EXPECTED_DATABASE}" \
-            --data-urlencode "role_name=neondb_owner" \
+            --data-urlencode "role_name=opscore_acceptance_owner" \
             --data-urlencode "pooled=false" \
             "https://console.neon.tech/api/v2/projects/${EXPECTED_PROJECT_ID}/connection_uri")
           uri=$(node -e "let d=null;try{d=JSON.parse(process.argv[1])}catch{};const u=(d&&d.uri)||process.argv[1];if(!/^postgres(ql)?:\/\//.test(u||''))process.exit(1);console.log(u)" "$resp")
