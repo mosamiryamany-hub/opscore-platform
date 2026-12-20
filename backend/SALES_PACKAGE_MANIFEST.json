@@ -191,8 +191,8 @@
     },
     {
       "path": "docker/Dockerfile",
-      "sha256": "2c8233efcc63cb8ba9f7a9b3a21cd97730ec1dfdbf9f0d368e7e12a6abc76055",
-      "bytes": 4091
+      "sha256": "0738902b7e58b3fc09d30e913faffafde4fd222328fd95b4aca1dd34ca5eab88",
+      "bytes": 4282
     },
     {
       "path": "docker/postgres-init/10-opscore-roles.sh",
