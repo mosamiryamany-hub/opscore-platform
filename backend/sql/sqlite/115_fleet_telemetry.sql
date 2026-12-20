@@ -42,3 +42,5 @@ CREATE INDEX IF NOT EXISTS idx_sc_fleet_telemetry_events_vehicle_time
  ON sc_fleet_telemetry_events(organization_id,vehicle_id,observed_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sc_fleet_telemetry_events_device_time
  ON sc_fleet_telemetry_events(organization_id,device_id,observed_at DESC);
+
+CREATE TRIGGER IF NOT EXISTS trg_sc_fleet_telemetry_events_no_update BEFORE UPDATE ON sc_fleet_telemetry_events BEGIN SELECT RAISE(ABORT,'FLEET_TELEMETRY_EVENT_IMMUTABLE'); END;
