@@ -26,4 +26,4 @@ function buildH3FeatureCollection(h3, points, resolution = 7) {
   });
   return { type: 'FeatureCollection', features };
 }
-module.exports = { buildH3FeatureCollection };
+export { buildH3FeatureCollection };
