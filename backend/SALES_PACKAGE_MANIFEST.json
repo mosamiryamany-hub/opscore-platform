@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T15:08:02.698Z",
+  "generatedAt": "2026-12-20T15:10:47.871Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -176,7 +176,7 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "fa4bfb4c16f8d54c6b6aca31fe9169a84058f489aef642566431e0b8b972d10b",
+      "sha256": "5275685bd2b764a070ffb49d624c0b056acaf44d597865f9ae4a1a235f8fbf52",
       "bytes": 80228
     },
     {
@@ -2261,8 +2261,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "2741b2bdadc0e210af4b1cdb223f5cf9b79ed3543226f112eff5c38556e13cb4",
-      "bytes": 276351
+      "sha256": "d6e551398b9042ad72a68a05720f47318e1ded2518cd7e8d78c0febb9b0b551e",
+      "bytes": 277253
     },
     {
       "path": "src/signature-chain.js",
@@ -2291,8 +2291,8 @@
     },
     {
       "path": "src/store.js",
-      "sha256": "77e2c083c5c76fb0821ba99c073b2463792db01e352f882c65ce7e8601121ccb",
-      "bytes": 369352
+      "sha256": "1e0659b4b8ee5e81c9d99b72de7a4e48a7505df2b3715c3e17fd8423a6b9c452",
+      "bytes": 369366
     },
     {
       "path": "src/stripe-billing.js",
@@ -2806,8 +2806,8 @@
     },
     {
       "path": "test/fleet-telemetry.test.js",
-      "sha256": "56f9c9ab167b8137afa4a4fc2af239fb463a946eb16fa85ea38ac90d6c3dba36",
-      "bytes": 6600
+      "sha256": "399d6a1135147664665aaab04e832aa3f936c0f02b53e1c40e8f2bb0e319f476",
+      "bytes": 6989
     },
     {
       "path": "test/frontend-http-smoke.test.js",
@@ -4371,13 +4371,13 @@
     },
     {
       "path": "web/dispatcher-map.html",
-      "sha256": "246a4bb8976330c46c638f0850865d4f2f21a8a520932796a3974fb0b08a08b9",
-      "bytes": 7801
+      "sha256": "3fc960f479a316970ed3e9b686b3748e956c6d7091abd664cbc7a81ee339b77c",
+      "bytes": 7763
     },
     {
       "path": "web/dispatcher-map.js",
-      "sha256": "c8ab6763f9735e230772072e99f514011cbdbba8bf52c8d4517bbd93fac596df",
-      "bytes": 47068
+      "sha256": "995da202c874125d3d534ba5941baf64852d2d029bd21327cad04089d693c37c",
+      "bytes": 46717
     },
     {
       "path": "web/executive-command-room.css",
