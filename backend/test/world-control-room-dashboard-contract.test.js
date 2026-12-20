@@ -7,13 +7,19 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'web/world-control-room.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/world-control-room.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'src/server.js'), 'utf8');
-test('World Command Room KPI sources are registered tenant-scoped APIs', () => {
-  for (const route of ["url.pathname === '/api/v1/dispatcher-map'", "url.pathname === '/api/v1/work-orders'", "url.pathname === '/api/v1/escalations'"]) assert.ok(server.includes(route), 'missing registered route: ' + route);
-  for (const route of ['/api/v1/dispatcher-map', '/api/v1/work-orders?limit=100', '/api/v1/escalations']) assert.ok(client.includes(route), 'dashboard does not read ' + route);
-  assert.doesNotMatch(client, /\/api\/v1\/field\/live-snapshot/);
+test('World Command Room KPI reads the registered tenant-scoped live field snapshot', () => {
+  assert.ok(server.includes("url.pathname==='/api/v1/field/live-snapshot'"), 'missing registered live snapshot route');
+  assert.ok(server.includes('store.liveFieldOperationsSnapshot(c)'), 'route must call the tenant-scoped store snapshot');
+  assert.ok(store.includes('p.liveFieldOperationsSnapshot'), 'snapshot source must exist');
+  assert.ok(client.includes("readJson('/api/v1/field/live-snapshot')"), 'dashboard must read the canonical snapshot');
+  assert.match(client, /snapshot\?\.openWorkOrders/);
+  assert.match(client, /snapshot\?\.dynamicHazardEvents/);
+  assert.doesNotMatch(client, /\/api\/v1\/dispatcher-map|\/api\/v1\/work-orders\?limit=100|\/api\/v1\/escalations/);
 });
-test('World Command Room counts persisted dispatcher points when API returns an array', () => {
-  assert.match(client, /Array\.isArray\(data\) \? data\.length/);
+test('World Command Room distinguishes persisted map points from continuous GPS tracking', () => {
+  assert.match(client, /Array\.isArray\(map\?\.points\)/);
+  assert.match(store, /continuousTracking:false,deliveryTracking:false,fleetTelemetry:false/);
+  assert.match(client, /لا يتم الادعاء بوجود بث GPS مستمر/);
   assert.match(html, /id="liveTechnicians"/);
   assert.match(html, /id="liveWorkOrders"/);
   assert.match(html, /id="liveHazards"/);
