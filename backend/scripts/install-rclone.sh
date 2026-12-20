@@ -28,7 +28,7 @@ case "$(uname -m)" in
 esac
 
 ARCHIVE="rclone-v${VERSION}-linux-${ARCH}.zip"
-URL="https://downloads.rclone.org/v${VERSION}/${ARCHIVE}"
+URL="https://github.com/rclone/rclone/releases/download/v${VERSION}/${ARCHIVE}"
 command -v curl >/dev/null 2>&1 || { echo "RCLONE_INSTALL_CURL_REQUIRED" >&2; exit 2; }
 command -v unzip >/dev/null 2>&1 || { echo "RCLONE_INSTALL_UNZIP_REQUIRED" >&2; exit 2; }
 command -v sha256sum >/dev/null 2>&1 || { echo "RCLONE_INSTALL_SHA256SUM_REQUIRED" >&2; exit 2; }
