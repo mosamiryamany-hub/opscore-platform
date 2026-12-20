@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function isPostgres(db) {
-  return String(db?.engine || process.env.DATABASE_ENGINE || '').toLowerCase() === 'postgres';
+  return String(db?.engine || process.env.DATABASE_ENGINE || '').toLowerCase() === 'postgres' || Boolean(process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL);
 }
 function tableExistsForDb(db, tableName) {
   const name=String(tableName||'');
