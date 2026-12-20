@@ -3825,7 +3825,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       (record,headers) => json(res,201,record.payload,headers)
     )).catch(e => fail(res,e));
   }
-  const trackingSessionStop = url.pathname.match(/^\\/api\\/v1\\/technicians\\/tracking-sessions\\/([^/]+)\\/stop$/);
+  const trackingSessionStop = url.pathname.match(/^\/api\/v1\/technicians\/tracking-sessions\/([^/]+)\/stop$/);
   if (req.method === 'POST' && trackingSessionStop) {
     try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
     return body(req).then(b => runSignedRouteWrite(req,res,c,
@@ -3833,7 +3833,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       (record,headers) => json(res,200,record.payload,headers)
     )).catch(e => fail(res,e));
   }
-  const trackingSessionPoint = url.pathname.match(/^\\/api\\/v1\\/technicians\\/tracking-sessions\\/([^/]+)\\/points$/);
+  const trackingSessionPoint = url.pathname.match(/^\/api\/v1\/technicians\/tracking-sessions\/([^/]+)\/points$/);
   if (req.method === 'POST' && trackingSessionPoint) {
     try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
     return body(req).then(b => runSignedRouteWrite(req,res,c,
