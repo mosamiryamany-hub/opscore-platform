@@ -454,6 +454,24 @@
     "physicalCountSaved": "Physical count saved.",
     "countSubmitted": "Count submitted. An independent owner/admin must approve it.",
     "approvalReason": "Approval reason",
-    "countApproved": "Count approved; variances posted to the inventory ledger."
+    "countApproved": "Count approved; variances posted to the inventory ledger.",
+    "statusRequested": "Requested",
+    "statusApproved": "Approved",
+    "statusRejected": "Rejected",
+    "eventOrderSubmitted": "Order submitted",
+    "eventOrderAccepted": "Order accepted",
+    "eventOrderProcessing": "Order processing started",
+    "eventReservationCreated": "Stock reserved",
+    "eventPickingCompleted": "Picking completed",
+    "eventPackingCompleted": "Packing completed",
+    "eventReadyToShip": "Ready to ship",
+    "eventShipmentCreated": "Shipment created",
+    "eventOrderShipped": "Order shipped",
+    "eventOrderDelivered": "Order delivered",
+    "eventCancellationRequested": "Cancellation requested",
+    "eventCancellationApproved": "Cancellation approved",
+    "eventCancellationRejected": "Cancellation rejected",
+    "lot": "Lot",
+    "picked": "Picked"
   }
 }
