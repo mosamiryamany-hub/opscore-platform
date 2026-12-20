@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:19:15.277Z",
+  "generatedAt": "2026-12-20T19:23:36.611Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1911,13 +1911,13 @@
     },
     {
       "path": "sql/postgres/118_delivery_operations.sql",
-      "sha256": "884ec2a26547263b5a31f32e1e5b1e15f3b43f8fd9b24a8e17a5bee905e83c73",
-      "bytes": 6364
+      "sha256": "cd7239074a99b0946daf975fe4c5bd4432c17c60ab9b18b895d6d0cebc954477",
+      "bytes": 6689
     },
     {
       "path": "sql/postgres/119_fleet_telemetry.sql",
-      "sha256": "d0c3d2cc850edb3b624e92064942a90b46f23c7e70a75ba389f34f751c757f0d",
-      "bytes": 5572
+      "sha256": "b94bfda1c35e302622ee053f02b494f6f5bfb5f146e13d4f327b33e94784fa8e",
+      "bytes": 5871
     },
     {
       "path": "sql/postgres/120_geofence_event_retention.sql",
@@ -1928,6 +1928,11 @@
       "path": "sql/postgres/121_privacy_purge_receipt_runtime_grant.sql",
       "sha256": "4d4a7c02dda3cfff4a587d888536f9726f05385f7f0b003dbff18940e9a4fd4f",
       "bytes": 1555
+    },
+    {
+      "path": "sql/postgres/122_delivery_fleet_fk_covering_indexes.sql",
+      "sha256": "441dbec2baea0aa440944225387f5e609c6126e9bf15b10fce250b1a1c8c7058",
+      "bytes": 853
     },
     {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",

@@ -33,9 +33,12 @@ CREATE TABLE public.sc_delivery_assignments (
  FOREIGN KEY(organization_id,agent_id) REFERENCES public.sc_delivery_agents(organization_id,id) ON DELETE RESTRICT,
  FOREIGN KEY(organization_id,vehicle_id) REFERENCES public.sc_delivery_vehicles(organization_id,id) ON DELETE RESTRICT
 );
+CREATE INDEX IF NOT EXISTS sc_delivery_agents_created_by_idx ON public.sc_delivery_agents(created_by);
+CREATE INDEX IF NOT EXISTS sc_delivery_vehicles_created_by_idx ON public.sc_delivery_vehicles(created_by);
 CREATE INDEX sc_delivery_assignments_shipment_fk_idx ON public.sc_delivery_assignments(organization_id,shipment_id);
 CREATE INDEX sc_delivery_assignments_agent_fk_idx ON public.sc_delivery_assignments(organization_id,agent_id);
 CREATE INDEX sc_delivery_assignments_vehicle_fk_idx ON public.sc_delivery_assignments(organization_id,vehicle_id);
+CREATE INDEX IF NOT EXISTS sc_delivery_assignments_assigned_by_idx ON public.sc_delivery_assignments(assigned_by);
 CREATE INDEX sc_delivery_assignments_agent_status_idx ON public.sc_delivery_assignments(organization_id,agent_id,status);
 CREATE UNIQUE INDEX sc_delivery_assignments_one_active_idx ON public.sc_delivery_assignments(organization_id,shipment_id) WHERE status NOT IN ('delivered','returned','cancelled');
 CREATE TABLE public.sc_delivery_events (

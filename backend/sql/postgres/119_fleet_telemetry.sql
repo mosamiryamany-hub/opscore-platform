@@ -45,6 +45,8 @@ CREATE INDEX IF NOT EXISTS idx_sc_fleet_telemetry_events_vehicle_time
  ON public.sc_fleet_telemetry_events(organization_id,vehicle_id,observed_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sc_fleet_telemetry_events_device_time
  ON public.sc_fleet_telemetry_events(organization_id,device_id,observed_at DESC);
+CREATE INDEX IF NOT EXISTS sc_fleet_telemetry_devices_registered_by_org_idx ON public.sc_fleet_telemetry_devices(organization_id, registered_by);
+CREATE INDEX IF NOT EXISTS sc_fleet_telemetry_events_org_device_vehicle_idx ON public.sc_fleet_telemetry_events(organization_id, device_id, vehicle_id);
 ALTER TABLE public.sc_fleet_telemetry_devices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sc_fleet_telemetry_devices FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.sc_fleet_telemetry_events ENABLE ROW LEVEL SECURITY;
