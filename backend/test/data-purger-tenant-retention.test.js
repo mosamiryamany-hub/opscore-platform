@@ -51,15 +51,8 @@ test('tenant privacy purge expires and removes only aged records for the selecte
   }
 });
 test('PostgreSQL tenant retention refuses an unscoped purge before touching rows',()=>{
-  const db=fixture();
-  const previous={DATABASE_ENGINE:process.env.DATABASE_ENGINE,DATABASE_URL:process.env.DATABASE_URL,OPSC_DATABASE_URL:process.env.OPSC_DATABASE_URL};
-  process.env.DATABASE_ENGINE='postgres';delete process.env.DATABASE_URL;delete process.env.OPSC_DATABASE_URL;
-  try{
-    assert.throws(()=>purgeExpired(db,{now:'2026-12-20T00:00:00.000Z'}),/PRIVACY_PURGE_TENANT_REQUIRED/);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM technician_location_trail').get().n,3
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,2);
-  }finally{
-    for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
-    db.close();
-  }
+  let tableProbeCount=0;
+  const db={engine:'postgres',prepare(sql){return{get(name){tableProbeCount++;return{name,relation:name==='public.sessions'?'sessions':null};}}}};
+  assert.throws(()=>purgeExpired(db,{now:'2026-12-20T00:00:00.000Z'}),/PRIVACY_PURGE_TENANT_REQUIRED/);
+  assert.equal(tableProbeCount,1);
 });
