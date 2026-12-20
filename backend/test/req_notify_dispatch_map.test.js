@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { openDb } = require('../src/db');
 const { Store } = require('../src/store');
+const { hashPassword } = require('../src/security');
 const { providerStatus } = require('../src/adapters/notifications');
 
 function fixture() {
@@ -185,18 +186,23 @@ test('REQ-04: live field snapshot never claims continuous technician, courier, o
   }
 });
 
-test('REQ-04: technician GPS trails remain isolated across real tenant records', () => {
-  const first = fixture(), second = fixture();
-  const firstStore = new Store(first.db, { sessionTtlHours: 24 });
-  const secondStore = new Store(second.db, { sessionTtlHours: 24 });
+test('REQ-04: technician GPS trails remain isolated between two tenants in the same database', () => {
+  const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
   try {
-    firstStore.bootstrap({ orgName: 'Trail Tenant A', email: 'owner-a@example.com', password: 'Strong-pass-2026' });
-    secondStore.bootstrap({ orgName: 'Trail Tenant B', email: 'owner-b@example.com', password: 'Strong-pass-2026' });
-    const ownerA = firstStore.login('owner-a@example.com', 'Strong-pass-2026');
-    const ownerB = secondStore.login('owner-b@example.com', 'Strong-pass-2026');
-    const recordedAt = '2026-12-20T10:00:00.000Z';
+    const bootA = store.bootstrap({ orgName: 'Trail Tenant A', email: 'owner-a@example.com', password: 'Strong-pass-2026' });
+    const ownerA = store.login('owner-a@example.com', 'Strong-pass-2026');
+    const organizationB = 'org_trail_b_' + crypto.randomUUID().replace(/-/g, '');
+    const userB = 'usr_trail_b_' + crypto.randomUUID().replace(/-/g, '');
+    const createdAt = new Date().toISOString();
+    f.db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(organizationB, 'Trail Tenant B', createdAt);
+    f.db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(userB, 'owner-b@example.com', hashPassword('Strong-pass-2026'), 'active', createdAt);
+    f.db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(userB, organizationB, 'owner', createdAt);
+    const ownerB = store.login('owner-b@example.com', 'Strong-pass-2026');
+    assert.notEqual(ownerA.organizationId, ownerB.organizationId);
+    assert.equal(ownerA.organizationId, bootA.orgId);
 
-    const written = firstStore.recordTechnicianTrailPoint(ownerA, {
+    const recordedAt = '2026-12-20T10:00:00.000Z';
+    const written = store.recordTechnicianTrailPoint(ownerA, {
       technicianId: ownerA.userId,
       latitude: 29.9792,
       longitude: 31.1342,
@@ -207,10 +213,10 @@ test('REQ-04: technician GPS trails remain isolated across real tenant records',
     });
 
     assert.equal(written.schemaVersion, 'opscore.tech-trail-point.v1');
-    assert.equal(firstStore.listTechnicianTrail(ownerA).count, 1);
-    assert.equal(secondStore.listTechnicianTrail(ownerB).count, 0);
-    assert.deepEqual(secondStore.getTechnicianTrailGeoJSON(ownerB).features, []);
-    assert.throws(() => secondStore.recordTechnicianTrailPoint(ownerB, {
+    assert.equal(store.listTechnicianTrail(ownerA).count, 1);
+    assert.equal(store.listTechnicianTrail(ownerB, { technicianId: ownerA.userId }).count, 0);
+    assert.deepEqual(store.getTechnicianTrailGeoJSON(ownerB, { technicianId: ownerA.userId }).features, []);
+    assert.throws(() => store.recordTechnicianTrailPoint(ownerB, {
       technicianId: ownerA.userId,
       latitude: 29.9792,
       longitude: 31.1342,
@@ -218,7 +224,6 @@ test('REQ-04: technician GPS trails remain isolated across real tenant records',
       source: 'device'
     }), /TECHNICIAN_IDENTITY_MISMATCH/);
   } finally {
-    close(second);
-    close(first);
+    close(f);
   }
 });
