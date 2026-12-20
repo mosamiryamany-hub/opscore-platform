@@ -1,7 +1,7 @@
 # Build on the official Node image, but publish minimal Alpine runtime targets.
 # This keeps package managers/build tooling out of the shipped images and avoids
 # carrying Debian dpkg into production containers.
-FROM node:22.24.0-alpine3.23 AS runtime-base
+FROM node:22.24.0-alpine3.25 AS runtime-base
 WORKDIR /app
 
 RUN npm install -g npm@11 --silent \
@@ -19,7 +19,7 @@ RUN mkdir -p /var/lib/opscore/files && chown -R 1000:1000 /var/lib/opscore /app
 # The application runtime is a fresh minimal Alpine image. Only the Node runtime
 # and production app tree cross the build boundary; no apk tooling or build tools
 # from the builder are copied into this image.
-FROM alpine:3.23 AS app
+FROM alpine:3.25 AS app
 RUN apk add --no-cache ca-certificates libstdc++ \
     && mkdir -p /var/lib/opscore/files /app \
     && chown -R 1000:1000 /var/lib/opscore /app
@@ -48,7 +48,7 @@ RUN HOME=/root RCLONE_INSTALL_DIR=/usr/local/bin bash /tmp/install-rclone.sh \
 # One-shot maintenance runtime: same minimal Alpine base as the app, plus the
 # verified static rclone binary. No curl, unzip, bash or package manager is copied
 # from the builder stage.
-FROM alpine:3.23 AS backup-tools
+FROM alpine:3.25 AS backup-tools
 RUN apk add --no-cache ca-certificates libstdc++ \
     && mkdir -p /var/lib/opscore/files /app \
     && chown -R 1000:1000 /var/lib/opscore /app
