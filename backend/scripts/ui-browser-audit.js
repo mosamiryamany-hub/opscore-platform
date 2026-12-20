@@ -81,6 +81,21 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         report.pages.push({ file, viewport: viewport.name, ...layout, overflow });
       }
       await page.setViewportSize({ width: 1440, height: 900 });
+      if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
+        await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
+        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        const rtlSurface = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          hasArabic: /[\\u0600-\\u06FF]/.test(document.body.innerText)
+        }));
+        report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
+        if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
+          report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
+        }
+      }
       if (file === 'contact-center.html') {
         await page.evaluate(async () => {
           if (window.OpsCoreI18n && typeof window.OpsCoreI18n.setLocale === 'function') await window.OpsCoreI18n.setLocale('ar');
