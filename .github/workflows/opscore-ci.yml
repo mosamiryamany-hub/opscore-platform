@@ -275,6 +275,10 @@ jobs:
               AND has_table_privilege('opscore_runtime','public.sc_stock_transfers','INSERT')
               AND NOT has_table_privilege('opscore_runtime','public.sc_stock_transfers','UPDATE')
               AND NOT has_table_privilege('opscore_runtime','public.sc_stock_transfers','DELETE')
+              AND has_table_privilege('opscore_runtime','public.sc_customer_order_events','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_customer_order_events','INSERT')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_customer_order_events','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_customer_order_events','DELETE')
               INTO append_only_privileges_ok;
             SELECT bool_and(relrowsecurity AND relforcerowsecurity)
               INTO rls_ok
@@ -283,7 +287,8 @@ jobs:
                'public.sc_stock_balances'::regclass,
                'public.sc_inventory_ledger'::regclass,
                'public.sc_stock_reservations'::regclass,
-               'public.sc_item_lots'::regclass
+               'public.sc_item_lots'::regclass,
+               'public.sc_customer_order_events'::regclass
              ]);
             IF role_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_RUNTIME_ROLE_INVALID'; END IF;
             IF ledger_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_LEDGER_RUNTIME_PRIVILEGES_INVALID'; END IF;
@@ -295,6 +300,7 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_inventory_ledger' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LEDGER_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_reservations' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_RESERVATION_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_item_lots' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LOT_TENANT_POLICY_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_customer_order_events' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_ORDER_EVENT_TENANT_POLICY_MISSING'; END IF;
           END
           $verify_wms_ownership$;
           SQL
