@@ -45,7 +45,9 @@ test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-sc
   assert.match(bridge, /flush_pending/);
   assert.match(bridge, /sha256sum/);
   assert.match(bridge, /next_sequence/);
-  assert.match(bridge, /OPSC_IOT_QUEUE_MAX_FILES/);
+  assert.match(bridge, /queue-warning/);
+  assert.match(bridge, /delivery continues while disk monitoring alerts the operator/);
+  assert.match(bridge, /OPSC_IOT_QUEUE_WARN_FILES/);
   assert.match(bridge, /mqtt-observation:\[A-Za-z0-9/);
   assert.doesNotMatch(bridge, /echo .*OPSC_IOT_SESSION_COOKIE/);
   assert.doesNotMatch(bridge, /echo .*\$payload/);
