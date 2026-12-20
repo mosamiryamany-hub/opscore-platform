@@ -280,6 +280,12 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     const aAfter = readTenant(a);
     const bAfter = readTenant(b);
     assert.equal(aAfter.order.status, 'accepted');
+    assert.ok(aAfter.portalOrders.some(row => row.id === a.orderId && row.status === 'accepted'),
+      'Customer Portal order history must show the Store order accepted after WMS inbox processing');
+    assert.equal(aAfter.portalDetails.order.status, 'accepted',
+      'Customer Portal detail must resolve the same canonical order state');
+    assert.equal(bAfter.portalOrders.find(row => row.id === b.orderId)?.status, 'submitted',
+      'Tenant B portal history must remain independent before its worker runs');
     assert.equal(aAfter.outbox.status, 'delivered');
     assert.ok(aAfter.outbox.delivered_at);
     assert.equal(aAfter.inbox.status, 'processed');
@@ -315,6 +321,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(second.report[0].outcomes.submitted[0].outcome, 'processed');
     const bFinal = readTenant(b);
     assert.equal(bFinal.order.status, 'accepted');
+    assert.equal(bFinal.portalDetails.order.status, 'accepted',
+      'Tenant B Customer Portal must see its own Store order transition independently');
     assert.equal(bFinal.outbox.status, 'delivered');
     assert.equal(bFinal.inbox.status, 'processed');
     assert.equal(bFinal.acknowledgements, 1);
