@@ -393,6 +393,27 @@
     "expected": "المتوقع",
     "counted": "المعدود",
     "variance": "الفرق",
-    "action": "الإجراء"
+    "action": "الإجراء",
+    "viewOrderAndTracking": "عرض الطلب وتتبع الشحنة",
+    "orderCancellation": "إلغاء الطلب",
+    "cancellationReason": "لماذا تريد إلغاء الطلب؟",
+    "requestCancellationReview": "طلب مراجعة الإلغاء",
+    "refundReviewRequired": "يلزم مراجعة الاسترداد قبل إلغاء هذا الطلب.",
+    "requestAwaitingStaffApproval": "طلبك في انتظار موافقة فريق العمل.",
+    "invoice": "فاتورة",
+    "payInvoiceSecurely": "سداد الفاتورة بأمان",
+    "fulfillmentPackages": "طرود التنفيذ",
+    "trackShipment": "تتبع الشحنة",
+    "shipmentDetailsAfterDispatch": "ستظهر تفاصيل الشحنة هنا بعد إرسالها.",
+    "shipmentNotifications": "إشعارات الشحن",
+    "orderDetail": "تفاصيل الطلب",
+    "deliveryAndTracking": "التسليم والتتبع",
+    "orderTimeline": "الخط الزمني للطلب",
+    "workOrders": "أوامر العمل",
+    "appointments": "المواعيد",
+    "viewServiceDetails": "عرض تفاصيل الخدمة",
+    "noWorkOrders": "لا توجد أوامر عمل.",
+    "requestReschedule": "طلب إعادة جدولة",
+    "noAppointments": "لا توجد مواعيد."
   }
 }
