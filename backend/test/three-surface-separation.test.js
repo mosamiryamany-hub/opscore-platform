@@ -41,7 +41,8 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.match(html, /href="\/portal\.html#orders"/);
   assert.doesNotMatch(js, /\/api\/v1\/supply\//);
   assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
-  assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
+  assert.doesNotMatch(html, /Inventory item|Stock adjustment|Inter-warehouse transfer|Cycle counts/i,
+    'Store must not embed warehouse operations controls; cross-module navigation is allowed');
   const server = read('../src/server.js');
   const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/API_INVENTORY.json'), 'utf8'));
   for (const [method, route] of [['GET', '/api/v1/commerce/store/catalog'], ['POST', '/api/v1/commerce/store/orders']]) {
