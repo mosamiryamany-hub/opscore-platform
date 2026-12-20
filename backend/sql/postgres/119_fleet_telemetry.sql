@@ -49,14 +49,36 @@ ALTER TABLE public.sc_fleet_telemetry_devices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sc_fleet_telemetry_devices FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.sc_fleet_telemetry_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sc_fleet_telemetry_events FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS sc_fleet_telemetry_devices_tenant ON public.sc_fleet_telemetry_devices;
-CREATE POLICY sc_fleet_telemetry_devices_tenant ON public.sc_fleet_telemetry_devices
+DROP POLICY IF EXISTS sc_fleet_telemetry_devices_runtime_access ON public.sc_fleet_telemetry_devices;
+CREATE POLICY sc_fleet_telemetry_devices_runtime_access ON public.sc_fleet_telemetry_devices
+ AS PERMISSIVE FOR ALL TO opscore_runtime USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS sc_fleet_telemetry_devices_tenant_guard ON public.sc_fleet_telemetry_devices;
+CREATE POLICY sc_fleet_telemetry_devices_tenant_guard ON public.sc_fleet_telemetry_devices
+ AS RESTRICTIVE FOR ALL TO opscore_runtime
  USING (organization_id=public.opscore_current_tenant())
  WITH CHECK (organization_id=public.opscore_current_tenant());
-DROP POLICY IF EXISTS sc_fleet_telemetry_events_tenant ON public.sc_fleet_telemetry_events;
-CREATE POLICY sc_fleet_telemetry_events_tenant ON public.sc_fleet_telemetry_events
+DROP POLICY IF EXISTS sc_fleet_telemetry_events_runtime_access ON public.sc_fleet_telemetry_events;
+CREATE POLICY sc_fleet_telemetry_events_runtime_access ON public.sc_fleet_telemetry_events
+ AS PERMISSIVE FOR ALL TO opscore_runtime USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS sc_fleet_telemetry_events_tenant_guard ON public.sc_fleet_telemetry_events;
+CREATE POLICY sc_fleet_telemetry_events_tenant_guard ON public.sc_fleet_telemetry_events
+ AS RESTRICTIVE FOR ALL TO opscore_runtime
  USING (organization_id=public.opscore_current_tenant())
  WITH CHECK (organization_id=public.opscore_current_tenant());
+REVOKE ALL PRIVILEGES ON TABLE public.sc_fleet_telemetry_devices,public.sc_fleet_telemetry_events FROM PUBLIC;
 GRANT SELECT,INSERT,UPDATE ON public.sc_fleet_telemetry_devices TO opscore_runtime;
-GRANT SELECT,INSERT ON public.sc_fleet_telemetry_events TO opscore_runtime;
+GRANT SELECT,INSERT,DELETE ON public.sc_fleet_telemetry_events TO opscore_runtime;
+DO $verify$
+DECLARE device_rls boolean; device_force boolean; device_policies integer; event_rls boolean; event_force boolean; event_policies integer;
+BEGIN
+ SELECT relrowsecurity,relforcerowsecurity INTO device_rls,device_force FROM pg_catalog.pg_class WHERE oid='public.sc_fleet_telemetry_devices'::regclass;
+ SELECT count(*)::integer INTO device_policies FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_fleet_telemetry_devices';
+ SELECT relrowsecurity,relforcerowsecurity INTO event_rls,event_force FROM pg_catalog.pg_class WHERE oid='public.sc_fleet_telemetry_events'::regclass;
+ SELECT count(*)::integer INTO event_policies FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_fleet_telemetry_events';
+ IF device_rls IS DISTINCT FROM true OR device_force IS DISTINCT FROM true OR device_policies<>2
+   OR event_rls IS DISTINCT FROM true OR event_force IS DISTINCT FROM true OR event_policies<>2 THEN
+   RAISE EXCEPTION 'FLEET_TELEMETRY_RLS_VERIFY_FAILED';
+ END IF;
+END
+$verify$;
 COMMIT;
