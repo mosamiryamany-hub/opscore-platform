@@ -938,7 +938,8 @@ function openDb(dbPath = config.sqlitePath) {
   migrate55(db, storedVersion);
   migrate56(db, storedVersion);
   migrate57(db, storedVersion);
-  migrate58(db, storedVersion);\n  migrate59(db, storedVersion);
+  migrate58(db, storedVersion);
+  migrate59(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
