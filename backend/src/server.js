@@ -2167,7 +2167,7 @@ function route(req, res) {
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/logout') {
     const revoked = portalToken ? store.revokePortalAccess(portalToken) : false;
     return json(res, 200, { ok: true, revoked }, {
-      'set-cookie': '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure',
+      'set-cookie': '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure',
       'cache-control': 'no-store'
     });
   }
@@ -2179,7 +2179,7 @@ function route(req, res) {
         ok: true,
         expiresAt: out.expiresAt
       }, {
-        'set-cookie': `__opscore_portal=${ encodeURIComponent(out.token) }; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
+        'set-cookie': `__opscore_portal=${ encodeURIComponent(out.token) }; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
         'cache-control': 'no-store'
       });
     }).catch(e => fail(res, e));
