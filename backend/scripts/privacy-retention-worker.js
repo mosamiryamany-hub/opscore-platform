@@ -47,7 +47,7 @@ async function main() {
       engine: isPostgres ? 'postgres' : 'sqlite',
       organizationId,
       result
-    }) + '\\n');
+    }) + '\n');
   } finally {
     if (db) db.close();
   }
@@ -58,7 +58,7 @@ if (require.main === module) {
     process.stderr.write(JSON.stringify({
       status: 'failed',
       code: String(error?.code || error?.message || 'PRIVACY_RETENTION_FAILED')
-    }) + '\\n');
+    }) + '\n');
     process.exitCode = 1;
   });
 }
