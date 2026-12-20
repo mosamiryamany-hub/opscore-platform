@@ -70,3 +70,10 @@ A session point requires an ISO timestamp within the server freshness window (no
 - PostgreSQL migration 118 enables and forces RLS on all four delivery tables, with a restrictive tenant policy. SQLite migration 113 provides equivalent local constraints and immutable-event triggers.
 
 **Boundary:** the API supports the assignment and status lifecycle, including failure, retry and return. It does not yet provide proof-of-delivery evidence capture, courier GPS, authenticated vehicle telemetry, device binding or a live fleet map projection. The control-room delivery panel reads these APIs and does not fabricate location data.
+
+
+## Tenant-pinned privacy retention execution
+
+A dedicated operator-invoked worker is available as `npm run privacy:retention:run -- --organization=<tenant-id>`. It requires exactly one tenant identifier, binds PostgreSQL execution to that tenant through the system database context, applies the configured location/session/fleet retention windows, and persists the purge receipt through `purgeExpiredForTenant`. It does not enumerate tenants or perform a cross-tenant purge.
+
+This command is not evidence of a deployed scheduler. Production operations must schedule it independently for each authorized tenant (for example, through an owner-managed scheduler) and retain the resulting tenant-scoped purge receipts. Do not enable it as a production schedule until the PostgreSQL 18 acceptance job verifies the actual role, RLS policies, and receipt persistence.
