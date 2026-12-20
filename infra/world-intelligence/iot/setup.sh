@@ -5,7 +5,7 @@ cd "$ROOT"
 [[ "$EUID" -eq 0 ]] || { echo "Run this setup as root (sudo ./setup.sh) so broker-owned files can be prepared safely." >&2; exit 1; }
 [[ -f .env ]] || { echo "Copy .env.example to .env first" >&2; exit 1; }
 set -a; source .env; set +a
-for name in MQTT_DOMAIN MQTT_DEVICE_USER MQTT_DEVICE_PASSWORD MQTT_BRIDGE_USER MQTT_BRIDGE_PASSWORD OPSC_IOT_TOPIC; do
+for name in MQTT_DOMAIN MQTT_DEVICE_USER MQTT_DEVICE_PASSWORD MQTT_BRIDGE_USER MQTT_BRIDGE_PASSWORD OPSC_IOT_TOPIC OPSC_IOT_API_ORIGIN OPSC_IOT_SESSION_COOKIE; do
   [[ -n "${!name:-}" ]] || { echo "Missing $name" >&2; exit 1; }
 done
 [[ "$OPSC_IOT_TOPIC" =~ ^opscore/[A-Za-z0-9_-]{1,128}/observations$ ]] || { echo "OPSC_IOT_TOPIC must be one tenant topic: opscore/<tenant-id>/observations" >&2; exit 1; }
@@ -13,14 +13,18 @@ done
 [[ "$MQTT_DEVICE_PASSWORD" != "$MQTT_BRIDGE_PASSWORD" ]] || { echo "Device and bridge MQTT passwords must differ" >&2; exit 1; }
 case "$OPSC_IOT_API_ORIGIN" in https://*) ;; *) echo "OPSC_IOT_API_ORIGIN must use HTTPS" >&2; exit 1 ;; esac
 mkdir -p certs config data
-if [[ ! -s certs/ca.crt || ! -s certs/server.crt || ! -s certs/server.key ]]; then
+if [[ ! -s certs/ca.crt || ! -s certs/ca.key ]]; then
+  rm -f certs/ca.crt certs/ca.key certs/server.crt certs/server.key certs/server.csr certs/server.ext
   openssl req -x509 -newkey rsa:4096 -nodes -keyout certs/ca.key -out certs/ca.crt -days 3650 -subj "/CN=OpsCore-IoT-CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
-  openssl req -newkey rsa:2048 -nodes -keyout certs/server.key -out certs/server.csr -subj "/CN=$MQTT_DOMAIN"
-  printf 'subjectAltName=DNS:%s\\nbasicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature,keyEncipherment\\nextendedKeyUsage=serverAuth\\n' "$MQTT_DOMAIN" > certs/server.ext
-  openssl x509 -req -in certs/server.csr -CA certs/ca.crt -CAkey certs/ca.key -CAcreateserial -out certs/server.crt -days 825 -sha256 -extfile certs/server.ext
-  chmod 600 certs/ca.key certs/server.key certs/server.csr certs/server.ext
-  chmod 644 certs/ca.crt certs/server.crt
 fi
+if [[ ! -s certs/server.crt || ! -s certs/server.key ]] || ! openssl x509 -in certs/server.crt -noout -ext subjectAltName 2>/dev/null | grep -Fq "DNS:$MQTT_DOMAIN"; then
+  rm -f certs/server.crt certs/server.key certs/server.csr certs/server.ext
+  openssl req -newkey rsa:2048 -nodes -keyout certs/server.key -out certs/server.csr -subj "/CN=$MQTT_DOMAIN"
+  printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n' "$MQTT_DOMAIN" > certs/server.ext
+  openssl x509 -req -in certs/server.csr -CA certs/ca.crt -CAkey certs/ca.key -CAcreateserial -out certs/server.crt -days 825 -sha256 -extfile certs/server.ext
+fi
+chmod 600 certs/ca.key certs/server.key certs/server.csr certs/server.ext
+chmod 644 certs/ca.crt certs/server.crt
 rm -f config/passwords
 printf '%s\n%s\n' "$MQTT_DEVICE_PASSWORD" "$MQTT_DEVICE_PASSWORD" | docker run --rm -i --user 0:0 --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 -c /mosquitto/config/passwords "$MQTT_DEVICE_USER"
 printf '%s\n%s\n' "$MQTT_BRIDGE_PASSWORD" "$MQTT_BRIDGE_PASSWORD" | docker run --rm -i --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 /mosquitto/config/passwords "$MQTT_BRIDGE_USER"
