@@ -2,27 +2,45 @@
 (() => {
   const $ = id => document.getElementById(id);
   const put = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
-  const countPoints = data => Number(data?.map?.pointCount ?? data?.map?.points?.length ?? 0);
+  const rowsFrom = data => {
+    if (Array.isArray(data)) return data;
+    for (const key of ['items','records','rows','results','technicians','workOrders','escalations','payload']) {
+      if (Array.isArray(data?.[key])) return data[key];
+    }
+    return [];
+  };
+  async function readRows(url) {
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(response.status === 401 ? 'يلزم تسجيل الدخول.' : response.status === 403 ? 'الدور الحالي غير مخول.' : 'تعذر تحميل ' + url + ' (' + response.status + ').');
+    return rowsFrom(data);
+  }
   async function refresh() {
-    try {
-      const response = await fetch('/api/v1/field/live-snapshot', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
-      if (!response.ok) throw new Error(response.status === 401 ? 'يلزم تسجيل الدخول لعرض بيانات مؤسستك.' : response.status === 403 ? 'الدور الحالي غير مخول لعرض مؤشرات غرفة التحكم.' : 'تعذر تحميل لقطة العمليات (' + response.status + ').');
-      const data = await response.json();
-      if (data?.schemaVersion !== 'opscore.live-field-operations.v1') throw new Error('استجابة API غير متوافقة مع عقد غرفة التحكم.');
-      put('liveConnection', 'متصل');
-      put('liveUpdated', 'آخر تحديث: ' + new Date(data.generatedAt || Date.now()).toLocaleString());
-      put('liveTechnicians', countPoints(data));
-      put('liveWorkOrders', Number(data.openWorkOrders || 0));
-      put('liveHazards', Number(data.dynamicHazardEvents || 0));
-      const source = data.source || {};
-      put('liveTrackingTruth', 'التتبع المستمر: ' + (source.continuousTracking === true ? 'مفعّل وفق عقد الخادم' : 'غير مفعّل') + ' · تتبع التوصيل: ' + (source.deliveryTracking === true ? 'متاح' : 'غير موصول') + ' · تليماتكس الأسطول: ' + (source.fleetTelemetry === true ? 'متاح' : 'غير موصول') + ' · المصدر الحالي: تسجيلات حضور محفوظة وآثار GPS أمامية منفصلة.');
-      $('liveError').hidden = true;
-    } catch (error) {
-      put('liveConnection', 'غير متاح');
-      put('liveUpdated', 'لم يتم تحميل بيانات');
-      put('liveTechnicians', '—'); put('liveWorkOrders', '—'); put('liveHazards', '—');
-      put('liveTrackingTruth', 'لم يتم تأكيد حالة مصادر التتبع.');
-      put('liveError', error.message || 'تعذر الاتصال بخدمة العمليات.'); $('liveError').hidden = false;
+    const sources = [
+      ['الفنيون', '/api/v1/technicians', 'liveTechnicians'],
+      ['أوامر العمل', '/api/v1/work-orders?limit=100', 'liveWorkOrders'],
+      ['التصعيدات', '/api/v1/escalations', 'liveHazards']
+    ];
+    const results = await Promise.allSettled(sources.map(source => readRows(source[1])));
+    let available = 0;
+    const errors = [];
+    results.forEach((result, index) => {
+      const [, , target] = sources[index];
+      if (result.status === 'fulfilled') {
+        put(target, result.value.length);
+        available += 1;
+      } else {
+        put(target, '—');
+        errors.push(sources[index][0] + ': ' + (result.reason?.message || 'غير متاح'));
+      }
+    });
+    put('liveConnection', available === sources.length ? 'متصل' : available ? 'متصل جزئيًا' : 'غير متاح');
+    put('liveUpdated', available ? 'آخر تحقق: ' + new Date().toLocaleString() : 'لم يتم تحميل بيانات');
+    put('liveTrackingTruth', 'المعروض أعداد سجلات من واجهات المؤسسة، وليس عدد مواقع GPS الحية. تتبع الفنيين لا يرسل موقعًا إلا بجلسة موافقة صريحة وتسجيل يدوي للنقطة؛ تتبع المندوبين وتليماتكس الأسطول يعتمدان على أجهزة مسجلة وبيانات واردة فعلًا.');
+    const errorNode = $('liveError');
+    if (errorNode) {
+      errorNode.textContent = errors.join(' · ');
+      errorNode.hidden = errors.length === 0;
     }
   }
 
