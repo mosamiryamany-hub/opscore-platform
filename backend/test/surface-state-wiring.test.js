@@ -72,8 +72,10 @@ test('store catalogue uses shared loading, empty, ready and retryable error stat
 
 test('customer portal order history and details use retryable shared runtime states', () => {
   const controller = read('portal.js');
-  assert.match(controller, /surfaceState\(root, 'loading', \{ message: 'Loading your orders/);
-  assert.match(controller, /surfaceState\(root, 'empty', \{ message: 'No orders yet\.'/);
+  assert.match(controller, /surfaceState\(root, 'loading'/);
+  assert.match(controller, /surfaces\.loadingYourOrders/);
+  assert.match(controller, /surfaceState\(root, 'empty'/);
+  assert.match(controller, /surfaces\.noOrdersYet/);
   assert.match(controller, /surfaceState\(root, 'ready'\)/);
   assert.match(controller, /surfaceState\(root, 'error'/);
   assert.match(controller, /PORTAL_ORDERS_RESPONSE_INVALID/);
