@@ -499,6 +499,13 @@
     "reservedQuantitiesPicked": "Reserved quantities recorded as picked.",
     "pickingCompletionRecorded": "Picking completion recorded.",
     "packageVerified": "Package verified. Order can now move to ready-to-ship.",
-    "shipmentCreated": "Shipment created and tracking event queued."
+    "shipmentCreated": "Shipment created and tracking event queued.",
+    "statusDraft": "Draft",
+    "statusReceived": "Received",
+    "statusPartiallyReceived": "Partially received",
+    "statusOpen": "Open",
+    "statusPosted": "Posted",
+    "statusActive": "Active",
+    "statusPending": "Pending"
   }
 }
