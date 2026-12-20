@@ -1590,8 +1590,11 @@ function sendFile(res, file, download) {
   if (path.basename(file) === 'dispatcher-map.html') {
     // The page ships with external map assets disabled; only an explicit deployment
     // opt-in flips the marker the client reads before importing MapLibre.
+    // Worker and vehicle coordinates must never be sent to third-party map asset hosts.
+    // Keep the renderer's external-asset switch disabled; owner-hosted same-origin GIS
+    // and 3D tile gateways remain available independently.
     const html = fs.readFileSync(file, 'utf8')
-      .replace('data-external-assets="disabled"', `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`)
+      .replace('data-external-assets="disabled"', 'data-external-assets="disabled"')
       .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"');
     res.end(html);
     return;
