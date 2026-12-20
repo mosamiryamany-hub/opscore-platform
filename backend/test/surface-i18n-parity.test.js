@@ -117,3 +117,19 @@ test('all static explanatory paragraphs and navigation links are localized', () 
   }
   assert.deepEqual(missing, [], 'unlocalized copy: ' + missing.join(' | '));
 });
+
+
+test('human-readable select options are localized while currency codes remain canonical', () => {
+  const missing = [];
+  const currencyCodes = new Set(['USD', 'EUR', 'EGP', 'GBP', 'SAR', 'AED']);
+  for (const file of SURFACES) {
+    const html = read('web/' + file);
+    for (const match of html.matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)) {
+      const text = match[2].replace(/<[^>]*>/g, ' ').trim();
+      if (text && !currencyCodes.has(text) && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) {
+        missing.push(file + ': ' + text);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], 'unlocalized select options: ' + missing.join(' | '));
+});
