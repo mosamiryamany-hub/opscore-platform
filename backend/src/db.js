@@ -828,6 +828,40 @@ function migrate57(db, storedVersion) {
   db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/113_delivery_operations.sql'), 'utf8'));
 }
 
+function migrate58(db, storedVersion) {
+  if (storedVersion >= 58) return;
+  const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/114_consent_bound_technician_tracking_sessions.sql'), 'utf8');
+  const existing = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='technician_tracking_sessions'").get();
+  const normalized = String(existing?.sql || '').replace(/\\s+/g, ' ').toLowerCase();
+  const hasMembershipForeignKey = normalized.includes('foreign key(technician_id,organization_id) references memberships(user_id,organization_id)');
+  if (!existing) {
+    db.exec(migration);
+    return;
+  }
+  if (hasMembershipForeignKey) {
+    db.exec(migration);
+    return;
+  }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec('ALTER TABLE technician_tracking_sessions RENAME TO technician_tracking_sessions_legacy_v57');
+    db.exec(migration);
+    db.exec(`INSERT INTO technician_tracking_sessions
+      (id,organization_id,technician_id,purpose,consent_version,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at)
+      SELECT s.id,s.organization_id,s.technician_id,s.purpose,s.consent_version,s.consented_at,s.expires_at,s.status,s.stopped_at,s.stop_reason,s.created_at,s.updated_at
+      FROM technician_tracking_sessions_legacy_v57 s
+      WHERE EXISTS (SELECT 1 FROM memberships m WHERE m.user_id=s.technician_id AND m.organization_id=s.organization_id)`);
+    db.exec('DROP TABLE technician_tracking_sessions_legacy_v57');
+    db.exec('COMMIT');
+  } catch (error) {
+    try { db.exec('ROLLBACK'); }
+    catch (rollbackError) {
+      throw new AggregateError([error, rollbackError], 'SQLite migration 114 failed and rollback also failed', { cause: error });
+    }
+    throw error;
+  }
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -898,7 +932,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate54(db, storedVersion);
   migrate55(db, storedVersion);
   migrate56(db, storedVersion);
-  migrate57(db, storedVersion);
+  migrate57(db, storedVersion);\n  migrate58(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
