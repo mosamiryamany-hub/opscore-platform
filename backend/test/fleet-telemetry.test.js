@@ -12,7 +12,7 @@ function fixture(){
   CREATE TABLE sc_fleet_telemetry_devices(id TEXT PRIMARY KEY,organization_id TEXT NOT NULL,vehicle_id TEXT NOT NULL,device_code TEXT NOT NULL,device_type TEXT NOT NULL,token_sha256 TEXT NOT NULL,status TEXT NOT NULL,registered_by TEXT NOT NULL,last_seen_at TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(organization_id,device_code));
   CREATE TABLE sc_fleet_telemetry_events(id TEXT PRIMARY KEY,organization_id TEXT NOT NULL,device_id TEXT NOT NULL,vehicle_id TEXT NOT NULL,event_id TEXT NOT NULL,observed_at TEXT NOT NULL,received_at TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,accuracy_m REAL NOT NULL,speed_kph REAL,heading_deg REAL,source_provenance TEXT NOT NULL,payload_sha256 TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(organization_id,event_id));
   CREATE TABLE sc_delivery_assignments(organization_id TEXT,vehicle_id TEXT,agent_id TEXT,status TEXT);
-  CREATE TABLE sc_delivery_agents(id TEXT,organization_id TEXT,user_id TEXT);
+  CREATE TABLE sc_delivery_agents(id TEXT,organization_id TEXT,user_id TEXT);\n  CREATE TABLE audit_log(id TEXT PRIMARY KEY,organization_id TEXT,actor_user_id TEXT,action TEXT,resource_type TEXT,resource_id TEXT,metadata_json TEXT,created_at TEXT,previous_hash TEXT,event_hash TEXT);
  `);
  db.prepare("INSERT INTO sc_delivery_vehicles VALUES('vehicle-a','org-a','VAN-A','active'),('vehicle-b','org-b','VAN-B','active')").run();
  const service=new FleetTelemetry({db,_txDepth:0});
@@ -22,7 +22,7 @@ test('fleet telemetry requires tenant-owned active vehicle and issues a one-time
  const f=fixture();try{
   const registered=f.service.registerDevice(f.owner,{vehicleId:'vehicle-a',deviceCode:'GPS-001',deviceType:'gps'});
   assert.equal(registered.vehicleId,'vehicle-a');assert.equal(registered.tokenShownOnce,true);assert.ok(registered.deviceToken.length>=40);
-  assert.equal(f.service.listDevices(f.owner).length,1);
+  assert.equal(f.service.listDevices(f.owner).length,1);\n  const revoked=f.service.revokeDevice(f.owner,registered.id);assert.equal(revoked.status,'revoked');assert.equal(f.service.revokeDevice(f.owner,registered.id).alreadyRevoked,true);assert.throws(()=>f.service.assertDeviceCredential(f.owner,registered.deviceToken),/FLEET_DEVICE_AUTHENTICATION_FAILED/);
   assert.throws(()=>f.service.registerDevice(f.owner,{vehicleId:'vehicle-b',deviceCode:'GPS-OTHER'}),/FLEET_VEHICLE_NOT_FOUND/);
  }finally{f.db.close();}
 });
