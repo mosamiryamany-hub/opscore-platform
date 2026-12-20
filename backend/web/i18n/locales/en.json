@@ -506,6 +506,18 @@
     "statusOpen": "Open",
     "statusPosted": "Posted",
     "statusActive": "Active",
-    "statusPending": "Pending"
+    "statusPending": "Pending",
+    "statusInProgress": "In progress",
+    "statusWaitingOnCustomer": "Waiting on customer",
+    "statusResolved": "Resolved",
+    "statusClosed": "Closed",
+    "statusScheduled": "Scheduled",
+    "statusConfirmed": "Confirmed",
+    "statusCompleted": "Completed",
+    "statusIssued": "Issued",
+    "statusPartiallyPaid": "Partially paid",
+    "statusOverdue": "Overdue",
+    "statusPaid": "Paid",
+    "statusVoid": "Void"
   }
 }
