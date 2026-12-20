@@ -203,6 +203,18 @@ test('web and mobile paths share one gate and stay independent', () => {
     (e) => e.code === 'APPROVAL_PENDING_OWNER_DECISION');
 });
 
+test('owner decision bearer cannot be used as requester continuation credential', () => {
+  const { db, audit } = fixture();
+  const counter = { n: 0 };
+  const { ownerToken, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  assert.notEqual(ownerToken, resumeToken);
+  assert.throws(
+    () => appr.consume({ db, token: ownerToken, identity: ident(), issueSession: makeSessionFactory(counter), audit }),
+    (e) => e.code === 'APPROVAL_REQUEST_NOT_FOUND'
+  );
+  assert.equal(counter.n, 0);
+});
+
 test('unknown/blank token is refused', () => {
   const { db } = fixture();
   assert.throws(() => appr.viewRequest({ db, token: 'short' }), (e) => e.code === 'APPROVAL_TOKEN_INVALID');
