@@ -480,6 +480,25 @@
     "openCountSheet": "Open count sheet",
     "countedQuantityFor": "Counted quantity for {label}",
     "countNoteFor": "Count note for {label}",
-    "saveCount": "Save count"
+    "saveCount": "Save count",
+    "openFulfillment": "Open fulfillment",
+    "noActiveReservations": "No active reservations.",
+    "approveCancellation": "Approve cancellation",
+    "rejectCancellation": "Reject cancellation",
+    "noCancellationRequest": "No cancellation request.",
+    "acceptOrder": "Accept order",
+    "startProcessing": "Start processing",
+    "recordReservedPicks": "Record reserved picks",
+    "completePicking": "Complete picking",
+    "noActiveStockReservations": "No active stock reservations.",
+    "markReadyForServiceDelivery": "Mark ready for service delivery",
+    "markReadyToShip": "Mark ready to ship",
+    "markDelivered": "Mark delivered",
+    "cancellationDecisionRecorded": "Cancellation decision recorded.",
+    "orderStatusUpdated": "Order status updated.",
+    "reservedQuantitiesPicked": "Reserved quantities recorded as picked.",
+    "pickingCompletionRecorded": "Picking completion recorded.",
+    "packageVerified": "Package verified. Order can now move to ready-to-ship.",
+    "shipmentCreated": "Shipment created and tracking event queued."
   }
 }
