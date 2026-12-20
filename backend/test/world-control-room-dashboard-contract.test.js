@@ -20,6 +20,7 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
   assert.match(client, /snapshot\?\.dynamicHazardEvents/);
   const refreshStart = client.indexOf('async function refresh()');
   const refreshEnd = client.indexOf('\n\n  const trackingState', refreshStart);
+  assert.ok(refreshEnd > refreshStart, 'refresh() block boundary must be found');
   const refreshBlock = client.slice(refreshStart, refreshEnd);
   assert.equal(refreshBlock.includes('/api/v1/dispatcher-map'), false);
   assert.equal(refreshBlock.includes('/api/v1/work-orders?limit=100'), false);
