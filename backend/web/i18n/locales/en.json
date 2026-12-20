@@ -310,6 +310,15 @@
     "removeFromBasket": "Remove {itemName}",
     "remove": "Remove",
     "updateBasket": "Update basket",
-    "addToBasket": "Add to basket"
+    "addToBasket": "Add to basket",
+    "refreshingSupplyData": "Refreshing tenant-scoped supply data…",
+    "supplyDataRefreshed": "Supply data refreshed. All records are scoped to {organizationName}.",
+    "noStockRecorded": "No stock recorded.",
+    "noInventoryItems": "No inventory items.",
+    "noWarehousesRegistered": "No warehouses registered.",
+    "noSuppliersRegistered": "No suppliers registered.",
+    "noPurchaseOrders": "No purchase orders.",
+    "noCycleCountsYet": "No cycle counts yet.",
+    "noCountLines": "No count lines."
   }
 }
