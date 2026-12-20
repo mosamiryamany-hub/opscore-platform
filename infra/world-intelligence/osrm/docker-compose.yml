@@ -21,7 +21,7 @@ services:
       OSRM_AUTH_USER: ${OSRM_AUTH_USER:?Set a unique routing username}
       OSRM_AUTH_PASSWORD_HASH: ${OSRM_AUTH_PASSWORD_HASH:?Generate with caddy hash-password}
     ports: ["80:80", "443:443", "443:443/udp"]
-    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data", "caddy_config:/config"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./3d-tiles:/srv/3d-tiles:ro", "caddy_data:/data", "caddy_config:/config"]
     depends_on:
       osrm:
         condition: service_healthy
