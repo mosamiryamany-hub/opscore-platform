@@ -5,6 +5,7 @@ const path = require('node:path');
 const {Store} = require('./store');
 const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
 const DeliveryOperations = require('./delivery-operations');
+const FleetTelemetry = require('./fleet-telemetry');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
@@ -3401,11 +3402,16 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
-  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/')) {
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/')) {
     const supplyApi = new EnterpriseSupplyChain(store);
     const deliveryApi = new DeliveryOperations(store);
+    const fleetTelemetry = new FleetTelemetry(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
+      if (req.method==='GET' && url.pathname==='/api/v1/fleet/telemetry/devices') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>fleetTelemetry.listDevices(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/fleet/telemetry/devices') { requireScope(c,'admin'); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('fleet_telemetry_device_register',b,()=>fleetTelemetry.registerDevice(c,b||{})),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/fleet/telemetry/events') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>fleetTelemetry.listEvents(c,{vehicleId:url.searchParams.get('vehicleId'),limit:url.searchParams.get('limit')})); }
+      if (req.method==='POST' && url.pathname==='/api/v1/fleet/telemetry/events') { requireScope(c,'write'); const key=idempotencyKey(req); if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); const deviceToken=String(req.headers['x-opscore-telemetry-token']||''); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('fleet_telemetry_ingest',b,()=>fleetTelemetry.ingest(c,b||{},deviceToken)),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.listAgents(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'write'); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('delivery_agent_create',b,()=>deliveryApi.createAgent(c,b||{})),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/delivery/vehicles') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.listVehicles(c)); }
