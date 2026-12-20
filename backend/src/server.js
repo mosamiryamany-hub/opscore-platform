@@ -2917,20 +2917,22 @@ function route(req, res) {
       return runSignedWorkOrderWrite(req, res, c, write, (record, headers) => idemJson(res, record, 200, headers));
     }).catch(e => fail(res, e));
   }
-  if (req.method === 'GET' && url.pathname === '/api/v1/escalations')
-    return json(res, 200, store.listEscalations(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/escalations') {
+    try { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>store.listEscalations(c)); }
+    catch(e) { return fail(res,e); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/escalations/evaluate') {
     try {
       requireScope(c, 'write');
     } catch (e) {
       return fail(res, e);
     }
-    const k = req.headers['idempotency-key'] || req.headers['x-idempotency-key'];
-    try {
-      return json(res, 200, store.idempotentWrite(c, 'escalations_evaluate', k, {}, () => store.evaluateEscalations(c)).payload);
-    } catch (e) {
-      return fail(res, e);
-    }
+    const k = idempotencyKey(req);
+    if(!k)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'escalations_evaluate',k,{},()=>store.evaluateEscalations(c)),
+      (record,headers)=>json(res,200,record.payload,headers)
+    ).catch(e=>fail(res,e));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/escalation-rules') {
     try {
@@ -2942,12 +2944,14 @@ function route(req, res) {
   }
   const esc = url.pathname.match(/^\/api\/v1\/escalations\/([^/]+)\/(acknowledge|resolve)$/);
   if (esc && req.method === 'POST') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return json(res, 200, esc[2] === 'acknowledge' ? store.acknowledgeEscalation(c, esc[1]) : store.resolveEscalation(c, esc[1]));
+    try { requireScope(c,'write'); } catch(e) { return fail(res,e); }
+    const key=idempotencyKey(req);
+    if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    const escalationId=decodeURIComponent(esc[1]),action=esc[2];
+    return runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'escalation_'+action,key,{escalationId},()=>action==='acknowledge'?store.acknowledgeEscalation(c,escalationId):store.resolveEscalation(c,escalationId)),
+      (record,headers)=>json(res,200,record.payload,headers)
+    ).catch(e=>fail(res,e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/procedures')
     return json(res, 200, store.listProcedures(c));
