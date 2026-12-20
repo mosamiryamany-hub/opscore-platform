@@ -73,6 +73,10 @@ export default function LoginGate({ onLoggedIn }) {
       const start = await api.oidcMobileStart({
         provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
       });
+      if (typeof start.state !== 'string' || start.state.length < 100 || start.state.length > 2048) {
+        throw new Error('OIDC_MOBILE_SIGNED_STATE_INVALID');
+      }
+      pending.state = start.state;
       oidcPending.current = pending;
       oidcCallbackUrl.current = '';
       await SecureStore.setItemAsync(OIDC_PENDING_KEY, JSON.stringify(pending), {
@@ -119,7 +123,7 @@ export default function LoginGate({ onLoggedIn }) {
           await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
         }
         const result = await api.oidcMobileExchange({
-          code, codeVerifier: pending.verifier, nonce: pending.nonce, provider: pending.provider,
+          code, codeVerifier: pending.verifier, nonce: pending.nonce, provider: pending.provider, state: pending.state,
           ...(approvalToken ? { approvalToken } : {}),
           ...(pending.organizationId ? { organizationId: pending.organizationId } : {})
         });
