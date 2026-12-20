@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T17:36:18.194Z",
+  "generatedAt": "2026-12-20T17:37:29.133Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -831,7 +831,7 @@
     },
     {
       "path": "scripts/offhost-backup-s3.js",
-      "sha256": "e8f57347d61321390526f705568d8581947cac88e8fbbe6a0283dd0645ad7e84",
+      "sha256": "ee00e4bb3f95d913b1b967067ae6c427c5fa6694e6f64f694ee346db32f9552b",
       "bytes": 29978
     },
     {
@@ -3046,7 +3046,7 @@
     },
     {
       "path": "test/offhost_backup_integrity_negative.test.js",
-      "sha256": "664985b60628f437f5307f97ac5af7bd3eb071912ce9ef94b5a341bc5c04a720",
+      "sha256": "70545b62e58a049418f2116f5d89ba1902e2f9a22bf6fbc9bb7996321f18b114",
       "bytes": 9152
     },
     {
@@ -3056,12 +3056,12 @@
     },
     {
       "path": "test/offhost_backup_s3.test.js",
-      "sha256": "08f4a68998e587d07008f94098bc4037227dc3def7d7fd50397fcd52e3a94590",
-      "bytes": 19481
+      "sha256": "169444e71adf6f4d54d34446ed08ec16395441adc1889a4890c9fb71f5c40901",
+      "bytes": 19536
     },
     {
       "path": "test/offhost_download_sha256_production.test.js",
-      "sha256": "09ddd3197bdbbeb6ce9a265c05b0cf3c01b9b05890b4d6b34ed26546371dafd2",
+      "sha256": "b9147df8562a7dba3148c5a08e67e4c0d8da19ed36acba83e20b5b05f3bf08d1",
       "bytes": 8180
     },
     {
