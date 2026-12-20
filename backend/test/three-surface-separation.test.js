@@ -78,6 +78,7 @@ test('order fulfillment is a WMS desk and does not embed storefront controls', (
   assert.doesNotMatch(html, /catalogGrid|cartLines|placeOrder/);
   assert.doesNotMatch(js, /\/api\/v1\/commerce\/catalog/);
   assert.doesNotMatch(js, /\/api\/v1\/portal\/catalog/);
+  assert.doesNotMatch(js, /\/api\/v1\/commerce\//, 'fulfillment must consume WMS orders, not Store checkout APIs');
 });
 
 test('warehouse console does not expose commerce publishing or customer invitation controls', () => {
@@ -91,6 +92,7 @@ test('warehouse console does not expose commerce publishing or customer invitati
   assert.doesNotMatch(js, /portalInviteForm|portalCustomer|data-copy-portal/);
   assert.match(js, /\/api\/v1\/supply\/warehouses/);
   assert.doesNotMatch(js, /\/api\/v1\/marketplace\/orders/);
+  assert.doesNotMatch(js, /\/api\/v1\/commerce\//, 'WMS must not own Store commerce endpoints');
 });
 
 test('customer invitation administration is a separate privileged employee surface', () => {
