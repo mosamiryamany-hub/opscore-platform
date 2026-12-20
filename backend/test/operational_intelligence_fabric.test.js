@@ -56,6 +56,10 @@ test('high-severity MQTT-ingested dynamic geofence alarms feed operational scena
   const scenario=store.simulateOperationalScenario(c,{scenario:'geofence-anomalies',geofenceAnomalies:0});
   assert.equal(scenario.detected,true);
   assert.equal(scenario.after.detected.geofenceAnomaly,true);
+  store.recordDynamicGeofenceEvent(c,{source:'mqtt-sensor-gateway-clear',eventType:'clear',severity:'high',latitude:30,longitude:31,radiusM:250,reason:'SensorThings alarm cleared',sourceEventId:'sensor-alarm-001',expiresAt});
+  const cleared=store.detectOperationalFabric(c);
+  assert.equal(cleared.sensorHazards.length,0);
+  assert.equal(cleared.detected.geofenceAnomaly,false);
  }finally{try{db?.close()}catch{}cleanup(fs,dbPath)}
 });
 
