@@ -5,6 +5,7 @@
   const bootstrapToken = qs.get('token');
   const state = { catalog: [], cart: new Map(), checkoutIdempotencyKey: null, catalogRequest: 0 };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tr = (key, fallback, params) => window.OpsCoreI18n?.t(key, params, fallback) || fallback;
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
     catch { return Number(value || 0).toFixed(2) + ' ' + currency; }
@@ -36,7 +37,7 @@
   function renderCatalog() {
     const root = $('catalogGrid');
     if (!state.catalog.length) {
-      surfaceState(root, 'empty', { message: 'No published products match these filters.' });
+      surfaceState(root, 'empty', { message: tr('surfaces.noPublishedProducts','No published products match these filters.') });
       return;
     }
     root.innerHTML = state.catalog.map(product => {
@@ -44,18 +45,18 @@
       return '<article class="catalog-card">' +
         '<div class="catalog-card__top"><span class="catalog-type">' + esc(String(product.item_type || 'product').replaceAll('_', ' ')) + '</span><span class="catalog-sector">' + esc(product.sector_code) + '</span></div>' +
         '<h3>' + esc(product.name) + '</h3><p class="catalog-sku">' + esc(product.sku) + ' · ' + esc(product.category_code) + '</p>' +
-        '<p class="catalog-description">' + esc(product.description || 'Product details available on request.') + '</p>' +
-        '<div class="catalog-meta"><strong>' + money(product.list_price, product.currency) + '</strong><span>' + (Number(product.available_quantity) > 0 ? esc(product.available_quantity) + ' available' : 'Availability on request') + '</span></div>' +
+        '<p class="catalog-description">' + esc(product.description || tr('surfaces.productDetailsOnRequest','Product details available on request.')) + '</p>' +
+        '<div class="catalog-meta"><strong>' + money(product.list_price, product.currency) + '</strong><span>' + (Number(product.available_quantity) > 0 ? esc(product.available_quantity) + ' ' + tr('surfaces.available','available') : tr('surfaces.availabilityOnRequest','Availability on request')) + '</span></div>' +
         '<div class="catalog-actions"><label class="sr-only" for="qty-' + esc(product.id) + '">Quantity for ' + esc(product.name) + '</label>' +
         '<input id="qty-' + esc(product.id) + '" type="number" min="1" max="9999" step="1" value="' + (quantity || 1) + '">' +
-        '<button class="btn btn--primary" data-add-item="' + esc(product.id) + '" type="button">' + (quantity ? 'Update basket' : 'Add to basket') + '</button></div></article>';
+        '<button class="btn btn--primary" data-add-item="' + esc(product.id) + '" type="button">' + (quantity ? esc(tr('surfaces.updateBasket','Update basket')) : esc(tr('surfaces.addToBasket','Add to basket'))) + '</button></div></article>';
     }).join('');
     surfaceState(root, 'ready');
   }
   async function loadCatalog() {
     const root = $('catalogGrid');
     const request = ++state.catalogRequest;
-    surfaceState(root, 'loading', { message: 'Loading customer catalogue…' });
+    surfaceState(root, 'loading', { message: tr('surfaces.loadingCustomerCatalogue','Loading customer catalogue…') });
     try {
       const query = $('catalogSearch').value.trim();
       const sector = $('catalogSector').value;
@@ -82,7 +83,7 @@
     const lines = [...state.cart.values()];
     $('cartCount').textContent = String(lines.reduce((sum, line) => sum + line.quantity, 0));
     if (!lines.length) {
-      $('cartLines').textContent = 'Your basket is empty.';
+      $('cartLines').textContent = tr('surfaces.basketEmpty','Your basket is empty.');
       $('placeOrder').disabled = true;
       return;
     }
@@ -117,11 +118,11 @@
     const message = $('cartMessage');
     button.disabled = true;
     state.checkoutIdempotencyKey ||= crypto.randomUUID();
-    message.textContent = 'Submitting your purchase request…';
+    message.textContent = tr('surfaces.submittingPurchaseRequest','Submitting your purchase request…');
     try {
       const lines = [...state.cart.values()].map(line => ({ itemId: line.id, quantity: line.quantity }));
       const currencies = new Set([...state.cart.values()].map(line => line.currency));
-      if (currencies.size !== 1) throw new Error('Please place separate orders for different currencies.');
+      if (currencies.size !== 1) throw new Error(tr('surfaces.separateCurrencyOrders','Please place separate orders for different currencies.'));
       const result = await api('/api/v1/commerce/store/orders', {
         method: 'POST',
         headers: { 'Idempotency-Key': state.checkoutIdempotencyKey },
@@ -130,7 +131,7 @@
       state.cart.clear();
       state.checkoutIdempotencyKey=null;
       renderCart();
-      message.innerHTML = 'Purchase request ' + esc(result.order_number) + ' submitted. <a href="/portal.html#orders">Track it in Customer Portal</a>.';
+      message.innerHTML = esc(tr('surfaces.purchaseRequestSubmitted','Purchase request {orderNumber} submitted.',{orderNumber:result.order_number})) + ' <a href="/portal.html#orders">' + esc(tr('surfaces.trackInCustomerPortal','Track it in Customer Portal')) + '</a>.';
     } catch (error) {
       message.textContent = error.message;
       button.disabled = false;
@@ -142,7 +143,7 @@
       await loadCatalog();
     } catch (error) {
       $('storeMessage').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
-        ? 'Please open the Customer Service Portal invitation first, then use the Store link. Your customer session is required.'
+        ? tr('surfaces.customerSessionRequired','Please open the Customer Service Portal invitation first, then use the Store link. Your customer session is required.')
         : error.message;
       $('catalogGrid').innerHTML = '<p class="empty">The customer catalogue is unavailable until an authorized customer session is established.</p>';
     }
