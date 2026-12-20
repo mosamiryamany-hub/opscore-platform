@@ -2024,6 +2024,7 @@ function route(req, res) {
     return res.end(html);
   }
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'POST') {
+    try { loginRateLimit(req); } catch (error) { return fail(res, error); }
     return rawBody(req).then(raw => {
       const fields = new URLSearchParams(raw.toString('utf8'));
       const token = fields.get('token');
