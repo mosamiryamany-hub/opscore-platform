@@ -108,7 +108,6 @@
       state.cart.clear();
       state.checkoutIdempotencyKey=null;
       renderCart();
-      message.textContent = 'Purchase request ' + result.order_number + ' submitted.';
       message.innerHTML = 'Purchase request ' + esc(result.order_number) + ' submitted. <a href="/portal.html#orders">Track it in Customer Portal</a>.';
     } catch (error) {
       message.textContent = error.message;
