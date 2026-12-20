@@ -8,6 +8,13 @@ const { normalizeOsrmRoute } = require('./osrm-route-contract');
 const http=require('node:http'); const https=require('node:https');
 
 function clean(v){ return String(v ?? '').trim(); }
+function osrmRequestHeaders(env = process.env) {
+  const user = clean(env.OSRM_AUTH_USER), password = clean(env.OSRM_AUTH_PASSWORD);
+  if (Boolean(user) !== Boolean(password)) throw new Error('OSRM_AUTH_CONFIG_INCOMPLETE');
+  if (!user) return { accept: 'application/json' };
+  if (user.includes(':') || /[\\r\\n]/.test(user) || /[\\r\\n]/.test(password)) throw new Error('OSRM_AUTH_CONFIG_INVALID');
+  return { accept: 'application/json', authorization: 'Basic ' + Buffer.from(user + ':' + password, 'utf8').toString('base64') };
+}
 function iso(v){ const d=new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString(); }
 function assertLimit(n,max,code){ if(!Number.isInteger(n)||n<1||n>max) throw new Error(code); }
 
@@ -93,6 +100,7 @@ async function osrmRoute(d = {}, ctx = null) {
   const production=String(process.env.NODE_ENV||'development').trim().toLowerCase()==='production' || String(process.env.VERCEL_ENV||'').trim().toLowerCase()==='production';
   validateOsrmBaseUrl(base,{production});
   const resolved=await assertOsrmHostResolvesSafely(base);
+  const requestHeaders=osrmRequestHeaders();
   const profile=clean(d.profile||'driving');
   if(!/^[a-z0-9_-]{1,40}$/i.test(profile)) throw new Error('INVALID_OSRM_PROFILE');
   if(!Array.isArray(d.coordinates) || d.coordinates.length<2 || d.coordinates.length>100) throw new Error('INVALID_ROUTE_COORDINATES');
@@ -106,7 +114,7 @@ async function osrmRoute(d = {}, ctx = null) {
   try{
     const data=await new Promise((resolve,reject)=>{
       const u=new URL(url); const transport=u.protocol==='https:'?https:http;
-      const req=transport.request({hostname:u.hostname,port:u.port||undefined,path:`${u.pathname}${u.search}`,method:'GET',servername:u.hostname,lookup:(host,opts,cb)=>cb(null,resolved.address,net.isIP(resolved.address)),headers:{accept:'application/json'},timeout:Number(process.env.OSRM_TIMEOUT_MS||5000)},res=>{
+      const req=transport.request({hostname:u.hostname,port:u.port||undefined,path:`${u.pathname}${u.search}`,method:'GET',servername:u.hostname,lookup:(host,opts,cb)=>cb(null,resolved.address,net.isIP(resolved.address)),headers:requestHeaders,timeout:Number(process.env.OSRM_TIMEOUT_MS||5000)},res=>{
         let raw=''; res.setEncoding('utf8'); res.on('data',chunk=>{raw+=chunk; if(raw.length>2000000) req.destroy(new Error('OSRM_RESPONSE_TOO_LARGE'));});
         res.on('end',()=>{if((res.statusCode||0)<200||(res.statusCode||0)>=300) return reject(new Error('OSRM_HTTP_ERROR')); try{resolve(JSON.parse(raw));}catch{reject(new Error('OSRM_INVALID_JSON'));}});
       });
@@ -200,4 +208,4 @@ async function createStripePaymentIntent(store, ctx, invoiceId, idempotencyKey){
     return {schemaVersion:'opscore.stripe-payment-intent.v1',provider:'Stripe',configured:true,paymentIntentId:data.id,status:data.status,amount:stripeMajorUnits(inv.currency, Number(data.amount)),currency:String(data.currency).toUpperCase(),invoiceId,organizationId:ctx.organizationId,requiresWebhookForFinalSettlement:true};
   }catch(e){ breaker.failure(gateway,ctx?.organizationId); throw e; }finally{ clearTimeout(timer); }
 }
-module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,createStripePaymentIntent,stripeCurrencyFactor,stripeMinorUnits,stripeMajorUnits};
+module.exports={schedulingConflictAnalysis,candidateSlots,osrmRoute,osrmRequestHeaders,createStripePaymentIntent,stripeCurrencyFactor,stripeMinorUnits,stripeMajorUnits};
