@@ -19,8 +19,8 @@
     try {
       const snapshot = await readJson('/api/v1/field/live-snapshot');
       const map = snapshot?.map;
-      const points = Array.isArray(map) ? map : Array.isArray(map?.points) ? map.points : null;
-      put('liveTechnicians', points ? points.length : '—');
+      const pointCount = Array.isArray(map) ? map.length : Array.isArray(map?.points) ? map.points.length : Number.isFinite(Number(map?.pointCount)) ? Number(map.pointCount) : null;
+      put('liveTechnicians', pointCount === null ? '—' : pointCount);
       put('liveWorkOrders', Number.isFinite(Number(snapshot?.openWorkOrders)) ? Number(snapshot.openWorkOrders) : '—');
       put('liveHazards', Number.isFinite(Number(snapshot?.dynamicHazardEvents)) ? Number(snapshot.dynamicHazardEvents) : '—');
       put('liveConnection', 'متصل');
@@ -28,7 +28,7 @@
       const source = snapshot?.source || {};
       put('liveTrackingTruth', 'مصدر المواقع: ' + (source.positions || 'غير محدد') + '. التتبع المستمر: ' + (source.continuousTracking === true ? 'مفعّل وفق سياسة الجلسة' : 'غير مفعّل') + '. تتبع التوصيل: ' + (source.deliveryTracking === true ? 'متاح' : 'غير موصول') + '. تليماتكس الأسطول: ' + (source.fleetTelemetry === true ? 'متاح' : 'غير موصول') + '. لا يتم الادعاء بوجود بث GPS مستمر.');
       const errorNode = $('liveError');
-      if (errorNode) { errorNode.textContent = points ? '' : 'لقطة العمليات وصلت، لكن بنية نقاط الخريطة غير معروفة؛ لم يُعرض رقم تقديري.'; errorNode.hidden = Boolean(points); }
+      if (errorNode) { errorNode.textContent = pointCount === null ? 'لقطة العمليات وصلت، لكن بنية نقاط الخريطة غير معروفة؛ لم يُعرض رقم تقديري.' : ''; errorNode.hidden = pointCount !== null; }
     } catch (error) {
       ['liveTechnicians','liveWorkOrders','liveHazards'].forEach(id => put(id, '—'));
       put('liveConnection', 'غير متاح');
