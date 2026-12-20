@@ -183,6 +183,27 @@
     "orderDeliveryUpdates": "تحديثات الطلبات والتسليم",
     "serviceWorkOrderUpdates": "تحديثات الخدمة وأوامر العمل",
     "optionalMarketingUpdates": "تحديثات المنتجات والتسويق الاختيارية",
-    "savePreferences": "حفظ التفضيلات"
+    "savePreferences": "حفظ التفضيلات",
+    "orderFulfillment": "تنفيذ الطلبات",
+    "warehouseShort": "إدارة المخازن",
+    "customerSupport": "دعم العملاء",
+    "authenticationRequired": "يلزم تسجيل الدخول",
+    "warehouseExecution": "تنفيذ عمليات المستودع",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "organizationId": "معرّف المؤسسة",
+    "secureSignIn": "تسجيل دخول آمن",
+    "orderToShipmentControl": "التحكم من الطلب حتى الشحن",
+    "marketplaceFulfillment": "تنفيذ طلبات السوق",
+    "refresh": "تحديث",
+    "signOut": "تسجيل الخروج",
+    "filterStatus": "تصفية حسب الحالة",
+    "selectAnOrder": "اختر طلبًا",
+    "orderDetailsSummary": "بنود الطلب والحجوزات والطرود وسجل الأحداث.",
+    "reservationsAndPicks": "الحجوزات والتجهيز",
+    "packages": "الطرود",
+    "packPhysicalLines": "تعبئة جميع البنود المادية",
+    "confirmShipment": "تأكيد الشحنة",
+    "timeline": "الجدول الزمني"
   }
 }
