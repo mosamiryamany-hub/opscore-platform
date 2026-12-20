@@ -12,7 +12,7 @@ function osrmRequestHeaders(env = process.env) {
   const user = clean(env.OSRM_AUTH_USER), password = clean(env.OSRM_AUTH_PASSWORD);
   if (Boolean(user) !== Boolean(password)) throw new Error('OSRM_AUTH_CONFIG_INCOMPLETE');
   if (!user) return { accept: 'application/json' };
-  if (user.includes(':') || /[\\r\\n]/.test(user) || /[\\r\\n]/.test(password)) throw new Error('OSRM_AUTH_CONFIG_INVALID');
+  if (user.includes(':') || /[\r\n]/.test(user) || /[\r\n]/.test(password)) throw new Error('OSRM_AUTH_CONFIG_INVALID');
   return { accept: 'application/json', authorization: 'Basic ' + Buffer.from(user + ':' + password, 'utf8').toString('base64') };
 }
 function iso(v){ const d=new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString(); }
