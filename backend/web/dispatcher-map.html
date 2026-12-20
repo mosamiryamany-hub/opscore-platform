@@ -56,7 +56,7 @@
           <p id="routeStatus" role="status" aria-live="polite">Waiting for two authorized recorded positions and an OSRM provider.</p>
         </section>
                 <section class="route-controls" aria-labelledby="world3dTitle">
-          <div><strong id="world3dTitle">3D World View</strong><p>CesiumJS loads locally. The viewer reads only an owner-hosted 3D Tiles dataset at the same-origin path shown below; no Cesium ion token or remote scene is used.</p></div>
+          <div><strong id="world3dTitle">3D World View</strong><p>CesiumJS loads locally. The viewer reads only an owner-hosted 3D Tiles dataset through the authenticated same-origin gateway; no Cesium ion token or remote scene is used. Public OSM-derived 3D context is attributed to © OpenStreetMap contributors under ODbL.</p></div>
           <button id="open3DWorld" type="button">Open 3D World View</button>
           <div id="cesiumPanel" class="cesium-panel" hidden>
             <div id="cesiumContainer" class="cesium-container" role="region" aria-label="Three dimensional geospatial view"></div>
