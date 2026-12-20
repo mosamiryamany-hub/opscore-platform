@@ -832,7 +832,7 @@ function migrate58(db, storedVersion) {
   if (storedVersion >= 58) return;
   const migration = fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/114_consent_bound_technician_tracking_sessions.sql'), 'utf8');
   const existing = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='technician_tracking_sessions'").get();
-  const normalized = String(existing?.sql || '').replace(/\\s+/g, ' ').toLowerCase();
+  const normalized = String(existing?.sql || '').replace(/\s+/g, ' ').toLowerCase();
   const hasMembershipForeignKey = normalized.includes('foreign key(technician_id,organization_id) references memberships(user_id,organization_id)');
   if (!existing) {
     db.exec(migration);
