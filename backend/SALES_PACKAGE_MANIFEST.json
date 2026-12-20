@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T21:38:24.972Z",
+  "generatedAt": "2026-12-20T21:47:04.558Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -176,8 +176,8 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "f2663f73cf0365d0ad0447c9f3d274746edde1f23863f52f0ec8fa240886cbdf",
-      "bytes": 77788
+      "sha256": "21b8640be0c2b7a5c96a44be70144c9177544e35248bad7568cb552527535968",
+      "bytes": 77852
     },
     {
       "path": "docs/API_SECURITY_CONTRACT_GATE_RESULT.json",
@@ -221,8 +221,8 @@
     },
     {
       "path": "docs/openapi.json",
-      "sha256": "42ef47965053d0b4c47cc25a2d11710640a370841265276176209b1d2b4d58de",
-      "bytes": 454120
+      "sha256": "a8145ba7b6d62bc77c3822b65241d0b87c26d7f0f6a24989bfd3197962b63b5a",
+      "bytes": 456855
     },
     {
       "path": "docs/OPERATIONAL_LOOP.md",
@@ -541,8 +541,8 @@
     },
     {
       "path": "scripts/api-inventory.js",
-      "sha256": "53674f6cc079b0b44b4bdd42dcee6d0de719b5b025faf7c51ce6f84ab904af8c",
-      "bytes": 4765
+      "sha256": "94851bc3da4c3a31ba9804fa9fe3e2d601b31661d09d700d58d1298e78c43b5c",
+      "bytes": 4911
     },
     {
       "path": "scripts/api-security-contract-gate.js",
@@ -1111,8 +1111,8 @@
     },
     {
       "path": "scripts/sync-openapi-inventory.js",
-      "sha256": "a81d26e8cd6605e23e90cfa49122f2001a37b8ac0d4262ebaca27ea268495937",
-      "bytes": 2535
+      "sha256": "bfba216c6ddbf7dcd9452d305bb4119f9d049369ec32ea36b7a862e98469ec2f",
+      "bytes": 3100
     },
     {
       "path": "scripts/system-operations-inventory.js",
@@ -2206,8 +2206,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "91df6ee111a3eb208a02b0d51b2e190e324c46748ada66e9a55c550488a7b711",
-      "bytes": 270214
+      "sha256": "1f890774abb41e65736421ce2dbfd6288d0fbc8e73c5a785f982079659e9666b",
+      "bytes": 271060
     },
     {
       "path": "src/signature-chain.js",
@@ -2236,8 +2236,8 @@
     },
     {
       "path": "src/store.js",
-      "sha256": "4e2acc7cfea097bfd8d6330dca93c8db57db35083e184b286ecbddcd7a655a9d",
-      "bytes": 362803
+      "sha256": "7b225d1b9d2742bdfa8e8d55fcb09fb66d43498ca2d907aad3eb4750023ec54e",
+      "bytes": 366715
     },
     {
       "path": "src/stripe-billing.js",
@@ -2321,8 +2321,8 @@
     },
     {
       "path": "test/api_inventory_contract.test.js",
-      "sha256": "e1976b6d8141f733e4a5b0f355c1ad3deb194c11ed573067f3a5c093eec563ba",
-      "bytes": 4093
+      "sha256": "bebd3f6898bc9b5237b1382beabbf7b261a4fc9a8e2a7bc0495fb307a077e3f0",
+      "bytes": 4214
     },
     {
       "path": "test/api-route-acceptance.test.js",
@@ -3181,8 +3181,8 @@
     },
     {
       "path": "test/portal-http.test.js",
-      "sha256": "a216ba9103f413098e1e1fc3bdd958bd9a64f9faef97ef9dbb481def606ee5db",
-      "bytes": 8644
+      "sha256": "baa5ac5a20c0a98ddd2f0253d2c48aadfcbb295c0ab3cee3d8888e3fa1c28626",
+      "bytes": 8914
     },
     {
       "path": "test/postgres_optional_peer_contract.test.js",
@@ -4021,8 +4021,8 @@
     },
     {
       "path": "test/three-surface-separation.test.js",
-      "sha256": "cef20ce866638380686827d7ac221c944d87e22963a4a607ebe472db0632ac79",
-      "bytes": 6083
+      "sha256": "9174d640916883994f1f3493a47126bfcba36a0c30ec33732474fc02a4e73d90",
+      "bytes": 6780
     },
     {
       "path": "test/ui-browser-accessibility-policy.test.js",
@@ -4936,8 +4936,8 @@
     },
     {
       "path": "web/store.js",
-      "sha256": "d1aa4ef82d5a4088c0ef7da42ad3fac4da994b1e55f21a173b8e92ad2b269676",
-      "bytes": 9035
+      "sha256": "a21b10aff62cc9442939f82d967b8277522baa2985292591d4a8a03799e8deef",
+      "bytes": 9673
     },
     {
       "path": "web/styles.css",
