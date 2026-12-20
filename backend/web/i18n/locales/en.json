@@ -322,6 +322,7 @@
     "noCountLines": "No count lines.",
     "loadingFulfillmentQueue": "Loading fulfillment queue…",
     "noOrdersMatchFilter": "No orders match this filter.",
-    "fulfillmentQueueUnavailable": "Fulfillment queue is unavailable."
+    "fulfillmentQueueUnavailable": "Fulfillment queue is unavailable.",
+    "allSectors": "All sectors"
   }
 }
