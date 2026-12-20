@@ -47,7 +47,13 @@
              otherwise the page renders records without any third-party request (ADR-006). -->
         <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" role="region" aria-label="Map of recorded technician check-ins"></div>
         <p class="map-attribution" id="mapAttribution" hidden>© OpenStreetMap contributors · OpenFreeMap</p>
-        <p class="map-provider-note">Road routing and ETA provider: NOT CONNECTED · configure and acceptance-test a real routing service before dispatch ETA is displayed.</p>
+        <section class="route-controls" aria-labelledby="routeControlsTitle">
+          <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>
+          <label>Origin<select id="routeOrigin"><option value="">Select a recorded position</option></select></label>
+          <label>Destination<select id="routeDestination"><option value="">Select a recorded position</option></select></label>
+          <button id="calculateRoute" type="button" disabled>Calculate road route</button>
+          <p id="routeStatus" role="status" aria-live="polite">Waiting for two authorized recorded positions and an OSRM provider.</p>
+        </section>
         <p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
       </div>
       <aside class="dispatcher-side">
