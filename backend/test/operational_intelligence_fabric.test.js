@@ -56,6 +56,18 @@ test('high-severity MQTT-ingested dynamic geofence alarms feed operational scena
   const scenario=store.simulateOperationalScenario(c,{scenario:'geofence-anomalies',geofenceAnomalies:0});
   assert.equal(scenario.detected,true);
   assert.equal(scenario.after.detected.geofenceAnomaly,true);
+  const approval=store.evaluateAutopilotPolicy(c,'sensor_geofence_hazard_remediation',{change:1});
+  assert.equal(approval.mode,'approve');
+  assert.equal(approval.allowed,true);
+  assert.equal(approval.approvalRequired,true);
+  store.setGuardrailPolicy(c,{actionType:'sensor_geofence_hazard_remediation',mode:'deny'});
+  const denied=store.evaluateAutopilotPolicy(c,'sensor_geofence_hazard_remediation',{change:1});
+  assert.equal(denied.allowed,false);
+  assert.equal(denied.blockedReason,'POLICY_DENY');
+  const tenantB=store.bootstrap({orgName:'Sensor Hazard Tenant B',email:'sensor-hazard-b@example.test',password:'another-long-secure-test-password'});
+  const isolated=store.detectOperationalFabric(ctx(tenantB));
+  assert.equal(isolated.sensorHazards.length,0);
+  assert.equal(isolated.detected.geofenceAnomaly,false);
   store.recordDynamicGeofenceEvent(c,{source:'mqtt-sensor-gateway-clear',eventType:'clear',severity:'high',latitude:30,longitude:31,radiusM:250,reason:'SensorThings alarm cleared',sourceEventId:'sensor-alarm-001',expiresAt});
   const cleared=store.detectOperationalFabric(c);
   assert.equal(cleared.sensorHazards.length,0);
