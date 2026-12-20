@@ -58,7 +58,7 @@ test('production OSRM rejects HTTPS hosts that are not on the allowlist',()=>{
 });
 
 test('non-production OSRM retains explicit HTTP compatibility',()=>{
-  withEnv({OSRM_ALLOWED_HOSTS:undefined},()=>{
+  withEnv({OSRM_ALLOWED_HOSTS:undefined,OSRM_PROVIDER_OWNED:'true'},()=>{
     const url=validateOsrmBaseUrl('http://127.0.0.1:5000',{production:false});
     assert.equal(url.protocol,'http:');
   });
