@@ -1,6 +1,7 @@
 'use strict';
 const https = require('node:https');
 const net = require('node:net');
+const path = require('node:path');
 const { assertOsrmHostResolvesSafely } = require('./firewall');
 const MAX_TILE_BYTES = 64 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(['.json','.subtree','.glb','.gltf','.b3dm','.cmpt','.pnts','.i3dm','.bin','.png','.jpg','.jpeg','.webp','.ktx2']);
@@ -14,6 +15,25 @@ function normalize3DTileResourcePath(raw) {
   const extension = require('node:path').extname(parts[parts.length - 1]).toLowerCase();
   if (!ALLOWED_EXTENSIONS.has(extension)) throw new Error('MAP_3D_TILES_TYPE_FORBIDDEN');
   return parts.join('/');
+}
+function rewrite3DTileUris(document, resourcePath) {
+  const base = path.posix.dirname(resourcePath);
+  const visit = value => {
+    if (Array.isArray(value)) return value.map(visit);
+    if (!value || typeof value !== 'object') return value;
+    for (const [key, child] of Object.entries(value)) {
+      if (['uri', 'url', 'subtreeUri'].includes(key) && typeof child === 'string') {
+        if (/^(?:https?:|data:|blob:)/i.test(child)) throw new Error('MAP_3D_TILES_EXTERNAL_URI_FORBIDDEN');
+        const relative = child.startsWith('/') ? child.slice(1) : path.posix.normalize(path.posix.join(base, child));
+        const normalized = relative.startsWith('world/3d-tiles/') ? relative.slice('world/3d-tiles/'.length) : relative;
+        value[key] = '/api/v1/dispatcher-map/v2?tile=' + encodeURIComponent(normalize3DTileResourcePath(normalized));
+      } else {
+        value[key] = visit(child);
+      }
+    }
+    return value;
+  };
+  return visit(document);
 }
 function proxy3DTilesRequest(req, res, origin, rawPath) {
   return (async () => {
@@ -44,6 +64,34 @@ function proxy3DTilesRequest(req, res, origin, rawPath) {
     if (!ALLOWED_CONTENT_TYPES.has(contentType)) { upstream.destroy(); throw new Error('MAP_3D_TILES_CONTENT_TYPE_FORBIDDEN'); }
     const contentLength = Number(upstream.headers['content-length'] || 0);
     if (Number.isFinite(contentLength) && contentLength > MAX_TILE_BYTES) { upstream.destroy(); throw new Error('MAP_3D_TILES_TOO_LARGE'); }
+    if (contentType === 'application/json') {
+      const chunks = [];
+      let received = 0;
+      upstream.on('data', chunk => {
+        received += chunk.length;
+        if (received > 4 * 1024 * 1024) upstream.destroy(new Error('MAP_3D_TILES_TOO_LARGE'));
+        else chunks.push(chunk);
+      });
+      upstream.on('end', () => {
+        if (res.headersSent || res.destroyed) return;
+        try {
+          const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          const rewritten = rewrite3DTileUris(parsed, relativePath);
+          const body = Buffer.from(JSON.stringify(rewritten));
+          if (body.length > 4 * 1024 * 1024) throw new Error('MAP_3D_TILES_TOO_LARGE');
+          res.writeHead(200, { 'content-type':'application/json; charset=utf-8', 'content-length':String(body.length), 'cache-control':'public, max-age=300', 'x-content-type-options':'nosniff', 'cross-origin-resource-policy':'same-origin', 'content-security-policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'" });
+          res.end(body);
+        } catch (error) {
+          if (!res.headersSent) {
+            const status = error.message === 'MAP_3D_TILES_TOO_LARGE' ? 413 : 502;
+            res.writeHead(status, { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store', 'x-content-type-options':'nosniff' });
+            res.end(JSON.stringify({ error:{ code:error.message || 'MAP_3D_TILES_JSON_INVALID' } }));
+          }
+        }
+      });
+      upstream.on('error', error => { if (!res.headersSent && !res.destroyed) { res.writeHead(502, {'content-type':'application/json','cache-control':'no-store'}); res.end(JSON.stringify({error:{code:error.message||'MAP_3D_TILES_UPSTREAM_FAILED'}})); } });
+      return;
+    }
     const headers = {
       'content-type': contentType, 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff',
       'cross-origin-resource-policy': 'same-origin', 'content-security-policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
@@ -63,4 +111,4 @@ function proxy3DTilesRequest(req, res, origin, rawPath) {
     res.end(JSON.stringify({ error: { code } }));
   });
 }
-module.exports = { normalize3DTileResourcePath, proxy3DTilesRequest, MAX_TILE_BYTES };
+module.exports = { normalize3DTileResourcePath, rewrite3DTileUris, proxy3DTilesRequest, MAX_TILE_BYTES };
