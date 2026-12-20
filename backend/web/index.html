@@ -47,7 +47,9 @@
     <span class="pill" id="engPill"><span data-probe-val="health">—</span></span>
 
     <a class="btn btn--sm btn--primary" href="/control-plane.html">Open authenticated Control Plane</a>
-    <a class="btn btn--sm" href="/supply-chain.html">Supply Chain</a>
+    <a class="btn btn--sm" href="/supply-chain.html">Warehouse</a>
+    <a class="btn btn--sm" href="/store.html">Store</a>
+    <a class="btn btn--sm" href="/portal.html">Customer Portal</a>
   </header>
 
   <main id="main">
@@ -62,7 +64,9 @@
             <a class="btn btn--primary" href="/control-plane.html">Open authenticated Control Plane</a>
             <a class="btn" href="/control-rooms.html">Enter control rooms</a>
             <a class="btn" href="/supply-chain.html">Warehouse Operations</a>
+            <a class="btn" href="/order-fulfillment.html">Order Fulfillment</a>
             <a class="btn" href="/store.html">Commerce Store</a>
+            <a class="btn" href="/portal.html">Customer Portal</a>
             <a class="btn btn--ghost" href="/verify/release.html">Inspect release proof</a>
           </div>
           <div class="hero__meta">
@@ -153,11 +157,32 @@
             <span class="surface__go">Open contact center</span>
           </a>
 
-          <a class="surface" href="/portal.html" data-reveal>
+          <a class="surface" href="/supply-chain.html" data-reveal>
+            <div class="surface__ico" aria-hidden="true">▣</div>
+            <div class="surface__t">Warehouse Operations</div>
+            <p class="surface__d">Employee-only WMS: inventory, receiving, cycle counts, procurement and stock control. Separate from customer commerce.</p>
+            <span class="surface__go">Open warehouse</span>
+          </a>
+
+          <a class="surface" href="/order-fulfillment.html" data-reveal>
+            <div class="surface__ico" aria-hidden="true">▤</div>
+            <div class="surface__t">Order Fulfillment</div>
+            <p class="surface__d">WMS execution desk for pick, pack and ship of commerce orders. Private warehouse operators only.</p>
+            <span class="surface__go">Open fulfillment</span>
+          </a>
+
+          <a class="surface" href="/store.html" data-reveal>
             <div class="surface__ico" aria-hidden="true">◇</div>
-            <div class="surface__t">Customer Portal</div>
-            <p class="surface__d">Tenant-scoped view of jobs, assets and evidence for the customer on the other side of the boundary.</p>
-            <span class="surface__go">Open portal</span>
+            <div class="surface__t">Commerce Store</div>
+            <p class="surface__d">Customer storefront: catalogue, basket, checkout, payments and order tracking. Not a warehouse console.</p>
+            <span class="surface__go">Open store</span>
+          </a>
+
+          <a class="surface" href="/portal.html" data-reveal>
+            <div class="surface__ico" aria-hidden="true">◈</div>
+            <div class="surface__t">Customer Service Portal</div>
+            <p class="surface__d">Service workspace: work orders, appointments, cases, documents and notifications — not shopping.</p>
+            <span class="surface__go">Open service portal</span>
           </a>
 
           <a class="surface" href="/verify/release.html" data-reveal>
