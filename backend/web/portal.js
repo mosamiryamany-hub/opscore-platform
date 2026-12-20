@@ -158,7 +158,7 @@
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) {
       surfaceState(root, 'error', {
-        message: error.message || 'Order details are unavailable.',
+        message: tr('surfaces.orderDetailsUnavailable','Order details are unavailable.'),
         code: error.message || 'PORTAL_ORDER_DETAILS_UNAVAILABLE',
         retry: () => { viewOrder(id).catch(() => {}); }
       });
