@@ -63,7 +63,7 @@ test('all visible form labels across the four surfaces use translated label span
   const missing = [];
   for (const file of SURFACES) {
     const html = read('web/' + file);
-    for (const match of html.matchAll(/<label\b([^>]*)>([\s\\S]*?)<\/label>/g)) {
+    for (const match of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)) {
       if (!/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) {
         const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
         if (text) missing.push(file + ': ' + text.slice(0, 80));
