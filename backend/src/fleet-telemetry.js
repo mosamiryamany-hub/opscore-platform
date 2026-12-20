@@ -46,7 +46,7 @@ class FleetTelemetry {
     });
   }
   revokeDevice(ctx,deviceId){
-    requireRole(ctx.role,'admin');if(!this.manager(ctx))throw new Error('FORBIDDEN');
+    requireRole(ctx.role,'write');if(!this.manager(ctx))throw new Error('FORBIDDEN');
     const target=clean(deviceId,100);
     return this.atomic(()=>{
       const row=this.db.prepare('SELECT id,vehicle_id,status FROM sc_fleet_telemetry_devices WHERE id=? AND organization_id=?').get(target,ctx.organizationId);
