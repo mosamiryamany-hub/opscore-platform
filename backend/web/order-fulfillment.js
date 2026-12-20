@@ -19,7 +19,7 @@
    surfaceState(root,'ready');
    if(state.active&&state.orders.some(o=>o.id===state.active.order.id))await openOrder(state.active.order.id);
   }catch(error){
-   surfaceState(root,'error',{message:error.message||tr('surfaces.fulfillmentQueueUnavailable','Fulfillment queue is unavailable.'),code:error.message||'FULFILLMENT_QUEUE_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
+   surfaceState(root,'error',{message:tr('surfaces.fulfillmentQueueUnavailable','Fulfillment queue is unavailable. Try again.'),code:error.message||'FULFILLMENT_QUEUE_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
    throw error;
   }
  }
