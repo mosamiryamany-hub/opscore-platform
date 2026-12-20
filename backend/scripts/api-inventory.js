@@ -28,7 +28,9 @@ function classifyAuth(route) {
       route === '/api/verify/database-security' ||
       route === '/api/verify/deployment') return 'public';
   if (route === '/api/v1/portal/access') return 'required';
-  if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/overview' || route.startsWith('/api/v1/portal/')) return 'public/scoped';
+  if (route.startsWith('/api/v1/commerce/store/')) return 'customer-cookie';
+  if (route.startsWith('/api/v1/portal/') && route !== '/api/v1/portal/exchange') return 'customer-cookie';
+  if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/exchange') return 'public/scoped';
   return 'required';
 }
 function normalizeRegex(raw, variableName = '') {
