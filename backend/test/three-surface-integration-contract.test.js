@@ -50,3 +50,13 @@ test('each module keeps its own client controller rather than loading another mo
     }
   }
 });
+
+test('warehouse navigation exposes complete accessible tab and panel relationships', () => {
+  const html = read('supply-chain.html');
+  assert.match(html, /<nav class="sc-tabs" role="tablist"/);
+  for (const key of ['inventory', 'warehouses', 'suppliers', 'procurement', 'cycle-counts']) {
+    const panel = 'tab-' + key;
+    assert.match(html, new RegExp('<button[^>]*id="' + key + '-tab"[^>]*role="tab"[^>]*aria-controls="' + panel + '"'));
+    assert.match(html, new RegExp('<section[^>]*id="' + panel + '"[^>]*role="tabpanel"[^>]*aria-labelledby="' + key + '-tab"'));
+  }
+});
