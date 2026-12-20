@@ -21,6 +21,8 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(login,/api\.oidcMobileExchange/);
  assert.match(login,/saveAuth\(result\)/);
  assert.match(login,/provider: pending\.provider/);
+ assert.match(login,/pending\.state = start\.state/);
+ assert.match(login,/state: pending\.state/);
  assert.match(login,/OIDC_APPROVAL_RESUME_KEY/);
  assert.match(login,/result\?\.approvalRequired === true/);
  assert.match(login,/token: result\.resumeToken, provider: pending\.provider, expiresAt: result\.expiresAt/);
