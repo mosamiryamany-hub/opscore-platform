@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { openDb } = require('../src/db');
+const { openDb, CURRENT_SCHEMA_VERSION } = require('../src/db');
 
 const SQL_DIR = path.join(__dirname, '..', 'sql', 'sqlite');
 const read = (n) => fs.readFileSync(path.join(SQL_DIR, n), 'utf8');
@@ -134,7 +134,7 @@ test('runtime SQLite open applies migrations 091, 092 and forward migration 093 
   const db = openDb(':memory:');
   try {
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    assert.equal(version, 42);
+    assert.equal(version, CURRENT_SCHEMA_VERSION);
     for (const table of ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger']) {
       const found = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
       assert.ok(found, 'runtime migration must create ' + table);

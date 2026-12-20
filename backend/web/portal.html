@@ -46,6 +46,68 @@
       </div>
       <div id="msg" class="msg" role="status" aria-live="polite"></div>
     </section>
+    <section class="panel" aria-labelledby="supportTitle">
+      <h2 id="supportTitle">Support cases & conversations</h2>
+      <p class="muted">Create a service case, follow its status, and continue the conversation with the OpsCore support team.</p>
+      <div class="split">
+        <section aria-labelledby="newCaseTitle">
+          <h3 id="newCaseTitle">Open a support case</h3>
+          <form id="caseForm" class="sc-form">
+            <label>Subject<input name="subject" required maxlength="200"></label>
+            <label>Category<select name="category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
+            <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+            <label>Related work order (optional)<select name="workOrderId" id="caseWorkOrder"><option value="">No work order</option></select></label>
+            <label>Describe the issue<textarea name="description" required maxlength="4000" rows="4"></textarea></label>
+            <button class="btn btn--primary" type="submit">Submit support case</button>
+          </form>
+        </section>
+        <section aria-labelledby="caseListTitle">
+          <h3 id="caseListTitle">Your cases</h3>
+          <div id="caseList" aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="panel-soft" aria-labelledby="caseConversationTitle">
+        <h3 id="caseConversationTitle">Case conversation</h3>
+        <div id="caseDetail">Choose a case to view its messages.</div>
+        <form id="caseReplyForm" hidden>
+          <label for="caseReplyBody">Reply to support</label>
+          <textarea id="caseReplyBody" name="body" required maxlength="4000" rows="3"></textarea>
+          <button class="btn btn--primary" type="submit">Send reply</button>
+        </form>
+      </section>
+    </section>
+    <section class="panel" aria-labelledby="portalDocumentsTitle">
+      <h2 id="portalDocumentsTitle">Customer documents</h2>
+      <p class="muted">Upload and retrieve documents associated with your customer account. Files are type-checked and integrity-verified.</p>
+      <form id="portalDocumentForm" class="sc-form">
+        <label for="portalDocumentFile">Choose a document</label>
+        <input id="portalDocumentFile" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json" required>
+        <button class="btn btn--primary" type="submit">Upload document</button>
+      </form>
+      <p id="portalDocumentsMessage" class="msg" role="status" aria-live="polite"></p>
+      <div id="portalDocumentsList" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-labelledby="portalPreferencesTitle">
+      <h2 id="portalPreferencesTitle">Notification preferences</h2>
+      <p class="muted">Choose which updates you want to receive. Email, SMS and WhatsApp delivery depend on the organization’s configured providers.</p>
+      <form id="portalPreferencesForm" class="sc-form">
+        <fieldset>
+          <legend>Channels</legend>
+          <label><input type="checkbox" name="in_app_enabled"> In-app notifications</label>
+          <label><input type="checkbox" name="email_enabled"> Email notifications</label>
+          <label><input type="checkbox" name="sms_enabled"> SMS notifications</label>
+          <label><input type="checkbox" name="whatsapp_enabled"> WhatsApp notifications</label>
+        </fieldset>
+        <fieldset>
+          <legend>Update categories</legend>
+          <label><input type="checkbox" name="order_updates"> Order and delivery updates</label>
+          <label><input type="checkbox" name="service_updates"> Service and work-order updates</label>
+          <label><input type="checkbox" name="marketing_opt_in"> Optional product and marketing updates</label>
+        </fieldset>
+        <button class="btn btn--primary" type="submit">Save preferences</button>
+      </form>
+      <p id="portalPreferencesMessage" class="msg" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <footer><a data-branding-support hidden>Support</a></footer>
   <script src="/branding.js"></script>

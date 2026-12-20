@@ -165,6 +165,14 @@
   }
   async function completeOidcCallback() {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('sso_status') === 'access_request_sent') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Sign-in request submitted';
+      setMessage(oidcMessage, 'Your verified sign-in request was sent to the OpsCore owner for review. No account or access was created automatically.', 'success');
+      return false;
+    }
     if (!params.has('sso_error')) return false;
     history.replaceState(null, '', window.location.pathname + window.location.hash);
     throw new Error('SSO_LOGIN_FAILED');

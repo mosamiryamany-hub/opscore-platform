@@ -3133,6 +3133,70 @@ class Store {
   webhookDeliveries(ctx) {
     return this.db.prepare('SELECT id,endpoint_id,event_type,status,attempts,max_attempts,next_attempt_at,response_code,last_error,dead_lettered_at,created_at,updated_at FROM webhook_deliveries WHERE organization_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId);
   }
+
+  storePortalDocument(ctx,{fileName,mediaType,contentBase64},idempotencyKey) {
+    if(!ctx?.organizationId||!ctx?.customerId)throw new Error('PORTAL_SCOPE_REQUIRED');
+    const key=String(idempotencyKey||'').trim();
+    if(!/^[A-Za-z0-9._:-]{8,255}$/.test(key))throw new Error('INVALID_IDEMPOTENCY_KEY');
+    const b64=String(contentBase64||'').trim();
+    if(!/^[A-Za-z0-9+/]*={0,2}$/.test(b64)||b64.length%4===1)throw new Error('ATTACHMENT_INVALID_BASE64');
+    const buf=Buffer.from(b64,'base64');
+    if(!buf.length||buf.length>MAX_ATTACHMENT_BYTES)throw new Error('ATTACHMENT_SIZE_INVALID');
+    const safe=validateAttachmentContent(fileName,mediaType,buf);
+    const digest=crypto.createHash('sha256').update(buf).digest('hex');
+    const requestDigest=crypto.createHash('sha256').update(JSON.stringify({fileName:safe,mediaType:String(mediaType||'application/octet-stream'),sha256:digest})).digest('hex');
+    const prior=this.db.prepare('SELECT id,request_sha256 FROM sc_customer_portal_documents WHERE organization_id=? AND customer_id=? AND idempotency_key=?').get(ctx.organizationId,ctx.customerId,key);
+    if(prior){if(prior.request_sha256!==requestDigest)throw new Error('IDEMPOTENCY_KEY_REUSED');return this.db.prepare('SELECT id,customer_id,file_name,media_type,bytes,sha256,created_at FROM sc_customer_portal_documents WHERE id=? AND organization_id=? AND customer_id=?').get(prior.id,ctx.organizationId,ctx.customerId);}
+    const scope=this._beginWriteScope('portal_document_upload');
+    let abs=null;
+    try{
+      const documentId=id('pdoc'),t=now();
+      let storageProvider,storageKey;
+      if(this.db?.engine==='postgres'){
+        storageProvider='postgres';storageKey='postgres:'+ctx.organizationId+'/portal-documents/'+documentId;
+        this.db.prepare("INSERT INTO sc_customer_portal_documents (id,organization_id,customer_id,file_name,media_type,bytes,sha256,storage_provider,storage_key,idempotency_key,request_sha256,created_at,content) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,decode(?,'base64'))")
+          .run(documentId,ctx.organizationId,ctx.customerId,safe,mediaType||'application/octet-stream',buf.length,digest,storageProvider,storageKey,key,requestDigest,t,b64);
+      }else{
+        storageProvider='local';
+        const root=fileRootPath();
+        const rel=path.join(ctx.organizationId,'portal-documents',crypto.randomUUID()+'-'+safe);
+        abs=path.join(root,rel);
+        fs.mkdirSync(path.dirname(abs),{recursive:true});
+        fs.writeFileSync(abs,buf,{flag:'wx'});
+        storageKey=rel.split(path.sep).join('/');
+        this.registerCallerManagedRollback(()=>fs.rmSync(abs,{force:true}));
+        this.db.prepare('INSERT INTO sc_customer_portal_documents (id,organization_id,customer_id,file_name,media_type,bytes,sha256,storage_provider,storage_key,idempotency_key,request_sha256,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+          .run(documentId,ctx.organizationId,ctx.customerId,safe,mediaType||'application/octet-stream',buf.length,digest,storageProvider,storageKey,key,requestDigest,t);
+      }
+      this._activity(ctx,'customer',ctx.customerId,'portal.document_uploaded',safe,{documentId,sha256:digest,bytes:buf.length});
+      const row=this.db.prepare('SELECT id,customer_id,file_name,media_type,bytes,sha256,created_at FROM sc_customer_portal_documents WHERE id=? AND organization_id=? AND customer_id=?').get(documentId,ctx.organizationId,ctx.customerId);
+      scope.commit();
+      return row;
+    }catch(error){
+      try{scope.rollback();}catch(rollbackError){warn('transaction.portal_document_rollback_failed',{error:rollbackError});}
+      if(abs){try{fs.rmSync(abs,{force:true});}catch(cleanupError){warn('file_cleanup_failed',{operation:'portal_document_upload',error:cleanupError});}}
+      throw error;
+    }
+  }
+  listPortalDocuments(ctx) {
+    if(!ctx?.organizationId||!ctx?.customerId)throw new Error('PORTAL_SCOPE_REQUIRED');
+    return this.db.prepare('SELECT id,customer_id,file_name,media_type,bytes,sha256,created_at FROM sc_customer_portal_documents WHERE organization_id=? AND customer_id=? ORDER BY created_at DESC,id DESC LIMIT 100').all(ctx.organizationId,ctx.customerId);
+  }
+  getPortalDocument(ctx,documentId) {
+    if(!ctx?.organizationId||!ctx?.customerId)throw new Error('PORTAL_SCOPE_REQUIRED');
+    const row=this.db.prepare('SELECT id,customer_id,file_name,media_type,bytes,sha256,storage_provider,storage_key,content FROM sc_customer_portal_documents WHERE id=? AND organization_id=? AND customer_id=?').get(documentId,ctx.organizationId,ctx.customerId);
+    if(!row)throw new Error('NOT_FOUND');
+    let buffer;
+    if(row.storage_provider==='postgres')buffer=Buffer.isBuffer(row.content)?row.content:Buffer.from(row.content||[]);
+    else{
+      const root=path.resolve(fileRootPath()),abs=path.resolve(root,row.storage_key);
+      if(!abs.startsWith(root+path.sep)||!fs.existsSync(abs))throw new Error('NOT_FOUND');
+      buffer=fs.readFileSync(abs);
+    }
+    if(buffer.length!==Number(row.bytes)||crypto.createHash('sha256').update(buffer).digest('hex')!==row.sha256)throw new Error('ATTACHMENT_INTEGRITY_MISMATCH');
+    return {meta:{file_name:row.file_name,media_type:row.media_type},buffer};
+  }
+
   storeAttachment(ctx, {workOrderId, fileName, mediaType, contentBase64}) {
     requireRole(ctx.role, 'write');
     if (!workOrderId || !this.db.prepare('SELECT 1 FROM work_orders WHERE id=? AND organization_id=?').get(workOrderId, ctx.organizationId))

@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDb } = require('../src/db');
+const { openDb, CURRENT_SCHEMA_VERSION } = require('../src/db');
 
 const root = path.resolve(__dirname, '..');
 const migration094 = fs.readFileSync(path.join(root,'sql/postgres/094_persisted_sector_site_authorization.sql'),'utf8');
@@ -53,7 +53,7 @@ test('PostgreSQL sector authorization index migration covers all new foreign key
 test('SQLite schema migration 37 indexes remain present after schema 39', () => {
   const db = openDb(':memory:');
   try {
-    assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),42);
+    assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),CURRENT_SCHEMA_VERSION);
     const expected = [
       'uq_membership_sector_site_grants_org_id',
       'idx_organization_sector_assignments_created_by',
