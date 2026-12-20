@@ -41,6 +41,11 @@ test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-sc
   assert.match(bridge, /\/api\/v1\/geofences\/dynamic-events/);
   assert.match(bridge, /Cookie: \$OPSC_IOT_SESSION_COOKIE/);
   assert.match(bridge, /Idempotency-Key: \$key/);
+  assert.match(bridge, /enqueue_event/);
+  assert.match(bridge, /flush_pending/);
+  assert.match(bridge, /sha256sum/);
+  assert.match(bridge, /next_sequence/);
+  assert.match(bridge, /OPSC_IOT_QUEUE_MAX_FILES/);
   assert.match(bridge, /mqtt-observation:\[A-Za-z0-9/);
   assert.doesNotMatch(bridge, /echo .*OPSC_IOT_SESSION_COOKIE/);
   assert.doesNotMatch(bridge, /echo .*\$payload/);
