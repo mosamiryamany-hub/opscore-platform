@@ -35,7 +35,7 @@ command -v sha256sum >/dev/null 2>&1 || { echo "RCLONE_INSTALL_SHA256SUM_REQUIRE
 
 curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
   --output "${TMP_DIR}/${ARCHIVE}" "$URL"
-printf '%s  %s\\n' "$SHA256" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check --status || {
+printf '%s  %s\n' "$SHA256" "${TMP_DIR}/${ARCHIVE}" | sha256sum --check --status || {
   echo "RCLONE_INSTALL_CHECKSUM_MISMATCH" >&2
   exit 1
 }
@@ -51,4 +51,4 @@ install -m 0755 "$SOURCE" "${INSTALL_DIR}/rclone"
   echo "RCLONE_INSTALL_VERSION_VERIFY_FAILED" >&2
   exit 1
 }
-printf 'RCLONE_INSTALLED=%s\\n' "${INSTALL_DIR}/rclone"
+printf 'RCLONE_INSTALLED=%s\n' "${INSTALL_DIR}/rclone"
