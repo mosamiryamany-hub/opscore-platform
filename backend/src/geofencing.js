@@ -268,11 +268,28 @@ p.stopTechnicianTrackingSession=function(ctx,d={}){
  return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,status:'stopped',stoppedAt:t,replayed:false};
 };
 p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
- requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);const sessionId=clean(d.sessionId),t=now();if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
+ const sessionId=clean(d.sessionId),t=now();if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
  const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=? AND technician_id=?').get(sessionId,ctx.organizationId,ctx.userId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
  if(row.status!=='active')throw new Error('TRACKING_SESSION_NOT_ACTIVE');
- if(Date.parse(row.expires_at)<=Date.parse(t)){this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,t,sessionId,ctx.organizationId);throw new Error('TRACKING_SESSION_EXPIRED');}
- const saved=this.recordTechnicianTrailPoint(ctx,{...d,technicianId:ctx.userId,source:'device'});return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:saved.point,idempotentReplay:saved.idempotentReplay===true};
+ const nowMs=Date.parse(t);
+ if(Date.parse(row.expires_at)<=nowMs){this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,t,sessionId,ctx.organizationId);throw new Error('TRACKING_SESSION_EXPIRED');}
+ const latitude=Number(d.latitude),longitude=Number(d.longitude),accuracy=Number(d.accuracyMeters);
+ if(!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('TRAIL_COORDINATE_INVALID');
+ if(!Number.isFinite(accuracy)||accuracy<0||accuracy>1000)throw new Error('TRACKING_POINT_ACCURACY_INVALID');
+ const recordedAt=clean(d.recordedAt||d.recorded_at||''),recordedMs=Date.parse(recordedAt);
+ if(!recordedAt||!Number.isFinite(recordedMs)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(recordedAt))throw new Error('TRAIL_TIMESTAMP_INVALID');
+ if(recordedMs>nowMs+60000||recordedMs<nowMs-15*60000)throw new Error('TRACKING_POINT_TIMESTAMP_OUT_OF_RANGE');
+ const clientEventId=clean(d.clientEventId||d.client_event_id||'');
+ if(!/^[A-Za-z0-9._:-]{1,200}$/.test(clientEventId))throw new Error('TRACKING_POINT_IDEMPOTENCY_KEY_REQUIRED');
+ const prior=this.db.prepare('SELECT * FROM technician_location_trail WHERE organization_id=? AND client_event_id=?').get(ctx.organizationId,clientEventId);
+ if(prior){
+  const same=prior.technician_id===ctx.userId&&Number(prior.latitude)===latitude&&Number(prior.longitude)===longitude&&Number(prior.accuracy_m)===accuracy&&Date.parse(prior.recorded_at)===recordedMs;
+  if(!same)throw new Error('TRACKING_POINT_IDEMPOTENCY_CONFLICT');
+  return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:prior,idempotentReplay:true,sourceProvenance:'browser_geolocation_unverified'};
+ }
+ const saved=this.recordTechnicianTrailPoint(ctx,{...d,technicianId:ctx.userId,accuracyMeters:accuracy,recordedAt:new Date(recordedMs).toISOString(),source:'device',clientEventId});
+ return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:saved.point,idempotentReplay:saved.idempotentReplay===true,sourceProvenance:'browser_geolocation_unverified'};
 };
 p.listTechnicianTrackingSessions=function(ctx,d={}){
  requireRole(ctx.role,'read');ensureTrackingSessionTable(this.db);const privileged=['owner','admin','manager'].includes(ctx.role);const technicianId=privileged?clean(d.technicianId||''):ctx.userId;
