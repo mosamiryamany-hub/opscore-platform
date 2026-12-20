@@ -62,6 +62,8 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  const server=fs.readFileSync(path.join(root,'src/server.js'),'utf8');
  const store=fs.readFileSync(path.join(root,'src/store.js'),'utf8');
  const dbSource=fs.readFileSync(path.join(root,'src/db.js'),'utf8');
+ const mapClient=fs.readFileSync(path.join(root,'web/dispatcher-map.js'),'utf8');
+ const mapHtml=fs.readFileSync(path.join(root,'web/dispatcher-map.html'),'utf8');
  assert.match(sqlite,/UNIQUE\(organization_id,event_id\)/);
  assert.match(sqlite,/source_provenance TEXT NOT NULL CHECK\(source_provenance='registered_device_credential'\)/);
  assert.match(postgres,/ENABLE ROW LEVEL SECURITY/);assert.match(postgres,/FORCE ROW LEVEL SECURITY/);
@@ -72,5 +74,7 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>fleetTelemetry\.listEvents/);
  assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>store\.dispatcherMapWithSiteDistance/);
  assert.match(store,/fleetPoints/);assert.match(store,/e\.observed_at>=\?/);assert.match(store,/d\.status='active'/);
+ assert.match(mapClient,/function localMapStyle/);assert.doesNotMatch(mapClient,/OpenFreeMap|tiles\.openfreemap\.org/);
+ assert.match(mapHtml,/data-external-assets="disabled"/);assert.match(mapHtml,/data-style-url="local"/);
  assert.match(dbSource,/migrate59\(db, storedVersion\)/);
 });
