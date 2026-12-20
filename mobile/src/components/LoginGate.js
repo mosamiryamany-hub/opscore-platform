@@ -108,7 +108,16 @@ export default function LoginGate({ onLoggedIn }) {
         const callbackOrigin = await loadServerBaseUrl();
         assertOidcTransaction(pending, callback.searchParams.get('state'), callbackOrigin);
         setBusy(true); setError('');
-        const approvalToken = await SecureStore.getItemAsync(OIDC_APPROVAL_RESUME_KEY);
+        const approvalRaw = await SecureStore.getItemAsync(OIDC_APPROVAL_RESUME_KEY);
+        let approvalState = null;
+        try { approvalState = approvalRaw ? JSON.parse(approvalRaw) : null; } catch { approvalState = null; }
+        const approvalToken = approvalState && approvalState.provider === pending.provider
+          && typeof approvalState.token === 'string'
+          && Date.parse(approvalState.expiresAt) > Date.now()
+          ? approvalState.token : null;
+        if (approvalState && Date.parse(approvalState.expiresAt) <= Date.now()) {
+          await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
+        }
         const result = await api.oidcMobileExchange({
           code, codeVerifier: pending.verifier, nonce: pending.nonce, provider: pending.provider,
           ...(approvalToken ? { approvalToken } : {}),
@@ -118,7 +127,9 @@ export default function LoginGate({ onLoggedIn }) {
           if (typeof result.resumeToken !== 'string' || result.resumeToken.length < 43) {
             throw new Error('OWNER_APPROVAL_RESUME_TOKEN_INVALID');
           }
-          await SecureStore.setItemAsync(OIDC_APPROVAL_RESUME_KEY, result.resumeToken, {
+          await SecureStore.setItemAsync(OIDC_APPROVAL_RESUME_KEY, JSON.stringify({
+            token: result.resumeToken, provider: pending.provider, expiresAt: result.expiresAt
+          }), {
             keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
           });
           setError('Owner approval email sent. After the owner approves, sign in again with the same provider to finish.');
