@@ -145,7 +145,7 @@ function createOwnerApprovalRequest(identity, origin) {
           link,
           '',
           'No session or new account is created before approval.'
-        ].join('\\n')
+        ].join('\n')
       });
       if (!delivery || delivery.status !== 'accepted') throw new Error('OWNER_APPROVAL_EMAIL_NOT_ACCEPTED');
     } catch (error) {
