@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { performance } = require('node:perf_hooks');
 const { buildH3FeatureCollection } = require('../web/dispatcher-map-h3.mjs');
 test('H3 aggregation benchmark remains bounded for 10k deterministic coordinates', async () => {
-  const h3 = await import('../web/vendor/h3-js/4.2.1/dist/h3-js.es.js');
+  const h3 = await import('../web/vendor/h3-js/4.2.1/dist/h3-js.es.mjs');
   const points = Array.from({ length:10000 }, (_,i) => ({ latitude:29.5+(i%100)*0.012, longitude:30.5+Math.floor(i/100)*0.012 }));
   const started = performance.now();
   const result = buildH3FeatureCollection(h3, points, 7);
