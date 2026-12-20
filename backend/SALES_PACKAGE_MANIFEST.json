@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:03:38.459Z",
+  "generatedAt": "2026-12-20T19:06:43.327Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -221,7 +221,7 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "02e8305d47ac7dd975a72686486224860fdc617297b99341b1c3f5bb26a0e7f2",
+      "sha256": "bc88a246a88b2413474fd345cd9111a1367326835b51db44cae227caaf08ff8b",
       "bytes": 80228
     },
     {
@@ -501,7 +501,7 @@
     },
     {
       "path": "docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json",
-      "sha256": "29c5abb48db66f1b691a0e4eb86ba9f856d1c60bdef34f970378e611e275890a",
+      "sha256": "d56747f3ecd43c436590679e8539401d8cce81aaa2ca56bc833598c84cb4ab08",
       "bytes": 7719
     },
     {
@@ -4181,7 +4181,7 @@
     },
     {
       "path": "test/sector-authorization-schema.test.js",
-      "sha256": "e6af9b0e6c6983d83a279a9a17f1e0a4ab4930c3f7596d4748130251ed2e8a34",
+      "sha256": "e2ea15a7aabbc09f93d9b5efe7d369e397b0cd98d007536fe0ee9b0be3daa248",
       "bytes": 5647
     },
     {
