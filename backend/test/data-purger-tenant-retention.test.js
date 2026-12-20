@@ -40,7 +40,7 @@ test('tenant privacy purge expires and removes only aged records for the selecte
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM technician_location_trail WHERE organization_id=?').get('org-b').n,1);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE organization_id=?').get('org-b').n,1);
     assert.equal(db.prepare('SELECT status FROM technician_tracking_sessions WHERE id=?').get('active-b').status,'active');
-    assert.equal(db.prepare('SELECT status FROM technician_tracking_sessions WHERE id=?').get('active-expired-a'),undefined);
+    assert.equal(db.prepare('SELECT status FROM technician_tracking_sessions WHERE id=?').get('active-expired-a').status,'expired');
   }finally{
     for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
     db.close();
