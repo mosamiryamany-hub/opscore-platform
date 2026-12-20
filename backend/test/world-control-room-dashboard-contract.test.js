@@ -19,7 +19,7 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
   assert.match(client, /snapshot\?\.openWorkOrders/);
   assert.match(client, /snapshot\?\.dynamicHazardEvents/);
   const refreshStart = client.indexOf('async function refresh()');
-  const refreshEnd = client.indexOf('\\n\\n  const trackingState', refreshStart);
+  const refreshEnd = client.indexOf('\n\n  const trackingState', refreshStart);
   const refreshBlock = client.slice(refreshStart, refreshEnd);
   assert.doesNotMatch(refreshBlock, /\\/api\\/v1\\/dispatcher-map|\\/api\\/v1\\/work-orders\\?limit=100|\\/api\\/v1\\/escalations/);
 });
