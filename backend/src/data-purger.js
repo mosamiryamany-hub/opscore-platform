@@ -13,10 +13,11 @@ function tableExistsForDb(db, tableName) {
     try{return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));}
     catch(_){return false;}
   }
-  try{
-    const row=db.prepare("SELECT pg_catalog.to_regclass(?) AS relation").get('public.'+name);
-    return Boolean(row?.relation);
-  }catch(_){return false;}
+  // A PostgreSQL metadata-probe failure is not evidence that a table is absent.
+  // Propagate connection/permission/query errors so retention cannot report a
+  // successful zero-row purge when it never verified the target tables.
+  const row=db.prepare("SELECT pg_catalog.to_regclass(?) AS relation").get('public.'+name);
+  return Boolean(row?.relation);
 }
 
 const sensitiveBuffers = new Set();
