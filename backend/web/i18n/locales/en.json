@@ -472,6 +472,9 @@
     "eventCancellationApproved": "Cancellation approved",
     "eventCancellationRejected": "Cancellation rejected",
     "lot": "Lot",
-    "picked": "Picked"
+    "picked": "Picked",
+    "bins": "bins",
+    "units": "units",
+    "activeOffers": "active offers"
   }
 }
