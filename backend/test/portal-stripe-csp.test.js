@@ -13,6 +13,7 @@ test('Stripe invoice payments are permitted only on the two customer-facing surf
   for (const [name, html] of [['store', store], ['portal', portal]]) {
     assert.match(html, /https:\/\/js\.stripe\.com\/v3\//, name + ' must load Stripe.js');
   }
+  assert.ok(portal.indexOf('src="https://js.stripe.com/v3/" defer') < portal.indexOf('src="/portal.js" defer'), 'Stripe.js must execute before the portal payment controller');
   assert.match(server, /\['store\.html',\s*'portal\.html'\]\.includes\(path\.basename\(file\)\)/);
   const csp = server.match(/headers\['content-security-policy'\]\s*=\s*"(default-src[^"]*https:\/\/hooks\.stripe\.com)"/);
   assert.ok(csp, 'Stripe CSP must be explicitly scoped to the customer payment surfaces');
