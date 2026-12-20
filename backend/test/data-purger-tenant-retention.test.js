@@ -54,6 +54,12 @@ test('tenant privacy purge expires and removes only aged records for the selecte
     db.close();
   }
 });
+test('PostgreSQL metadata probe errors fail closed instead of silently skipping retention tables',()=>{
+  const failure=new Error('simulated PostgreSQL catalog connection failure');
+  const db={engine:'postgres',prepare(){return{get(){throw failure;}}}};
+  assert.throws(()=>purgeExpired(db,{organizationId:'org-a',now:'2026-12-20T00:00:00.000Z'}),error=>error===failure);
+});
+
 test('PostgreSQL tenant retention refuses an unscoped purge before touching rows',()=>{
   let tableProbeCount=0;
   const db={engine:'postgres',prepare(sql){return{get(name){tableProbeCount++;return{name,relation:name==='public.sessions'?'sessions':null};}}}};
