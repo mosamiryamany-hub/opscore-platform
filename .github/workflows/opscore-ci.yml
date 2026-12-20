@@ -245,7 +245,9 @@ jobs:
             rls_ok boolean;
           BEGIN
             SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
-              AND NOT rolcreatedb AND NOT rolcreaterole
+              AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolinherit
+              AND NOT pg_catalog.pg_has_role('opscore_runtime','neondb_owner','MEMBER')
+              AND NOT pg_catalog.pg_has_role('opscore_runtime','opscore_app','MEMBER')
               INTO role_ok FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime';
             SELECT has_table_privilege('opscore_runtime','public.sc_inventory_ledger','SELECT')
               AND has_table_privilege('opscore_runtime','public.sc_inventory_ledger','INSERT')
