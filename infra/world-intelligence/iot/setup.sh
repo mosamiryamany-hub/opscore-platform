@@ -27,7 +27,7 @@ chmod 600 certs/ca.key certs/server.key certs/server.csr certs/server.ext
 chmod 644 certs/ca.crt certs/server.crt
 rm -f config/passwords
 printf '%s\n%s\n' "$MQTT_DEVICE_PASSWORD" "$MQTT_DEVICE_PASSWORD" | docker run --rm -i --user 0:0 --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 -c /mosquitto/config/passwords "$MQTT_DEVICE_USER"
-printf '%s\n%s\n' "$MQTT_BRIDGE_PASSWORD" "$MQTT_BRIDGE_PASSWORD" | docker run --rm -i --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 /mosquitto/config/passwords "$MQTT_BRIDGE_USER"
+printf '%s\n%s\n' "$MQTT_BRIDGE_PASSWORD" "$MQTT_BRIDGE_PASSWORD" | docker run --rm -i --user 0:0 --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 /mosquitto/config/passwords "$MQTT_BRIDGE_USER"
 cat > config/acl <<EOF
 user $MQTT_DEVICE_USER
 topic write $OPSC_IOT_TOPIC
