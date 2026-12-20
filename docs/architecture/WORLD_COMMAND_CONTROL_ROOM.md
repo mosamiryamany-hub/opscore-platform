@@ -8,7 +8,7 @@ A standalone geospatial command room for every location- and movement-related wo
 - The current page explicitly says this is not continuous GPS or a continuous vehicle feed.
 - OSRM route computation requires configured owner-operated `OSRM_BASE_URL`; displayed ETA is not live traffic.
 - Cesium requires an owner-hosted 3D Tiles dataset.
-- SQL migrations 069, 080 and 087 cover technician location trail persistence; migrations 101-104 cover geofence transition persistence and tenant guards/policy/indexes.
+- SQL migrations 069, 080 and 087 cover technician location trail persistence; migrations 101-104 cover geofence transition persistence and tenant guards/policy/indexes. PR #1180 adds PostgreSQL migration 117 for consent-bound technician sessions and SQLite migration 114 with the same membership-bound tenant foreign key; it adds PostgreSQL migration 118 for delivery operations and SQLite migration 113 for the equivalent delivery schema.
 - `infra/world-intelligence/iot` contains MQTT bridge infrastructure contracts; repository presence is not proof that the bridge is deployed or ingesting production telemetry.
 
 ## Required bounded workstreams
@@ -53,6 +53,20 @@ The backend now defines a foreground-only, consent-bound session lifecycle:
 - `POST /api/v1/technicians/tracking-sessions/:id/stop`: stops the owner's session or permits owner/admin/manager intervention; stop is terminal and audited.
 - `GET /api/v1/technicians/tracking-sessions`: self-scoped for technicians; owner/admin/manager can filter within their tenant.
 
-The session record binds organization, technician, purpose, consent timestamp, disclosure version, expiry, status and stop reason. PostgreSQL migration `101_consent_bound_technician_tracking_sessions.sql` forces RLS and applies the tenant accessor. SQLite acceptance creates the equivalent local schema. The server rejects missing consent, unsupported purposes, invalid durations, cross-technician session access, stopped sessions and expired sessions.
+The session record binds organization, technician, purpose, consent timestamp, disclosure version, expiry, status and stop reason. PostgreSQL migration `117_consent_bound_technician_tracking_sessions.sql` forces RLS and applies the tenant accessor. SQLite migration `114_consent_bound_technician_tracking_sessions.sql` applies the matching composite foreign key to `(technician_id, organization_id) -> memberships(user_id, organization_id)`; legacy SQLite tables are rebuilt to enforce the same membership boundary. The server rejects missing consent, unsupported purposes, invalid durations, cross-technician session access, stopped sessions and expired sessions.
 
-**Boundary:** this API is foreground-only. It does not enable background GPS, does not claim courier or fleet telemetry, and does not set the live snapshot's `continuousTracking`, `deliveryTracking` or `fleetTelemetry` flags to true. The existing legacy trail endpoint remains for compatibility; consumers must use the new session-bound endpoint for consent-bound tracking. Native/mobile UI integration remains out of scope and no location collection is activated by merely deploying these routes.
+A session point requires an ISO timestamp within the server freshness window (not more than 60 seconds in the future or 15 minutes old), accuracy from 0 to 1,000 metres, and a stable client event ID. Replays with a changed point payload are rejected. The response labels browser coordinates `browser_geolocation_unverified`: browser GPS is client-reported, not hardware-attested.
+
+**Boundary:** this API is foreground-only and user-initiated. It does not enable background GPS, does not claim courier or fleet telemetry, and does not set the live snapshot's `continuousTracking`, `deliveryTracking` or `fleetTelemetry` flags to true. The existing legacy trail endpoint remains for compatibility; consumers must use the new session-bound endpoint for consent-bound tracking. Native/mobile UI integration remains out of scope and no location collection is activated by merely deploying these routes.
+
+
+## Delivery and fleet registry API (PR implementation)
+
+- GET/POST /api/v1/delivery/agents lists or creates a courier bound to an existing organization membership.
+- GET/POST /api/v1/delivery/vehicles lists or creates tenant-owned fleet records. Non-manager reads are restricted to vehicles currently assigned to that courier.
+- GET /api/v1/delivery/shipments returns tenant-scoped shipment assignments; courier reads are restricted to their own assignments.
+- POST /api/v1/delivery/shipments/:id/assign assigns a shipment to an active courier and optional vehicle. A partial unique index prevents concurrent active assignments.
+- GET /api/v1/delivery/assignments/:id and POST /api/v1/delivery/assignments/:id/transition expose the tenant-scoped lifecycle. Supported states include assigned, accepted, picked_up, in_transit, delivered, failed, returned and cancelled. Writes use idempotency keys; event rows are immutable.
+- PostgreSQL migration 118 enables and forces RLS on all four delivery tables, with a restrictive tenant policy. SQLite migration 113 provides equivalent local constraints and immutable-event triggers.
+
+**Boundary:** the API supports the assignment and status lifecycle, including failure, retry and return. It does not yet provide proof-of-delivery evidence capture, courier GPS, authenticated vehicle telemetry, device binding or a live fleet map projection. The control-room delivery panel reads these APIs and does not fabricate location data.
