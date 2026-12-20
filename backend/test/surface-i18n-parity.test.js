@@ -146,3 +146,15 @@ test('all static table headers across the four surfaces are localized', () => {
   }
   assert.deepEqual(missing, [], 'unlocalized table headers: ' + missing.join(' | '));
 });
+
+
+test('translated text nodes do not wrap child controls or navigation elements', () => {
+  const unsafe = [];
+  for (const file of SURFACES) {
+    const html = read('web/' + file);
+    for (const match of html.matchAll(/<([A-Za-z][\w-]*)\b([^>]*\bdata-i18n="[^"]+"[^>]*)>([\s\S]*?)<\/\1>/g)) {
+      if (/<[A-Za-z][\w-]*\b/.test(match[3])) unsafe.push(file + ': ' + match[1] + ' contains nested markup');
+    }
+  }
+  assert.deepEqual(unsafe, [], 'data-i18n must not replace nested interactive markup: ' + unsafe.join(' | '));
+});
