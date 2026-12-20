@@ -125,6 +125,26 @@
     "warehouses": "Warehouses",
     "suppliers": "Suppliers",
     "procurement": "Procurement",
-    "cycleCounts": "Cycle counts"
+    "cycleCounts": "Cycle counts",
+    "commerceStore": "Commerce Store",
+    "customerNavigation": "Customer navigation",
+    "customerPortal": "Customer Portal",
+    "warehouseOperations": "Warehouse Operations",
+    "home": "Home",
+    "storeHeroTitle": "Products, sourcing and orders.",
+    "storeHeroDescription": "A dedicated customer shopping experience. Warehouse controls and internal stock records are not exposed in this storefront.",
+    "productDiscovery": "PRODUCT DISCOVERY",
+    "storeEligibility": "Only customer-published products eligible for your account are shown.",
+    "storeSearchPlaceholder": "Search products or SKU",
+    "storeSearchLabel": "Search products",
+    "filterBySector": "Filter by sector",
+    "yourBasket": "Your basket",
+    "deliverySourcingNotes": "Delivery and sourcing notes",
+    "deliveryNotesPlaceholder": "Delivery instructions, site or contact details",
+    "submitPurchaseRequest": "Submit purchase request",
+    "purchaseRequestNotice": "Submitting a request is not a payment capture. Availability is confirmed by the inventory reservation workflow.",
+    "afterCheckout": "After checkout",
+    "storeAfterCheckoutDescription": "Order history, invoices, delivery tracking, shipment notifications and cancellation requests are managed in the separate Customer Portal.",
+    "openCustomerPortal": "Open Customer Portal"
   }
 }
