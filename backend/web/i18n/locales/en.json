@@ -379,6 +379,8 @@
     "statusDelivered": "Delivered",
     "statusCancelled": "Cancelled",
     "noReservationsRecorded": "No reservations recorded.",
-    "noPackagesRecorded": "No packages recorded."
+    "noPackagesRecorded": "No packages recorded.",
+    "noOrderSelected": "No order selected.",
+    "noCountSheetSelected": "No count sheet selected."
   }
 }
