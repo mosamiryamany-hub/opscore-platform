@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T16:07:23.278Z",
+  "generatedAt": "2026-12-20T16:13:52.987Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -4238,6 +4238,11 @@
       "path": "test/webhook-signature-timestamp-contract.test.js",
       "sha256": "b311ee68d8ff47eb5bfd01f6602b2898c85b9ff0424b46a80592a5f777ccb302",
       "bytes": 2445
+    },
+    {
+      "path": "test/world-control-room-dashboard-contract.test.js",
+      "sha256": "f00cbf39c817fa37f639e5ce6f4589980db1e14f53f639193a1e1d5086935760",
+      "bytes": 4127
     },
     {
       "path": "web/app.js",
