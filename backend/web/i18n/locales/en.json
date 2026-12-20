@@ -332,6 +332,16 @@
     "fulfillmentHeroTitle": "Order fulfillment desk",
     "portalOrdersDescriptionPrefix": "Create and submit purchase requests in the separate",
     "portalOrdersDescriptionSuffix": "This portal owns order history, invoices, cancellation requests and delivery tracking.",
-    "opscoreStore": "OpsCore Store"
+    "opscoreStore": "OpsCore Store",
+    "opscoreCommerce": "OPSCORE COMMERCE",
+    "secureOrderRequest": "SECURE ORDER REQUEST",
+    "loadingCatalogue": "Loading catalogue…",
+    "yourCustomerWorkspace": "YOUR CUSTOMER WORKSPACE",
+    "commerceAndDelivery": "COMMERCE & DELIVERY",
+    "privateWarehouseOperations": "PRIVATE WAREHOUSE OPERATIONS",
+    "warehouseEmployeeDescription": "Employee-only inventory operations, supplier receiving, purchasing and fulfilment. Store and customer-facing experiences are separate applications.",
+    "stockAdjustmentNote": "Adjustments cannot reduce stock below reserved quantities. Every movement is recorded with actor and timestamp.",
+    "stockTransferNote": "A transfer posts two linked ledger movements and never permits available stock to fall below reserved quantities.",
+    "cycleCountNote": "Count sheets snapshot expected stock by bin and lot/serial identity. Tracked inventory must be counted against an explicit lot or serial record; aggregate adjustments are blocked."
   }
 }
