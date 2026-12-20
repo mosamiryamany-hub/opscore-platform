@@ -26,10 +26,17 @@
     if (!result?.ok) throw new Error('PORTAL_EXCHANGE_FAILED');
     history.replaceState({}, document.title, location.pathname);
   }
+  function surfaceState(root, stateName, detail) {
+    const controller = window.OpscSurfaceState;
+    if (!controller || typeof controller.setState !== 'function') {
+      throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');
+    }
+    return controller.setState(root, stateName, detail);
+  }
   function renderCatalog() {
     const root = $('catalogGrid');
     if (!state.catalog.length) {
-      root.innerHTML = '<p class="empty">No published products match these filters.</p>';
+      surfaceState(root, 'empty', { message: 'No published products match these filters.' });
       return;
     }
     root.innerHTML = state.catalog.map(product => {
@@ -43,18 +50,30 @@
         '<input id="qty-' + esc(product.id) + '" type="number" min="1" max="9999" step="1" value="' + (quantity || 1) + '">' +
         '<button class="btn btn--primary" data-add-item="' + esc(product.id) + '" type="button">' + (quantity ? 'Update basket' : 'Add to basket') + '</button></div></article>';
     }).join('');
+    surfaceState(root, 'ready');
   }
   async function loadCatalog() {
-    const query = $('catalogSearch').value.trim();
-    const sector = $('catalogSector').value;
-    const products = await api('/api/v1/portal/store/catalog?' + new URLSearchParams({ q: query, sector }));
-    state.catalog = products;
+    const root = $('catalogGrid');
+    surfaceState(root, 'loading', { message: 'Loading customer catalogue…' });
+    try {
+      const query = $('catalogSearch').value.trim();
+      const sector = $('catalogSector').value;
+      const products = await api('/api/v1/portal/store/catalog?' + new URLSearchParams({ q: query, sector }));
+      if (!Array.isArray(products)) throw new Error('CATALOG_RESPONSE_INVALID');
+      state.catalog = products;
     const sectors = [...new Set(products.map(item => item.sector_code).filter(Boolean))].sort();
     const select = $('catalogSector');
     const current = select.value;
     select.innerHTML = '<option value="">All sectors</option>' + sectors.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
-    if (sectors.includes(current)) select.value = current;
-    renderCatalog();
+      if (sectors.includes(current)) select.value = current;
+      renderCatalog();
+    } catch (error) {
+      surfaceState(root, 'error', {
+        message: error.message || 'Customer catalogue is unavailable.',
+        code: error.message || 'CATALOG_UNAVAILABLE',
+        retry: () => { loadCatalog().catch(() => {}); }
+      });
+    }
   }
   function renderCart() {
     const lines = [...state.cart.values()];
@@ -87,9 +106,9 @@
   });
   $('catalogSearch').addEventListener('input', () => {
     clearTimeout(window.storeCatalogDebounce);
-    window.storeCatalogDebounce = setTimeout(() => loadCatalog().catch(error => { $('catalogGrid').textContent = error.message; }), 250);
+    window.storeCatalogDebounce = setTimeout(() => loadCatalog(), 250);
   });
-  $('catalogSector').addEventListener('change', () => loadCatalog().catch(error => { $('catalogGrid').textContent = error.message; }));
+  $('catalogSector').addEventListener('change', () => loadCatalog());
   $('placeOrder').addEventListener('click', async () => {
     const button = $('placeOrder');
     const message = $('cartMessage');
