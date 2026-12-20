@@ -99,6 +99,17 @@
       const node=$('fleetTelemetryStatus');if(node)node.textContent=error.message||'تعذر تحميل بيانات التليماتكس.';
     }
   }
+  $('fleetTelemetryRevokeForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+    if(button)button.disabled=true;
+    try{
+      await deliveryRequest('/api/v1/fleet/telemetry/devices/'+encodeURIComponent($('fleetTelemetryRevokeId').value.trim())+'/revoke','POST',{});
+      form.reset();$('fleetTelemetryToken').textContent='تم إلغاء الاعتماد؛ لا تستخدم الرمز السابق.';
+      const node=$('fleetTelemetryStatus');if(node)node.textContent='تم إلغاء اعتماد الجهاز وتسجيل العملية في سجل التدقيق.';
+      await refreshFleetTelemetry();
+    }catch(error){const node=$('fleetTelemetryStatus');if(node)node.textContent=error.message||'تعذر إلغاء اعتماد الجهاز.';}
+    finally{if(button)button.disabled=false;}
+  });
   $('fleetTelemetryDeviceForm')?.addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
     if(button)button.disabled=true;
