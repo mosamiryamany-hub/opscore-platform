@@ -45,7 +45,7 @@
         <!-- External map assets are a deployment decision, not a default. The server sets
              data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
              otherwise the page renders records without any third-party request (ADR-006). -->
-        <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" data-tileset-url="/world/3d-tiles/tileset.json" role="region" aria-label="Map of recorded technician check-ins"></div>
+        <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json" role="region" aria-label="Map of recorded technician check-ins"></div>
         <p class="map-attribution" id="mapAttribution" hidden>© OpenStreetMap contributors · OpenFreeMap</p>
         <section class="route-controls" aria-labelledby="routeControlsTitle">
           <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>
