@@ -9,7 +9,7 @@ services:
   bridge:
     build: ./bridge
     env_file: [.env]
-    volumes: ["./certs/ca.crt:/certs/ca.crt:ro"]
+    volumes: ["./certs/ca.crt:/certs/ca.crt:ro", "./data/bridge:/data"]
     depends_on:
       mosquitto:
         condition: service_started
