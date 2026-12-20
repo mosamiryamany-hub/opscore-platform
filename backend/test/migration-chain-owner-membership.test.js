@@ -52,6 +52,25 @@ test('live: verifier schema, HMAC table and verified_tenant_context() are owned 
   const c = new Client({ connectionString: URL });
   await c.connect();
   try {
+    const identity = await c.query(
+      `SELECT current_user AS role,
+              pg_has_role(current_user,'opscore_auth_definer','MEMBER') AS definer_member,
+              pg_has_role(current_user,'opscore_auth_definer','SET') AS definer_set,
+              pg_has_role(current_user,'opscore_auth_definer','USAGE') AS definer_inherit`
+    );
+    assert.equal(identity.rows[0].role, 'neondb_owner', 'live migration-owner proof must use the actual migration role');
+    assert.equal(identity.rows[0].definer_member, true, 'migration owner must be a member of opscore_auth_definer');
+    assert.equal(identity.rows[0].definer_set, true, 'migration owner must be able to SET ROLE opscore_auth_definer');
+    assert.equal(identity.rows[0].definer_inherit, true, 'migration owner must inherit definer-owned schema privileges');
+    const definer = await c.query(
+      `SELECT rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole
+         FROM pg_roles WHERE rolname='opscore_auth_definer'`
+    );
+    assert.equal(definer.rowCount, 1);
+    assert.deepEqual(definer.rows[0], {
+      rolcanlogin: false, rolsuper: false, rolbypassrls: true,
+      rolcreatedb: false, rolcreaterole: false
+    });
     const schema = await c.query(
       "SELECT pg_get_userbyid(nspowner) AS owner FROM pg_namespace WHERE nspname='opscore_security'"
     );
