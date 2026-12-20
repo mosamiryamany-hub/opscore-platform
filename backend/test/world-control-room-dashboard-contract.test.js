@@ -39,7 +39,7 @@ test('World Command Room distinguishes persisted map points from continuous GPS 
 });
 test('World Command Room describes GPS as opt-in/manual and does not claim a continuous stream', () => {
   assert.match(client, /لا يتم الادعاء بوجود بث GPS مستمر/);
-  assert.match(client, /لن يتم عرض بيانات بديلة أو افتراض وجود تتبع حي/);
+  assert.match(client, /لا يتم عرض بيانات بديلة أو افتراض وجود تتبع حي/);
 });
 
 test('World Command Room exposes advisory dispatch planning without automatic assignment', () => {
