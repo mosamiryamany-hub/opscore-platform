@@ -240,9 +240,8 @@ p.getTechnicianTrailGeoJSON=function(ctx,d={}){
 
 function ensureTrackingSessionTable(db){
  if(db.engine==='postgres'){const r=db.prepare("SELECT pg_catalog.to_regclass('public.technician_tracking_sessions') AS relation").get();if(!r||!r.relation)throw new Error('TECHNICIAN_TRACKING_SESSION_SCHEMA_MISSING');return;}
- db.exec("CREATE TABLE IF NOT EXISTS technician_tracking_sessions (id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,technician_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,purpose TEXT NOT NULL CHECK(purpose IN ('dispatch','safety','service_execution')),consent_version TEXT NOT NULL,consented_at TEXT NOT NULL,expires_at TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('active','stopped','expired')),stopped_at TEXT,stop_reason TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(organization_id,id))");
- db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_tracking_one_active ON technician_tracking_sessions(organization_id,technician_id) WHERE status='active'");
- db.exec("CREATE INDEX IF NOT EXISTS idx_tracking_technician_tenant ON technician_tracking_sessions(technician_id,organization_id)");
+ const r=db.prepare("SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='technician_tracking_sessions'").get();
+ if(!r)throw new Error('TECHNICIAN_TRACKING_SESSION_SCHEMA_MISSING');
 }
 p.startTechnicianTrackingSession=function(ctx,d={}){
  requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
