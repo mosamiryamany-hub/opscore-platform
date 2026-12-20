@@ -76,6 +76,12 @@
     <div class="world-grid">
       <article class="world-module"><h3>الأجهزة المسجلة</h3><p id="fleetTelemetryDevices">لم يتم التحميل بعد.</p></article>
       <article class="world-module"><h3>آخر أحداث GPS</h3><p id="fleetTelemetryEvents">لم يتم التحميل بعد.</p></article>
+      <article class="world-module"><h3>إلغاء اعتماد جهاز</h3>
+        <form id="fleetTelemetryRevokeForm">
+          <label for="fleetTelemetryRevokeId">معرّف الجهاز</label><input id="fleetTelemetryRevokeId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <button class="world-link" type="submit">إلغاء الاعتماد فورًا</button>
+        </form>
+      </article>
       <article class="world-module"><h3>تسجيل جهاز جديد</h3>
         <form id="fleetTelemetryDeviceForm">
           <label for="fleetTelemetryVehicle">معرّف المركبة</label><input id="fleetTelemetryVehicle" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
