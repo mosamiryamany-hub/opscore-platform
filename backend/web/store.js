@@ -6,6 +6,7 @@
   const state = { catalog: [], cart: new Map(), checkoutIdempotencyKey: null, catalogRequest: 0 };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tr = (key, fallback, params) => window.OpsCoreI18n?.t(key, params, fallback) || fallback;
+  const tr = (key, fallback, params) => window.OpsCoreI18n?.t(key, params, fallback) || fallback;
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
     catch { return Number(value || 0).toFixed(2) + ' ' + currency; }
@@ -138,6 +139,7 @@
     }
   });
   async function init() {
+    await window.OpsCoreI18n?.ready;
     try {
       await bootstrap();
       await loadCatalog();
