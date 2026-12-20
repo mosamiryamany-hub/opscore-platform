@@ -321,7 +321,7 @@ async function sendApprovalEmail(options) {
   } = options || {};
   if (!apiKey || !from) throw new ApprovalError('EMAIL_PROVIDER_NOT_CONFIGURED', 503);
   if (typeof fetchImpl !== 'function') throw new ApprovalError('EMAIL_TRANSPORT_UNAVAILABLE', 503);
-  const link = `${String(baseUrl).replace(/\/$/, '')}/auth/owner-approval?token=${encodeURIComponent(token)}`;
+  const link = `${String(baseUrl).replace(/\/$/, '')}/api/v1/auth/owner-approval#token=${encodeURIComponent(token)}`;
   const body = {
     from,
     to: [to],
