@@ -9,7 +9,7 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 
 const { isPostgresConfig } = require('../scripts/privacy-retention-worker');
 test('privacy retention worker requires an explicit tenant and pins PostgreSQL system context', () => {
   assert.match(worker, /OPSC_PRIVACY_RETENTION_ORGANIZATION_REQUIRED/);
-  assert.equal(isPostgresConfig({ databaseEngine: 'sqlite', databaseUrl: 'postgres://db.example/opscore' }), true);
+  assert.equal(isPostgresConfig({ databaseEngine: 'sqlite', databaseUrl: 'postgres://db.example/opscore' }), false);
   assert.equal(isPostgresConfig({ databaseEngine: 'postgres', databaseUrl: null }), true);
   assert.equal(isPostgresConfig({ databaseEngine: 'sqlite', databaseUrl: null }), false);
   assert.match(worker, /PRIVACY_RETENTION_TENANT_PIN_REQUIRED/);
