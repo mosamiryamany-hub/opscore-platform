@@ -28,7 +28,7 @@
     <section class="hero" aria-label="Service, support and delivery visibility.">
       <div>
         <p class="eyebrow">YOUR CUSTOMER WORKSPACE</p>
-        <h1 data-i18n="surfaces.portal">Service, support and delivery visibility.</h1>
+        <h1 data-i18n="surfaces.portal" data-i18n-fallback="Service, support and delivery visibility.">Service, support and delivery visibility.</h1>
         <p class="lead">A private workspace for your service activity, work orders, appointments and evidence. Shopping and purchase requests are handled in the separate OpsCore Store.</p>
       </div>
     </section>
@@ -119,6 +119,7 @@
   </main>
   <footer><a data-branding-support hidden>Support</a></footer>
   <script src="/branding.js"></script>
+  <script src="/i18n/i18n-loader.js"></script>
   <script src="https://js.stripe.com/v3/" defer></script>
   <script src="/portal.js"></script>
   <script src="/surface-state.js" defer></script>
