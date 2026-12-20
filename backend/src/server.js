@@ -4316,7 +4316,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       (record,headers)=>idemJson(res,record,201,headers)
     )).catch(e=>fail(res,e));
   }
-  if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return body(req).then(b=>json(res,200,store.evaluateDynamicGeofence(c,b))).catch(e=>fail(res,e));}
+  if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return body(req).then(b=>sendWorkOrderRead(req,res,c,()=>store.evaluateDynamicGeofence(c,b))).catch(e=>fail(res,e));}
   const fsc=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/signoff-assurance\/challenge$/);
   if(fsc&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>json(res,201,store.issueFieldSignoffChallenge(c,{workOrderId:fsc[1],documentSha256:b.documentSha256}))).catch(e=>fail(res,e));}
   const fscDone=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/signoff-assurance\/complete$/);
@@ -4325,7 +4325,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if(fsig&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>{const mode=String(b.assuranceMode||'none');if(['os_local_biometric_gate','device_pin_gate'].includes(mode)){if(!b.challengeId||!b.challenge)throw new Error('SIGNOFF_CHALLENGE_REQUIRED');return idemJson(res,store.idempotentWrite(c,'field_signoff_assurance_complete',idempotencyKey(req),{...b,workOrderId:fsig[1]},()=>store.consumeFieldSignoffChallenge(c,{...b,workOrderId:fsig[1]})),201);}return idemJson(res,store.idempotentWrite(c,'field_signoff_assurance',idempotencyKey(req),{...b,workOrderId:fsig[1]},()=>store.recordFieldSignoffAssurance(c,{...b,workOrderId:fsig[1]})),201)}).catch(e=>fail(res,e));}
   const fb=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/field-invoice$/);
   if(fb&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'field_invoice',idempotencyKey(req),{...b,workOrderId:fb[1]},()=>store.createFieldInvoiceFromWork(c,{...b,workOrderId:fb[1]})),201)).catch(e=>fail(res,e));}
-  if(req.method==='GET'&&url.pathname==='/api/v1/field/live-snapshot'){try{requireScope(c,'read');return json(res,200,store.liveFieldOperationsSnapshot(c));}catch(e){return fail(res,e)}}
+  if(req.method==='GET'&&url.pathname==='/api/v1/field/live-snapshot'){try{requireScope(c,'read');return sendWorkOrderRead(req,res,c,()=>store.liveFieldOperationsSnapshot(c));}catch(e){return fail(res,e)}}
   if(req.method==='POST'&&url.pathname==='/api/v1/geofences/evaluate'){
     try{requireScope(c,'read')}catch(e){return fail(res,e)}
     return body(req).then(b=>sendWorkOrderRead(req,res,c,()=>store.evaluateGeofences(c,b))).catch(e=>fail(res,e));
