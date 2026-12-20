@@ -2,6 +2,7 @@
 const { warn } = require('./observability');
 const fs = require('node:fs');
 const path = require('node:path');
+const { tableExists } = require('./table-exists');
 
 const sensitiveBuffers = new Set();
 
@@ -42,7 +43,10 @@ function purgeExpired(db, {
   sessionRetentionOnly = true,
   tempMaxAgeMs = 24 * 60 * 60 * 1000,
   purgeIdempotencyKeys = false,
-  idempotencyMaxAgeMs = 7 * 24 * 60 * 60 * 1000
+  idempotencyMaxAgeMs = 7 * 24 * 60 * 60 * 1000,
+  organizationId = null,
+  locationRetentionDays = 30,
+  trackingSessionRetentionDays = 90
 } = {}) {
   const result = {
     schemaVersion: 'opscore.privacy-purge.v3',
@@ -51,21 +55,49 @@ function purgeExpired(db, {
     ephemeralMemories: 0,
     tempFiles: 0,
     idempotencyKeys: 0,
+    locationTrailPoints: 0,
+    trackingSessionsExpired: 0,
+    trackingSessionsPurged: 0,
     zeroizedBuffers: purgeSensitiveMemory()
   };
-  const has = t => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t));
+  const has = t => tableExists(db,t);
+  const tenant = organizationId ? String(organizationId) : null;
+  const days = (value, fallback) => { const n=Number(value ?? fallback); if(!Number.isInteger(n)||n<1||n>365) throw new Error('PRIVACY_RETENTION_DAYS_INVALID'); return n; };
+  const locationDays=days(locationRetentionDays,30), sessionDays=days(trackingSessionRetentionDays,90);
+  const cutoff = daysBack => new Date(Date.parse(now)-daysBack*24*60*60*1000).toISOString();
   if (has('sessions')) {
-    result.sessions = db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(now).changes;
+    result.sessions = tenant
+      ? db.prepare('DELETE FROM sessions WHERE organization_id=? AND expires_at<=?').run(tenant,now).changes
+      : db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(now).changes;
   }
   if (!sessionRetentionOnly && has('agent_memories')) {
-    result.ephemeralMemories = db.prepare(
-      "DELETE FROM agent_memories WHERE memory_type='ephemeral' AND updated_at<=?"
-    ).run(new Date(Date.now() - tempMaxAgeMs).toISOString()).changes;
+    const memoryCutoff=new Date(Date.parse(now)-tempMaxAgeMs).toISOString();
+    result.ephemeralMemories = tenant
+      ? db.prepare("DELETE FROM agent_memories WHERE organization_id=? AND memory_type='ephemeral' AND updated_at<=?").run(tenant,memoryCutoff).changes
+      : db.prepare("DELETE FROM agent_memories WHERE memory_type='ephemeral' AND updated_at<=?").run(memoryCutoff).changes;
+  }
+  if (has('technician_location_trail')) {
+    const locationCutoff=cutoff(locationDays);
+    if (!tenant && String(db.engine||'').toLowerCase()==='postgres') throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+    result.locationTrailPoints = tenant
+      ? db.prepare('DELETE FROM technician_location_trail WHERE organization_id=? AND recorded_at<=?').run(tenant,locationCutoff).changes
+      : db.prepare('DELETE FROM technician_location_trail WHERE recorded_at<=?').run(locationCutoff).changes;
+  }
+  if (has('technician_tracking_sessions')) {
+    if (!tenant && String(db.engine||'').toLowerCase()==='postgres') throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+    const scope=tenant?'organization_id=? AND ':'', args=tenant?[tenant,now]:[now];
+    result.trackingSessionsExpired=db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,stop_reason='expired',updated_at=? WHERE "+scope+"status='active' AND expires_at<=?").run(...(tenant?[now,now,tenant,now]:[now,now,now])).changes;
+    const sessionCutoff=cutoff(sessionDays);
+    result.trackingSessionsPurged=tenant
+      ? db.prepare("DELETE FROM technician_tracking_sessions WHERE organization_id=? AND status IN ('stopped','expired') AND stopped_at<=?").run(tenant,sessionCutoff).changes
+      : db.prepare("DELETE FROM technician_tracking_sessions WHERE status IN ('stopped','expired') AND stopped_at<=?").run(sessionCutoff).changes;
   }
   if (purgeIdempotencyKeys && has('idempotency_keys')) {
-    const cutoff = new Date(Date.now() - idempotencyMaxAgeMs).toISOString();
+    const keyCutoff = new Date(Date.parse(now) - idempotencyMaxAgeMs).toISOString();
     try {
-      result.idempotencyKeys = db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(cutoff).changes;
+      result.idempotencyKeys = tenant
+        ? db.prepare('DELETE FROM idempotency_keys WHERE organization_id=? AND created_at<=?').run(tenant,keyCutoff).changes
+        : db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(keyCutoff).changes;
     } catch (_) { /* optional column shapes */ }
   }
   const root = path.resolve(repositoryPath);
@@ -87,8 +119,8 @@ function purgeExpired(db, {
 }
 
 function purgeExpiredForTenant(db, organizationId, opts = {}) {
-  const result = purgeExpired(db, opts);
-  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='privacy_purge_runs'").get()) {
+  const result = purgeExpired(db, { ...opts, organizationId });
+  if (tableExists(db,'privacy_purge_runs')) {
     try {
       const { id } = require('./security');
       db.prepare(
