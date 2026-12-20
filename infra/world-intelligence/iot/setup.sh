@@ -11,7 +11,8 @@ done
 [[ "$OPSC_IOT_TOPIC" =~ ^opscore/[A-Za-z0-9_-]{1,128}/observations$ ]] || { echo "OPSC_IOT_TOPIC must be one tenant topic: opscore/<tenant-id>/observations" >&2; exit 1; }
 [[ "$MQTT_DEVICE_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ && "$MQTT_BRIDGE_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ ]] || { echo "MQTT passwords must each be unique 64-hex-character secrets" >&2; exit 1; }
 [[ "$MQTT_DEVICE_PASSWORD" != "$MQTT_BRIDGE_PASSWORD" ]] || { echo "Device and bridge MQTT passwords must differ" >&2; exit 1; }
-case "$OPSC_IOT_API_ORIGIN" in https://*) ;; *) echo "OPSC_IOT_API_ORIGIN must use HTTPS" >&2; exit 1 ;; esac
+[[ "$OPSC_IOT_API_ORIGIN" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || { echo "OPSC_IOT_API_ORIGIN must be a bare HTTPS origin" >&2; exit 1; }
+[[ "$OPSC_IOT_SESSION_COOKIE" =~ ^__Host-opscore_session=[A-Za-z0-9._~-]{16,512}$ ]] || { echo "OPSC_IOT_SESSION_COOKIE must contain a valid __Host-opscore_session service cookie" >&2; exit 1; }
 mkdir -p certs config data/bridge
 if [[ ! -s certs/ca.crt || ! -s certs/ca.key ]]; then
   rm -f certs/ca.crt certs/ca.key certs/server.crt certs/server.key certs/server.csr certs/server.ext
