@@ -2188,6 +2188,26 @@ function route(req, res) {
           });
         }
       }
+      if (code === 'APPROVAL_PENDING_OWNER_DECISION') {
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_status=owner_approval_pending',
+          'set-cookie': clearStateCookie,
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
+      if (['APPROVAL_REJECTED', 'APPROVAL_REQUEST_EXPIRED', 'APPROVAL_IDENTITY_MISMATCH',
+           'APPROVAL_TOKEN_ALREADY_USED', 'APPROVAL_REQUEST_NOT_FOUND'].includes(code)) {
+        const clearResumeCookie = '__Host-opscore_oidc_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_error=owner_approval_' + encodeURIComponent(code.toLowerCase()),
+          'set-cookie': [clearStateCookie, clearResumeCookie],
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
       return failCallback();
     }
     })();
