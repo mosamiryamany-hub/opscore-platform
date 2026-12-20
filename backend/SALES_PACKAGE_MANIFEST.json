@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:06:43.327Z",
+  "generatedAt": "2026-12-20T19:10:25.041Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1056,8 +1056,8 @@
     },
     {
       "path": "scripts/pwa-map-browser-audit.js",
-      "sha256": "be91539e51e9e284f106dedb565e5bf900069d110fa4d57242ed851339c0e7ff",
-      "bytes": 11849
+      "sha256": "f59a4a530643e36f232c697dd49f5e284c7af35b0abb5e608fc3f87d18010abc",
+      "bytes": 11863
     },
     {
       "path": "scripts/record-deployment-release-evidence.js",
@@ -2691,7 +2691,7 @@
     },
     {
       "path": "test/ai_contact_center.test.js",
-      "sha256": "af6354338a2d8e540108a33151194921045291f8c7456fbc510778a5f4c8ce66",
+      "sha256": "d36469f013c6882b8c5dc9966887943b108ffdf2463494884b9b9b6e8889b4a1",
       "bytes": 17208
     },
     {
@@ -2706,7 +2706,7 @@
     },
     {
       "path": "test/api_inventory_contract.test.js",
-      "sha256": "e1976b6d8141f733e4a5b0f355c1ad3deb194c11ed573067f3a5c093eec563ba",
+      "sha256": "56cc0ad46296658ec3d93b2a30bb64f2956d24a2e89af3710ed0be771497ddce",
       "bytes": 4093
     },
     {
@@ -3081,7 +3081,7 @@
     },
     {
       "path": "test/enterprise_2026_additions.test.js",
-      "sha256": "bc09f4b327ecf005620560d5037fad2802a8e1a2a654192e592e87f0c9fb0b60",
+      "sha256": "75be4ee7870bf4885180130dcf7b2b6f7b998db10d554f74407a593b98840ef3",
       "bytes": 5896
     },
     {
@@ -3226,8 +3226,8 @@
     },
     {
       "path": "test/high_value_security_1146.test.js",
-      "sha256": "d9c3ab532d665f235eff1abdb5283013060e9ff69eaf712af726d7671f2bf731",
-      "bytes": 4637
+      "sha256": "f105922557ab990f8c7524c166985154b15cda5ec2f35603f748c16dc93baf00",
+      "bytes": 5109
     },
     {
       "path": "test/http-request-latency-histogram.test.js",
@@ -3396,17 +3396,17 @@
     },
     {
       "path": "test/migration-093-supply-chain-parent-integrity-contract.test.js",
-      "sha256": "0850f8d555ea0c0e938436cf7ee28db3d2bd3546d5f3585323d8cdf433faa92e",
+      "sha256": "36b1929978f1d3d0f4fc53b1785fefe830f3f217807b533350042fbe42f305dd",
       "bytes": 1503
     },
     {
       "path": "test/migration-093-supply-chain-tenant-composite-fks.test.js",
-      "sha256": "193e55921873245ac95dcd61f0bbb47796acd975adcd37523690a31705ca5d09",
+      "sha256": "b94ead1b0f80a42d77dd5fea8c0e92d93651f3e5ed12c43afcbfa0c764b41ada",
       "bytes": 11450
     },
     {
       "path": "test/migration-101-102-commercial-workflows-contract.test.js",
-      "sha256": "a76170086d08ebcc03f1bc60362dc0b5398532b5c5b2ef1c1491b111c4617874",
+      "sha256": "7d984d175cf1bdede2e00bd781ea1818c73955f36ffaa0ea60606c74269567b6",
       "bytes": 25561
     },
     {

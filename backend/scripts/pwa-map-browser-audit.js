@@ -53,7 +53,7 @@ const check = (name, ok, details = null) => {
     check('tenant geofence layer control is available', await page.locator('#showGeofences').count() === 1 && await page.locator('#geofenceCount').count() === 1);
     check('a policy-disabled map makes no third-party request', externalRequests.length === 0, externalRequests.slice(0, 10));
     check('the page states that external map assets are off', /disabled|no external map assets/i.test(await page.locator('#mapProvider').innerText()), await page.locator('#mapProvider').innerText());
-    check('map page describes last check-in semantics', (await page.locator('body').innerText()).includes('not continuous GPS tracking'));
+    check('map page describes last check-in semantics', (await page.locator('body').innerText()).includes('not continuous technician tracking'));
     check('map list begins without fabricated pins', await page.locator('#pointCount').innerText() === '—' || await page.locator('#pointCount').innerText() === '0');
     check('no map markers are hardcoded in initial document', await page.locator('.maplibregl-marker').count() === 0);
     await page.keyboard.press('Tab');
@@ -151,7 +151,7 @@ const check = (name, ok, details = null) => {
     degraded.on('request', request => { if (/tiles\./.test(request.url())) tileRequests.push(request.url()); });
     check('map container survives tile outage', await degraded.locator('#dispatcherMap').isVisible());
     check('no tile request escapes the configured allowed origin', tileRequests.every(url => url.startsWith('https://tiles.dead-origin.invalid/')), tileRequests.slice(0, 5));
-    check('map page keeps its real content under tile outage', (await degraded.locator('body').innerText()).includes('not continuous GPS tracking'));
+    check('map page keeps its real content under tile outage', (await degraded.locator('body').innerText()).includes('not continuous technician tracking'));
     check('no uncaught page errors under tile outage', degradedErrors.length === 0, degradedErrors);
     await degraded.close();
 

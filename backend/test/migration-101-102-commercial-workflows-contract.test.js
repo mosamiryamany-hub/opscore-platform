@@ -132,7 +132,7 @@ test('existing SQLite schema 51 upgrades cycle counts, customer cases and invoic
   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
   for(const table of ['sc_cycle_counts','sc_cycle_count_lines','sc_customer_cases','sc_customer_case_messages'])
    assert.ok(tables.includes(table),table+' must be restored by forward migrations');
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   const cycleCountLineColumns=db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().map(row=>row.name);
   assert.ok(cycleCountLineColumns.includes('lot_id'));
 
@@ -141,7 +141,7 @@ test('existing SQLite schema 51 upgrades cycle counts, customer cases and invoic
   db.close();
   db=null;
   db=openDb(database);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   assert.ok(db.prepare('PRAGMA table_info(sc_cycle_count_lines)').all().some(row=>row.name==='lot_id'));
  }finally{
   if(db)db.close();
@@ -192,7 +192,7 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   db=openDb(database);
   const actorColumn=db.prepare('PRAGMA table_info(invoice_payments)').all().find(column=>column.name==='actor_user_id');
   assert.equal(Number(actorColumn.notnull),0,'system/provider actor must be nullable');
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   const preserved=db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor');
   assert.deepEqual({...preserved},{amount:5,source:'local_manual',idempotency_key:'legacy-payment-key',actor_user_id:actorUserId});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
@@ -206,7 +206,7 @@ test('SQLite schema 54 invoice payments upgrade to nullable system actors and pr
   db.close();
   db=null;
   db=openDb(database);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   assert.deepEqual({...db.prepare('SELECT amount,source,idempotency_key,actor_user_id FROM invoice_payments WHERE id=?').get('pay_legacy_actor')}, {...preserved});
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check(invoice_payments)').all(),[]);
  }finally{
@@ -256,7 +256,7 @@ test('SQLite schema 55 reconciliation runs upgrade to Stripe system actor withou
   db=null;
 
   db=openDb(database);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   const actorColumn=db.prepare('PRAGMA table_info(payment_reconciliation_runs)').all().find(column=>column.name==='created_by');
   assert.equal(Number(actorColumn.notnull),0);
   assert.deepEqual({...db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(existing.id)}, {...prior});
@@ -292,7 +292,7 @@ test('SQLite repairs partially applied Stripe actor guards even when schema vers
   const priorRun=db.prepare('SELECT id,provider,created_by,status FROM payment_reconciliation_runs WHERE id=?').get(run.id);
 
   // Simulate an interrupted/partially applied prior migration: nullable actor,
-  // but the Stripe-only CHECK constraint is missing while user_version says 56.
+  // but the Stripe-only CHECK constraint is missing while user_version says 59.
   db.exec('PRAGMA foreign_keys=OFF');
   db.exec('ALTER TABLE invoice_payments RENAME TO invoice_payments_guardless_legacy');
   db.exec(`CREATE TABLE invoice_payments (
@@ -326,12 +326,12 @@ test('SQLite repairs partially applied Stripe actor guards even when schema vers
   )`);
   db.exec('INSERT INTO payment_reconciliation_runs SELECT * FROM payment_reconciliation_runs_guardless_legacy');
   db.exec('DROP TABLE payment_reconciliation_runs_guardless_legacy');
-  db.exec('PRAGMA user_version=56');
+  db.exec('PRAGMA user_version=59');
   db.close();
   db=null;
 
   db=openDb(database);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),56);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),59);
   const paymentSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='invoice_payments'").get().sql.replace(/\s+/g,' ').toLowerCase();
   const runSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='payment_reconciliation_runs'").get().sql.replace(/\s+/g,' ').toLowerCase();
   assert.ok(paymentSql.includes("check(actor_user_id is not null or source='stripe')"));
