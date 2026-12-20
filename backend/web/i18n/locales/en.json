@@ -183,6 +183,27 @@
     "orderDeliveryUpdates": "Order and delivery updates",
     "serviceWorkOrderUpdates": "Service and work-order updates",
     "optionalMarketingUpdates": "Optional product and marketing updates",
-    "savePreferences": "Save preferences"
+    "savePreferences": "Save preferences",
+    "orderFulfillment": "Order Fulfillment",
+    "warehouseShort": "WMS",
+    "customerSupport": "Customer support",
+    "authenticationRequired": "Authentication required",
+    "warehouseExecution": "WAREHOUSE EXECUTION",
+    "email": "Email",
+    "password": "Password",
+    "organizationId": "Organization ID",
+    "secureSignIn": "Secure sign in",
+    "orderToShipmentControl": "ORDER-TO-SHIPMENT CONTROL",
+    "marketplaceFulfillment": "Marketplace fulfillment",
+    "refresh": "Refresh",
+    "signOut": "Sign out",
+    "filterStatus": "Filter status",
+    "selectAnOrder": "Select an order",
+    "orderDetailsSummary": "Order lines, reservations, packages and event timeline.",
+    "reservationsAndPicks": "Reservations & picks",
+    "packages": "Packages",
+    "packPhysicalLines": "Pack all physical lines",
+    "confirmShipment": "Confirm shipment",
+    "timeline": "Timeline"
   }
 }
