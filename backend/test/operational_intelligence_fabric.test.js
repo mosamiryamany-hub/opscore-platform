@@ -64,7 +64,15 @@ test('high-severity MQTT-ingested dynamic geofence alarms feed operational scena
   const denied=store.evaluateAutopilotPolicy(c,'sensor_geofence_hazard_remediation',{change:1});
   assert.equal(denied.allowed,false);
   assert.equal(denied.blockedReason,'POLICY_DENY');
-  const tenantB=store.bootstrap({orgName:'Sensor Hazard Tenant B',email:'sensor-hazard-b@example.test',password:'another-long-secure-test-password'});
+  // Store.bootstrap is intentionally a one-time owner setup operation. Create the
+  // second tenant through the same low-level fixture pattern used by the isolation
+  // contract below, rather than invoking the owner bootstrap flow twice.
+  const {id,hashPassword}=require('../src/security');
+  const tenantBOrg=id('org'),tenantBUser=id('usr'),createdAt=new Date().toISOString();
+  db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(tenantBOrg,'Sensor Hazard Tenant B',createdAt);
+  db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(tenantBUser,'sensor-hazard-b@example.test',hashPassword('another-long-secure-test-password'),'active',createdAt);
+  db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(tenantBUser,tenantBOrg,'owner',createdAt);
+  const tenantB={orgId:tenantBOrg,userId:tenantBUser};
   const isolated=store.detectOperationalFabric(ctx(tenantB));
   assert.equal(isolated.sensorHazards.length,0);
   assert.equal(isolated.detected.geofenceAnomaly,false);
