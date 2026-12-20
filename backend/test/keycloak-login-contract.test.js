@@ -102,5 +102,7 @@ test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-sid
   assert.match(server, /oidc\/mobile-exchange/);
   assert.match(server, /code_verifier: codeVerifier/);
   assert.match(server, /verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
+  assert.match(server, /signMobileOidcState\(/);
+  assert.match(server, /verifyMobileOidcState\(/);
   assert.match(server, /token: out\.token/);
 });
