@@ -19,7 +19,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0 };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -125,6 +125,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
       if (!state.map || !state.spatialSourceReady) throw new Error('MAP_SOURCE_NOT_READY');
       state.map.jumpTo({ center: [Number(longitude), Number(latitude)], zoom: 12 });
     },
+    roadRouteFeatureCount() { return state.routeFeature.features.length; },
     mapReadiness() {
       return {
         loaded: Boolean(state.map?.loaded()),
@@ -148,12 +149,15 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
   });
 }
 
-async function request(path) {
+async function request(path, options = {}) {
+  const method = options.method || 'GET';
+  const headers = { accept: 'application/json', ...(options.body ? { 'content-type': 'application/json' } : {}) };
   const response = await fetch(path, {
-    method: 'GET',
+    method,
     credentials: 'same-origin',
     cache: 'no-store',
-    headers: { accept: 'application/json' }
+    headers,
+    ...(options.body ? { body: JSON.stringify(options.body) } : {})
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
@@ -191,6 +195,96 @@ function pointFeature(point) {
   };
 }
 
+function populateRouteSelectors(points) {
+  for (const id of ['routeOrigin', 'routeDestination']) {
+    const select = $(id);
+    if (!select) continue;
+    const previous = select.value;
+    select.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Select a recorded position';
+    select.append(placeholder);
+    points.forEach((point, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = (point.technicianEmail || point.technicianId || 'Technician') + ' · ' + formatDate(point.checkedInAt);
+      select.append(option);
+    });
+    if (previous && Number(previous) < points.length) select.value = previous;
+  }
+  const button = $('calculateRoute');
+  if (button) button.disabled = points.length < 2;
+}
+
+async function calculateRoadRoute() {
+  const originIndex = $('routeOrigin')?.value;
+  const destinationIndex = $('routeDestination')?.value;
+  const status = $('routeStatus');
+  const button = $('calculateRoute');
+  if (originIndex === '' || destinationIndex === '' || originIndex == null || destinationIndex == null) {
+    if (status) status.textContent = 'Choose both recorded positions first.';
+    return;
+  }
+  if (originIndex === destinationIndex) {
+    if (status) status.textContent = 'Origin and destination must be different.';
+    return;
+  }
+  const origin = state.points[Number(originIndex)];
+  const destination = state.points[Number(destinationIndex)];
+  if (!validPoint(origin) || !validPoint(destination)) {
+    if (status) status.textContent = 'The selected position is invalid or unavailable.';
+    return;
+  }
+  const sequence = ++state.routeSequence;
+  if (button) button.disabled = true;
+  if (status) status.textContent = 'Requesting a road route from the configured OSRM service…';
+  try {
+    const result = await request('/api/v1/routes/osrm', {
+      method: 'POST',
+      body: {
+        profile: 'driving',
+        coordinates: [
+          { lat: Number(origin.latitude), lon: Number(origin.longitude) },
+          { lat: Number(destination.latitude), lon: Number(destination.longitude) }
+        ]
+      }
+    });
+    if (sequence !== state.routeSequence) return;
+    const geometry = result?.geometry;
+    if (geometry?.type !== 'LineString' || !Array.isArray(geometry.coordinates) || geometry.coordinates.length < 2) {
+      throw new Error('ROUTE_GEOMETRY_INVALID');
+    }
+    state.routeFeature = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', id: 'osrm-selected-route', geometry, properties: { provider: 'OSRM' } }]
+    };
+    const source = state.map?.getSource('dispatcher-road-route');
+    if (!source) throw new Error('MAP_ROUTE_SOURCE_UNAVAILABLE');
+    source.setData(state.routeFeature);
+    const bounds = new maplibregl.LngLatBounds();
+    geometry.coordinates.forEach(([lon, lat]) => bounds.extend([lon, lat]));
+    state.map.fitBounds(bounds, { padding: 88, maxZoom: 14, duration: 500 });
+    const km = (Number(result.distanceMeters) / 1000).toFixed(1);
+    const minutes = Math.round(Number(result.durationSeconds) / 60);
+    if (status) status.textContent = 'OSRM road route · ' + km + ' km · ' + minutes + ' min estimated travel time. Not live traffic.';
+    message('A road route was returned by the configured OSRM service. The estimate is not live traffic.', 'neutral');
+  } catch (error) {
+    if (sequence !== state.routeSequence) return;
+    state.routeFeature = { type: 'FeatureCollection', features: [] };
+    state.map?.getSource('dispatcher-road-route')?.setData(state.routeFeature);
+    if (status) {
+      status.textContent = error.message === 'OSRM_NOT_CONFIGURED'
+        ? 'Road routing is not configured. Set OSRM_BASE_URL to an owner-operated OSRM service; no public demo fallback is used.'
+        : error.status === 401 ? 'Sign in to calculate a road route.'
+          : error.status === 403 ? 'Your role is not authorized to calculate a road route.'
+            : 'Road route unavailable (' + (error.message || 'request failed') + '). No straight-line substitute is shown.';
+    }
+  } finally {
+    if (sequence === state.routeSequence && button) button.disabled = state.points.length < 2;
+  }
+}
+
 function createPopup(feature) {
   const root = document.createElement('section');
   root.className = 'dispatcher-popup';
@@ -217,6 +311,7 @@ function renderList(points) {
     list.append(empty);
     return;
   }
+  populateRouteSelectors(points);
   for (const point of points) {
     const row = document.createElement('article');
     row.className = 'point-row';
@@ -303,6 +398,14 @@ async function ensureMap() {
         'circle-stroke-width': 2,
         'circle-opacity': 0.92
       }
+    });
+    state.map.addSource('dispatcher-road-route', { type: 'geojson', data: state.routeFeature });
+    state.map.addLayer({
+      id: 'dispatcher-road-route-line',
+      type: 'line',
+      source: 'dispatcher-road-route',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#38bdf8', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 3, 14, 6], 'line-opacity': 0.95 }
     });
     state.map.addSource('technician-trails', { type: 'geojson', data: state.technicianTrails });
     state.map.addLayer({ id: 'technician-trails', type: 'line', source: 'technician-trails', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#f6b94b', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2, 14, 4], 'line-opacity': 0.9 } });
@@ -619,6 +722,9 @@ async function refresh() {
     $('authState').textContent = 'Authenticated session';
     const data = await request('/api/v1/dispatcher-map/v2');
     state.points = (Array.isArray(data.points) ? data.points : []).filter(validPoint);
+    state.routeSequence++;
+    state.routeFeature = { type: 'FeatureCollection', features: [] };
+    state.map?.getSource('dispatcher-road-route')?.setData(state.routeFeature);
     renderList(state.points);
     $('dataState').textContent = state.points.length + ' recorded positions';
     try {
@@ -662,4 +768,5 @@ $('showOperationalLayer')?.addEventListener('change', event => {
 });
 $('refreshMap').addEventListener('click', refresh);
 $('showTechnicianTrails')?.addEventListener('change', refreshTechnicianTrails);
+$('calculateRoute')?.addEventListener('click', calculateRoadRoute);
 refresh();
