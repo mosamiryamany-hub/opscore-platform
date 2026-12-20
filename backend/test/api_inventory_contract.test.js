@@ -54,9 +54,9 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
     ['POST','/api/v1/marketplace/orders/{id}/transition','required','write'],
     ['GET','/api/v1/marketplace/orders/{id}','required','read'],
     ['POST','/api/v1/portal/access','required','write'],
-    ['GET','/api/v1/portal/catalog','public/scoped',null],
-    ['POST','/api/v1/portal/orders','public/scoped',null],
-    ['GET','/api/v1/portal/orders/{id}','public/scoped',null]
+    ['GET','/api/v1/portal/catalog','customer-cookie',null],
+    ['POST','/api/v1/portal/orders','customer-cookie',null],
+    ['GET','/api/v1/portal/orders/{id}','customer-cookie',null]
   ];
   for (const [method,route,auth,scope] of supplyContracts) {
     const entry=inventory.routes.find(r=>r.method===method&&r.route===route);
@@ -66,7 +66,8 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
     const operation=openapi.paths[route]?.[method.toLowerCase()];
     assert.ok(operation,'OpenAPI operation missing for '+route);
     if(auth==='required') assert.deepEqual(operation.security,[{bearerAuth:[]}]);
-    else assert.equal(operation.security,undefined,'customer portal uses scoped one-time cookie access');
+    else if(auth==='customer-cookie') assert.deepEqual(operation.security,[{customerSessionCookie:[]}]);
+    else assert.equal(operation.security,undefined,'public/scoped routes do not require an authenticated session');
   }
   const metrics = inventory.routes.find(r => r.method === 'GET' && r.route === '/metrics');
   assert.equal(metrics?.auth, 'required', 'metrics remains protected by its bearer token');
