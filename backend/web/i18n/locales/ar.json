@@ -310,6 +310,15 @@
     "removeFromBasket": "إزالة {itemName}",
     "remove": "إزالة",
     "updateBasket": "تحديث السلة",
-    "addToBasket": "إضافة إلى السلة"
+    "addToBasket": "إضافة إلى السلة",
+    "refreshingSupplyData": "جارٍ تحديث بيانات التوريد الخاصة بالمؤسسة…",
+    "supplyDataRefreshed": "تم تحديث بيانات التوريد. جميع السجلات مقيدة بنطاق {organizationName}.",
+    "noStockRecorded": "لا توجد حركات أو أرصدة مخزون مسجلة.",
+    "noInventoryItems": "لا توجد أصناف مخزون.",
+    "noWarehousesRegistered": "لم يتم تسجيل مستودعات.",
+    "noSuppliersRegistered": "لم يتم تسجيل موردين.",
+    "noPurchaseOrders": "لا توجد أوامر شراء.",
+    "noCycleCountsYet": "لا توجد عمليات جرد دورية بعد.",
+    "noCountLines": "لا توجد بنود جرد."
   }
 }
