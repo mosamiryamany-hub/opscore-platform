@@ -69,6 +69,10 @@ test('warehouse tabs implement roving tabindex, one selected tab, and focusable 
   const panels = [...html.matchAll(/<section[^>]*role="tabpanel"[^>]*>/g)].map(match => match[0]);
   assert.equal(panels.length, 5);
   for (const panel of panels) assert.match(panel, /tabindex="0"/);
+  const visiblePanels = panels.filter(panel => !/\shidden(?:\s|>)/.test(panel));
+  assert.equal(visiblePanels.length, 1, 'exactly one tab panel must be visible initially');
+  assert.match(visiblePanels[0], /id="tab-inventory"/);
+  for (const panel of panels.filter(panel => panel !== visiblePanels[0])) assert.match(panel, /\shidden(?:\s|>)/);
 });
 
 test('warehouse tab controller supports arrow navigation and Home/End keys', () => {
