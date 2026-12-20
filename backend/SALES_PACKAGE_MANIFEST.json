@@ -5023,6 +5023,16 @@
       "path": "web/workflow-command-room.js",
       "sha256": "ca245729f9ec9a33940fc1743cadfe5abee07a9b5ea0cf04e4a87df7b6939ab3",
       "bytes": 10256
+    },
+    {
+      "path": "web/world-control-room.html",
+      "sha256": "5638b642d3141d6cace2192daf152d8b5c3e590a01f901f85613cbe6de13c8d1",
+      "bytes": 12596
+    },
+    {
+      "path": "web/world-control-room.js",
+      "sha256": "e8f7d59b618e26cfd12192d8e7d9f4c24dd8e60505fc2b8aa18bc1b4f580de74",
+      "bytes": 6463
     }
   ]
 }

@@ -39,6 +39,28 @@
 <article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحليلات والتقارير</h3><p>مؤشرات التغطية، الإنتاجية، زمن الوصول، الالتزام بالمسارات، التسليم من أول مرة، وسجل التدقيق.</p></article>
 <article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحكم الذكي والمحاكاة</h3><p>اقتراحات توزيع ومسارات وسيناريوهات؛ أي إجراء يغير مهمة أو مسارًا أو حالة يحتاج صلاحية وموافقة وتسجيلًا.</p></article>
 </div></section>
+
+<section class="world-section" id="technician-consent">
+  <h2>جلسة مشاركة موقع الفني — بموافقة صريحة</h2>
+  <p class="world-note">لا يبدأ جمع الموقع بمجرد فتح الغرفة. يجب تحديد الغرض والموافقة ثم بدء الجلسة. بعد ذلك لا تُرسل نقطة GPS إلا عند ضغط الفني على «تسجيل موقعي الآن»؛ لا يوجد تتبع خلفي أو إرسال تلقائي أو polling للموقع. يمكن إيقاف الجلسة في أي وقت، وتنتهي تلقائيًا عند انتهاء مدتها.</p>
+  <div class="world-module" style="max-width:760px">
+    <label for="trackingPurpose">الغرض التشغيلي</label>
+    <select id="trackingPurpose" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
+      <option value="dispatch">توزيع ومتابعة المهمة</option><option value="safety">سلامة الفني</option><option value="service_execution">تنفيذ أمر العمل</option>
+    </select>
+    <label for="trackingDuration">مدة الجلسة</label>
+    <select id="trackingDuration" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
+      <option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="120">ساعتان</option><option value="240">4 ساعات</option><option value="480">8 ساعات</option><option value="720">12 ساعة</option>
+    </select>
+    <label style="display:flex;align-items:flex-start;gap:10px;line-height:1.8"><input id="trackingConsent" type="checkbox" style="margin-top:7px;width:18px;height:18px"> أوافق صراحةً على مشاركة موقعي أثناء جلسة العمل لهذا الغرض المحدد، وأفهم أن إرسال كل نقطة يتم يدويًا عند الضغط، وأن بإمكاني إيقاف الجلسة في أي وقت.</label>
+    <div class="world-actions">
+      <button id="trackingStart" type="button" class="world-link" style="background:#123c35;color:#b8f3df;cursor:pointer">بدء جلسة بموافقتي</button>
+      <button id="trackingPoint" type="button" class="world-link" style="cursor:pointer" disabled>تسجيل موقعي الآن</button>
+      <button id="trackingStop" type="button" class="world-link" style="background:#3a2027;color:#ffc4c4;cursor:pointer" disabled>إيقاف الجلسة</button>
+    </div>
+    <p id="trackingSessionState" role="status" aria-live="polite" style="margin-top:14px;color:#b9cadd">لا توجد جلسة مشاركة موقع نشطة في هذه الصفحة.</p>
+  </div>
+</section>
 <section class="world-section"><h2>ضوابط التشغيل والأمان</h2><p class="world-note">كل استعلام أو حدث مكاني يجب أن يحمل tenant context موثوقًا من الجلسة، ويُفرض في الخادم وقاعدة البيانات. لا مشاركة لمواقع العاملين إلا لغرض تشغيلي معلن وبموافقة/سياسة مناسبة. لا إرسال لإحداثيات العملاء أو العاملين إلى مزود الخرائط. سجلات التدقيق، تقليل الاحتفاظ، تشفير النقل، rate limits، وإخفاء الهوية في التحليلات مطلوبة قبل تشغيل التتبع المستمر.</p></section>
 </main>
 <section class="world-section" id="live-ops"><h2>لوحة المؤشرات التشغيلية من API</h2><p class="world-note">هذه الأرقام تُقرأ من جلسة المستخدم الحالية ومن API المستأجر. لا تعرض الغرفة بيانات تجريبية عند فشل الاتصال أو غياب الصلاحية.</p><div class="world-kpis" aria-live="polite"><article class="world-kpi"><span>حالة الاتصال</span><strong id="liveConnection">جارٍ الاتصال…</strong><span id="liveUpdated">—</span></article><article class="world-kpi"><span>نقاط حضور الفنيين</span><strong id="liveTechnicians">—</strong><span>آخر تسجيلات الحضور المحفوظة</span></article><article class="world-kpi"><span>أوامر العمل المفتوحة</span><strong id="liveWorkOrders">—</strong><span>من لقطة العمليات الميدانية</span></article><article class="world-kpi"><span>مخاطر جغرافية نشطة</span><strong id="liveHazards">—</strong><span>أحداث المخاطر/القيود الفعالة</span></article></div><p class="world-note" id="liveTrackingTruth">حالة التتبع: يتم التحقق من عقد المصدر…</p><p class="world-note" id="liveError" role="status" hidden></p></section>

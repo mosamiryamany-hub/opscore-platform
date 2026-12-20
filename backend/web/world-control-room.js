@@ -25,6 +25,28 @@
       put('liveError', error.message || 'تعذر الاتصال بخدمة العمليات.'); $('liveError').hidden = false;
     }
   }
+
+  const trackingState = { sessionId: null, busy: false };
+  const trackingMessage = (message, error = false) => { const node = $('trackingSessionState'); if (node) { node.textContent = message; node.style.color = error ? '#ffb4b4' : '#b9cadd'; } };
+  const trackingBusy = busy => { trackingState.busy = busy; ['trackingStart','trackingPoint','trackingStop'].forEach(id => { const node = $(id); if (node) node.disabled = busy || (id !== 'trackingStart' && !trackingState.sessionId); }); };
+  const requestId = () => (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : 'trk-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  async function trackingRequest(url, method, payload) { const response = await fetch(url, { method, credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json', 'content-type': 'application/json', 'Idempotency-Key': requestId() }, body: JSON.stringify(payload) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || data.message || ('تعذر تنفيذ الطلب (' + response.status + ').')); return data; }
+  $('trackingStart')?.addEventListener('click', async () => {
+    if (trackingState.busy || trackingState.sessionId) return;
+    if (!$('trackingConsent')?.checked) { trackingMessage('يجب تحديد الموافقة الصريحة قبل بدء الجلسة.', true); return; }
+    trackingBusy(true);
+    try { const data = await trackingRequest('/api/v1/technicians/tracking-sessions', 'POST', { consent: true, consentVersion: 'field-location-v1', purpose: $('trackingPurpose').value, durationMinutes: Number($('trackingDuration').value) }); trackingState.sessionId = data.id || data.session?.id || data.payload?.id || null; if (!trackingState.sessionId) throw new Error('استجابة بدء الجلسة لا تحتوي على معرّف صالح.'); $('trackingConsent').checked = false; $('trackingPoint').disabled = false; $('trackingStop').disabled = false; $('trackingStart').disabled = true; const expiry=data.expiresAt || data.payload?.expiresAt; trackingMessage('الجلسة نشطة' + (expiry ? ' حتى ' + new Date(expiry).toLocaleString() : '') + '. لن يُرسل الموقع إلا عند ضغطك على «تسجيل موقعي الآن».'); }
+    catch (error) { trackingMessage(error.message || 'تعذر بدء الجلسة.', true); }
+    finally { trackingBusy(false); if (trackingState.sessionId) $('trackingStart').disabled = true; }
+  });
+  $('trackingPoint')?.addEventListener('click', () => {
+    if (!trackingState.sessionId || trackingState.busy) return;
+    if (!navigator.geolocation) { trackingMessage('المتصفح لا يدعم تحديد الموقع.', true); return; }
+    trackingBusy(true); trackingMessage('بانتظار إذن الموقع وتحديد نقطة واحدة…');
+    navigator.geolocation.getCurrentPosition(async position => { try { const point=position.coords; await trackingRequest('/api/v1/technicians/tracking-sessions/' + encodeURIComponent(trackingState.sessionId) + '/points', 'POST', { sessionId: trackingState.sessionId, latitude: point.latitude, longitude: point.longitude, accuracyMeters: point.accuracy, recordedAt: new Date(position.timestamp || Date.now()).toISOString(), clientEventId: requestId() }); trackingMessage('تم تسجيل نقطة واحدة بمبادرتك عند ' + new Date().toLocaleTimeString() + '. لا يوجد إرسال آخر حتى تضغط مجددًا.'); } catch (error) { trackingMessage(error.message || 'تعذر تسجيل النقطة.', true); } finally { trackingBusy(false); } }, error => { trackingBusy(false); trackingMessage(error.code === 1 ? 'لم تمنح إذن الموقع؛ لم يتم إرسال أي نقطة.' : 'تعذر تحديد الموقع؛ لم يتم إرسال أي نقطة.', true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+  $('trackingStop')?.addEventListener('click', async () => { if (!trackingState.sessionId || trackingState.busy) return; trackingBusy(true); try { await trackingRequest('/api/v1/technicians/tracking-sessions/' + encodeURIComponent(trackingState.sessionId) + '/stop', 'POST', { sessionId: trackingState.sessionId, reason: 'user_opt_out' }); trackingState.sessionId = null; $('trackingStart').disabled = false; $('trackingPoint').disabled = true; $('trackingStop').disabled = true; trackingMessage('تم إيقاف الجلسة. لن تُرسل أي نقاط أخرى.'); } catch (error) { trackingMessage(error.message || 'تعذر إيقاف الجلسة.', true); } finally { trackingBusy(false); if (!trackingState.sessionId) { $('trackingPoint').disabled = true; $('trackingStop').disabled = true; } } });
+
   refresh();
   window.setInterval(refresh, 30000);
 })();
