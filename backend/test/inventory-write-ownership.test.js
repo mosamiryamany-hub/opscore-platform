@@ -42,3 +42,19 @@ test('customer order intake cannot bypass reservation (no direct balance write p
   assert.match(src, /sc_stock_reservations/);
   assert.match(src, /sc_inventory_ledger/);
 });
+
+test('PostgreSQL 18 acceptance checks effective runtime-role grants and forced tenant RLS', () => {
+  const workflow = read('../.github/workflows/opscore-ci.yml');
+  assert.match(workflow, /DO \$verify_wms_ownership\$/);
+  for (const marker of [
+    'WMS_RUNTIME_ROLE_INVALID',
+    'WMS_LEDGER_RUNTIME_PRIVILEGES_INVALID',
+    'WMS_RESERVATION_RUNTIME_PRIVILEGES_INVALID',
+    'WMS_LOT_RUNTIME_PRIVILEGES_INVALID',
+    'WMS_STOCK_BALANCE_RUNTIME_PRIVILEGES_INVALID',
+    'WMS_APPEND_ONLY_RUNTIME_PRIVILEGES_INVALID',
+    'WMS_TENANT_RLS_NOT_FORCED'
+  ]) assert.ok(workflow.includes(marker), 'live PostgreSQL gate missing ' + marker);
+  assert.match(workflow, /has_table_privilege\('opscore_runtime','public\.sc_inventory_ledger','UPDATE'\)\s+AND NOT has_table_privilege/);
+  assert.match(workflow, /bool_and\(relrowsecurity AND relforcerowsecurity\)/);
+});
