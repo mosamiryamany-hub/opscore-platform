@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T14:59:47.241Z",
+  "generatedAt": "2026-12-20T15:01:26.759Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1730,6 +1730,11 @@
       "bytes": 5572
     },
     {
+      "path": "sql/postgres/120_geofence_event_retention.sql",
+      "sha256": "915469010f18bf5130ae2e6e15227c317efb05710e669d6b0cf5fac9a83c5e45",
+      "bytes": 476
+    },
+    {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",
       "sha256": "99769522397c659c242404d7fc931ca0d0efdd77670e3f44f4bfb6e936185847",
       "bytes": 14358
@@ -1906,8 +1911,8 @@
     },
     {
       "path": "src/data-purger.js",
-      "sha256": "e35f0c0f818abaa5cfd40e1e5038b611d7a106eb955040095da13bc8c160a2ff",
-      "bytes": 7966
+      "sha256": "dfb91c47a5be2968c46d90ffbbcc2abe8595afb556d621a53277d4068fb361f7",
+      "bytes": 8494
     },
     {
       "path": "src/database-security-proof.js",
@@ -2006,7 +2011,7 @@
     },
     {
       "path": "src/fleet-telemetry.js",
-      "sha256": "e89b26d9e267881ad3e3b128f31568347646f1ef713613c01b83a0fce3f9f61e",
+      "sha256": "7c57e6cf41972f567617e02af7465c849a01cdb9d9ce912b0f4d830a4d36382d",
       "bytes": 10522
     },
     {
@@ -2171,8 +2176,8 @@
     },
     {
       "path": "src/privacy-retention.js",
-      "sha256": "86e11cf770672b7a23ece27411c0135ea3aa20f57900debe4e0d8b5957b0523d",
-      "bytes": 2063
+      "sha256": "c417b82b8217fc8a4e766c75c1999b4e0ee2839cf03033e6de234bec0d19fe0b",
+      "bytes": 2182
     },
     {
       "path": "src/production-api-route-acceptance-policy.js",
@@ -2256,7 +2261,7 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "3bb7c866f9f63d5c3d7ab03f5275b8f9394e7a541e0ab4ef643db866d1eb97a8",
+      "sha256": "6f3e1e90ac3cba326c9caebf04de8bd9af49b1060859ddcc8241fbb9a3cf1d20",
       "bytes": 275969
     },
     {
@@ -2601,8 +2606,8 @@
     },
     {
       "path": "test/data-purger-tenant-retention.test.js",
-      "sha256": "0cf9a85b106accff9d031f0ad090de046486ef7c3ca4e42adfe37633578867e9",
-      "bytes": 3763
+      "sha256": "f42e7753e71b67dac50f6d241522ec56ae11e1754b5ebe9c3966513a72097315",
+      "bytes": 4262
     },
     {
       "path": "test/database-security-proof.test.js",
