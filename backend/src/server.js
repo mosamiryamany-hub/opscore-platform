@@ -2013,6 +2013,8 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
+      const provider = String(b.provider || '').toLowerCase();
+      if (!ownerApprovalLogin.PROVIDERS.includes(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const identity = { ...await verifyOidcIdToken(tokenPayload.id_token, nonce), provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       let out;
@@ -2041,7 +2043,7 @@ function route(req, res) {
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
-      const providers = new Set(['google', 'github', 'microsoft', 'apple', 'facebook']);
+      const providers = new Set(['google', 'github', 'microsoft', 'apple']);
       if (!providers.has(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -2175,7 +2177,7 @@ function route(req, res) {
       const callback = redirectUri ? new URL(redirectUri) : null;
       if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32 || !callback || callback.pathname !== '/api/v1/auth/oidc/callback' || callback.search || callback.hash || (config.nodeEnv === 'production' && callback.protocol !== 'https:')) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
       let mobileEnabled = false; try { mobileOidcRedirectUri(); mobileEnabled = true; } catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
-      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId: audience, providers: ['google','github','microsoft','apple','facebook'] }, { 'cache-control': 'no-store' });
+      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId: audience, providers: ['google','github','microsoft','apple'] }, { 'cache-control': 'no-store' });
     } catch (error) { return fail(res, error); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange') {
