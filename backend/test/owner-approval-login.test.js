@@ -253,7 +253,7 @@ test('resend transport: correct endpoint/headers/payload, token never returned',
   assert.equal(calls[0].init.headers.authorization, 'Bearer re_unit_test_key');
   const body = JSON.parse(calls[0].init.body);
   assert.deepEqual(body.to, ['mosamiryamany@gmail.com']);
-  assert.match(body.text, /\/auth\/owner-approval\?token=/);
+  assert.match(body.text, /\/api\/v1\/auth\/owner-approval#token=/);
   assert.equal(JSON.stringify(out).includes('re_unit_test_key'), false);
 });
 
