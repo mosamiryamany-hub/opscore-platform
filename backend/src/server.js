@@ -2160,7 +2160,7 @@ function route(req, res) {
     }))).catch(e => fail(res, e));
   if (req.method === 'POST' && url.pathname === '/api/v1/self-scheduling/links') { const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'admin');return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'self_schedule_link_create',idempotencyKey(req),b,()=>store.createSelfScheduleLink(c,b)),201)).catch(e=>fail(res,e));}catch(e){return fail(res,e);} }
   const ssl=url.pathname.match(/^\/api\/v1\/self-scheduling\/links\/([^/]+)\/revoke$/); if(ssl&&req.method==='POST'){const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'admin');return idemJson(res,store.idempotentWrite(c,'self_schedule_link_revoke',idempotencyKey(req),{linkId:ssl[1]},()=>store.revokeSelfScheduleLink(c,ssl[1])),200);}catch(e){return fail(res,e);}}
-  // Customer portal uses a scoped bearer portal token, not an internal session.
+  // Customer-facing Store and Portal APIs share one scoped customer session; bearer access remains supported for trusted clients.
   const portalBearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const portalCookies = parseCookies(req);
   const portalToken = portalBearer || portalCookies.__opscore_portal || null;
