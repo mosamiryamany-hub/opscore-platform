@@ -42,3 +42,19 @@ test('the loader switches direction to rtl for arabic', () => {
   assert.match(loader, /documentElement\.dir\s*=/);
   assert.match(loader, /documentElement\.lang\s*=/);
 });
+
+test('all four independent surfaces localize every static heading, action and legend', () => {
+  const missing = [];
+  for (const file of SURFACES) {
+    const html = read('web/' + file);
+    for (const match of html.matchAll(/<(h1|h2|h3|button|legend)\\b([^>]*)>([\\s\\S]*?)<\\/\\1>/g)) {
+      const attrs = match[2];
+      const inner = match[3];
+      if (!/data-i18n=/.test(attrs) && !/data-i18n=/.test(inner)) {
+        const text = inner.replace(/<[^>]*>/g, '').trim();
+        if (text) missing.push(file + ': ' + match[1] + ' ' + text.slice(0, 80));
+      }
+    }
+  }
+  assert.deepEqual(missing, [], 'unlocalized static controls: ' + missing.join(' | '));
+});
