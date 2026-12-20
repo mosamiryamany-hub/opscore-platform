@@ -11,7 +11,7 @@ BEGIN
 END
 $migration$;
 
-GRANT USAGE ON SCHEMA public TO opscore_auth_definer;
+GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer;
 GRANT SELECT, INSERT, UPDATE ON public.login_approval_requests TO opscore_auth_definer;
 REVOKE ALL ON public.login_approval_requests FROM PUBLIC;
 DO $acl$
@@ -168,5 +168,6 @@ BEGIN
       END IF;
     END LOOP;
   END LOOP;
+  REVOKE CREATE ON SCHEMA public FROM opscore_auth_definer;
 END
 $secure$;
