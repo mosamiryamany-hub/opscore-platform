@@ -17,7 +17,7 @@ BEGIN
    FROM pg_catalog.pg_policies
   WHERE schemaname='public'
     AND tablename='privacy_purge_runs'
-    AND 'opscore_runtime'=ANY(roles);
+    AND ('public'=ANY(roles) OR 'opscore_runtime'=ANY(roles));
  IF rls_enabled IS DISTINCT FROM true
     OR rls_forced IS DISTINCT FROM true
     OR COALESCE(policy_qual,'') NOT LIKE '%opscore_current_tenant%'
