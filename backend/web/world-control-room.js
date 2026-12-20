@@ -48,6 +48,60 @@
   $('trackingStop')?.addEventListener('click', async () => { if (!trackingState.sessionId || trackingState.busy) return; trackingBusy(true); try { await trackingRequest('/api/v1/technicians/tracking-sessions/' + encodeURIComponent(trackingState.sessionId) + '/stop', 'POST', { sessionId: trackingState.sessionId, reason: 'user_opt_out' }); trackingState.sessionId = null; $('trackingStart').disabled = false; $('trackingPoint').disabled = true; $('trackingStop').disabled = true; trackingMessage('تم إيقاف الجلسة. لن تُرسل أي نقاط أخرى.'); } catch (error) { trackingMessage(error.message || 'تعذر إيقاف الجلسة.', true); } finally { trackingBusy(false); if (!trackingState.sessionId) { $('trackingPoint').disabled = true; $('trackingStop').disabled = true; } } });
 
 
+  const deliveryStatus = (message, error = false) => { const node=$('deliveryLiveStatus'); if(node){node.textContent=message;node.style.color=error?'#ffb4b4':'#b9cadd';} };
+  const renderDeliveryRows = (id, rows, fields, empty) => {
+    const node=$(id); if(!node)return;
+    const list=document.createElement('ul'); list.style.paddingInlineStart='20px';
+    if(!rows.length){const li=document.createElement('li');li.textContent=empty;list.appendChild(li);}
+    rows.forEach(row=>{const li=document.createElement('li');li.style.margin='7px 0';li.textContent=fields.map(([key,label])=>label+': '+(row[key]??'—')).join(' · ');list.appendChild(li);});
+    node.replaceChildren(list);
+  };
+  async function deliveryRequest(url, method='GET', payload) {
+    const headers={accept:'application/json'};
+    const options={method,credentials:'same-origin',cache:'no-store',headers};
+    if(method!=='GET'){headers['content-type']='application/json';headers['Idempotency-Key']=requestId();options.body=JSON.stringify(payload||{});}
+    const response=await fetch(url,options);const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||data.message||('تعذر تنفيذ الطلب ('+response.status+').'));
+    return data;
+  }
+  async function refreshDelivery() {
+    try {
+      const [agents,vehicles,shipments]=await Promise.all([
+        deliveryRequest('/api/v1/delivery/agents'),
+        deliveryRequest('/api/v1/delivery/vehicles'),
+        deliveryRequest('/api/v1/delivery/shipments')
+      ]);
+      const a=Array.isArray(agents)?agents:(agents.items||agents.agents||[]);
+      const v=Array.isArray(vehicles)?vehicles:(vehicles.items||vehicles.vehicles||[]);
+      const sh=Array.isArray(shipments)?shipments:(shipments.items||shipments.shipments||[]);
+      renderDeliveryRows('deliveryAgents',a,[['display_name','المندوب'],['agent_code','الكود'],['status','الحالة'],['user_id','عضوية المستخدم']],'لا توجد سجلات مندوبين متاحة لهذه الجلسة.');
+      renderDeliveryRows('deliveryVehicles',v,[['vehicle_code','المركبة'],['plate_number','اللوحة'],['vehicle_type','النوع'],['status','الحالة']],'لا توجد مركبات متاحة وفق صلاحيات الجلسة والإسنادات الحالية.');
+      renderDeliveryRows('deliveryShipments',sh,[['shipment_id','الشحنة'],['shipment_status','حالة الشحنة'],['assignment_id','الإسناد'],['assignment_status','حالة الإسناد'],['courier_name','المندوب']],'لا توجد شحنات متاحة لهذه الجلسة.');
+      deliveryStatus('تم تحديث قوائم التوصيل من API المؤسسي · '+new Date().toLocaleString());
+    } catch(error) {
+      ['deliveryAgents','deliveryVehicles','deliveryShipments'].forEach(id=>{const node=$(id);if(node)node.textContent='غير متاح — لم تُعرض بيانات بديلة.';});
+      deliveryStatus(error.message||'تعذر تحميل بيانات التوصيل.',true);
+    }
+  }
+  async function submitDeliveryForm(event,url,payload,success) {
+    event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');
+    if(button)button.disabled=true;
+    try { await deliveryRequest(url,'POST',payload);deliveryStatus(success);form.reset();await refreshDelivery(); }
+    catch(error){deliveryStatus(error.message||'تعذر تنفيذ العملية.',true);}
+    finally{if(button)button.disabled=false;}
+  }
+  $('deliveryAgentForm')?.addEventListener('submit',event=>submitDeliveryForm(event,'/api/v1/delivery/agents',{
+    userId:$('deliveryAgentUser').value.trim(),agentCode:$('deliveryAgentCode').value.trim(),displayName:$('deliveryAgentName').value.trim(),phone:$('deliveryAgentPhone').value.trim()||null
+  },'تم إنشاء المندوب عبر API؛ يتم تحديث القوائم.'));
+  $('deliveryVehicleForm')?.addEventListener('submit',event=>submitDeliveryForm(event,'/api/v1/delivery/vehicles',{
+    vehicleCode:$('deliveryVehicleCode').value.trim(),plateNumber:$('deliveryPlate').value.trim(),vehicleType:$('deliveryVehicleType').value,maxLoadKg:$('deliveryCapacity').value.trim()||null
+  },'تم إنشاء المركبة عبر API؛ يتم تحديث القوائم.'));
+  $('deliveryAssignForm')?.addEventListener('submit',event=>submitDeliveryForm(event,'/api/v1/delivery/shipments/'+encodeURIComponent($('deliveryShipmentId').value.trim())+'/assign',{
+    agentId:$('deliveryAssignAgent').value.trim(),vehicleId:$('deliveryAssignVehicle').value.trim()||null
+  },'تم إرسال طلب الإسناد؛ يتم تحديث القوائم.'));
+  $('deliveryTransitionForm')?.addEventListener('submit',event=>submitDeliveryForm(event,'/api/v1/delivery/assignments/'+encodeURIComponent($('deliveryAssignmentId').value.trim())+'/transition',{
+    targetStatus:$('deliveryTargetStatus').value,failureReason:$('deliveryFailureReason').value.trim()||undefined
+  },'تم إرسال انتقال الحالة؛ يتم تحديث القوائم.'));
   async function restoreTrackingSession() {
     try {
       const response = await fetch('/api/v1/technicians/tracking-sessions?technicianId=self&limit=20', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
@@ -64,5 +118,7 @@
 
   restoreTrackingSession();
   refresh();
+  refreshDelivery();
   window.setInterval(refresh, 30000);
+  window.setInterval(refreshDelivery, 30000);
 })();
