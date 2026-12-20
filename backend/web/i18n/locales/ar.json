@@ -381,6 +381,8 @@
     "noReservationsRecorded": "لا توجد حجوزات مسجلة.",
     "noPackagesRecorded": "لا توجد طرود مسجلة.",
     "noOrderSelected": "لم يتم اختيار طلب.",
-    "noCountSheetSelected": "لم يتم اختيار ورقة جرد."
+    "noCountSheetSelected": "لم يتم اختيار ورقة جرد.",
+    "catalogUnavailable": "تعذر تحميل كتالوج العملاء. حاول مرة أخرى.",
+    "warehouseDataUnavailable": "بيانات المستودع غير متاحة. حاول مرة أخرى."
   }
 }
