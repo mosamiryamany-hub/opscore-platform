@@ -16,12 +16,12 @@
   <header>
     <div class="brand">
       <span class="mark" data-branding-logo aria-hidden="true"></span>
-      <span><span data-branding-platform>OpsCore</span><small>Commerce Store</small></span>
+      <span><span data-branding-platform>OpsCore</span><small data-i18n="surfaces.commerceStore">Commerce Store</small></span>
     </div>
-    <nav aria-label="Customer navigation">
-      <a class="btn btn--sm" href="/portal.html">Customer Portal</a>
-      <a class="btn btn--sm" href="/supply-chain.html">Warehouse Operations</a>
-      <a class="btn btn--sm" href="/">Home</a>
+    <nav aria-label="Customer navigation" data-i18n-aria-label="surfaces.customerNavigation">
+      <a class="btn btn--sm" href="/portal.html" data-i18n="surfaces.customerPortal">Customer Portal</a>
+      <a class="btn btn--sm" href="/supply-chain.html" data-i18n="surfaces.warehouseOperations">Warehouse Operations</a>
+      <a class="btn btn--sm" href="/" data-i18n="surfaces.home">Home</a>
     </nav>
   </header>
   <main id="main">
@@ -29,21 +29,21 @@
     <section class="hero" aria-label="Products, sourcing and orders.">
       <div>
         <p class="eyebrow">OPSCORE COMMERCE</p>
-        <h1>Products, sourcing and orders.</h1>
-        <p class="lead">A dedicated customer shopping experience. Warehouse controls and internal stock records are not exposed in this storefront.</p>
+        <h1 data-i18n="surfaces.storeHeroTitle">Products, sourcing and orders.</h1>
+        <p class="lead" data-i18n="surfaces.storeHeroDescription">A dedicated customer shopping experience. Warehouse controls and internal stock records are not exposed in this storefront.</p>
       </div>
     </section>
     <section class="panel" aria-label="Explore the catalogue">
       <div class="commerce-panel" aria-labelledby="catalogTitle">
         <div class="commerce-head">
           <div>
-            <p class="eyebrow">PRODUCT DISCOVERY</p>
+            <p class="eyebrow" data-i18n="surfaces.productDiscovery">PRODUCT DISCOVERY</p>
             <h2 id="catalogTitle" data-i18n="surfaces.store" data-i18n-fallback="Explore the catalogue">Explore the catalogue</h2>
-            <p class="muted">Only customer-published products eligible for your account are shown.</p>
+            <p class="muted" data-i18n="surfaces.storeEligibility">Only customer-published products eligible for your account are shown.</p>
           </div>
           <div class="commerce-filters">
-            <input id="catalogSearch" type="search" placeholder="Search products or SKU" aria-label="Search products">
-            <select id="catalogSector" aria-label="Filter by sector"><option value="">All sectors</option></select>
+            <input id="catalogSearch" type="search" placeholder="Search products or SKU" data-i18n-placeholder="surfaces.storeSearchPlaceholder" aria-label="Search products" data-i18n-aria-label="surfaces.storeSearchLabel">
+            <select id="catalogSector" aria-label="Filter by sector" data-i18n-aria-label="surfaces.filterBySector"><option value="">All sectors</option></select>
           </div>
         </div>
         <div id="storeMessage" class="msg" role="status" aria-live="polite"></div>
@@ -51,23 +51,23 @@
       </div>
       <section class="commerce-panel" aria-labelledby="basketTitle">
         <div class="commerce-head">
-          <div><p class="eyebrow">SECURE ORDER REQUEST</p><h2 id="basketTitle">Your basket <span id="cartCount" class="badge">0</span></h2></div>
+          <div><p class="eyebrow">SECURE ORDER REQUEST</p><h2 id="basketTitle"><span data-i18n="surfaces.yourBasket">Your basket</span> <span id="cartCount" class="badge">0</span></h2></div>
         </div>
         <div class="cart-panel">
           <div id="cartLines" class="cart-lines">Your basket is empty.</div>
           <div class="cart-checkout">
-            <label for="orderNotes">Delivery and sourcing notes</label>
-            <textarea id="orderNotes" rows="3" maxlength="2000" placeholder="Delivery instructions, site or contact details"></textarea>
-            <button id="placeOrder" class="btn btn--primary" type="button" disabled>Submit purchase request</button>
+            <label for="orderNotes" data-i18n="surfaces.deliverySourcingNotes">Delivery and sourcing notes</label>
+            <textarea id="orderNotes" rows="3" maxlength="2000" placeholder="Delivery instructions, site or contact details" data-i18n-placeholder="surfaces.deliveryNotesPlaceholder"></textarea>
+            <button id="placeOrder" class="btn btn--primary" type="button" disabled data-i18n="surfaces.submitPurchaseRequest">Submit purchase request</button>
             <p id="cartMessage" class="msg" role="status" aria-live="polite"></p>
-            <p class="muted small">Submitting a request is not a payment capture. Availability is confirmed by the inventory reservation workflow.</p>
+            <p class="muted small" data-i18n="surfaces.purchaseRequestNotice">Submitting a request is not a payment capture. Availability is confirmed by the inventory reservation workflow.</p>
           </div>
         </div>
       </section>
       <section class="commerce-panel" aria-labelledby="orderTrackingTitle">
-        <h2 id="orderTrackingTitle">After checkout</h2>
-        <p class="muted">Order history, invoices, delivery tracking, shipment notifications and cancellation requests are managed in the separate Customer Portal.</p>
-        <a class="btn btn--primary" href="/portal.html#orders">Open Customer Portal</a>
+        <h2 id="orderTrackingTitle" data-i18n="surfaces.afterCheckout">After checkout</h2>
+        <p class="muted" data-i18n="surfaces.storeAfterCheckoutDescription">Order history, invoices, delivery tracking, shipment notifications and cancellation requests are managed in the separate Customer Portal.</p>
+        <a class="btn btn--primary" href="/portal.html#orders" data-i18n="surfaces.openCustomerPortal">Open Customer Portal</a>
       </section>
     </section>
   </main>
