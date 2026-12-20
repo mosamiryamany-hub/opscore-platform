@@ -8,6 +8,7 @@
     "node": ">=22.23.4 <23"
   },
   "scripts": {
+    "postinstall": "node scripts/vendor-map-engines.js",
     "dev": "node src/server.js",
     "start": "NODE_ENV=production node src/server.js",
     "test": "node scripts/release-test-runner.js",
