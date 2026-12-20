@@ -319,6 +319,9 @@
     "noSuppliersRegistered": "لم يتم تسجيل موردين.",
     "noPurchaseOrders": "لا توجد أوامر شراء.",
     "noCycleCountsYet": "لا توجد عمليات جرد دورية بعد.",
-    "noCountLines": "لا توجد بنود جرد."
+    "noCountLines": "لا توجد بنود جرد.",
+    "loadingFulfillmentQueue": "جارٍ تحميل قائمة تنفيذ الطلبات…",
+    "noOrdersMatchFilter": "لا توجد طلبات تطابق عامل التصفية.",
+    "fulfillmentQueueUnavailable": "قائمة تنفيذ الطلبات غير متاحة."
   }
 }
