@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="OpsCore World Command Room — unified geospatial operations, field teams, delivery, fleet, assets and geofences.">
+  <title>OpsCore · غرفة التحكم الجغرافي</title>
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/command-fabric-v3.css"><link rel="stylesheet" href="/dispatcher-map.css">
+  <style>
+    :root{color-scheme:dark}body{background:#07111f;color:#e8f1fb}.world-room{max-width:1680px;margin:auto;padding:20px}.world-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #26384c}.world-top .brand{font-weight:800}.world-top small{display:block;color:#8da6bf}.world-nav{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}.world-nav a,.world-link{color:#a8d8ff;text-decoration:none;border:1px solid #29445e;border-radius:10px;padding:8px 12px}.world-hero{padding:30px 0 18px}.world-hero h1{font-size:clamp(28px,4vw,48px);margin:8px 0}.world-hero p{max-width:900px;color:#a8bbcf;line-height:1.8}.world-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.world-kpi,.world-module{background:#0d1b2b;border:1px solid #263d55;border-radius:14px;padding:16px}.world-kpi strong{display:block;font-size:22px;margin:7px 0}.world-kpi span,.world-module p{color:#9fb2c7;font-size:13px;line-height:1.7}.world-section{margin:26px 0}.world-section h2{font-size:22px}.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.world-module h3{margin:6px 0}.world-state{display:inline-block;font-size:11px;border:1px solid #53647a;border-radius:999px;padding:4px 8px;color:#d6e4f2}.world-state.ready{border-color:#287d70;color:#9be7d2}.world-state.pending{border-color:#8a6732;color:#ffd18a}.world-map{width:100%;height:min(76vh,780px);border:1px solid #29445e;border-radius:14px;background:#0a1421}.world-note{border-inline-start:3px solid #d5a44e;padding:10px 14px;background:#111d2c;color:#c4d3e3;line-height:1.8}.world-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.world-footer{padding:24px 0;color:#8298ae;font-size:12px}@media(max-width:900px){.world-kpis{grid-template-columns:repeat(2,1fr)}.world-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.world-room{padding:12px}.world-grid,.world-kpis{grid-template-columns:1fr}.world-map{height:68vh}}
+  </style>
+</head>
+<body>
+<div class="world-room">
+<header class="world-top"><div class="brand">OpsCore <small>WORLD COMMAND · غرفة التحكم الجغرافي</small></div><nav class="world-nav" aria-label="التنقل"><a href="#overview">نظرة عامة</a><a href="#map">الخريطة</a><a href="#field">الفرق الميدانية</a><a href="#delivery">التوصيل والأسطول</a><a href="#assets">الأصول والمناطق</a><a href="/control-rooms.html">غرف التحكم</a></nav></header>
+<main id="overview">
+<section class="world-hero"><div class="eyebrow">WORLD INTELLIGENCE FABRIC · TENANT-SCOPED OPERATIONS</div><h1>غرفة التحكم الجغرافي والعمليات الميدانية</h1><p>مركز مستقل لإدارة كل ما يتحرك أو يقع على الخريطة: الفنيون، فرق الخدمة، مناديب التوصيل، المركبات، الشحنات، المواقع، الأصول، المناطق الجغرافية، المسارات، الأحداث والتنبيهات. تعرض الغرفة بيانات الأنظمة الفعلية فقط؛ ولا تعتبر نقطة حضور محفوظة تتبعًا لحظيًا.</p><div class="world-actions"><a class="world-link" href="#map">فتح الخريطة التشغيلية</a><a class="world-link" href="/dispatcher-map.html">فتح صفحة الخريطة الحالية</a></div></section>
+<section class="world-kpis" aria-label="حالة مصادر البيانات"><article class="world-kpi"><span>تسجيلات حضور الفنيين</span><strong>مصدر موجود</strong><span>آخر check-in محفوظ لكل فني حسب صلاحية المستأجر.</span></article><article class="world-kpi"><span>آثار GPS للفنيين</span><strong>محدود</strong><span>نقاط foreground محفوظة؛ ليست بثًا مستمرًا.</span></article><article class="world-kpi"><span>المسارات</span><strong>مشروط</strong><span>يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.</span></article><article class="world-kpi"><span>تتبع التوصيل والمركبات</span><strong>تكامل مطلوب</strong><span>لا توجد في هذه الصفحة تغذية حية مثبتة للمندوبين أو المركبات.</span></article></section>
+<section class="world-section" id="map"><h2>الخريطة التشغيلية الموحدة</h2><p class="world-note">الخريطة المضمنة تستخدم صفحة Dispatcher الحالية وعقودها المحمية. ظهور طبقة أو غيابها يتبع صلاحيات الجلسة والبيانات المتاحة وإعداد مزود الخرائط. لا تُنشأ مواقع تجريبية أو تحركات مصطنعة.</p><iframe class="world-map" src="/dispatcher-map.html" title="خريطة OpsCore التشغيلية المحمية" loading="lazy" referrerpolicy="same-origin"></iframe></section>
+<section class="world-section" id="field"><h2>إدارة القوى العاملة الميدانية</h2><div class="world-grid">
+<article class="world-module"><span class="world-state ready">عقد موجود جزئيًا</span><h3>الفنيون والحضور</h3><p>آخر تسجيل حضور، أمر العمل المرتبط، حالة الموعد، وإظهار الموقع المسجل وفق صلاحيات المستأجر.</p></article>
+<article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>التتبع الحي للفنيين</h3><p>يتطلب تطبيقًا يرسل تحديثات موقع بموافقة واضحة، سياسة تردد وعمر بيانات، وإيقافًا مؤقتًا/إنهاءً للتتبع، مع بث آمن متعدد المستأجرين.</p></article>
+<article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>توزيع المهام والفرق</h3><p>لوحة تعيين موحدة، مهارات وتوفر ومناوبات، مناطق تغطية، تعارضات، ETA، وإعادة توزيع بموافقة المشرف.</p></article>
+</div></section>
+<section class="world-section" id="delivery"><h2>التوصيل والأسطول والحركة</h2><div class="world-grid">
+<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>مناديب التوصيل</h3><p>تطبيق مندوب مع قبول المهمة، حالات الاستلام والخروج والتسليم، إثبات التسليم، الموقع المشارك، ومزامنة العمل دون اتصال.</p></article>
+<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>المركبات والأسطول</h3><p>تعريف المركبة والسائق، أجهزة GPS/telematics، حالة المركبة، الرحلات، الصيانة، وسجل الحركة.</p></article>
+<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>إدارة الشحنات والرحلات</h3><p>ربط الطلب والشحنة والمندوب والمركبة والمسار والتوقفات، مع حالات تأخير وإعادة محاولة وتسليم مرتجع.</p></article>
+<article class="world-module"><span class="world-state pending">مزود OSRM مطلوب</span><h3>التوجيه وETA</h3><p>مسارات طرق فعلية، مصفوفة زمن/مسافة، قيود المركبات، تحسين التوقفات، وبيان واضح بأن ETA ليس حركة مرور مباشرة ما لم يتوفر مزود بذلك.</p></article>
+<article class="world-module"><span class="world-state ready">عقد تقني موجود</span><h3>H3 والتحليل المكاني</h3><p>تجميع مكاني للمواقع المصرح بها، كثافة الطلبات، تغطية المناطق، وتحليل دون كشف إحداثيات حساسة لمزود خارجي.</p></article>
+<article class="world-module"><span class="world-state pending">تشغيل مطلوب</span><h3>IoT والأحداث الحية</h3><p>عقد MQTT/IoT موجودة بالمستودع؛ يلزم إثبات تشغيل الجسر، مصادقة الأجهزة، مراقبة الرسائل، وسياسة إعادة المحاولة.</p></article>
+</div></section>
+<section class="world-section" id="assets"><h2>المواقع والأصول والمناطق الجغرافية</h2><div class="world-grid">
+<article class="world-module"><span class="world-state ready">طبقات موجودة</span><h3>المواقع والمنشآت</h3><p>الفروع والمخازن والمواقع التشغيلية المصرح بها عبر الإسقاط الجغرافي ذي قائمة الخصائص المسموح بها.</p></article>
+<article class="world-module"><span class="world-state ready">عقود موجودة</span><h3>Geofences</h3><p>المناطق الجغرافية وانتقالات الدخول/الخروج المحفوظة مع حدود المستأجر وسياسات التكرار.</p></article>
+<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>الأصول والمعدات</h3><p>ربط سجل الأصل بموقعه وحالته وأحداث الصيانة والاستشعار، مع ملكية واضحة ومصدر موثوق لكل إحداثية.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>الحوادث والتنبيهات</h3><p>انحراف عن المسار، توقف طويل، دخول/خروج منطقة، فقد إشارة، تأخير SLA، وتصعيد وفق قواعد معتمدة.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحليلات والتقارير</h3><p>مؤشرات التغطية، الإنتاجية، زمن الوصول، الالتزام بالمسارات، التسليم من أول مرة، وسجل التدقيق.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحكم الذكي والمحاكاة</h3><p>اقتراحات توزيع ومسارات وسيناريوهات؛ أي إجراء يغير مهمة أو مسارًا أو حالة يحتاج صلاحية وموافقة وتسجيلًا.</p></article>
+</div></section>
+<section class="world-section"><h2>ضوابط التشغيل والأمان</h2><p class="world-note">كل استعلام أو حدث مكاني يجب أن يحمل tenant context موثوقًا من الجلسة، ويُفرض في الخادم وقاعدة البيانات. لا مشاركة لمواقع العاملين إلا لغرض تشغيلي معلن وبموافقة/سياسة مناسبة. لا إرسال لإحداثيات العملاء أو العاملين إلى مزود الخرائط. سجلات التدقيق، تقليل الاحتفاظ، تشفير النقل، rate limits، وإخفاء الهوية في التحليلات مطلوبة قبل تشغيل التتبع المستمر.</p></section>
+</main>
+<footer class="world-footer">OpsCore · World Command Control Room · واجهة الغرفة لا تدّعي تفعيل مصادر لم يثبت تشغيلها.</footer>
+</div>
+</body></html>
