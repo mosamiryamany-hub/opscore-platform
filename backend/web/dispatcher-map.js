@@ -199,7 +199,6 @@ function populateRouteSelectors(points) {
   for (const id of ['routeOrigin', 'routeDestination']) {
     const select = $(id);
     if (!select) continue;
-    const previous = select.value;
     select.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = '';
@@ -211,7 +210,6 @@ function populateRouteSelectors(points) {
       option.textContent = (point.technicianEmail || point.technicianId || 'Technician') + ' · ' + formatDate(point.checkedInAt);
       select.append(option);
     });
-    if (previous && Number(previous) < points.length) select.value = previous;
   }
   const button = $('calculateRoute');
   if (button) button.disabled = points.length < 2;
