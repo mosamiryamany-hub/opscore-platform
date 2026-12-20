@@ -80,3 +80,22 @@ test('customer portal order history and details use retryable shared runtime sta
   assert.match(controller, /retry:\s*\(\)\s*=>\s*\{\s*loadOrders\(\)/);
   assert.match(controller, /retry:\s*\(\)\s*=>\s*\{\s*viewOrder\(id\)/);
 });
+
+test('warehouse console uses shared loading, empty, ready and retryable error states', () => {
+  const controller = read('supply-chain.js');
+  assert.match(controller, /surfaceState\(cycleRoot,'loading'/);
+  assert.match(controller, /surfaceState\(root,'empty'/);
+  assert.match(controller, /surfaceState\(root,'ready'\)/);
+  assert.match(controller, /surfaceState\(cycleRoot,'error'/);
+  assert.match(controller, /retry:\(\)=>\{load\(\)\.catch\(\(\)=>\{\}\);\}/);
+});
+
+test('fulfillment queue uses shared loading, empty, ready and retryable error states', () => {
+  const controller = read('order-fulfillment.js');
+  assert.match(controller, /surfaceState\(root,'loading'/);
+  assert.match(controller, /surfaceState\(root,'empty'/);
+  assert.match(controller, /surfaceState\(root,'ready'\)/);
+  assert.match(controller, /surfaceState\(root,'error'/);
+  assert.match(controller, /FULFILLMENT_QUEUE_RESPONSE_INVALID/);
+  assert.match(controller, /retry:\(\)=>\{load\(\)\.catch\(\(\)=>\{\}\);\}/);
+});
