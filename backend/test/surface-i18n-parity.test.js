@@ -17,7 +17,8 @@ test('every data-i18n key used by a surface exists in both en and ar', () => {
   const arKeys = new Set(flat(ar).map(([k]) => k));
   const missing = [];
   for (const f of SURFACES) {
-    for (const m of read('web/' + f).matchAll(/data-i18n="([^"]+)"/g)) {
+    const html = read('web/' + f);
+    for (const m of html.matchAll(/data-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)) {
       const k = m[1];
       if (!enKeys.has(k)) missing.push('en:' + k + ' (' + f + ')');
       if (!arKeys.has(k)) missing.push('ar:' + k + '(' + f + ')');
