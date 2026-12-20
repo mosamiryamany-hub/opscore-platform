@@ -118,6 +118,10 @@ function mapTileOrigin() {
   const origin = resolveMapTileOrigin(process.env.OPSCORE_MAP_TILE_ORIGIN || '');
   return origin ? ' ' + origin : '';
 }
+function map3DTilesOrigin() {
+  const origin = resolveMapTileOrigin(process.env.OPSCORE_3D_TILES_ORIGIN || '');
+  return origin ? ' ' + origin : '';
+}
 function fail(res, err) {
   const map = {
     CONTROL_ACTION_INVALID: [
@@ -1568,7 +1572,7 @@ function sendFile(res, file, download) {
     // external map assets on explicitly. The default document policy is same-origin
     // only, and the page body is rewritten below to match.
     headers['content-security-policy'] = externalDispatcherMapAssetsEnabled()
-      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob:;"
+      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com" + map3DTilesOrigin() + "; worker-src 'self' blob:;"
       : "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
   }
   // Item 196/197 (team 4): documents served by the app itself carry an explicit
@@ -1586,10 +1590,9 @@ function sendFile(res, file, download) {
   if (path.basename(file) === 'dispatcher-map.html') {
     // The page ships with external map assets disabled; only an explicit deployment
     // opt-in flips the marker the client reads before importing MapLibre.
-    const html = fs.readFileSync(file, 'utf8').replace(
-      'data-external-assets="disabled"',
-      `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`
-    );
+    const html = fs.readFileSync(file, 'utf8')
+      .replace('data-external-assets="disabled"', `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`)
+      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', `data-tileset-url="${(resolveMapTileOrigin(process.env.OPSCORE_3D_TILES_ORIGIN || '') || '') + '/world/3d-tiles/tileset.json'}`);
     res.end(html);
     return;
   }
