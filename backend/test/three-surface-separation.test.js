@@ -33,6 +33,31 @@ test('commerce store owns catalogue, basket and customer order presentation', ()
   assert.match(js, /data\.notifications/);
   assert.match(js, /Shipment notifications/);
   assert.doesNotMatch(js, /\/api\/v1\/supply\//);
+  assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
+  assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
+});
+
+test('home page presents Warehouse, Commerce Store and Customer Portal as three peer products', () => {
+  const html = read('index.html');
+  assert.match(html, /href="\/supply-chain\.html"/);
+  assert.match(html, /href="\/store\.html"/);
+  assert.match(html, /href="\/portal\.html"/);
+  assert.match(html, /href="\/order-fulfillment\.html"/);
+  assert.match(html, /Warehouse Operations/);
+  assert.match(html, /Commerce Store/);
+  assert.match(html, /Customer Service Portal/);
+  assert.match(html, /Order Fulfillment/);
+  assert.doesNotMatch(html, />Supply Chain</);
+});
+
+test('order fulfillment is a WMS desk and does not embed storefront controls', () => {
+  const html = read('order-fulfillment.html');
+  const js = read('order-fulfillment.js');
+  assert.match(html, /Order [Ff]ulfillment/);
+  assert.match(js, /\/api\/v1\/marketplace\/orders/);
+  assert.doesNotMatch(html, /catalogGrid|cartLines|placeOrder/);
+  assert.doesNotMatch(js, /\/api\/v1\/commerce\/catalog/);
+  assert.doesNotMatch(js, /\/api\/v1\/portal\/catalog/);
 });
 
 test('warehouse console does not expose commerce publishing or customer invitation controls', () => {
