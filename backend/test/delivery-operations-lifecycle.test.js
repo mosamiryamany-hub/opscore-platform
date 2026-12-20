@@ -74,3 +74,15 @@ test('delivery lifecycle: failed shipment can be returned and tenant/courier rea
     assert.ok(f.db.prepare('SELECT COUNT(*) AS count FROM audit_log WHERE organization_id=?').get('org-a').count>=7);
   } finally { f.db.close(); }
 });
+
+test('delivery transaction uses PostgreSQL-compatible BEGIN and rolls back on failure', () => {
+  const statements=[];
+  const store={_txDepth:0,db:{engine:'postgres',exec(sql){statements.push(sql);}}};
+  const api=new DeliveryOperations(store);
+  assert.equal(api.atomic(()=> 'committed'),'committed');
+  assert.deepEqual(statements,['BEGIN','COMMIT']);
+  statements.length=0;
+  assert.throws(()=>api.atomic(()=>{throw new Error('forced failure');}),/forced failure/);
+  assert.deepEqual(statements,['BEGIN','ROLLBACK']);
+  assert.equal(store._txDepth,0);
+});
