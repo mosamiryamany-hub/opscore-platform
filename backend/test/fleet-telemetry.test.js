@@ -41,6 +41,7 @@ test('fleet telemetry authenticates registered device, validates GPS time/accura
   assert.throws(()=>f.service.ingest(f.owner,{...payload,eventId:'bad-accuracy',accuracyMeters:null},device.deviceToken),/FLEET_GPS_ACCURACY_INVALID/);
   assert.throws(()=>f.service.ingest(f.owner,{...payload,eventId:'bad-time',observedAt:'2035-01-01T00:00:00.000Z'},device.deviceToken),/FLEET_GPS_TIMESTAMP_OUT_OF_RANGE/);
   assert.throws(()=>f.service.ingest(f.owner,payload,'wrong-device-token'),/FLEET_DEVICE_AUTHENTICATION_FAILED/);
+  const secondDevice=f.service.registerDevice(f.owner,{vehicleId:'vehicle-a',deviceCode:'GPS-OTHER'});assert.throws(()=>f.service.ingest(f.owner,payload,secondDevice.deviceToken),/FLEET_TELEMETRY_IDEMPOTENCY_CONFLICT/);
   assert.equal(f.service.listEvents(f.owner).length,1);
  }finally{f.db.close();}
 });
