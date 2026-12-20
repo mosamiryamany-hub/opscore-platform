@@ -140,7 +140,7 @@ export default function LoginGate({ onLoggedIn }) {
         setOrganizations([]); setOidcSelectionProvider(null);
         await onLoggedIn(saved);
       } catch (e) {
-        if (e?.data?.error?.code === 'APPROVAL_REQUEST_EXPIRED' || e?.data?.error?.code === 'APPROVAL_REJECTED') {
+        if (['APPROVAL_REQUEST_EXPIRED', 'APPROVAL_REJECTED', 'APPROVAL_REQUEST_NOT_FOUND', 'APPROVAL_TOKEN_ALREADY_USED', 'APPROVAL_IDENTITY_MISMATCH'].includes(e?.data?.error?.code)) {
           await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
         }
         const choices = e?.data?.error?.details?.organizations || [];
