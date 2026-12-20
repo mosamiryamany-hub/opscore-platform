@@ -33,3 +33,7 @@ This stack runs OSRM with Multi-Level Dijkstra (MLD) against a locally stored Ge
 - Host health, memory, latency and disk monitored; concurrency/load test passed.
 - OpsCore adapter success, timeout, breaker-open, invalid-coordinate, tenant isolation and no-provider fail-closed cases passed.
 - Vercel Production endpoint and credentials encrypted, verified without echoing secrets, and tied to the protected deployment SHA.
+
+## Optional owner-hosted 3D Tiles
+
+The same Caddy host can serve generated OSM-derived 3D Tiles from `./3d-tiles` at `/world/3d-tiles/`. Run `./prepare-egypt-3dtiles.sh` after the Egypt PBF is prepared. The generated files remain outside Git and are served read-only without OSRM Basic Auth; this directory must contain only public OSM-derived geometry, never tenant/customer/worker data. CORS is restricted to `https://opscore-platform.vercel.app`. Set `OPSCORE_3D_TILES_ORIGIN` to the bare HTTPS origin in Vercel only after verifying the tileset is reachable. The Cesium viewer never falls back to a third-party scene.
