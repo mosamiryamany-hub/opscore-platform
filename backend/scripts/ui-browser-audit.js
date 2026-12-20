@@ -89,10 +89,17 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
           dir: document.documentElement.dir,
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
-          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText)
+          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
+          heroText: document.querySelector('h1')?.textContent.trim() || ''
         }));
+        const expectedHero = {
+          'store.html': 'المنتجات والتوريد والطلبات.',
+          'portal.html': 'الخدمات والدعم ومتابعة التسليم.',
+          'order-fulfillment.html': 'مكتب تنفيذ الطلبات',
+          'supply-chain.html': 'عمليات المستودعات'
+        }[file];
         report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
-        if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
+        if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.heroText !== expectedHero || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
           report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
         }
         if (file === 'supply-chain.html') {
