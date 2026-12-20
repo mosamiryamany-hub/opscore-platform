@@ -381,6 +381,8 @@
     "noReservationsRecorded": "No reservations recorded.",
     "noPackagesRecorded": "No packages recorded.",
     "noOrderSelected": "No order selected.",
-    "noCountSheetSelected": "No count sheet selected."
+    "noCountSheetSelected": "No count sheet selected.",
+    "catalogUnavailable": "The customer catalogue could not be loaded. Try again.",
+    "warehouseDataUnavailable": "Warehouse data is unavailable. Try again."
   }
 }
