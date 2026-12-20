@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS login_approval_requests (
   subject_hash TEXT NOT NULL,
   issuer_hash TEXT NOT NULL,
   token_hash TEXT NOT NULL UNIQUE,
-  resume_token_hash TEXT UNIQUE,
+  resume_token_hash TEXT,
   status TEXT NOT NULL CHECK (status IN ('pending','approved','rejected','expired','consumed')),
   attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
   created_at TEXT NOT NULL,
