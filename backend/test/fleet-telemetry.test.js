@@ -60,6 +60,7 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  const sqlite=fs.readFileSync(path.join(root,'sql/sqlite/115_fleet_telemetry.sql'),'utf8');
  const postgres=fs.readFileSync(path.join(root,'sql/postgres/119_fleet_telemetry.sql'),'utf8');
  const server=fs.readFileSync(path.join(root,'src/server.js'),'utf8');
+ const store=fs.readFileSync(path.join(root,'src/store.js'),'utf8');
  const dbSource=fs.readFileSync(path.join(root,'src/db.js'),'utf8');
  assert.match(sqlite,/UNIQUE\(organization_id,event_id\)/);
  assert.match(sqlite,/source_provenance TEXT NOT NULL CHECK\(source_provenance='registered_device_credential'\)/);
@@ -69,5 +70,7 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  assert.match(server,/fleetTelemetry\.assertDeviceCredential/);
  assert.match(server,/deviceTokenFingerprint/);
  assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>fleetTelemetry\.listEvents/);
+ assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>store\.dispatcherMapWithSiteDistance/);
+ assert.match(store,/fleetPoints/);assert.match(store,/e\.observed_at>=\?/);assert.match(store,/d\.status='active'/);
  assert.match(dbSource,/migrate59\(db, storedVersion\)/);
 });
