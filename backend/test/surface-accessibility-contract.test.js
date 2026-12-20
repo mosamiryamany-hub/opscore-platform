@@ -84,4 +84,7 @@ test('warehouse tab controller supports arrow navigation and Home/End keys', () 
   assert.match(controller, /setAttribute\('aria-selected',String\(selected\)\)/);
   assert.match(controller, /tab\.tabIndex=selected\?0:-1/);
   assert.match(controller, /button\.focus\(\)/);
+  assert.match(controller, /const rtl=document\.documentElement\.dir==='rtl'/);
+  assert.match(controller, /index\+\(rtl\?-1:1\)/);
+  assert.match(controller, /index\+\(rtl\?1:-1\)/);
 });
