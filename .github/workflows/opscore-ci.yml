@@ -26,6 +26,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'pull_request' && (
         startsWith(github.head_ref, 'feat/section5-') ||
+        startsWith(github.head_ref, 'feat/dispatcher-map-osrm-') ||
         startsWith(github.head_ref, 'feat/self-hosted-') ||
         startsWith(github.head_ref, 'fix/section5-') ||
         github.head_ref == 'feat/self-hosted-runtime-compose-caddy' ||
