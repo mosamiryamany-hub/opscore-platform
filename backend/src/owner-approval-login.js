@@ -48,14 +48,23 @@ const DDL_STATEMENTS = [
 ];
 
 function ensureSchema(db) {
-  for (const statement of DDL_STATEMENTS) db.exec(statement);
-  // Additive compatibility for databases created before token separation.
-  try { db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT'); }
-  catch (error) {
-    const message = String(error && (error.message || error.code) || '');
-    if (!/duplicate column|already exists/i.test(message)) throw error;
+  // Runtime roles are intentionally not granted DDL privileges. A production
+  // migration creates this table/index; tests and local SQLite may bootstrap it.
+  let tableExists = false;
+  try { db.prepare('SELECT 1 FROM login_approval_requests LIMIT 0').all(); tableExists = true; }
+  catch (_) { tableExists = false; }
+  if (!tableExists) {
+    for (const statement of DDL_STATEMENTS) db.exec(statement);
+    return true;
   }
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
+  try {
+    db.prepare('SELECT resume_token_hash FROM login_approval_requests LIMIT 0').all();
+  } catch (_) {
+    // Only legacy schemas reach this branch. The forward migration is required
+    // in production; this additive fallback is for local/test compatibility.
+    db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
+  }
   return true;
 }
 
