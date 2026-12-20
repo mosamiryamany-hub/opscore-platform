@@ -28,7 +28,8 @@ function signMobileOidcState({ state, nonce, codeChallenge, provider, secret, no
 
 function verifyMobileOidcState({ signedState, nonce, codeVerifier, provider, secret, now = Date.now() } = {}) {
   const raw = String(signedState || '');
-  if (raw.length < 100 || raw.length > 2048 || String(secret || '').length < 32) throw invalid();
+  if (String(secret || '').length < 32) throw invalid('OIDC_SERVER_CONFIGURATION_REQUIRED');
+  if (raw.length < 100 || raw.length > 2048) throw invalid();
   const splitAt = raw.lastIndexOf('.');
   if (splitAt <= 0) throw invalid();
   const payloadPart = raw.slice(0, splitAt);
