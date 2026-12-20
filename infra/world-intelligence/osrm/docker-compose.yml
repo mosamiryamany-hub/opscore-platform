@@ -1,0 +1,29 @@
+name: opscore-world-intelligence
+services:
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    command: ["osrm-routed", "--algorithm", "mld", "/data/egypt-latest.osrm", "--ip", "0.0.0.0"]
+    volumes: ["./data:/data:ro"]
+    expose: ["5000"]
+    restart: unless-stopped
+    networks: [routing]
+  caddy:
+    image: caddy:2.10.2
+    environment:
+      OSRM_DOMAIN: ${OSRM_DOMAIN:?Set OSRM_DOMAIN to a DNS name pointing at this host}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL for TLS certificate notices}
+      OSRM_AUTH_USER: ${OSRM_AUTH_USER:?Set a unique routing username}
+      OSRM_AUTH_PASSWORD_HASH: ${OSRM_AUTH_PASSWORD_HASH:?Generate with caddy hash-password}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./3d-tiles:/srv/3d-tiles:ro", "caddy_data:/data", "caddy_config:/config"]
+    depends_on:
+      osrm:
+        condition: service_started
+    restart: unless-stopped
+    networks: [routing]
+networks:
+  routing:
+    internal: false
+volumes:
+  caddy_data:
+  caddy_config:

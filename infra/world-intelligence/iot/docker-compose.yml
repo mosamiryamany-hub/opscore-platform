@@ -1,0 +1,21 @@
+name: opscore-iot-scada
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    ports: ["8883:8883"]
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro", "./config/passwords:/mosquitto/config/passwords:ro", "./config/acl:/mosquitto/config/acl:ro", "./certs/ca.crt:/mosquitto/certs/ca.crt:ro", "./certs/server.crt:/mosquitto/certs/server.crt:ro", "./certs/server.key:/mosquitto/certs/server.key:ro", "./data:/mosquitto/data"]
+    restart: unless-stopped
+    networks: [iot]
+  bridge:
+    build: ./bridge
+    env_file: [.env]
+    volumes: ["./certs/ca.crt:/certs/ca.crt:ro", "./data/bridge:/data"]
+    depends_on:
+      mosquitto:
+        condition: service_started
+    extra_hosts: ["${MQTT_DOMAIN}:host-gateway"]
+    restart: unless-stopped
+    networks: [iot]
+networks:
+  iot:
+    internal: false

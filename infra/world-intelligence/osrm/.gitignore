@@ -1,0 +1,6 @@
+.env
+data/
+3d-tiles/
+3d-tiles.staging/
+3d-tiles.previous/
+3dtiles-work/

@@ -30,3 +30,15 @@
 .map-provider-group .trail-toggle{padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
 .map-provider-group .trail-toggle:focus-within{outline:2px solid var(--cy);outline-offset:2px}
 .trail-toggle input:disabled{opacity:.45;cursor:not-allowed}
+
+.route-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+.route-controls>div{grid-column:1/-1}.route-controls strong{font-size:14px}.route-controls p{margin:5px 0 0;font-size:12px;color:var(--ink-3)}
+.route-controls label{display:grid;gap:5px;font-size:12px;color:var(--ink-2)}
+.route-controls select{width:100%;min-width:0;min-height:42px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px}
+.route-controls button{grid-column:1/-1;min-height:42px;border:1px solid var(--line-2);border-radius:10px;background:var(--cy);color:#07111f;font-weight:700;cursor:pointer}
+.route-controls button:disabled{opacity:.45;cursor:not-allowed}
+.route-controls #routeStatus{grid-column:1/-1;min-height:18px}
+@media(max-width:520px){.route-controls{grid-template-columns:1fr}.route-controls>div,.route-controls button,.route-controls #routeStatus{grid-column:1}}
+
+.cesium-panel{grid-column:1/-1;min-width:0}.cesium-container{width:100%;height:min(62vh,560px);min-height:320px;background:#07111f;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}.cesium-panel>p{margin:8px 0 0;font-size:12px;color:var(--ink-3)}
+#h3Resolution{margin-inline-start:6px;min-height:30px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);padding:4px}

@@ -9,6 +9,9 @@ on:
       - 'backend/web/offline.html'
       - 'backend/web/manifest.webmanifest'
       - 'backend/scripts/pwa-map-browser-audit.js'
+      - 'backend/scripts/vendor-map-engines.js'
+      - 'backend/web/dispatcher-map-h3.mjs'
+      - 'backend/web/vendor/**'
       - '.github/workflows/pwa-map-browser-acceptance.yml'
   workflow_dispatch:
 
@@ -26,6 +29,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
           node-version: '22.23.4'
+      - name: Vendor pinned same-origin MapLibre, H3 and Cesium assets
+        working-directory: backend
+        run: npm run vendor:map-engines
       - name: Install pinned browser audit tools (CI only)
         working-directory: backend
         run: npm install --no-save --package-lock=false playwright@1.65.1 axe-core@4.14.1

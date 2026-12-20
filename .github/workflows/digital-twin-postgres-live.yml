@@ -205,6 +205,9 @@ jobs:
       - name: Install backend package
         working-directory: backend
         run: npm ci --ignore-scripts --omit=peer
+      - name: Vendor pinned same-origin map engines for authenticated browser acceptance
+        working-directory: backend
+        run: npm run vendor:map-engines
       - name: Install Chromium for authenticated Dispatcher Map acceptance
         working-directory: backend
         run: |

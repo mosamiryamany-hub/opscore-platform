@@ -40,8 +40,8 @@ test('item109: the client refuses to import MapLibre without the server marker',
   assert.match(client, /dataset\.externalAssets === 'enabled'/, 'only the server marker enables the import');
   const start = client.indexOf('async function ensureMap()');
   const guard = client.indexOf('if (!externalMapAssetsEnabled())', start);
-  const dynamicImport = client.indexOf("await import('https://unpkg.com/maplibre-gl", start);
-  assert.ok(guard > start && dynamicImport > guard, 'the guard must precede the dynamic import');
+  const dynamicImport = client.indexOf("await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs')", start);
+  assert.ok(guard > start && dynamicImport > guard, 'the guard must precede the same-origin MapLibre import');
   assert.match(client, /External map tiles are disabled for this deployment/, 'the page must say why no map is drawn');
 });
 

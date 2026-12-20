@@ -8,6 +8,8 @@
     "node": ">=22.23.4 <23"
   },
   "scripts": {
+    "vendor:map-engines": "node scripts/vendor-map-engines.js",
+    "benchmark:map:h3": "node scripts/benchmark-map-h3.js",
     "dev": "node src/server.js",
     "start": "NODE_ENV=production node src/server.js",
     "test": "node scripts/release-test-runner.js",

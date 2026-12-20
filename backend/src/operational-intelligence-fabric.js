@@ -360,6 +360,7 @@ function install(Store) {
   p.detectOperationalFabric = function (ctx) {
     requireRole(ctx.role, 'read');
     this._fabricEnsure();
+    if (this._fieldValueEnsure) this._fieldValueEnsure();
     const twin = this.platformTwin(ctx, { persist: true });
     const runtime = this.runtimeObservability(ctx);
     const outboxQueued = Number(this.db.prepare(`SELECT COUNT(*) n FROM integration_outbox
@@ -380,6 +381,18 @@ function install(Store) {
       appointmentId: r.id, workOrderId: r.work_order_id, technicianId: r.technician_id,
       distanceMeters: Math.round(distanceMeters(Number(r.site_lat), Number(r.site_lon), Number(r.checkin_latitude), Number(r.checkin_longitude)))
     }));
+    const sensorHazards = this.db.prepare(`SELECT e.id,e.source,e.event_type,e.severity,e.latitude,e.longitude,e.radius_m,e.reason,e.source_event_id,e.expires_at
+      FROM dynamic_geofence_events e
+      WHERE e.organization_id=? AND e.active_from<=? AND e.expires_at>?
+        AND e.event_type IN ('hazard','restriction') AND e.severity IN ('high','critical')
+        AND NOT EXISTS (
+          SELECT 1 FROM dynamic_geofence_events clear_event
+          WHERE clear_event.organization_id=e.organization_id
+            AND clear_event.event_type='clear'
+            AND clear_event.source_event_id=e.source_event_id
+            AND clear_event.active_from<=? AND clear_event.expires_at>?
+        )
+      ORDER BY e.created_at DESC LIMIT 100`).all(ctx.organizationId, now(), now(), now(), now());
     const capacityPressure = twin.openStatusCount > 0 && twin.signals.activeTechnicians === 0;
     const signals = {
       schemaVersion: 'opscore.operational-fabric-signals.v1',
@@ -396,6 +409,7 @@ function install(Store) {
       failedDependencies,
       staleProcessingJobs,
       geofenceAnomalies,
+      sensorHazards,
       runtime: {
         requests: runtime.requests,
         errors: runtime.errors,
@@ -407,7 +421,7 @@ function install(Store) {
         outboxBacklog: outboxQueued >= 5,
         dependencyOutage: failedDependencies >= 2,
         workerDegradation: staleProcessingJobs > 0,
-        geofenceAnomaly: geofenceAnomalies.length > 0,
+        geofenceAnomaly: geofenceAnomalies.length > 0 || sensorHazards.length > 0,
         runtimeFailure: runtime.errorRate >= 0.05,
         capacityPressure
       }

@@ -40,15 +40,29 @@
       <div class="dispatcher-map-panel">
         <div class="dispatcher-map-head">
           <div><span class="eyebrow">GEOGRAPHIC VIEW</span><h2>Recorded positions &amp; GIS features</h2></div>
-          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showOperationalLayer" type="checkbox" checked> Show operational sites/assets</label><span class="badge" id="operationalFeatureCount">Operational layer idle</span><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span></div>
+          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showOperationalLayer" type="checkbox" checked> Show operational sites/assets</label><span class="badge" id="operationalFeatureCount">Operational layer idle</span><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span><label class="trail-toggle"><input id="showH3Grid" type="checkbox"> H3 spatial aggregation</label><label class="trail-toggle">H3 resolution<select id="h3Resolution"><option value="5">5 · regional</option><option value="6">6 · district</option><option value="7" selected>7 · operational</option><option value="8">8 · local</option><option value="9">9 · dense</option></select></label><span class="badge" id="h3Status">H3 grid off</span></div>
         </div>
         <!-- External map assets are a deployment decision, not a default. The server sets
              data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
              otherwise the page renders records without any third-party request (ADR-006). -->
-        <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" role="region" aria-label="Map of recorded technician check-ins"></div>
+        <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json" role="region" aria-label="Map of recorded technician check-ins"></div>
         <p class="map-attribution" id="mapAttribution" hidden>© OpenStreetMap contributors · OpenFreeMap</p>
-        <p class="map-provider-note">Road routing and ETA provider: NOT CONNECTED · configure and acceptance-test a real routing service before dispatch ETA is displayed.</p>
-        <p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
+        <section class="route-controls" aria-labelledby="routeControlsTitle">
+          <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>
+          <label>Origin<select id="routeOrigin"><option value="">Select a recorded position</option></select></label>
+          <label>Destination<select id="routeDestination"><option value="">Select a recorded position</option></select></label>
+          <button id="calculateRoute" type="button" disabled>Calculate road route</button>
+          <p id="routeStatus" role="status" aria-live="polite">Waiting for two authorized recorded positions and an OSRM provider.</p>
+        </section>
+                <section class="route-controls" aria-labelledby="world3dTitle">
+          <div><strong id="world3dTitle">3D World View</strong><p>CesiumJS loads locally. The viewer reads only an owner-hosted 3D Tiles dataset through the authenticated same-origin gateway; no Cesium ion token or remote scene is used. Public OSM-derived 3D context is attributed to © OpenStreetMap contributors under ODbL.</p></div>
+          <button id="open3DWorld" type="button">Open 3D World View</button>
+          <div id="cesiumPanel" class="cesium-panel" hidden>
+            <div id="cesiumContainer" class="cesium-container" role="region" aria-label="Three dimensional geospatial view"></div>
+            <p id="cesiumStatus" role="status" aria-live="polite">Waiting for owner-hosted 3D Tiles at /world/3d-tiles/tileset.json.</p>
+          </div>
+        </section>
+<p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
       </div>
       <aside class="dispatcher-side">
         <div class="dispatcher-side-head"><div><span class="eyebrow">SOURCE RECORDS</span><h2>Technician check-ins</h2></div><strong id="pointCount">—</strong></div>

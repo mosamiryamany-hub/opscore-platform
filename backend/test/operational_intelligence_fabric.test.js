@@ -42,6 +42,47 @@ test('operational intelligence fabric detects every deterministic fault scenario
  }finally{try{db?.close()}catch{}cleanup(fs,dbPath)}
 });
 
+test('high-severity MQTT-ingested dynamic geofence alarms feed operational scenario detection',()=>{
+ const dbPath=tmpDbPath('fabric-sensor-hazards');let db;
+ try{
+  db=openDb(dbPath);const store=new Store(db,{...config,sqlitePath:dbPath});
+  const boot=store.bootstrap({orgName:'Sensor Hazard Test',email:'sensor-hazard@example.test',password:'long-secure-test-password'});
+  const c=ctx(boot);
+  const expiresAt=new Date(Date.now()+60*60*1000).toISOString();
+  store.recordDynamicGeofenceEvent(c,{source:'mqtt-sensor-gateway',eventType:'hazard',severity:'critical',latitude:30,longitude:31,radiusM:250,reason:'SensorThings high-pressure alarm',sourceEventId:'sensor-alarm-001',expiresAt});
+  const signals=store.detectOperationalFabric(c);
+  assert.equal(signals.sensorHazards.length,1);
+  assert.equal(signals.detected.geofenceAnomaly,true);
+  const scenario=store.simulateOperationalScenario(c,{scenario:'geofence-anomalies',geofenceAnomalies:0});
+  assert.equal(scenario.detected,true);
+  assert.equal(scenario.after.detected.geofenceAnomaly,true);
+  const approval=store.evaluateAutopilotPolicy(c,'sensor_geofence_hazard_remediation',{change:1});
+  assert.equal(approval.mode,'approve');
+  assert.equal(approval.allowed,true);
+  assert.equal(approval.approvalRequired,true);
+  store.setGuardrailPolicy(c,{actionType:'sensor_geofence_hazard_remediation',mode:'deny'});
+  const denied=store.evaluateAutopilotPolicy(c,'sensor_geofence_hazard_remediation',{change:1});
+  assert.equal(denied.allowed,false);
+  assert.equal(denied.blockedReason,'POLICY_DENY');
+  // Store.bootstrap is intentionally a one-time owner setup operation. Create the
+  // second tenant through the same low-level fixture pattern used by the isolation
+  // contract below, rather than invoking the owner bootstrap flow twice.
+  const {id,hashPassword}=require('../src/security');
+  const tenantBOrg=id('org'),tenantBUser=id('usr'),createdAt=new Date().toISOString();
+  db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(tenantBOrg,'Sensor Hazard Tenant B',createdAt);
+  db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(tenantBUser,'sensor-hazard-b@example.test',hashPassword('another-long-secure-test-password'),'active',createdAt);
+  db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(tenantBUser,tenantBOrg,'owner',createdAt);
+  const tenantB={orgId:tenantBOrg,userId:tenantBUser};
+  const isolated=store.detectOperationalFabric(ctx(tenantB));
+  assert.equal(isolated.sensorHazards.length,0);
+  assert.equal(isolated.detected.geofenceAnomaly,false);
+  store.recordDynamicGeofenceEvent(c,{source:'mqtt-sensor-gateway-clear',eventType:'clear',severity:'high',latitude:30,longitude:31,radiusM:250,reason:'SensorThings alarm cleared',sourceEventId:'sensor-alarm-001',expiresAt});
+  const cleared=store.detectOperationalFabric(c);
+  assert.equal(cleared.sensorHazards.length,0);
+  assert.equal(cleared.detected.geofenceAnomaly,false);
+ }finally{try{db?.close()}catch{}cleanup(fs,dbPath)}
+});
+
 test('guardrails block forbidden actions and causal graph is evidence-linked and tenant scoped',()=>{
  const dbPath=tmpDbPath('fabric-governance');let db;
  try{
