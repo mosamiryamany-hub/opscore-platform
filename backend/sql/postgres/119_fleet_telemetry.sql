@@ -8,13 +8,15 @@ CREATE TABLE IF NOT EXISTS public.sc_fleet_telemetry_devices (
  device_type text NOT NULL CHECK(device_type IN ('gps','obd','can','mobile_gateway','other')),
  token_sha256 text NOT NULL CHECK(length(token_sha256)=64),
  status text NOT NULL CHECK(status IN ('active','revoked')),
- registered_by text NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
+ registered_by text NOT NULL,
  last_seen_at timestamptz,
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(organization_id,id),
+ UNIQUE(organization_id,id,vehicle_id),
  UNIQUE(organization_id,device_code),
- FOREIGN KEY(organization_id,vehicle_id) REFERENCES public.sc_delivery_vehicles(organization_id,id) ON DELETE RESTRICT
+ FOREIGN KEY(organization_id,vehicle_id) REFERENCES public.sc_delivery_vehicles(organization_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY(registered_by,organization_id) REFERENCES public.memberships(user_id,organization_id) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS public.sc_fleet_telemetry_events (
  id text PRIMARY KEY,
@@ -34,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.sc_fleet_telemetry_events (
  created_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(organization_id,id),
  UNIQUE(organization_id,event_id),
- FOREIGN KEY(organization_id,device_id) REFERENCES public.sc_fleet_telemetry_devices(organization_id,id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id,device_id,vehicle_id) REFERENCES public.sc_fleet_telemetry_devices(organization_id,id,vehicle_id) ON DELETE CASCADE,
  FOREIGN KEY(organization_id,vehicle_id) REFERENCES public.sc_delivery_vehicles(organization_id,id) ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_sc_fleet_telemetry_devices_vehicle
