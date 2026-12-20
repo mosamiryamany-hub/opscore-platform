@@ -13,16 +13,10 @@ function tableExistsForDb(db, tableName) {
     try{return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));}
     catch(_){return false;}
   }
-  const sp='opsc_privacy_table_exists';
   try{
-    db.exec(`SAVEPOINT ${sp}`);
     const row=db.prepare("SELECT pg_catalog.to_regclass(?) AS relation").get('public.'+name);
-    db.exec(`RELEASE SAVEPOINT ${sp}`);
     return Boolean(row?.relation);
-  }catch(error){
-    try{db.exec(`ROLLBACK TO SAVEPOINT ${sp}`);}catch(_){}
-    return false;
-  }
+  }catch(_){return false;}
 }
 
 const sensitiveBuffers = new Set();
