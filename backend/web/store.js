@@ -48,7 +48,7 @@
         '<h3>' + esc(product.name) + '</h3><p class="catalog-sku">' + esc(product.sku) + ' · ' + esc(product.category_code) + '</p>' +
         '<p class="catalog-description">' + esc(product.description || tr('surfaces.productDetailsOnRequest','Product details available on request.')) + '</p>' +
         '<div class="catalog-meta"><strong>' + money(product.list_price, product.currency) + '</strong><span>' + (Number(product.available_quantity) > 0 ? esc(product.available_quantity) + ' ' + tr('surfaces.available','available') : tr('surfaces.availabilityOnRequest','Availability on request')) + '</span></div>' +
-        '<div class="catalog-actions"><label class="sr-only" for="qty-' + esc(product.id) + '">Quantity for ' + esc(product.name) + '</label>' +
+        '<div class="catalog-actions"><label class="sr-only" for="qty-' + esc(product.id) + '">' + esc(tr('surfaces.quantityForItem','Quantity for {itemName}',{itemName:product.name})) + '</label>' +
         '<input id="qty-' + esc(product.id) + '" type="number" min="1" max="9999" step="1" value="' + (quantity || 1) + '">' +
         '<button class="btn btn--primary" data-add-item="' + esc(product.id) + '" type="button">' + (quantity ? esc(tr('surfaces.updateBasket','Update basket')) : esc(tr('surfaces.addToBasket','Add to basket'))) + '</button></div></article>';
     }).join('');
@@ -91,7 +91,7 @@
     $('cartLines').innerHTML = lines.map(line =>
       '<div class="cart-line"><span>' + esc(line.name) + ' × ' + line.quantity + '</span><strong>' +
       money(line.quantity * line.price, line.currency) + '</strong><button type="button" data-remove-item="' +
-      esc(line.id) + '" aria-label="Remove ' + esc(line.name) + '">Remove</button></div>'
+      esc(line.id) + '" aria-label="' + esc(tr('surfaces.removeFromBasket','Remove {itemName}',{itemName:line.name})) + '">' + esc(tr('surfaces.remove','Remove')) + '</button></div>'
     ).join('');
     $('placeOrder').disabled = false;
   }
