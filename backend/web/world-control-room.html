@@ -42,37 +42,7 @@
 <section class="world-section"><h2>ضوابط التشغيل والأمان</h2><p class="world-note">كل استعلام أو حدث مكاني يجب أن يحمل tenant context موثوقًا من الجلسة، ويُفرض في الخادم وقاعدة البيانات. لا مشاركة لمواقع العاملين إلا لغرض تشغيلي معلن وبموافقة/سياسة مناسبة. لا إرسال لإحداثيات العملاء أو العاملين إلى مزود الخرائط. سجلات التدقيق، تقليل الاحتفاظ، تشفير النقل، rate limits، وإخفاء الهوية في التحليلات مطلوبة قبل تشغيل التتبع المستمر.</p></section>
 </main>
 <section class="world-section" id="live-ops"><h2>لوحة المؤشرات التشغيلية من API</h2><p class="world-note">هذه الأرقام تُقرأ من جلسة المستخدم الحالية ومن API المستأجر. لا تعرض الغرفة بيانات تجريبية عند فشل الاتصال أو غياب الصلاحية.</p><div class="world-kpis" aria-live="polite"><article class="world-kpi"><span>حالة الاتصال</span><strong id="liveConnection">جارٍ الاتصال…</strong><span id="liveUpdated">—</span></article><article class="world-kpi"><span>نقاط حضور الفنيين</span><strong id="liveTechnicians">—</strong><span>آخر تسجيلات الحضور المحفوظة</span></article><article class="world-kpi"><span>أوامر العمل المفتوحة</span><strong id="liveWorkOrders">—</strong><span>من لقطة العمليات الميدانية</span></article><article class="world-kpi"><span>مخاطر جغرافية نشطة</span><strong id="liveHazards">—</strong><span>أحداث المخاطر/القيود الفعالة</span></article></div><p class="world-note" id="liveTrackingTruth">حالة التتبع: يتم التحقق من عقد المصدر…</p><p class="world-note" id="liveError" role="status" hidden></p></section>
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const put = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
-  const countPoints = data => Number(data?.map?.pointCount ?? data?.map?.points?.length ?? 0);
-  async function refresh() {
-    try {
-      const response = await fetch('/api/v1/field/live-snapshot', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
-      if (!response.ok) throw new Error(response.status === 401 ? 'يلزم تسجيل الدخول لعرض بيانات مؤسستك.' : response.status === 403 ? 'الدور الحالي غير مخول لعرض مؤشرات غرفة التحكم.' : 'تعذر تحميل لقطة العمليات (' + response.status + ').');
-      const data = await response.json();
-      if (data?.schemaVersion !== 'opscore.live-field-operations.v1') throw new Error('استجابة API غير متوافقة مع عقد غرفة التحكم.');
-      put('liveConnection', 'متصل');
-      put('liveUpdated', 'آخر تحديث: ' + new Date(data.generatedAt || Date.now()).toLocaleString());
-      put('liveTechnicians', countPoints(data));
-      put('liveWorkOrders', Number(data.openWorkOrders || 0));
-      put('liveHazards', Number(data.dynamicHazardEvents || 0));
-      const source = data.source || {};
-      put('liveTrackingTruth', 'التتبع المستمر: ' + (source.continuousTracking === true ? 'مفعّل وفق عقد الخادم' : 'غير مفعّل') + ' · تتبع التوصيل: ' + (source.deliveryTracking === true ? 'متاح' : 'غير موصول') + ' · تليماتكس الأسطول: ' + (source.fleetTelemetry === true ? 'متاح' : 'غير موصول') + ' · المصدر الحالي: تسجيلات حضور محفوظة وآثار GPS أمامية منفصلة.');
-      $('liveError').hidden = true;
-    } catch (error) {
-      put('liveConnection', 'غير متاح');
-      put('liveUpdated', 'لم يتم تحميل بيانات');
-      put('liveTechnicians', '—'); put('liveWorkOrders', '—'); put('liveHazards', '—');
-      put('liveTrackingTruth', 'لم يتم تأكيد حالة مصادر التتبع.');
-      put('liveError', error.message || 'تعذر الاتصال بخدمة العمليات.'); $('liveError').hidden = false;
-    }
-  }
-  refresh();
-  window.setInterval(refresh, 30000);
-})();
-</script>
+<script src="/world-control-room.js" defer></script>
 <footer class="world-footer">OpsCore · World Command Control Room · واجهة الغرفة لا تدّعي تفعيل مصادر لم يثبت تشغيلها.</footer>
 </div>
 </body></html>
