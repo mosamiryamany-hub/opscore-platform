@@ -475,6 +475,11 @@
     "picked": "Picked",
     "bins": "bins",
     "units": "units",
-    "activeOffers": "active offers"
+    "activeOffers": "active offers",
+    "linesCounted": "lines counted",
+    "openCountSheet": "Open count sheet",
+    "countedQuantityFor": "Counted quantity for {label}",
+    "countNoteFor": "Count note for {label}",
+    "saveCount": "Save count"
   }
 }
