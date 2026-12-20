@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T15:10:47.871Z",
+  "generatedAt": "2026-12-20T15:20:19.995Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1931,8 +1931,8 @@
     },
     {
       "path": "src/delivery-operations.js",
-      "sha256": "bd5fa1c7851ac3fafc358506f4c61e8393bde38c213984ffcc10896ad19f69de",
-      "bytes": 14495
+      "sha256": "7ce2814f84d719a5f717111809414fbc18a89071d5005c8e9d1a9b027d12fb63",
+      "bytes": 14549
     },
     {
       "path": "src/deployment-proof.js",
@@ -2636,8 +2636,8 @@
     },
     {
       "path": "test/delivery-operations-lifecycle.test.js",
-      "sha256": "6a63507f96fccc4120500b74c49d5a1446fcd238a4a4d6d589f12a9727ffb3c3",
-      "bytes": 8237
+      "sha256": "d3e8b0222d8f91b3a6d23005009abc86bb853c52a35ecbdf4b8a08df05a16f04",
+      "bytes": 8799
     },
     {
       "path": "test/demo_artifact_policy.test.js",
