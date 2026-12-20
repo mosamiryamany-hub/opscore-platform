@@ -7381,6 +7381,8 @@ const {install: installFinancialPortfolioReport} = require('./financial-portfoli
 installFinancialPortfolioReport(Store);
 const {attach: attachSectorAuthorization} = require('./sector-authorization');
 attachSectorAuthorization(Store);
+const {attach: attachPrivacyRetention} = require('./privacy-retention');
+attachPrivacyRetention(Store);
 module.exports = {
   Store,
   MAX_ATTACHMENT_BYTES
