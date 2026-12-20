@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T14:57:06.567Z",
+  "generatedAt": "2026-12-20T14:59:47.241Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -176,8 +176,8 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "89ea720d7f6dd46b495d2c6e246f9700432f6e94642d0aa9b5b80b2456ec5eaa",
-      "bytes": 68663
+      "sha256": "ddd5314868b85961a3d792924f547f06b3928cddafa13e1ecdb8c7cce3836041",
+      "bytes": 80228
     },
     {
       "path": "docs/API_SECURITY_CONTRACT_GATE_RESULT.json",
@@ -1726,8 +1726,8 @@
     },
     {
       "path": "sql/postgres/119_fleet_telemetry.sql",
-      "sha256": "cef38f7a793bbad09dfc92dc2ab6d085a894176f2b6f98a030ea5fbe9f293667",
-      "bytes": 3783
+      "sha256": "0d1887e7c0ed7d2ca9148d8981bf2547a6047f66819347e305a7bf03351171bc",
+      "bytes": 5572
     },
     {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",
@@ -2176,7 +2176,7 @@
     },
     {
       "path": "src/production-api-route-acceptance-policy.js",
-      "sha256": "fed779e5f7453581cb7b63ccad88a26461d01c0111f7d734a274d7c69e947742",
+      "sha256": "5ea2ebd3b0ab3e01cf87cda8e7f219e83d1533bdf981113b638cc1eb84e78acd",
       "bytes": 21316
     },
     {
