@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA="$ROOT/data"
-IMAGE="osrm/osrm-backend:v5.27.1"
+IMAGE="ghcr.io/project-osrm/osrm-backend:v5.27.1"
 PBF="egypt-latest.osm.pbf"
 mkdir -p "$DATA"
 command -v docker >/dev/null || { echo "Docker is required" >&2; exit 1; }
