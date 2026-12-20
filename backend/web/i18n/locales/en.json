@@ -120,6 +120,11 @@
     "ship": "Ship order",
     "store": "Commerce Store",
     "submitRequest": "Submit purchase request",
-    "warehouse": "Warehouse Operations"
+    "warehouse": "Warehouse Operations",
+    "inventory": "Inventory",
+    "warehouses": "Warehouses",
+    "suppliers": "Suppliers",
+    "procurement": "Procurement",
+    "cycleCounts": "Cycle counts"
   }
 }
