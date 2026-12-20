@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(root, 'web/world-control-room.html'), 'ut
 const client = fs.readFileSync(path.join(root, 'web/world-control-room.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'src/server.js'), 'utf8');
 const store = fs.readFileSync(path.join(root, 'src/field-value-extensions.js'), 'utf8');
+const signedPolicy = require('../src/signed-tenant-context-policy');
 test('World Command Room KPI reads the registered tenant-scoped live field snapshot', () => {
   assert.ok(server.includes("url.pathname==='/api/v1/field/live-snapshot'"), 'missing registered live snapshot route');
   assert.ok(server.includes('store.liveFieldOperationsSnapshot(c)'), 'route must call the tenant-scoped store snapshot');
@@ -32,6 +33,7 @@ test('World Command Room describes GPS as opt-in/manual and does not claim a con
 
 test('World Command Room exposes advisory dispatch planning without automatic assignment', () => {
   assert.ok(server.includes("url.searchParams.get('plan') === 'true'"), 'missing advisory dispatch mode on existing candidate route');
+  assert.equal(signedPolicy.signedWorkOrdersReadEnabled({ method: 'GET', url: '/api/v1/work-orders/wo-a/dispatch-candidates?plan=true' }, { VERCEL_ENV: 'preview', OPSC_SIGNED_TENANT_CONTEXT_WORK_ORDERS_ENABLED: 'true' }), true, 'advisory plan must remain on an approved signed-read route');
   assert.ok(server.includes("require('./autonomous-field-dispatch').buildFieldDispatchPlan"), 'route must call the existing dispatch planner');
   assert.ok(html.includes('id="fieldDispatchPlanForm"'));
   assert.ok(client.includes('/dispatch-candidates?plan=true'));
