@@ -41,11 +41,11 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.doesNotMatch(js, /\/api\/v1\/supply\//);
   assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
   assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
-});
-
   const server = read('../src/server.js');
   assert.match(server, /\/api\/v1\/portal\/store\/catalog/);
   assert.match(server, /\/api\/v1\/portal\/store\/orders/);
+});
+
 test('home page presents Warehouse, Commerce Store and Customer Portal as three peer products', () => {
   const html = read('index.html');
   assert.match(html, /href="\/supply-chain\.html"/);
