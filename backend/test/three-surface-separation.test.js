@@ -97,3 +97,11 @@ test('all separated frontend scripts parse without executing browser code', () =
     assert.doesNotThrow(() => new vm.Script(read(name), { filename: name }), name);
   }
 });
+
+test('browser acceptance script parses after adding keyboard tab coverage', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../scripts/ui-browser-audit.js'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(script, { filename: 'ui-browser-audit.js' }));
+  for (const marker of ['warehouse-tab-arrow-right', 'warehouse-tab-end', 'warehouse-tab-home', 'shared-surface-state-runtime-missing']) {
+    assert.ok(script.includes(marker), 'browser acceptance is missing ' + marker);
+  }
+});
