@@ -506,6 +506,18 @@
     "statusOpen": "مفتوح",
     "statusPosted": "مُرحّل",
     "statusActive": "نشط",
-    "statusPending": "قيد الانتظار"
+    "statusPending": "قيد الانتظار",
+    "statusInProgress": "قيد التنفيذ",
+    "statusWaitingOnCustomer": "في انتظار العميل",
+    "statusResolved": "تم الحل",
+    "statusClosed": "مغلق",
+    "statusScheduled": "مجدول",
+    "statusConfirmed": "مؤكد",
+    "statusCompleted": "مكتمل",
+    "statusIssued": "صادر",
+    "statusPartiallyPaid": "مدفوع جزئيًا",
+    "statusOverdue": "متأخر",
+    "statusPaid": "مدفوع",
+    "statusVoid": "ملغي"
   }
 }
