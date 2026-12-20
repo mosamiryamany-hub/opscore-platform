@@ -70,7 +70,11 @@ test('external telephony, road ETA and physical sensor connections are never ove
 
   assert.match(contactCenter, /pstnSipWhatsAppEmail:\s*externalChannelsConfigured === 3 \? 'configured_not_live_tested' : externalChannelsConfigured > 0 \? 'partially_configured_not_live_tested' : 'adapters_implemented_credentials_required'/);
   assert.match(contactRoom, /PSTN\/SIP transfer, WhatsApp\/email routing and call recording are not represented as active/i);
-  assert.match(mapHtml, /Road routing and ETA provider: NOT CONNECTED/i);
+  // Boundary must remain honest: routing works only with owner-operated OSRM; never claim a live/public provider.
+  assert.match(mapHtml, /Road-network ETA is not available until a routing provider is connected/i);
+  assert.match(mapHtml, /owner-operated OSRM service/i);
+  assert.match(mapHtml, /no public demo/i);
+  assert.doesNotMatch(mapHtml, /public OSRM demo|router\.project-osrm\.org|live traffic connected/i);
   assert.match(twinHtml, /SCADA\/IoT ingestion/i);
   assert.match(twinHtml, /sensor and telephony providers remain NOT CONNECTED/i);
 });
