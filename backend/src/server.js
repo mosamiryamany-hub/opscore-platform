@@ -3818,6 +3818,33 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }).catch(e => fail(res, e));
   }
 
+  if (req.method === 'POST' && url.pathname === '/api/v1/technicians/tracking-sessions') {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_start',idempotencyKey(req),b,()=>store.startTechnicianTrackingSession(c,b)),
+      (record,headers) => json(res,201,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  const trackingSessionStop = url.pathname.match(/^\\/api\\/v1\\/technicians\\/tracking-sessions\\/([^/]+)\\/stop$/);
+  if (req.method === 'POST' && trackingSessionStop) {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_stop',idempotencyKey(req),{sessionId:trackingSessionStop[1],...b},()=>store.stopTechnicianTrackingSession(c,{...b,sessionId:decodeURIComponent(trackingSessionStop[1])})),
+      (record,headers) => json(res,200,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  const trackingSessionPoint = url.pathname.match(/^\\/api\\/v1\\/technicians\\/tracking-sessions\\/([^/]+)\\/points$/);
+  if (req.method === 'POST' && trackingSessionPoint) {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_point',idempotencyKey(req),{sessionId:trackingSessionPoint[1],...b},()=>store.recordTechnicianTrackingSessionPoint(c,{...b,sessionId:decodeURIComponent(trackingSessionPoint[1])})),
+      (record,headers) => json(res,201,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/technicians/tracking-sessions') {
+    try { requireScope(c,'read'); return json(res,200,store.listTechnicianTrackingSessions(c,{technicianId:url.searchParams.get('technicianId')||undefined,limit:url.searchParams.get('limit')||undefined})); }
+    catch(e) { return fail(res,e); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/technicians/trail') {
     try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
     return body(req).then(b => runSignedRouteWrite(
