@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T17:37:29.133Z",
+  "generatedAt": "2026-12-20T17:38:18.645Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -746,8 +746,8 @@
     },
     {
       "path": "scripts/install-rclone.sh",
-      "sha256": "a4581cb18985c4a1276faba3e05b020e14f7fed9b73482b49b04c89964742381",
-      "bytes": 1747
+      "sha256": "6bd789a2492bbc791bcf0978f8666ae14103d494f580f19edf572631a0be60db",
+      "bytes": 1769
     },
     {
       "path": "scripts/installation-verification.js",
