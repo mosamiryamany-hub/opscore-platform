@@ -4555,12 +4555,43 @@ class Store {
         siteLongitude: r.siteLongitude
       });
     }
+    const fleetCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const fleetRows = this.db.prepare(`
+      SELECT v.id AS vehicleId,v.vehicle_code AS vehicleCode,e.latitude,e.longitude,
+             e.accuracy_m AS accuracyMeters,e.speed_kph AS speedKph,e.heading_deg AS headingDeg,
+             e.observed_at AS observedAt,e.received_at AS receivedAt,
+             e.source_provenance AS sourceProvenance
+      FROM sc_fleet_telemetry_events e
+      JOIN sc_fleet_telemetry_devices d ON d.id=e.device_id AND d.organization_id=e.organization_id
+      JOIN sc_delivery_vehicles v ON v.id=e.vehicle_id AND v.organization_id=e.organization_id
+      WHERE e.organization_id=? AND d.status='active' AND v.status='active'
+        AND e.observed_at>=?
+        AND e.id=(
+          SELECT e2.id FROM sc_fleet_telemetry_events e2
+          JOIN sc_fleet_telemetry_devices d2 ON d2.id=e2.device_id AND d2.organization_id=e2.organization_id
+          WHERE e2.organization_id=e.organization_id AND e2.vehicle_id=e.vehicle_id AND d2.status='active'
+          ORDER BY e2.observed_at DESC,e2.id DESC LIMIT 1
+        )
+      ORDER BY e.observed_at DESC LIMIT 500
+    `).all(ctx.organizationId,fleetCutoff);
+    const fleetPoints=fleetRows.map(row=>({
+      vehicleId:row.vehicleId,vehicleCode:row.vehicleCode,
+      latitude:Number(row.latitude),longitude:Number(row.longitude),
+      accuracyMeters:Number(row.accuracyMeters),
+      speedKph:row.speedKph==null?null:Number(row.speedKph),
+      headingDeg:row.headingDeg==null?null:Number(row.headingDeg),
+      observedAt:row.observedAt,receivedAt:row.receivedAt,
+      sourceProvenance:row.sourceProvenance
+    }));
     return {
       schemaVersion: 'opscore.dispatcher-map.v1',
       source: 'latest_appointment_checkin; foreground_trail_available_via_trail_api',
       continuousTracking: false,
+      technicianPointCount: points.length,
       pointCount: points.length,
       points,
+      fleetTelemetry: { available: true, freshnessWindowSeconds: 900, source: 'registered_device_credential', vehiclePointCount: fleetPoints.length },
+      fleetPoints,
       generatedAt: now()
     };
   }
