@@ -100,7 +100,7 @@ function purgeExpired(db, {
       : db.prepare('DELETE FROM technician_location_trail WHERE recorded_at<=?').run(locationCutoff).changes;
   }
   if (has('technician_tracking_sessions')) {
-    if (!tenant && String(db.engine||'').toLowerCase()==='postgres') throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+    if (!tenant && postgres) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
     const scope=tenant?'organization_id=? AND ':'', args=tenant?[tenant,now]:[now];
     result.trackingSessionsExpired=db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,stop_reason='expired',updated_at=? WHERE "+scope+"status='active' AND expires_at<=?").run(...(tenant?[now,now,tenant,now]:[now,now,now])).changes;
     const sessionCutoff=cutoff(sessionDays);
@@ -109,12 +109,11 @@ function purgeExpired(db, {
       : db.prepare("DELETE FROM technician_tracking_sessions WHERE status IN ('stopped','expired') AND stopped_at<=?").run(sessionCutoff).changes;
   }
   if (purgeIdempotencyKeys && has('idempotency_keys')) {
+    if (!tenant && postgres) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
     const keyCutoff = new Date(Date.parse(now) - idempotencyMaxAgeMs).toISOString();
-    try {
-      result.idempotencyKeys = tenant
-        ? db.prepare('DELETE FROM idempotency_keys WHERE organization_id=? AND created_at<=?').run(tenant,keyCutoff).changes
-        : db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(keyCutoff).changes;
-    } catch (_) { /* optional column shapes */ }
+    result.idempotencyKeys = tenant
+      ? db.prepare('DELETE FROM idempotency_keys WHERE organization_id=? AND created_at<=?').run(tenant,keyCutoff).changes
+      : db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(keyCutoff).changes;
   }
   // Tenant-scoped file cleanup is allowed only when the caller supplies a tenant-owned path.
   if (!tenant || repositoryPath) {
