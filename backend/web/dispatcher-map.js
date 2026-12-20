@@ -295,7 +295,7 @@ async function refreshH3Overlay() {
     return;
   }
   try {
-    if (!h3Engine) h3Engine = await import('/vendor/h3-js/4.2.1/dist/h3-js.es.js');
+    if (!h3Engine) h3Engine = await import('/vendor/h3-js/4.2.1/dist/h3-js.es.mjs');
     state.h3Features = buildH3FeatureCollection(h3Engine, state.points, resolution);
     const source = state.map?.getSource('dispatcher-h3-cells');
     if (!source) throw new Error('H3_MAP_SOURCE_UNAVAILABLE');
