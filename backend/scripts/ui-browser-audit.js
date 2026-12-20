@@ -95,6 +95,16 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
           report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
         }
+        if (file === 'supply-chain.html') {
+          await page.locator('#inventory-tab').focus();
+          await page.keyboard.press('ArrowLeft');
+          const rtlArrowLeft = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', result: rtlArrowLeft });
+          await page.keyboard.press('ArrowRight');
+          const rtlArrowRight = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
+          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlArrowLeft, rtlArrowRight });
+        }
       }
       if (file === 'contact-center.html') {
         await page.evaluate(async () => {
