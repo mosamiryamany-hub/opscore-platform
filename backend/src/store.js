@@ -4594,7 +4594,7 @@ class Store {
       technicianPointCount: points.length,
       pointCount: points.length,
       points,
-      fleetTelemetry: { available: true, freshnessWindowSeconds: 900, source: 'registered_device_credential', vehiclePointCount: fleetPoints.length },
+      fleetTelemetry: { available: fleetTablesPresent, freshnessWindowSeconds: 900, source: 'registered_device_credential', vehiclePointCount: fleetPoints.length },
       fleetPoints,
       generatedAt: now()
     };
