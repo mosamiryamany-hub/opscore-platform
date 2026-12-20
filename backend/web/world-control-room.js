@@ -72,7 +72,7 @@
     if (status) status.textContent = 'جارٍ حساب المرشحين ضمن مستأجرك…';
     if (result) result.replaceChildren();
     try {
-      const plan = await readJson('/api/v1/work-orders/' + encodeURIComponent(id) + '/dispatch-plan');
+      const plan = await readJson('/api/v1/work-orders/' + encodeURIComponent(id) + '/dispatch-candidates?plan=true');
       const list = document.createElement('ol');
       const candidates = Array.isArray(plan.candidates) ? plan.candidates : [];
       candidates.forEach(candidate => {
