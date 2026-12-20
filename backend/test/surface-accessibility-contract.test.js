@@ -56,3 +56,28 @@ test('the previously thinnest surfaces now exceed the measured a11y floor', () =
   assert.ok((wms.match(/aria-/g) || []).length >= 15, 'WMS aria count regressed below 15');
   assert.ok((desk.match(/aria-/g) || []).length >= 8, 'desk aria count regressed below 8');
 });
+
+test('warehouse tabs implement roving tabindex, one selected tab, and focusable panels', () => {
+  const html = read('supply-chain.html');
+  const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map(match => match[0]);
+  const selected = tabs.filter(tag => /aria-selected="true"/.test(tag));
+  const tabbable = tabs.filter(tag => /tabindex="0"/.test(tag));
+  assert.equal(tabs.length, 5);
+  assert.equal(selected.length, 1, 'exactly one warehouse tab must be selected initially');
+  assert.equal(tabbable.length, 1, 'exactly one warehouse tab belongs in the tab sequence');
+  for (const tag of tabs) assert.match(tag, /aria-controls="tab-[^"]+"/);
+  const panels = [...html.matchAll(/<section[^>]*role="tabpanel"[^>]*>/g)].map(match => match[0]);
+  assert.equal(panels.length, 5);
+  for (const panel of panels) assert.match(panel, /tabindex="0"/);
+});
+
+test('warehouse tab controller supports arrow navigation and Home/End keys', () => {
+  const controller = fs.readFileSync(path.join(root, 'web', 'supply-chain.js'), 'utf8');
+  assert.match(controller, /event\.key==='ArrowRight'/);
+  assert.match(controller, /event\.key==='ArrowLeft'/);
+  assert.match(controller, /event\.key==='Home'/);
+  assert.match(controller, /event\.key==='End'/);
+  assert.match(controller, /setAttribute\('aria-selected',String\(selected\)\)/);
+  assert.match(controller, /tab\.tabIndex=selected\?0:-1/);
+  assert.match(controller, /button\.focus\(\)/);
+});
