@@ -549,6 +549,7 @@ async function ensureMap() {
     state.spatialSourceReady = true;
     state.operationalSourceReady = true;
     applyLayerVisibility();
+    if ($('showH3Grid')?.checked) refreshH3Overlay();
     state.trailSourceReady = true;
     const trailToggle = $('showTechnicianTrails');
     if (trailToggle) trailToggle.disabled = false;
