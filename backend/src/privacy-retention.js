@@ -13,7 +13,6 @@ function attach(Store) {
     const result = purgeExpiredForTenant(this.db, ctx.organizationId, {
       locationRetentionDays,
       trackingSessionRetentionDays,
-      repositoryPath: process.env.OPSC_REPOSITORY_PATH || './data/files',
       sessionRetentionOnly: true
     });
     audit(this.db, {
