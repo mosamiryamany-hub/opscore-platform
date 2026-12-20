@@ -109,6 +109,30 @@
     rows.forEach(row=>{const li=document.createElement('li');li.style.margin='7px 0';li.textContent=fields.map(([key,label])=>label+': '+(row[key]??'—')).join(' · ');list.appendChild(li);});
     node.replaceChildren(list);
   };
+  async function refreshResourcePanel(id,url,fields,label){
+    try{
+      const data=await deliveryRequest(url);
+      const rows=Array.isArray(data)?data:(data.items||data.records||data.rows||data.results||data.technicians||data.workOrders||data.customers||data.sites||data.assets||data.warehouses||[]);
+      renderEventRows(id,rows,fields,'لا توجد سجلات '+label+' متاحة لهذه الجلسة.');
+      return {label,count:rows.length,ok:true};
+    }catch(error){
+      const node=$(id);if(node)node.textContent='غير متاح ('+(error.message||'خطأ اتصال')+') — لم تُعرض بيانات بديلة.';
+      return {label,ok:false,error:error.message||'غير متاح'};
+    }
+  }
+  async function refreshResources(){
+    const results=await Promise.all([
+      refreshResourcePanel('resourceTechnicians','/api/v1/technicians',[['display_name','الفني'],['name','الاسم'],['status','الحالة'],['id','المعرّف']],'الفنيين'),
+      refreshResourcePanel('resourceWorkOrders','/api/v1/work-orders?limit=50',[['number','الأمر'],['title','العنوان'],['status','الحالة'],['priority','الأولوية']],'أوامر العمل'),
+      refreshResourcePanel('resourceCustomers','/api/v1/customers',[['name','العميل'],['status','الحالة'],['id','المعرّف']],'العملاء'),
+      refreshResourcePanel('resourceSites','/api/v1/sites',[['name','الموقع'],['address','العنوان'],['id','المعرّف']],'المواقع'),
+      refreshResourcePanel('resourceAssets','/api/v1/assets',[['name','الأصل'],['asset_type','النوع'],['status','الحالة'],['id','المعرّف']],'الأصول'),
+      refreshResourcePanel('resourceWarehouses','/api/v1/supply/warehouses',[['name','المخزن'],['warehouse_code','الكود'],['status','الحالة'],['id','المعرّف']],'المخازن')
+    ]);
+    const ok=results.filter(x=>x.ok).length;
+    const node=$('resourceLiveStatus');
+    if(node){node.textContent='المصادر المتاحة: '+ok+'/'+results.length+' · '+new Date().toLocaleString();node.style.color=ok===results.length?'#9be7d2':'#ffd18a';}
+  }
   async function refreshGeospatial(){
     try{
       const zones=await deliveryRequest('/api/v1/geofences');
@@ -157,7 +181,9 @@
   refresh();
   refreshDelivery();
   refreshGeospatial();
+  refreshResources();
   window.setInterval(refresh, 30000);
   window.setInterval(refreshDelivery, 30000);
   window.setInterval(refreshGeospatial, 60000);
+  window.setInterval(refreshResources, 60000);
 })();
