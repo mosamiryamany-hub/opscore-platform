@@ -2151,7 +2151,7 @@ function route(req, res) {
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
       verifiedIdentity = { ...await verifyOidcIdToken(tokenPayload.id_token, pending.nonce), provider: pending.provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const resumeToken = parseCookies(req).__Host_opscore_oidc_resume;
+      const resumeToken = parseCookies(req)['__Host-opscore_oidc_resume'];
       let out;
       if (!resumeToken) {
         const approval = await createOwnerApprovalRequest(verifiedIdentity, 'web');
