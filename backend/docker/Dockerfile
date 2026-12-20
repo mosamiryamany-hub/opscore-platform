@@ -35,19 +35,30 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node 
 # Fail closed if an interrupted cross-resource restore has not been reconciled.
 CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec env NODE_ENV=production node src/server.js"]
 
-# Maintenance-only builder: download and verify a pinned, signed upstream rclone
-# release. curl/unzip/bash exist only in this discarded build stage.
-FROM runtime-base AS backup-tools-build
-USER root
-RUN apk add --no-cache ca-certificates curl unzip bash coreutils
-COPY scripts/install-rclone.sh /tmp/install-rclone.sh
-RUN HOME=/root RCLONE_INSTALL_DIR=/usr/local/bin bash /tmp/install-rclone.sh \
-    && rm -f /tmp/install-rclone.sh \
-    && /usr/local/bin/rclone version | grep -Fx "rclone v1.76.1" >/dev/null
+# Build rclone from the verified v1.76.1 source tag using Go 1.27.5.
+# The upstream release fixes the Go standard-library CVEs; its go.mod still pins
+# golang.org/x/net v0.62.0, so update that module to v0.64.0 before compiling to
+# include the fixes for CVE-2026-97044 and CVE-2026-97047. The final image receives
+# only the verified binary, never the Go toolchain or Git.
+FROM golang:1.27.5-alpine3.25 AS rclone-build
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init \
+    && git remote add origin https://github.com/rclone/rclone.git \
+    && git fetch --depth=1 origin tag v1.76.1 \
+    && git checkout --detach 90b51bb9bccc1df9ab0edb9524b30345315ab00b \
+    && test "$(git rev-parse HEAD)" = "90b51bb9bccc1df9ab0edb9524b30345315ab00b"
+RUN go get golang.org/x/net@v0.64.0 \
+    && go mod tidy \
+    && go mod verify \
+    && mkdir -p /out \
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/rclone/rclone/fs.Version=v1.76.1" -o /out/rclone . \
+    && go version -m /out/rclone | grep -F "golang.org/x/net v0.64.0" \
+    && go version -m /out/rclone | grep -F "go1.27.5" \
+    && /out/rclone version | grep -Fx "rclone v1.76.1"
 
-# One-shot maintenance runtime: same minimal Alpine base as the app, plus the
-# verified static rclone binary. No curl, unzip, bash or package manager is copied
-# from the builder stage.
+# One-shot maintenance runtime: minimal Alpine plus the patched static rclone binary.
+# No Go toolchain, Git, curl, unzip, bash or package manager is copied from builders.
 FROM alpine:3.25 AS backup-tools
 RUN apk add --no-cache ca-certificates libstdc++ \
     && mkdir -p /var/lib/opscore/files /app \
@@ -55,7 +66,7 @@ RUN apk add --no-cache ca-certificates libstdc++ \
 WORKDIR /app
 COPY --from=runtime-base --chown=1000:1000 /usr/local /usr/local
 COPY --from=runtime-base --chown=1000:1000 /app /app
-COPY --from=backup-tools-build /usr/local/bin/rclone /usr/local/bin/rclone
+COPY --from=rclone-build /out/rclone /usr/local/bin/rclone
 RUN chmod 0755 /usr/local/bin/rclone \
     && node --version \
     && rclone version | grep -Fx "rclone v1.76.1" >/dev/null
