@@ -393,6 +393,27 @@
     "expected": "Expected",
     "counted": "Counted",
     "variance": "Variance",
-    "action": "Action"
+    "action": "Action",
+    "viewOrderAndTracking": "View order & tracking",
+    "orderCancellation": "Order cancellation",
+    "cancellationReason": "Why do you need to cancel?",
+    "requestCancellationReview": "Request cancellation review",
+    "refundReviewRequired": "Refund review is required before this order can be cancelled.",
+    "requestAwaitingStaffApproval": "Your request is awaiting staff approval.",
+    "invoice": "INVOICE",
+    "payInvoiceSecurely": "Pay invoice securely",
+    "fulfillmentPackages": "Fulfillment packages",
+    "trackShipment": "Track shipment",
+    "shipmentDetailsAfterDispatch": "Shipment details will appear here after dispatch.",
+    "shipmentNotifications": "Shipment notifications",
+    "orderDetail": "ORDER DETAIL",
+    "deliveryAndTracking": "Delivery & tracking",
+    "orderTimeline": "Order timeline",
+    "workOrders": "Work orders",
+    "appointments": "Appointments",
+    "viewServiceDetails": "View service details",
+    "noWorkOrders": "No work orders.",
+    "requestReschedule": "Request reschedule",
+    "noAppointments": "No appointments."
   }
 }
