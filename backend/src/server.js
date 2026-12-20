@@ -128,7 +128,7 @@ function createOwnerApprovalRequest(identity, origin) {
       db: store.db, identity, origin,
       audit: event => console.info('auth.owner_approval.audit', JSON.stringify(event))
     });
-    const link = publicOrigin + '/api/v1/auth/owner-approval?token=' + encodeURIComponent(request.ownerToken);
+    const link = publicOrigin + '/api/v1/auth/owner-approval#token=' + encodeURIComponent(request.ownerToken);
     try {
       const delivery = await require('./adapters/notifications').sendEmail({
         to: ownerEmail,
@@ -1952,23 +1952,91 @@ function route(req, res) {
   }
 
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET') {
-    try {
-      const token = String(url.searchParams.get('token') || '');
-      const view = ownerApprovalLogin.viewRequest({ db: store.db, token });
-      const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore sign-in approval</title><body><main><h1>OpsCore sign-in approval</h1><p>Provider: <strong>' + escapeApprovalHtml(view.provider) + '</strong></p><p>Client: <strong>' + escapeApprovalHtml(view.origin) + '</strong></p><p>Verified email: <strong>' + escapeApprovalHtml(view.email) + '</strong></p><p>Request: ' + escapeApprovalHtml(view.requestId) + '</p><p>Status: ' + escapeApprovalHtml(view.status) + '</p>' + (view.decidable ? '<form method="post" action="/api/v1/auth/owner-approval"><input type="hidden" name="token" value="' + escapeApprovalHtml(token) + '"><button name="decision" value="approve">Approve sign-in</button> <button name="decision" value="reject">Reject sign-in</button></form>' : '<p>This request cannot be changed.</p>') + '</main></body></html>';
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
-      return res.end(html);
-    } catch (error) { return fail(res, error); }
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore sign-in approval</title><body><main id="approval"><h1>OpsCore sign-in approval</h1><p>Loading request details…</p></main><script nonce="${nonce}">
+(async function () {
+  const root = document.getElementById('approval');
+  const token = new URLSearchParams(location.hash.slice(1)).get('token') || '';
+  history.replaceState(null, '', location.pathname);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { root.textContent = 'This approval link is invalid.'; return; }
+  const post = async decision => {
+    const response = await fetch('/api/v1/auth/owner-approval', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ token, decision })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error && payload.error.code || 'APPROVAL_REQUEST_FAILED');
+    return payload;
+  };
+  const line = (label, value) => {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = String(value == null ? '' : value);
+    root.append(dt, dd);
+  };
+  try {
+    const payload = await post('view');
+    const request = payload.request;
+    root.replaceChildren();
+    const title = document.createElement('h1'); title.textContent = 'OpsCore sign-in approval';
+    root.append(title);
+    line('Provider', request.provider);
+    line('Verified email', request.email);
+    line('Client', request.origin);
+    line('Request', request.requestId);
+    line('Expires', request.expiresAt);
+    line('Status', request.status);
+    if (!request.decidable) return;
+    const actions = document.createElement('p');
+    for (const decision of ['approve', 'reject']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = decision === 'approve' ? 'Approve sign-in' : 'Reject sign-in';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        for (const item of actions.querySelectorAll('button')) item.disabled = true;
+        try {
+          const result = await post(decision);
+          root.replaceChildren();
+          const done = document.createElement('h1'); done.textContent = 'Decision recorded';
+          const status = document.createElement('p'); status.textContent = 'Request ' + result.requestId + ': ' + result.status + '. The requester must authenticate again.';
+          root.append(done, status);
+        } catch (error) {
+          const message = document.createElement('p'); message.textContent = error.message;
+          root.append(message);
+        }
+      });
+      actions.append(button, document.createTextNode(' '));
+    }
+    root.append(actions);
+  } catch (error) {
+    root.textContent = 'Approval request unavailable: ' + error.message;
+  }
+})();
+</script></body></html>`;
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    });
+    return res.end(html);
   }
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'POST') {
     return rawBody(req).then(raw => {
       const fields = new URLSearchParams(raw.toString('utf8'));
+      const token = fields.get('token');
+      const decision = fields.get('decision');
+      if (decision === 'view') {
+        const request = ownerApprovalLogin.viewRequest({ db: store.db, token });
+        return json(res, 200, { request }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      }
       const result = ownerApprovalLogin.decide({
-        db: store.db, token: fields.get('token'), decision: fields.get('decision'),
+        db: store.db, token, decision,
         decidedBy: 'owner-email-bearer', audit: ownerApprovalAudit
       });
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'x-content-type-options': 'nosniff' });
-      return res.end('<!doctype html><html lang="en"><meta charset="utf-8"><title>OpsCore approval recorded</title><body><h1>Decision recorded</h1><p>Request ' + escapeApprovalHtml(result.requestId) + ': ' + escapeApprovalHtml(result.status) + '.</p><p>The requester must authenticate again to continue.</p></body></html>');
+      return json(res, 200, result, { 'cache-control': 'no-store', pragma: 'no-cache' });
     }).catch(error => fail(res, error));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/mobile-start') {
