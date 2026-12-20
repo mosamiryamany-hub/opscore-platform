@@ -30,7 +30,7 @@
   render();
   msg(tr('surfaces.supplyDataRefreshed','Supply data refreshed. All records are scoped to {organizationName}.',{organizationName:state.identity?.organization?.name||'the active organization'}),'success');
   }catch(error){
-   surfaceState(cycleRoot,'error',{message:error.message||'Warehouse data is unavailable.',code:error.message||'WAREHOUSE_DATA_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
+   surfaceState(cycleRoot,'error',{message:tr('surfaces.warehouseDataUnavailable','Warehouse data is unavailable. Try again.'),code:error.message||'WAREHOUSE_DATA_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
    throw error;
   }
  }
