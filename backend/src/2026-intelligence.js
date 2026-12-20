@@ -100,7 +100,7 @@ async function osrmRoute(d = {}, ctx = null) {
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<-90||lat>90||lon<-180||lon>180) throw new Error('INVALID_ROUTE_COORDINATES');
     return `${lon},${lat}`;
   }).join(';');
-  const url=`${base}/route/v1/${encodeURIComponent(profile)}/${coords}?overview=false&steps=false`;
+  const url=`${base}/route/v1/${encodeURIComponent(profile)}/${coords}?overview=full&geometries=geojson&steps=false`;
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(), Number(process.env.OSRM_TIMEOUT_MS||5000));
   try{
     const data=await new Promise((resolve,reject)=>{
@@ -112,8 +112,27 @@ async function osrmRoute(d = {}, ctx = null) {
       req.on('timeout',()=>req.destroy(Object.assign(new Error('OSRM_TIMEOUT'),{name:'AbortError'}))); req.on('error',reject); req.end();
     });
     if(data?.code!=='Ok') throw new Error('OSRM_ROUTE_FAILED');
+    const route=data.routes?.[0];
+    const geometry=route?.geometry;
+    if(!geometry || geometry.type!=='LineString' || !Array.isArray(geometry.coordinates)
+      || geometry.coordinates.length<2 || geometry.coordinates.length>10000) throw new Error('OSRM_ROUTE_FAILED');
+    const coordinates=geometry.coordinates.map(pair=>{
+      if(!Array.isArray(pair) || pair.length<2) throw new Error('OSRM_ROUTE_FAILED');
+      const lon=Number(pair[0]), lat=Number(pair[1]);
+      if(!Number.isFinite(lon)||!Number.isFinite(lat)||lon < -180||lon > 180||lat < -90||lat > 90) throw new Error('OSRM_ROUTE_FAILED');
+      return [lon,lat];
+    });
+    const durationSeconds=Number(route.duration), distanceMeters=Number(route.distance);
+    if(!Number.isFinite(durationSeconds)||durationSeconds<0||!Number.isFinite(distanceMeters)||distanceMeters<0) throw new Error('OSRM_ROUTE_FAILED');
     breaker.success(gateway,ctx?.organizationId);
-    return {schemaVersion:'opscore.osrm-route.v1',provider:'OSRM',configured:true,durationSeconds:data.routes?.[0]?.duration??null,distanceMeters:data.routes?.[0]?.distance??null,route:data.routes?.[0]||null};
+    return {
+      schemaVersion:'opscore.osrm-route.v1',
+      provider:'OSRM',
+      configured:true,
+      durationSeconds,
+      distanceMeters,
+      geometry:{type:'LineString',coordinates}
+    };
   }catch(e){
     breaker.failure(gateway,ctx?.organizationId);
     if(e?.name==='AbortError') throw new Error('OSRM_TIMEOUT');
