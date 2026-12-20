@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
+[[ "$EUID" -eq 0 ]] || { echo "Run this setup as root (sudo ./setup.sh) so broker-owned files can be prepared safely." >&2; exit 1; }
 [[ -f .env ]] || { echo "Copy .env.example to .env first" >&2; exit 1; }
 set -a; source .env; set +a
 for name in MQTT_DOMAIN MQTT_DEVICE_USER MQTT_DEVICE_PASSWORD MQTT_BRIDGE_USER MQTT_BRIDGE_PASSWORD OPSC_IOT_TOPIC; do
@@ -21,7 +22,7 @@ if [[ ! -s certs/ca.crt || ! -s certs/server.crt || ! -s certs/server.key ]]; th
   chmod 644 certs/ca.crt certs/server.crt
 fi
 rm -f config/passwords
-printf '%s\n%s\n' "$MQTT_DEVICE_PASSWORD" "$MQTT_DEVICE_PASSWORD" | docker run --rm -i --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 -c /mosquitto/config/passwords "$MQTT_DEVICE_USER"
+printf '%s\n%s\n' "$MQTT_DEVICE_PASSWORD" "$MQTT_DEVICE_PASSWORD" | docker run --rm -i --user 0:0 --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 -c /mosquitto/config/passwords "$MQTT_DEVICE_USER"
 printf '%s\n%s\n' "$MQTT_BRIDGE_PASSWORD" "$MQTT_BRIDGE_PASSWORD" | docker run --rm -i --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 /mosquitto/config/passwords "$MQTT_BRIDGE_USER"
 cat > config/acl <<EOF
 user $MQTT_DEVICE_USER
