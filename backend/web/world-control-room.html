@@ -34,7 +34,7 @@
 </div></section>
 <section class="world-section" id="delivery-live">
   <h2>إدارة التوصيل والأسطول — بيانات API الفعلية</h2>
-  <p class="world-note">تُحمّل القوائم من واجهات التوصيل المحمية في جلسة مؤسستك. إنشاء المندوب والمركبة والإسناد وتغيير الحالة عمليات حقيقية مدققة؛ تتطلب صلاحيات الكتابة ومفتاح Idempotency. لا تُعرض مواقع مندوبين أو مركبات لعدم وجود مصدر GPS موثوق موصول بعد.</p>
+  <p class="world-note">تُحمّل القوائم من واجهات التوصيل المحمية في جلسة مؤسستك. إنشاء المندوب والمركبة والإسناد وتغيير الحالة عمليات حقيقية مدققة؛ تتطلب صلاحيات الكتابة ومفتاح Idempotency. لا تُعرض مواقع حية إلا بعد تسجيل جهاز تليماتكس موثوق وإرسال أحداثه بمفتاح جهاز صالح؛ بيانات المتصفح وحدها ليست إثباتًا لأصل GPS.</p>
   <p id="deliveryLiveStatus" role="status" aria-live="polite">جارٍ تحميل بيانات التوصيل…</p>
   <div class="world-grid">
     <article class="world-module"><h3>المندوبون</h3><p id="deliveryAgents">لم يتم التحميل بعد.</p></article>
@@ -69,6 +69,24 @@
       <button class="world-link" type="submit">تحديث الحالة</button>
     </form></article>
   </div>
+  <section class="world-section" id="fleet-telemetry">
+    <h2>أجهزة الأسطول وTelemetry</h2>
+    <p class="world-note">تسجيل جهاز يولّد سرًا عشوائيًا لا يُخزن إلا بصمته ويُعرض مرة واحدة. استقبال الإحداثيات يتطلب اعتماد الجهاز وجلسة مؤسسة موقعة؛ مصدر البيانات يثبت حيازة اعتماد الجهاز المسجل، ولا يثبت عتاد GPS ماديًا أو شهادة Hardware Attestation.</p>
+    <p id="fleetTelemetryStatus" role="status" aria-live="polite">جارٍ تحميل أجهزة التليماتكس…</p>
+    <div class="world-grid">
+      <article class="world-module"><h3>الأجهزة المسجلة</h3><p id="fleetTelemetryDevices">لم يتم التحميل بعد.</p></article>
+      <article class="world-module"><h3>آخر أحداث GPS</h3><p id="fleetTelemetryEvents">لم يتم التحميل بعد.</p></article>
+      <article class="world-module"><h3>تسجيل جهاز جديد</h3>
+        <form id="fleetTelemetryDeviceForm">
+          <label for="fleetTelemetryVehicle">معرّف المركبة</label><input id="fleetTelemetryVehicle" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <label for="fleetTelemetryDeviceCode">كود الجهاز</label><input id="fleetTelemetryDeviceCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <label for="fleetTelemetryDeviceType">نوع الجهاز</label><select id="fleetTelemetryDeviceType" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="gps">GPS</option><option value="obd">OBD</option><option value="can">CAN</option><option value="mobile_gateway">Mobile Gateway</option><option value="other">Other</option></select>
+          <button class="world-link" type="submit">تسجيل الجهاز</button>
+        </form>
+        <p>اعتماد الجهاز — يظهر مرة واحدة فقط:</p><code id="fleetTelemetryToken" style="overflow-wrap:anywhere;display:block">لا يوجد اعتماد جديد.</code>
+      </article>
+    </div>
+  </section>
 </section>
 <section class="world-section" id="route-planning">
   <h2>التوجيه وحساب ETA من مصدر موثوق</h2>
