@@ -16,9 +16,11 @@ while :; do
       | ($o.result // {}) as $r
       | ($o.FeatureOfInterest.feature.geometry.coordinates // []) as $coords
       | ($r.eventType // $o.eventType) as $eventType
-      | if ($eventType == "clear") then ($r.clearOfSourceEventId // $o.clearOfSourceEventId // $o.sourceEventId) else ($o.sourceEventId // $o["@iot.id"]) end as $sourceEventId
+      | if ($eventType == "clear") then ($r.clearOfSourceEventId // $o.clearOfSourceEventId // $o.sourceEventId) else ($o.sourceEventId // $o["@iot.id"]) end as $rawSourceEventId
+      | ($rawSourceEventId | tostring) as $sourceEventId
+      | ($o["@iot.id"] // $o.messageId // $rawSourceEventId | tostring) as $rawIdempotencyKey
       | {
-          idempotencyKey: ("mqtt-observation:" + ($rawIdempotencyKey | tostring)),
+          idempotencyKey: ("mqtt-observation:" + $rawIdempotencyKey),
           source: (if $eventType == "clear" then "mqtt-sensor-gateway-clear" else "mqtt-sensor-gateway" end),
           eventType: $eventType,
           severity: ($r.severity // $o.severity),
@@ -36,7 +38,7 @@ while :; do
             and (.severity == "low" or .severity == "medium" or .severity == "high" or .severity == "critical")
             and (.latitude|type == "number") and (.longitude|type == "number")
             and (.radiusM|type == "number") and (.reason|type == "string")
-            and (.sourceEventId|type == "string") and (.idempotencyKey|type == "string")
+            and (.sourceEventId|type == "string") and (.sourceEventId|test("^[A-Za-z0-9._:-]{1,200}$"))\n            and (.idempotencyKey|type == "string") and (.idempotencyKey|test("^mqtt-observation:[A-Za-z0-9._:-]{1,200}$"))
             and (.expiresAt|type == "string")) then . else error("SENSOR_OBSERVATION_INVALID") end
     ' 2>/dev/null)" || { echo "Rejected malformed MQTT observation; source message not forwarded." >&2; continue; }
     key="$(printf '%s' "$normalized" | jq -r '.idempotencyKey')"
