@@ -414,6 +414,19 @@
     "viewServiceDetails": "View service details",
     "noWorkOrders": "No work orders.",
     "requestReschedule": "Request reschedule",
-    "noAppointments": "No appointments."
+    "noAppointments": "No appointments.",
+    "preparingSecurePayment": "Preparing secure payment…",
+    "paymentReceivedPendingSettlement": "Payment received by Stripe. OpsCore will mark the invoice paid only after the signed settlement webhook is verified.",
+    "paymentStatusPending": "Payment status: {status}. Settlement is pending the verified webhook.",
+    "enterCardDetails": "Enter card details below. Payment settlement is confirmed only by the signed Stripe webhook.",
+    "chooseFileSizeLimit": "Choose a file up to 5 MB.",
+    "uploadingVerifyingDocument": "Uploading and verifying file integrity…",
+    "documentUploadedVerified": "Document uploaded and integrity verified.",
+    "notificationPreferencesSaved": "Notification preferences saved.",
+    "supportCaseSubmitted": "Support case submitted. Your conversation is available below.",
+    "replySent": "Reply sent.",
+    "confirmCardPayment": "Confirm card payment",
+    "openConversation": "Open conversation",
+    "noSupportCases": "No support cases yet."
   }
 }
