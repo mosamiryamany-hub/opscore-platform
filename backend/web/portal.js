@@ -50,7 +50,7 @@
     } catch (error) { $('msg').textContent = error.message; }
   }
   async function startPayment(orderId) {
-    const message=$('paymentMessage');if(message)message.textContent='Preparing secure payment…';
+    const message=$('paymentMessage');if(message)message.textContent=tr('surfaces.preparingSecurePayment','Preparing secure payment…');
     try {
       const config=await api('/api/v1/portal/billing/config');
       if(!config.enabled||!config.publishableKey)throw new Error('PAYMENT_PROVIDER_DISABLED');
@@ -59,7 +59,7 @@
       const intent=await api('/api/v1/portal/orders/'+encodeURIComponent(orderId)+'/payment-intent',{method:'POST',headers:{'Idempotency-Key':'payment-intent:'+orderId+':'+String(Number(state.currentInvoice.total)-Number(state.currentInvoice.amount_paid))}});
       if(!intent.clientSecret)throw new Error('PAYMENT_CLIENT_SECRET_MISSING');
       state.paymentIntent=intent;
-      const mount=$('paymentMount');if(state.stripeCard){try{state.stripeCard.unmount();}catch{}}mount.innerHTML='<div id="stripeCardElement" class="stripe-card-element"></div><button id="confirmStripePayment" class="btn btn--primary" type="button">Confirm card payment</button>';
+      const mount=$('paymentMount');if(state.stripeCard){try{state.stripeCard.unmount();}catch{}}mount.innerHTML='<div id="stripeCardElement" class="stripe-card-element"></div><button id="confirmStripePayment" class="btn btn--primary" type="button">'+esc(tr('surfaces.confirmCardPayment','Confirm card payment'))+'</button>';
       const elements=state.stripe.elements();
       state.stripeCard=elements.create('card',{hidePostalCode:false});
       state.stripeCard.mount('#stripeCardElement');
@@ -69,13 +69,13 @@
           const result=await state.stripe.confirmCardPayment(intent.clientSecret,{payment_method:{card:state.stripeCard}});
           if(result.error)throw new Error(result.error.message||'STRIPE_CONFIRMATION_FAILED');
           if(result.paymentIntent?.status==='succeeded'){
-            message.textContent='Payment received by Stripe. OpsCore will mark the invoice paid only after the signed settlement webhook is verified.';
+            message.textContent=tr('surfaces.paymentReceivedPendingSettlement','Payment received by Stripe. OpsCore will mark the invoice paid only after the signed settlement webhook is verified.');
             state.stripeCard.unmount();mount.innerHTML='';
             await loadOrders();
-          }else message.textContent='Payment status: '+String(result.paymentIntent?.status||'processing')+'. Settlement is pending the verified webhook.';
+          }else message.textContent=tr('surfaces.paymentStatusPending','Payment status: {status}. Settlement is pending the verified webhook.',{status:String(result.paymentIntent?.status||'processing')});
         }catch(error){message.textContent=error.message;button.disabled=false;}
       });
-      if(message)message.textContent='Enter card details below. Payment settlement is confirmed only by the signed Stripe webhook.';
+      if(message)message.textContent=tr('surfaces.enterCardDetails','Enter card details below. Payment settlement is confirmed only by the signed Stripe webhook.');
     } catch(error) { if(message)message.textContent=error.message; }
   }
   async function loadOrders() {
@@ -209,15 +209,15 @@
     event.preventDefault();const form=event.currentTarget,file=form.elements.namedItem('document').files?.[0];
     if(!file)return;
     const message=$('portalDocumentsMessage'),button=form.querySelector('button');
-    if(file.size<=0||file.size>5*1024*1024){message.textContent='Choose a file up to 5 MB.';return;}
+    if(file.size<=0||file.size>5*1024*1024){message.textContent=tr('surfaces.chooseFileSizeLimit','Choose a file up to 5 MB.');return;}
     const fingerprint=file.name+'|'+file.size+'|'+file.lastModified;if(state.pendingDocumentFingerprint!==fingerprint){state.pendingDocumentFingerprint=fingerprint;state.pendingDocumentKey='portal-document:'+crypto.randomUUID();}
-    button.disabled=true;message.textContent='Uploading and verifying file integrity…';
+    button.disabled=true;message.textContent=tr('surfaces.uploadingVerifyingDocument','Uploading and verifying file integrity…');
     try{
       const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('FILE_READ_FAILED'));reader.readAsDataURL(file);});
       const contentBase64=dataUrl.slice(dataUrl.indexOf(',')+1);
       const ext=file.name.split('.').pop().toLowerCase(),mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',txt:'text/plain',csv:'text/csv',json:'application/json'}[ext];if(!mime)throw new Error('ATTACHMENT_TYPE_INVALID');
       await api('/api/v1/portal/documents',{method:'POST',headers:{'Idempotency-Key':state.pendingDocumentKey},body:JSON.stringify({fileName:file.name,mediaType:mime,contentBase64})});
-      form.reset();state.pendingDocumentKey=null;state.pendingDocumentFingerprint=null;message.textContent='Document uploaded and integrity verified.';await loadPortalDocuments();
+      form.reset();state.pendingDocumentKey=null;state.pendingDocumentFingerprint=null;message.textContent=tr('surfaces.documentUploadedVerified','Document uploaded and integrity verified.');await loadPortalDocuments();
     }catch(error){message.textContent=error.message;}
     finally{button.disabled=false;}
   });
@@ -230,13 +230,13 @@
     event.preventDefault();const form=event.currentTarget,body={};
     for(const field of form.querySelectorAll('input[type="checkbox"]'))body[field.name]=field.checked;
     const button=form.querySelector('button');button.disabled=true;
-    try{await api('/api/v1/portal/preferences',{method:'PATCH',body:JSON.stringify(body)});$('portalPreferencesMessage').textContent='Notification preferences saved.';}
+    try{await api('/api/v1/portal/preferences',{method:'PATCH',body:JSON.stringify(body)});$('portalPreferencesMessage').textContent=tr('surfaces.notificationPreferencesSaved','Notification preferences saved.');}
     catch(error){$('portalPreferencesMessage').textContent=error.message;}
     finally{button.disabled=false;}
   });
   async function loadCases() {
     const rows=await api('/api/v1/portal/cases');state.cases=rows;
-    $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(item.status)+' · '+esc(item.priority)+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">Open conversation</button></article>').join('')||'<p>No support cases yet.</p>';
+    $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(item.status)+' · '+esc(item.priority)+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">'+esc(tr('surfaces.openConversation','Open conversation'))+'</button></article>').join('')||'<p>'+esc(tr('surfaces.noSupportCases','No support cases yet.'))+'</p>';
     if(state.activeCaseId&&rows.some(x=>x.id===state.activeCaseId))await openCase(state.activeCaseId);
   }
   async function openCase(id) {
@@ -247,12 +247,12 @@
   }
   $('caseForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
-    try{const values=Object.fromEntries(new FormData(e.target).entries());const created=await api('/api/v1/portal/cases',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify(values)});e.target.reset();state.activeCaseId=created.id;await loadCases();await openCase(created.id);$('msg').textContent='Support case submitted. Your conversation is available below.';}
+    try{const values=Object.fromEntries(new FormData(e.target).entries());const created=await api('/api/v1/portal/cases',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify(values)});e.target.reset();state.activeCaseId=created.id;await loadCases();await openCase(created.id);$('msg').textContent=tr('surfaces.supportCaseSubmitted','Support case submitted. Your conversation is available below.');}
     catch(error){$('msg').textContent=error.message;}finally{button.disabled=false;}
   });
   $('caseReplyForm').addEventListener('submit',async e=>{
     e.preventDefault();if(!state.activeCaseId)return;const button=e.target.querySelector('button');button.disabled=true;
-    try{await api('/api/v1/portal/cases/'+encodeURIComponent(state.activeCaseId)+'/messages',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify({body:$('caseReplyBody').value})});await openCase(state.activeCaseId);await loadCases();$('msg').textContent='Reply sent.';}
+    try{await api('/api/v1/portal/cases/'+encodeURIComponent(state.activeCaseId)+'/messages',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:JSON.stringify({body:$('caseReplyBody').value})});await openCase(state.activeCaseId);await loadCases();$('msg').textContent=tr('surfaces.replySent','Reply sent.');}
     catch(error){$('msg').textContent=error.message;}finally{button.disabled=false;}
   });
   document.addEventListener('click',event=>{const b=event.target.closest('[data-open-case]');if(b)openCase(b.dataset.openCase).catch(error=>$('msg').textContent=error.message);});
