@@ -454,6 +454,24 @@
     "physicalCountSaved": "تم حفظ الجرد الفعلي.",
     "countSubmitted": "تم إرسال الجرد. يلزم اعتماد مستقل من المالك أو مسؤول الإدارة.",
     "approvalReason": "سبب الاعتماد",
-    "countApproved": "تم اعتماد الجرد وترحيل الفروقات إلى دفتر المخزون."
+    "countApproved": "تم اعتماد الجرد وترحيل الفروقات إلى دفتر المخزون.",
+    "statusRequested": "مطلوب",
+    "statusApproved": "معتمد",
+    "statusRejected": "مرفوض",
+    "eventOrderSubmitted": "تم إرسال الطلب",
+    "eventOrderAccepted": "تم قبول الطلب",
+    "eventOrderProcessing": "بدأ تنفيذ الطلب",
+    "eventReservationCreated": "تم حجز المخزون",
+    "eventPickingCompleted": "اكتمل التجهيز",
+    "eventPackingCompleted": "اكتمل التعبئة",
+    "eventReadyToShip": "جاهز للشحن",
+    "eventShipmentCreated": "تم إنشاء الشحنة",
+    "eventOrderShipped": "تم شحن الطلب",
+    "eventOrderDelivered": "تم تسليم الطلب",
+    "eventCancellationRequested": "تم طلب الإلغاء",
+    "eventCancellationApproved": "تم اعتماد الإلغاء",
+    "eventCancellationRejected": "تم رفض الإلغاء",
+    "lot": "دفعة",
+    "picked": "تم تجهيزه"
   }
 }
