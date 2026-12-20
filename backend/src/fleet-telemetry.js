@@ -74,8 +74,8 @@ class FleetTelemetry {
     const payloadHash=digest(JSON.stringify(canonical));
     return this.atomic(()=>{
       const device=this.assertDeviceCredential(ctx,token);
-      const prior=this.db.prepare('SELECT id,payload_sha256 FROM sc_fleet_telemetry_events WHERE organization_id=? AND event_id=?').get(ctx.organizationId,eventId);
-      if(prior){if(prior.payload_sha256!==payloadHash)throw new Error('FLEET_TELEMETRY_IDEMPOTENCY_CONFLICT');return {id:prior.id,eventId,vehicleId:device.vehicle_id,idempotentReplay:true,sourceProvenance:'registered_device_credential'};}
+      const prior=this.db.prepare('SELECT id,payload_sha256,device_id,vehicle_id FROM sc_fleet_telemetry_events WHERE organization_id=? AND event_id=?').get(ctx.organizationId,eventId);
+      if(prior){if(prior.payload_sha256!==payloadHash||prior.device_id!==device.id||prior.vehicle_id!==device.vehicle_id)throw new Error('FLEET_TELEMETRY_IDEMPOTENCY_CONFLICT');return {id:prior.id,eventId,vehicleId:device.vehicle_id,idempotentReplay:true,sourceProvenance:'registered_device_credential'};}
       const eventIdDb=id('ftevt');
       this.db.prepare("INSERT INTO sc_fleet_telemetry_events(id,organization_id,device_id,vehicle_id,event_id,observed_at,received_at,latitude,longitude,accuracy_m,speed_kph,heading_deg,source_provenance,payload_sha256,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'registered_device_credential',?,?)")
         .run(eventIdDb,ctx.organizationId,device.id,device.vehicle_id,eventId,canonical.observedAt,received,latitude,longitude,accuracy,speed,heading,payloadHash,received);
