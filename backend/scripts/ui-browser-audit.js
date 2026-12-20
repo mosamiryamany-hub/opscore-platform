@@ -44,6 +44,30 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         visible: Boolean(document.activeElement && document.activeElement.getClientRects().length)
       }));
       if (!firstFocus.isSkip || !firstFocus.visible) report.failures.push({ file, kind: 'keyboard-skip-link', firstFocus });
+      if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
+        const sharedStateAvailable = await page.evaluate(() => Boolean(window.OpscSurfaceState && typeof window.OpscSurfaceState.setState === 'function'));
+        if (!sharedStateAvailable) report.failures.push({ file, kind: 'shared-surface-state-runtime-missing' });
+      }
+      if (file === 'supply-chain.html') {
+        await page.locator('#inventory-tab').focus();
+        await page.keyboard.press('ArrowRight');
+        const rightArrow = await page.evaluate(() => ({
+          focused: document.activeElement?.id,
+          selected: document.activeElement?.getAttribute('aria-selected'),
+          panelHidden: document.getElementById('tab-warehouses')?.hidden,
+          previousPanelHidden: document.getElementById('tab-inventory')?.hidden
+        }));
+        if (rightArrow.focused !== 'warehouses-tab' || rightArrow.selected !== 'true' || rightArrow.panelHidden || !rightArrow.previousPanelHidden) {
+          report.failures.push({ file, kind: 'warehouse-tab-arrow-right', result: rightArrow });
+        }
+        await page.keyboard.press('End');
+        const endKey = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+        if (endKey.focused !== 'cycle-counts-tab' || endKey.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-end', result: endKey });
+        await page.keyboard.press('Home');
+        const homeKey = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+        if (homeKey.focused !== 'inventory-tab' || homeKey.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-home', result: homeKey });
+        report.pages.push({ file, viewport: 'keyboard-tabs', rightArrow, endKey, homeKey });
+      }
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         const layout = await page.evaluate(() => ({
