@@ -66,6 +66,7 @@ function ensureSchema(db) {
     if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') throw new ApprovalError('APPROVAL_SCHEMA_MIGRATION_REQUIRED', 503);
     db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
+    db.exec("UPDATE login_approval_requests SET status='expired' WHERE resume_token_hash IS NULL AND status IN ('pending','approved')");
   }
   return true;
 }
