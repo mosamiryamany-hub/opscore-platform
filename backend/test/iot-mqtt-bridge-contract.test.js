@@ -49,10 +49,14 @@ test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-sc
   assert.match(bridge, /idempotencyKey != "mqtt-observation:null"/);
   assert.match(bridge, /enqueue_event/);
   assert.match(bridge, /flush_pending/);
+  assert.match(bridge, /flush_worker/);
+  assert.match(bridge, /sleep 5/);
+  assert.match(bridge, /CRITICAL: durable IoT spool write failed/);
   assert.match(bridge, /sha256sum/);
   assert.match(bridge, /next_sequence/);
   assert.match(bridge, /queue-warning/);
   assert.match(bridge, /delivery continues while disk monitoring alerts the operator/);
+  assert.match(read('infra/world-intelligence/iot/README.md'), /receive-to-spool window/);
   assert.match(bridge, /OPSC_IOT_QUEUE_WARN_FILES/);
   assert.match(bridge, /mqtt-observation:\[A-Za-z0-9/);
   assert.doesNotMatch(bridge, /echo .*OPSC_IOT_SESSION_COOKIE/);
