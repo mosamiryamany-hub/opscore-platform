@@ -45,6 +45,7 @@ store.databaseEngineResolved = opened.engine;
 store.postgresRuntimeWired = opened.postgresRuntimeWired;
 const {authProviderGate, oidcIssuerConfig, verifyOidcIdToken} = require('./security');
 const ownerApprovalLogin = require('./owner-approval-login');
+const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
 const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,assertTenantAlignment}=require('./firewall');
 const {evaluateProductionGate,isReadOnlyProductionVerificationRequest,candidateProbeBoundaryDenialReason,isAuthorizedProductionCandidateProbeRequest,isAuthorizedProductionCandidateUnknownRouteProbeRequest,isAuthorizedProductionCandidateRouteAcceptanceProbeRequest,isAuthorizedProductionCandidateDatabaseIdentityRequest}=require('./production-hold');
 const {createProductionDatabaseIdentityHandler}=require('./production-database-identity-route');
@@ -2064,11 +2065,14 @@ function route(req, res) {
         const tokenEndpoint = new URL(discovery.token_endpoint);
         if (authorizationEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.origin !== new URL(issuer).origin
             || authorizationEndpoint.protocol !== 'https:' || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
+        const signedState = signMobileOidcState({
+          state, nonce, codeChallenge, provider, secret: process.env.OIDC_STATE_SECRET
+        });
         authorizationEndpoint.search = new URLSearchParams({
           client_id: audience, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile email',
-          state, nonce, code_challenge: codeChallenge, code_challenge_method: 'S256', kc_idp_hint: provider
+          state: signedState, nonce, code_challenge: codeChallenge, code_challenge_method: 'S256', kc_idp_hint: provider
         }).toString();
-        return json(res, 200, { authorizationUrl: authorizationEndpoint.toString(), redirectUri, provider }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+        return json(res, 200, { authorizationUrl: authorizationEndpoint.toString(), redirectUri, provider, state: signedState }, { 'cache-control': 'no-store', pragma: 'no-cache' });
       } catch (error) { return fail(res, error); }
     })();
   }
@@ -2081,6 +2085,12 @@ function route(req, res) {
       const nonce = String(b.nonce || '').trim();
       if (!code || code.length > 4096 || !/^[A-Za-z0-9._~-]{43,128}$/.test(codeVerifier)
           || !/^[A-Za-z0-9_-]{43}$/.test(nonce)) throw new Error('OIDC_MOBILE_EXCHANGE_INVALID');
+      const providerHint = String(b.provider || '').toLowerCase();
+      const mobileState = verifyMobileOidcState({
+        signedState: b.state, nonce, codeVerifier, provider: providerHint,
+        secret: process.env.OIDC_STATE_SECRET
+      });
+      const provider = mobileState.provider;
       const redirectUri = mobileOidcRedirectUri();
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -2105,8 +2115,6 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      const provider = String(b.provider || '').toLowerCase();
-      if (!ownerApprovalLogin.PROVIDERS.includes(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const identity = { ...await verifyOidcIdToken(tokenPayload.id_token, nonce), provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       let out;
