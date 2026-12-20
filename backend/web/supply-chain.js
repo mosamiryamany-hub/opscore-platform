@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const tr=(key,fallback,params)=>window.OpsCoreI18n?.t(key,params,fallback)||fallback;
  const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],cycleCounts:[],activeCycleCount:null};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
  function surfaceState(root,stateName,detail){const controller=window.OpscSurfaceState;if(!controller||typeof controller.setState!=='function')throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');return controller.setState(root,stateName,detail);}
@@ -16,7 +17,7 @@
  async function load(){
   const cycleRoot=$('cycleCountList');
   surfaceState(cycleRoot,'loading',{message:'Refreshing tenant-scoped warehouse data…'});
-  msg('Refreshing tenant-scoped supply data…');
+  msg(tr('surfaces.refreshingSupplyData','Refreshing tenant-scoped supply data…'));
   try{
   const [warehouses,bins,items,suppliers,stock,orders,cycleCounts]=await Promise.all([
    api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/supply/cycle-counts')
@@ -27,7 +28,7 @@
   select('cycleCountWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('cycleCountItem',items,'Choose item',x=>x.sku+' · '+x.name);  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
   select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
-  msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
+  msg(tr('surfaces.supplyDataRefreshed','Supply data refreshed. All records are scoped to {organizationName}.',{organizationName:state.identity?.organization?.name||'the active organization'}),'success');
   }catch(error){
    surfaceState(cycleRoot,'error',{message:error.message||'Warehouse data is unavailable.',code:error.message||'WAREHOUSE_DATA_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
    throw error;
@@ -36,11 +37,11 @@
  function render(){
   $('metrics').innerHTML=[['Warehouses',state.warehouses.length],['Inventory items',state.items.length],['Suppliers',state.suppliers.length],['Tracked stock lines',state.stock.length],['Open purchase orders',state.orders.filter(x=>!['received','cancelled'].includes(x.status)).length]].map(([k,v])=>'<div class="sc-metric"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   $('stockCount').textContent=state.stock.length+' lines';$('itemCount').textContent=state.items.length+' items';
-  $('stockRows').innerHTML=state.stock.length?state.stock.map(x=>'<tr><td><b>'+esc(x.sku)+'</b><small>'+esc(x.item_name)+'</small></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.warehouse_code)+' / '+esc(x.bin_code||'—')+'</td><td>'+Number(x.on_hand)+'</td><td>'+Number(x.reserved)+'</td><td><b>'+Math.max(0,Number(x.on_hand)-Number(x.reserved))+'</b></td></tr>').join(''):'<tr><td colspan="6">No stock recorded.</td></tr>';
-  $('itemRows').innerHTML=state.items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.item_type)+'</td></tr>').join('')||'<tr><td colspan="4">No inventory items.</td></tr>';
-  $('warehouseCards').innerHTML=state.warehouses.map(x=>'<article class="sc-mini-card"><span>'+esc(x.warehouse_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.sector_code)+' · '+esc(x.country_code)+' · '+esc(x.timezone)+'</p><strong>'+Number(x.bin_count||0)+' bins · '+Number(x.stock_units||0)+' units</strong></article>').join('')||'<p class="muted">No warehouses registered.</p>';
-  $('supplierCards').innerHTML=state.suppliers.map(x=>'<article class="sc-mini-card"><span>'+esc(x.supplier_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.country_code)+' · '+esc(x.email||'No email')+'</p><strong>'+Number(x.offered_items||0)+' active offers</strong></article>').join('')||'<p class="muted">No suppliers registered.</p>';
-  $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' lines</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">Approve</button>':'')+'</div></article>').join('')||'<p class="muted">No purchase orders.</p>';
+  $('stockRows').innerHTML=state.stock.length?state.stock.map(x=>'<tr><td><b>'+esc(x.sku)+'</b><small>'+esc(x.item_name)+'</small></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.warehouse_code)+' / '+esc(x.bin_code||'—')+'</td><td>'+Number(x.on_hand)+'</td><td>'+Number(x.reserved)+'</td><td><b>'+Math.max(0,Number(x.on_hand)-Number(x.reserved))+'</b></td></tr>').join(''):'<tr><td colspan="6">'+esc(tr('surfaces.noStockRecorded','No stock recorded.'))+'</td></tr>';
+  $('itemRows').innerHTML=state.items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.item_type)+'</td></tr>').join('')||'<tr><td colspan="4">'+esc(tr('surfaces.noInventoryItems','No inventory items.'))+'</td></tr>';
+  $('warehouseCards').innerHTML=state.warehouses.map(x=>'<article class="sc-mini-card"><span>'+esc(x.warehouse_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.sector_code)+' · '+esc(x.country_code)+' · '+esc(x.timezone)+'</p><strong>'+Number(x.bin_count||0)+' bins · '+Number(x.stock_units||0)+' units</strong></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noWarehousesRegistered','No warehouses registered.'))+'</p>';
+  $('supplierCards').innerHTML=state.suppliers.map(x=>'<article class="sc-mini-card"><span>'+esc(x.supplier_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.country_code)+' · '+esc(x.email||'No email')+'</p><strong>'+Number(x.offered_items||0)+' active offers</strong></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noSuppliersRegistered','No suppliers registered.'))+'</p>';
+  $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' lines</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">Approve</button>':'')+'</div></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noPurchaseOrders','No purchase orders.'))+'</p>';
 
 
   renderCycleCountList();
@@ -99,7 +100,7 @@
 
  function renderCycleCountList(){
   const root=$('cycleCountList');if(!root)return;
-  if(!state.cycleCounts.length){surfaceState(root,'empty',{message:'No cycle counts yet.'});return;}
+  if(!state.cycleCounts.length){surfaceState(root,'empty',{message:tr('surfaces.noCycleCountsYet','No cycle counts yet.')});return;}
   root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' lines counted</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">Open count sheet</button></article>').join('');
   surfaceState(root,'ready');
  }
@@ -120,7 +121,7 @@
    const identity=[line.lot_code,line.serial_number].filter(Boolean).join(' / ')||'—';
    const label=(line.bin_code||'unassigned bin')+' '+identity;
    return '<tr><td>'+esc(line.bin_code||'Unassigned')+'</td><td>'+esc(identity)+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="Counted quantity for '+esc(label)+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+(line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="Count note for '+esc(label)+'" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">Save count</button>':'—')+'</td></tr>';
-  }).join('')||'<tr><td colspan="7">No count lines.</td></tr>';
+  }).join('')||'<tr><td colspan="7">'+esc(tr('surfaces.noCountLines','No count lines.'))+'</td></tr>';
   $('submitCycleCount').disabled=data.status!=='draft'||data.lines.some(x=>x.counted_quantity==null);
   $('approveCycleCount').disabled=data.status!=='submitted'||!['owner','admin'].includes(state.identity?.role)||data.created_by===state.identity?.user?.id;
  }
