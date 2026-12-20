@@ -29,5 +29,5 @@ test('Cesium entry manifest uses the authenticated same-origin dispatcher route'
   const start = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map/v2')");
   const end = server.indexOf("if (req.method === 'GET'", start + 5);
   const route = server.slice(start, end < 0 ? undefined : end);
-  assert.match(route, /url\.searchParams\.has\('tile'\)[\s\S]*requireScope\\(c,\\s*'read'\\s*\\)[\s\S]*proxy3DTilesRequest/);
+  assert.match(route, /url\.searchParams\.has\('tile'\)[\s\S]*requireScope\(c,\s*'read'\s*\)[\s\S]*proxy3DTilesRequest/);
 });
