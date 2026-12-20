@@ -61,6 +61,39 @@
   $('trackingStop')?.addEventListener('click', async () => { if (!trackingState.sessionId || trackingState.busy) return; trackingBusy(true); try { await trackingRequest('/api/v1/technicians/tracking-sessions/' + encodeURIComponent(trackingState.sessionId) + '/stop', 'POST', { sessionId: trackingState.sessionId, reason: 'user_opt_out' }); trackingState.sessionId = null; $('trackingStart').disabled = false; $('trackingPoint').disabled = true; $('trackingStop').disabled = true; trackingMessage('تم إيقاف الجلسة. لن تُرسل أي نقاط أخرى.'); } catch (error) { trackingMessage(error.message || 'تعذر إيقاف الجلسة.', true); } finally { trackingBusy(false); if (!trackingState.sessionId) { $('trackingPoint').disabled = true; $('trackingStop').disabled = true; } } });
 
 
+  $('fieldDispatchPlanForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const id = $('fieldDispatchWorkOrderId')?.value.trim();
+    const status = $('fieldDispatchPlanStatus');
+    const result = $('fieldDispatchPlanResult');
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!id) return;
+    if (button) button.disabled = true;
+    if (status) status.textContent = 'جارٍ حساب المرشحين ضمن مستأجرك…';
+    if (result) result.replaceChildren();
+    try {
+      const plan = await readJson('/api/v1/work-orders/' + encodeURIComponent(id) + '/dispatch-plan');
+      const list = document.createElement('ol');
+      const candidates = Array.isArray(plan.candidates) ? plan.candidates : [];
+      candidates.forEach(candidate => {
+        const item = document.createElement('li');
+        item.textContent = (candidate.technicianId || 'فني غير محدد') + ' · درجة المطابقة: ' + candidate.compositeScore + ' · المهارات: ' + candidate.skillScore + ' · المسافة: ' + (candidate.distanceKm == null ? 'غير معروفة' : candidate.distanceKm + ' كم') + ' · المواعيد النشطة: ' + (candidate.activeAppointments ?? 'غير معروف');
+        list.appendChild(item);
+      });
+      if (result) {
+        const note = document.createElement('p');
+        note.textContent = 'الحالة: ' + plan.status + ' · التنفيذ التلقائي: ' + (plan.automaticExecution === true ? 'مسموح' : 'موقوف') + ' · موافقة بشرية مطلوبة: ' + (plan.humanApprovalRequired === true ? 'نعم' : 'غير محدد') + ' · مخزون الفني: ' + (plan.inventoryReadiness?.technicianFieldStock || 'غير متحقق');
+        result.append(note, list);
+      }
+      if (status) status.textContent = candidates.length ? 'تم حساب ' + candidates.length + ' مرشح. لم يتغير أي تعيين.' : 'لا يوجد مرشح مؤهل حسب البيانات المتاحة؛ لم يتغير أي تعيين.';
+    } catch (error) {
+      if (status) status.textContent = error.message || 'تعذر حساب خطة التوزيع.';
+      if (result) result.textContent = 'لم يتم تغيير التعيينات أو عرض توصية بديلة.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
   const deliveryStatus = (message, error = false) => { const node=$('deliveryLiveStatus'); if(node){node.textContent=message;node.style.color=error?'#ffb4b4':'#b9cadd';} };
   const renderDeliveryRows = (id, rows, fields, empty) => {
     const node=$(id); if(!node)return;
