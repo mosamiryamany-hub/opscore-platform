@@ -379,6 +379,8 @@
     "statusDelivered": "تم التسليم",
     "statusCancelled": "ملغي",
     "noReservationsRecorded": "لا توجد حجوزات مسجلة.",
-    "noPackagesRecorded": "لا توجد طرود مسجلة."
+    "noPackagesRecorded": "لا توجد طرود مسجلة.",
+    "noOrderSelected": "لم يتم اختيار طلب.",
+    "noCountSheetSelected": "لم يتم اختيار ورقة جرد."
   }
 }
