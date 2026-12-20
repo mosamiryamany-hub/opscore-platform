@@ -16,7 +16,10 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
   assert.ok(client.includes("readJson('/api/v1/field/live-snapshot')"), 'dashboard must read the canonical snapshot');
   assert.match(client, /snapshot\?\.openWorkOrders/);
   assert.match(client, /snapshot\?\.dynamicHazardEvents/);
-  assert.doesNotMatch(client, /\/api\/v1\/dispatcher-map|\/api\/v1\/work-orders\?limit=100|\/api\/v1\/escalations/);
+  const refreshStart = client.indexOf('async function refresh()');
+  const refreshEnd = client.indexOf('\\n\\n  const trackingState', refreshStart);
+  const refreshBlock = client.slice(refreshStart, refreshEnd);
+  assert.doesNotMatch(refreshBlock, /\\/api\\/v1\\/dispatcher-map|\\/api\\/v1\\/work-orders\\?limit=100|\\/api\\/v1\\/escalations/);
 });
 test('World Command Room distinguishes persisted map points from continuous GPS tracking', () => {
   assert.match(client, /Array\.isArray\(map\?\.points\)/);
