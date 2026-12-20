@@ -78,6 +78,7 @@ function purgeExpired(db, {
   const postgres=isPostgres(db);
   const has = t => tableExistsForDb(db,t);
   const tenant = organizationId ? String(organizationId) : null;
+  if (postgres && !tenant && ['sessions','agent_memories','technician_location_trail','technician_tracking_sessions','idempotency_keys'].some(has)) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
   const days = (value, fallback) => { const n=Number(value ?? fallback); if(!Number.isInteger(n)||n<1||n>365) throw new Error('PRIVACY_RETENTION_DAYS_INVALID'); return n; };
   const locationDays=days(locationRetentionDays,30), sessionDays=days(trackingSessionRetentionDays,90);
   const cutoff = daysBack => new Date(Date.parse(now)-daysBack*24*60*60*1000).toISOString();
