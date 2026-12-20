@@ -90,6 +90,12 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
+          await page.evaluate(() => {
+            document.getElementById('loginPanel').hidden = true;
+            document.getElementById('appPanel').hidden = false;
+          });
+        }
         const rtlSurface = await page.evaluate(() => ({
           lang: document.documentElement.lang,
           dir: document.documentElement.dir,
@@ -107,12 +113,6 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
         if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.heroText !== expectedHero || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
           report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
-        }
-        if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
-          await page.evaluate(() => {
-            document.getElementById('loginPanel').hidden = true;
-            document.getElementById('appPanel').hidden = false;
-          });
         }
         if (file === 'supply-chain.html') {
           await page.locator('#inventory-tab').focus();
