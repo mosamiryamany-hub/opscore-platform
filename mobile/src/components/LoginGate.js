@@ -11,6 +11,7 @@ import { randomBase64Url, sha256Base64Url } from '../local-crypto';
 import { assertOidcTransaction } from '../oidc-transaction';
 
 const OIDC_PENDING_KEY = 'opscore.mobile.oidc.pending.v1';
+const OIDC_APPROVAL_RESUME_KEY = 'opscore.mobile.oidc.approval-resume.v1';
 const T = {
   bg: '#04060F', panel: '#0B1324', panel2: '#111C31', text: '#F0F6FC',
   muted: '#8B949E', cyan: '#4DE2FF', violet: '#9B7BFF', green: '#4DFFA6',
@@ -107,14 +108,30 @@ export default function LoginGate({ onLoggedIn }) {
         const callbackOrigin = await loadServerBaseUrl();
         assertOidcTransaction(pending, callback.searchParams.get('state'), callbackOrigin);
         setBusy(true); setError('');
+        const approvalToken = await SecureStore.getItemAsync(OIDC_APPROVAL_RESUME_KEY);
         const result = await api.oidcMobileExchange({
-          code, codeVerifier: pending.verifier, nonce: pending.nonce,
+          code, codeVerifier: pending.verifier, nonce: pending.nonce, provider: pending.provider,
+          ...(approvalToken ? { approvalToken } : {}),
           ...(pending.organizationId ? { organizationId: pending.organizationId } : {})
         });
+        if (result?.approvalRequired === true) {
+          if (typeof result.resumeToken !== 'string' || result.resumeToken.length < 43) {
+            throw new Error('OWNER_APPROVAL_RESUME_TOKEN_INVALID');
+          }
+          await SecureStore.setItemAsync(OIDC_APPROVAL_RESUME_KEY, result.resumeToken, {
+            keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+          });
+          setError('Owner approval email sent. After the owner approves, sign in again with the same provider to finish.');
+          return;
+        }
+        await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
         const saved = await saveAuth(result);
         setOrganizations([]); setOidcSelectionProvider(null);
         await onLoggedIn(saved);
       } catch (e) {
+        if (e?.data?.error?.code === 'APPROVAL_REQUEST_EXPIRED' || e?.data?.error?.code === 'APPROVAL_REJECTED') {
+          await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
+        }
         const choices = e?.data?.error?.details?.organizations || [];
         if (choices.length && pending?.provider) {
           setOrganizations(choices);
