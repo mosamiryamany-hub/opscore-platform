@@ -14,7 +14,16 @@ case "$QUEUE_WARN_FILES" in ''|*[!0-9]*) echo "OPSC_IOT_QUEUE_WARN_FILES must be
 umask 077
 mkdir -p "$QUEUE_DIR"
 chmod 700 "$QUEUE_DIR"
-echo "OpsCore IoT bridge started; pending observations are durably spooled and secrets/payloads are never logged."
+echo "OpsCore IoT bridge started; persisted events are retried by a separate queue worker. Secrets/payloads are never logged."
+flush_worker() {
+  while :; do
+    flush_pending || true
+    sleep 5
+  done
+}
+flush_worker &
+FLUSH_PID=$!
+trap 'kill "$FLUSH_PID" 2>/dev/null || true; wait "$FLUSH_PID" 2>/dev/null || true; exit 0' TERM INT
 
 next_sequence() {
   sequence=0
@@ -118,7 +127,9 @@ while :; do
     ' 2>/dev/null)" || { echo "Rejected malformed MQTT observation; source message not forwarded." >&2; continue; }
     key="$(printf '%s' "$normalized" | jq -r '.idempotencyKey')"
     body="$(printf '%s' "$normalized" | jq -c 'del(.idempotencyKey)')"
-    if enqueue_event "$key" "$body"; then flush_pending || true; fi
+    if ! enqueue_event "$key" "$body"; then
+      echo "CRITICAL: durable IoT spool write failed; source device must retain and replay this event until OpsCore confirms it." >&2
+    fi
   done
   echo "MQTT connection ended; reconnecting with pending queue preserved." >&2
   sleep 5
