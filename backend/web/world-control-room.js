@@ -156,6 +156,31 @@
     }catch(error){$('geofenceEvents').textContent='غير متاح — لم تُعرض بيانات بديلة.';geospatialStatus(error.message||'تعذر تحميل انتقالات المنطقة.',true);}
   }
   $('geofenceEventsRefresh')?.addEventListener('click',refreshGeofenceEvents);
+  $('geofenceCreateForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+    if(button)button.disabled=true;
+    try{
+      let geometry;
+      try{geometry=JSON.parse($('geofenceCreateGeometry').value);}
+      catch(_){throw new Error('صيغة GeoJSON غير صالحة.');}
+      if(!geometry||!['Polygon','MultiPolygon'].includes(geometry.type)||!Array.isArray(geometry.coordinates))throw new Error('يجب إدخال GeoJSON من نوع Polygon أو MultiPolygon.');
+      await deliveryRequest('/api/v1/geofences','POST',{name:$('geofenceCreateName').value.trim(),geometry,enabled:true});
+      geospatialStatus('تم حفظ المنطقة عبر API المؤسسة. يتم تحديث القائمة.');
+      form.reset();
+      await refreshGeospatial();
+    }catch(error){geospatialStatus(error.message||'تعذر حفظ المنطقة الجغرافية.',true);}
+    finally{if(button)button.disabled=false;}
+  });
+  $('escalationEvaluate')?.addEventListener('click',async()=>{
+    const button=$('escalationEvaluate');if(button)button.disabled=true;
+    try{
+      await deliveryRequest('/api/v1/escalations/evaluate','POST',{});
+      geospatialStatus('اكتمل تقييم إشارات التصعيد من محرك OpsCore. يتم تحديث السجل.');
+      await refreshGeospatial();
+    }catch(error){geospatialStatus(error.message||'تعذر تقييم التصعيدات.',true);}
+    finally{if(button)button.disabled=false;}
+  });
   async function mutateEscalation(action){
     const id=$('escalationId')?.value.trim();if(!id){geospatialStatus('أدخل معرّف التصعيد أولًا.',true);return;}
     try{await deliveryRequest('/api/v1/escalations/'+encodeURIComponent(id)+'/'+action,'POST',{});geospatialStatus(action==='acknowledge'?'تم إرسال طلب الإقرار.':'تم إرسال طلب الحل.');await refreshGeospatial();}
