@@ -205,10 +205,14 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       assert.ok(portalSession.token, 'customer invitation must exchange to a scoped session');
       const catalog = supplyFlow.portalCatalog(portalSession.token);
       assert.ok(catalog.some(row => row.id === item.id), 'Store catalogue must expose the published tenant item');
-      const order = supplyFlow.createPortalOrder(portalSession.token, {
+      const portalIdempotencyKey = 'pg-inbox-' + tenant.suffix + '-' + crypto.randomUUID();
+      const orderRequest = {
         currency: 'USD',
         lines: [{ itemId: item.id, quantity: 2 }]
-      }, 'pg-inbox-' + tenant.suffix + '-' + crypto.randomUUID());
+      };
+      const order = supplyFlow.createPortalOrder(portalSession.token, orderRequest, portalIdempotencyKey);
+      const repeatedOrder = supplyFlow.createPortalOrder(portalSession.token, orderRequest, portalIdempotencyKey);
+      assert.equal(repeatedOrder.id, order.id, 'Store retry with the same idempotency key must not create a duplicate order');
       const portalOrders = supplyFlow.portalOrders(portalSession.token);
       assert.ok(portalOrders.some(row => row.id === order.id), 'Customer Portal must list the Store-created order');
       const reservations = supply.reserveOrder(ctx, order.id);
