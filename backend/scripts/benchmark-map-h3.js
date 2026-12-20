@@ -2,7 +2,7 @@
 const { performance } = require('node:perf_hooks');
 const { buildH3FeatureCollection } = require('../web/dispatcher-map-h3.mjs');
 async function main() {
-  const h3 = await import('../web/vendor/h3-js/4.2.1/dist/h3-js.es.js');
+  const h3 = await import('../web/vendor/h3-js/4.2.1/dist/h3-js.es.mjs');
   const count = Math.min(10000, Math.max(100, Number(process.env.H3_BENCHMARK_POINTS) || 10000));
   const points = Array.from({ length: count }, (_, i) => ({ latitude: 29.5 + (i % 100) * 0.012, longitude: 30.5 + Math.floor(i / 100) * 0.012 }));
   const started = performance.now();
