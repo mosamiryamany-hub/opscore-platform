@@ -1711,8 +1711,8 @@
     },
     {
       "path": "sql/postgres/117_consent_bound_technician_tracking_sessions.sql",
-      "sha256": "d714f3e1d7ba6ea22a311eb009d79a5fbefc9d240add120a29544254c6f6893c",
-      "bytes": 2749
+      "sha256": "18a4441f6e6d5ab934c1d52f4b9dd8cbbf9fb0495ddb695bfd7fcf5e638fe398",
+      "bytes": 2969
     },
     {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",
@@ -1981,8 +1981,8 @@
     },
     {
       "path": "src/geofencing.js",
-      "sha256": "ded164762a898119f451943359c0c4abc7b11e4ce04a73e50d91bb1549a564b0",
-      "bytes": 38283
+      "sha256": "d4a0636a019b56e146cbc7893f92458f0e635bc816d2fa6d719cd33bf31a8bd2",
+      "bytes": 38438
     },
     {
       "path": "src/independent-review-dossier.js",

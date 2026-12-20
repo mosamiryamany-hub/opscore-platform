@@ -13,6 +13,7 @@ CREATE TABLE public.technician_tracking_sessions (
  stop_reason text,
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(),
+ CONSTRAINT technician_tracking_sessions_org_id_unique UNIQUE (organization_id,id),
  CONSTRAINT technician_tracking_sessions_technician_tenant_fk
  FOREIGN KEY (technician_id,organization_id)
  REFERENCES public.memberships(user_id,organization_id) ON DELETE CASCADE,
@@ -24,6 +25,8 @@ CREATE UNIQUE INDEX technician_tracking_sessions_one_active_per_technician
  ON public.technician_tracking_sessions(organization_id,technician_id) WHERE status='active';
 CREATE INDEX technician_tracking_sessions_org_status_expiry_idx
  ON public.technician_tracking_sessions(organization_id,status,expires_at);
+CREATE INDEX technician_tracking_sessions_technician_tenant_idx
+ ON public.technician_tracking_sessions(technician_id,organization_id);
 ALTER TABLE public.technician_tracking_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.technician_tracking_sessions FORCE ROW LEVEL SECURITY;
 CREATE POLICY technician_tracking_sessions_runtime_access ON public.technician_tracking_sessions
