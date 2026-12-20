@@ -1,0 +1,16 @@
+{
+  email {$ACME_EMAIL}
+}
+
+{$OSRM_DOMAIN} {
+  encode zstd gzip
+  basic_auth {
+    {$OSRM_AUTH_USER} {$OSRM_AUTH_PASSWORD_HASH}
+  }
+  reverse_proxy osrm:5000
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Cache-Control no-store
+  }
+}
