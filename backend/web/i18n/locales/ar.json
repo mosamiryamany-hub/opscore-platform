@@ -125,6 +125,26 @@
     "warehouses": "المستودعات",
     "suppliers": "الموردون",
     "procurement": "المشتريات",
-    "cycleCounts": "الجرد الدوري"
+    "cycleCounts": "الجرد الدوري",
+    "commerceStore": "متجر التجارة",
+    "customerNavigation": "تنقل العميل",
+    "customerPortal": "بوابة العميل",
+    "warehouseOperations": "عمليات المستودعات",
+    "home": "الرئيسية",
+    "storeHeroTitle": "المنتجات والتوريد والطلبات.",
+    "storeHeroDescription": "تجربة تسوق مخصصة للعملاء. لا يعرض هذا المتجر أدوات التحكم بالمخازن أو سجلات المخزون الداخلية.",
+    "productDiscovery": "اكتشاف المنتجات",
+    "storeEligibility": "تظهر فقط المنتجات المنشورة للعملاء والمتاحة لحسابك.",
+    "storeSearchPlaceholder": "ابحث عن منتج أو رمز SKU",
+    "storeSearchLabel": "البحث عن المنتجات",
+    "filterBySector": "تصفية حسب القطاع",
+    "yourBasket": "سلة مشترياتك",
+    "deliverySourcingNotes": "ملاحظات التسليم والتوريد",
+    "deliveryNotesPlaceholder": "تعليمات التسليم أو الموقع أو بيانات الاتصال",
+    "submitPurchaseRequest": "إرسال طلب الشراء",
+    "purchaseRequestNotice": "إرسال الطلب لا يعني تحصيل دفعة. يتم تأكيد التوفر من خلال سير عمل حجز المخزون.",
+    "afterCheckout": "بعد إتمام الطلب",
+    "storeAfterCheckoutDescription": "تتم إدارة سجل الطلبات والفواتير وتتبع التسليم وإشعارات الشحن وطلبات الإلغاء من خلال بوابة العميل المستقلة.",
+    "openCustomerPortal": "فتح بوابة العميل"
   }
 }
