@@ -8,7 +8,7 @@ const { runWithRequest } = require('../src/pg-database-sync');
 const args = process.argv.slice(2);
 const organizationId = String((args.find(arg => arg.startsWith('--organization=')) || '').slice('--organization='.length)).trim();
 function isPostgresConfig(value) {
-  return String(value?.databaseEngine || '').trim().toLowerCase() === 'postgres' || Boolean(value?.databaseUrl);
+  return String(value?.databaseEngine || '').trim().toLowerCase() === 'postgres';
 }
 const isPostgres = isPostgresConfig(config);
 
