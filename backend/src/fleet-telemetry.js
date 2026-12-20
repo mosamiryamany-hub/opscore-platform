@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('node:crypto');
 const {requireRole}=require('./rbac');
+const {audit}=require('./audit');
 const id=prefix=>prefix+'_'+crypto.randomBytes(12).toString('hex');
 const now=()=>new Date().toISOString();
 const clean=(value,max=200)=>{const out=String(value??'').trim();if(!out||out.length>max)throw new Error('FLEET_TELEMETRY_INPUT_INVALID');return out;};
@@ -40,7 +41,21 @@ class FleetTelemetry {
       const deviceId=id('ftdev'),token=crypto.randomBytes(32).toString('base64url'),tokenHash=digest(token),stamp=now();
       this.db.prepare("INSERT INTO sc_fleet_telemetry_devices(id,organization_id,vehicle_id,device_code,device_type,token_sha256,status,registered_by,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?,?)")
         .run(deviceId,ctx.organizationId,vehicleId,deviceCode,deviceType,tokenHash,ctx.userId,stamp,stamp);
+      audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'fleet_telemetry_device_registered',resourceType:'fleet_telemetry_device',resourceId:deviceId,metadata:{vehicleId,deviceCode,deviceType}});
       return {id:deviceId,organizationId:ctx.organizationId,vehicleId,deviceCode,deviceType,status:'active',deviceToken:token,tokenShownOnce:true,createdAt:stamp};
+    });
+  }
+  revokeDevice(ctx,deviceId){
+    requireRole(ctx.role,'admin');if(!this.manager(ctx))throw new Error('FORBIDDEN');
+    const target=clean(deviceId,100);
+    return this.atomic(()=>{
+      const row=this.db.prepare('SELECT id,vehicle_id,status FROM sc_fleet_telemetry_devices WHERE id=? AND organization_id=?').get(target,ctx.organizationId);
+      if(!row)throw new Error('FLEET_DEVICE_NOT_FOUND');
+      if(row.status==='revoked')return {id:row.id,vehicleId:row.vehicle_id,status:'revoked',alreadyRevoked:true};
+      const stamp=now();
+      this.db.prepare("UPDATE sc_fleet_telemetry_devices SET status='revoked',updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp,target,ctx.organizationId);
+      audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'fleet_telemetry_device_revoked',resourceType:'fleet_telemetry_device',resourceId:target,metadata:{vehicleId:row.vehicle_id}});
+      return {id:row.id,vehicleId:row.vehicle_id,status:'revoked',alreadyRevoked:false};
     });
   }
   ingest(ctx,data={},deviceToken){
