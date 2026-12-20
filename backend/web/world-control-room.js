@@ -9,25 +9,29 @@
     }
     return [];
   };
-  async function readRows(url) {
+  async function readJson(url) {
     const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(response.status === 401 ? 'يلزم تسجيل الدخول.' : response.status === 403 ? 'الدور الحالي غير مخول.' : 'تعذر تحميل ' + url + ' (' + response.status + ').');
-    return rowsFrom(data);
+    return data;
   }
   async function refresh() {
     const sources = [
-      ['الفنيون', '/api/v1/technicians', 'liveTechnicians'],
+      ['نقاط حضور الفنيين', '/api/v1/dispatcher-map', 'liveTechnicians'],
       ['أوامر العمل', '/api/v1/work-orders?limit=100', 'liveWorkOrders'],
       ['التصعيدات', '/api/v1/escalations', 'liveHazards']
     ];
-    const results = await Promise.allSettled(sources.map(source => readRows(source[1])));
+    const results = await Promise.allSettled(sources.map(source => readJson(source[1])));
     let available = 0;
     const errors = [];
     results.forEach((result, index) => {
       const [, , target] = sources[index];
       if (result.status === 'fulfilled') {
-        put(target, result.value.length);
+        const data = result.value;
+        const count = index === 0
+          ? Number(data?.pointCount ?? data?.technicianPointCount ?? data?.points?.length ?? 0)
+          : rowsFrom(data).length;
+        put(target, Number.isFinite(count) ? count : '—');
         available += 1;
       } else {
         put(target, '—');
@@ -36,7 +40,7 @@
     });
     put('liveConnection', available === sources.length ? 'متصل' : available ? 'متصل جزئيًا' : 'غير متاح');
     put('liveUpdated', available ? 'آخر تحقق: ' + new Date().toLocaleString() : 'لم يتم تحميل بيانات');
-    put('liveTrackingTruth', 'المعروض أعداد سجلات من واجهات المؤسسة، وليس عدد مواقع GPS الحية. تتبع الفنيين لا يرسل موقعًا إلا بجلسة موافقة صريحة وتسجيل يدوي للنقطة؛ تتبع المندوبين وتليماتكس الأسطول يعتمدان على أجهزة مسجلة وبيانات واردة فعلًا.');
+    put('liveTrackingTruth', 'نقاط الفنيين هي آخر تسجيلات الحضور المحفوظة من واجهة الخريطة، وليست تتبعًا مستمرًا. جلسات الموقع تتطلب موافقة صريحة وتسجيلًا يدويًا؛ تتبع المندوبين وتليماتكس الأسطول يعتمدان على أجهزة مسجلة وبيانات واردة فعلًا.');
     const errorNode = $('liveError');
     if (errorNode) {
       errorNode.textContent = errors.join(' · ');
