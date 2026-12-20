@@ -7,8 +7,78 @@ set -eu
 : "${MQTT_BRIDGE_PASSWORD:?Set MQTT bridge password}"
 : "${MQTT_DOMAIN:?Set broker TLS hostname}"
 API_ORIGIN="${OPSC_IOT_API_ORIGIN%/}"
-echo "OpsCore IoT bridge started for configured topic; session and payload values are never logged."
+QUEUE_DIR="${OPSC_IOT_QUEUE_DIR:-/data/queue}"
+QUEUE_MAX_FILES="${OPSC_IOT_QUEUE_MAX_FILES:-1000}"
+case "$QUEUE_MAX_FILES" in ''|*[!0-9]*) echo "OPSC_IOT_QUEUE_MAX_FILES must be an integer" >&2; exit 1 ;; esac
+[ "$QUEUE_MAX_FILES" -ge 1 ] && [ "$QUEUE_MAX_FILES" -le 10000 ] || { echo "OPSC_IOT_QUEUE_MAX_FILES must be between 1 and 10000" >&2; exit 1; }
+umask 077
+mkdir -p "$QUEUE_DIR"
+chmod 700 "$QUEUE_DIR"
+echo "OpsCore IoT bridge started; pending observations are durably spooled and secrets/payloads are never logged."
+
+next_sequence() {
+  sequence=0
+  if [ -f "$QUEUE_DIR/.sequence" ]; then
+    sequence="$(cat "$QUEUE_DIR/.sequence")"
+    case "$sequence" in ''|*[!0-9]*) sequence=0 ;; esac
+  fi
+  sequence=$((sequence + 1))
+  sequence_tmp="$QUEUE_DIR/.sequence.$$"
+  printf '%s\n' "$sequence" > "$sequence_tmp"
+  chmod 600 "$sequence_tmp"
+  mv "$sequence_tmp" "$QUEUE_DIR/.sequence"
+  printf '%020d' "$sequence"
+}
+
+post_event() {
+  event_key="$1"
+  event_body="$2"
+  curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' \
+    -X POST "$API_ORIGIN/api/v1/geofences/dynamic-events" \
+    -H "Cookie: $OPSC_IOT_SESSION_COOKIE" \
+    -H 'Content-Type: application/json' \
+    -H "Idempotency-Key: $event_key" \
+    --data "$event_body" || true
+}
+
+flush_pending() {
+  for pending in "$QUEUE_DIR"/*.json; do
+    [ -f "$pending" ] || continue
+    event_key="$(sed -n '1p' "$pending")"
+    event_body="$(sed -n '2p' "$pending")"
+    if [ -z "$event_key" ] || [ -z "$event_body" ]; then
+      echo "Malformed local IoT queue entry retained for operator inspection." >&2
+      return 1
+    fi
+    http_status="$(post_event "$event_key" "$event_body")"
+    case "$http_status" in
+      2??) rm -f "$pending" ;;
+      *) echo "OpsCore IoT delivery deferred; queued event retained (HTTP ${http_status:-000})." >&2; return 1 ;;
+    esac
+  done
+  return 0
+}
+
+enqueue_event() {
+  event_key="$1"
+  event_body="$2"
+  digest="$(printf '%s' "$event_key" | sha256sum | cut -d ' ' -f 1)"
+  count=0
+  for item in "$QUEUE_DIR"/*.json; do [ -f "$item" ] && count=$((count + 1)); done
+  if [ "$count" -ge "$QUEUE_MAX_FILES" ]; then
+    echo "OpsCore IoT durable queue reached its configured limit; refusing additional unspooled messages." >&2
+    return 1
+  fi
+  sequence="$(next_sequence)"
+  pending="$QUEUE_DIR/$sequence-$digest.json"
+  temporary="$QUEUE_DIR/.$sequence-$digest.$$"
+  printf '%s\n%s\n' "$event_key" "$event_body" > "$temporary"
+  chmod 600 "$temporary"
+  mv "$temporary" "$pending"
+}
+
 while :; do
+  flush_pending || true
   mosquitto_sub -h "$MQTT_DOMAIN" -p 8883 --cafile /certs/ca.crt -u "$MQTT_BRIDGE_USER" -P "$MQTT_BRIDGE_PASSWORD" -i opscore-iot-bridge -c -q 1 -t "$OPSC_IOT_TOPIC" -v | while IFS=' ' read -r topic payload; do
     [ -n "${payload:-}" ] || continue
     normalized="$(printf '%s' "$payload" | jq -ce '
@@ -44,15 +114,8 @@ while :; do
     ' 2>/dev/null)" || { echo "Rejected malformed MQTT observation; source message not forwarded." >&2; continue; }
     key="$(printf '%s' "$normalized" | jq -r '.idempotencyKey')"
     body="$(printf '%s' "$normalized" | jq -c 'del(.idempotencyKey)')"
-    if ! curl --silent --show-error --fail-with-body --retry 2 --retry-delay 1 --max-time 15 \
-      -X POST "$API_ORIGIN/api/v1/geofences/dynamic-events" \
-      -H "Cookie: $OPSC_IOT_SESSION_COOKIE" \
-      -H 'Content-Type: application/json' \
-      -H "Idempotency-Key: $key" \
-      --data "$body" >/dev/null; then
-      echo "OpsCore rejected or could not persist an MQTT observation; check service-account session and API health." >&2
-    fi
+    if enqueue_event "$key" "$body"; then flush_pending || true; fi
   done
-  echo "MQTT connection ended; retrying shortly." >&2
+  echo "MQTT connection ended; reconnecting with pending queue preserved." >&2
   sleep 5
 done
