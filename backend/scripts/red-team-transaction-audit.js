@@ -106,7 +106,7 @@ const mutationRouteContracts = [
   },
   {
     id:'supply_marketplace_mutations',
-    start:"if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/')) {",
+    start:"if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/') || url.pathname.startsWith('/api/v1/customer-support/')) {",
     end:"  if (req.method === 'GET' && url.pathname === '/api/v1/inventory')",
     required:['idempotencyKey(req)','store.idempotentWrite']
   },

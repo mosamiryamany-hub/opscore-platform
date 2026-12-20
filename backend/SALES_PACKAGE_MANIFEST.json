@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:27:01.405Z",
+  "generatedAt": "2026-12-20T19:30:38.191Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1076,8 +1076,8 @@
     },
     {
       "path": "scripts/red-team-transaction-audit.js",
-      "sha256": "d8bce38cba5e21aa5fd5399aa665326e09346a1b689701360191d40b1cc3b5d9",
-      "bytes": 9363
+      "sha256": "39b1fa0f7d7348f9b748b1ce36e092e2330adc5065207da5b95796cced048556",
+      "bytes": 9419
     },
     {
       "path": "scripts/release-hardening-gate.js",
@@ -2576,8 +2576,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "7de29547a6321f650f544c11ca7f5facd9db1355872745b73077d03fe56518d0",
-      "bytes": 277410
+      "sha256": "d298649d6a67adb765d5a03a399243da3c296c3f877213d5055b34a27a07d65a",
+      "bytes": 277466
     },
     {
       "path": "src/signature-chain.js",

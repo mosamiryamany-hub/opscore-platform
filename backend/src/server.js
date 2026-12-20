@@ -3408,7 +3408,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
-  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/')) {
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/') || url.pathname.startsWith('/api/v1/customer-support/')) {
     const supplyApi = new EnterpriseSupplyChain(store);
     const deliveryApi = new DeliveryOperations(store);
     const fleetTelemetry = new FleetTelemetry(store);
