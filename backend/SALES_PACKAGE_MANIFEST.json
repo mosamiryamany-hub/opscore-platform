@@ -2131,8 +2131,8 @@
     },
     {
       "path": "src/production-api-route-acceptance-policy.js",
-      "sha256": "c637478e6a6e7a74cd0859e3bdd3ef926861ee49ea10848bdc197590aca05bf5",
-      "bytes": 20940
+      "sha256": "86ed544198712c83ad1ffe1a94cbe99b4f85cfed823fb6ecc64b0c6903b5547e",
+      "bytes": 21316
     },
     {
       "path": "src/production-database-identity-route.js",
