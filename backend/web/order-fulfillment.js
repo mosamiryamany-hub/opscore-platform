@@ -2,23 +2,24 @@
 (()=>{
  const $=id=>document.getElementById(id),state={identity:null,orders:[],active:null};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const tr=(key,fallback,params)=>window.OpsCoreI18n?.t(key,params,fallback)||fallback;
  function msg(v){$('message').textContent=v||'';}
  function surfaceState(root,stateName,detail){const controller=window.OpscSurfaceState;if(!controller||typeof controller.setState!=='function')throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');return controller.setState(root,stateName,detail);}
  async function api(path,options={}){const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};if(options.method&&options.method!=='GET'&&!headers['Idempotency-Key'])headers['Idempotency-Key']=crypto.randomUUID();const r=await fetch(path,{...options,headers,credentials:'same-origin',cache:'no-store'}),d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.error?.code||'REQUEST_FAILED');return d;}
  async function load(){
   const root=$('orderList');
-  surfaceState(root,'loading',{message:'Loading fulfillment queue…'});
+  surfaceState(root,'loading',{message:tr('surfaces.loadingFulfillmentQueue','Loading fulfillment queue…')});
   try{
    const rows=await api('/api/v1/marketplace/orders');
    if(!Array.isArray(rows))throw new Error('FULFILLMENT_QUEUE_RESPONSE_INVALID');
    const status=$('statusFilter').value;
    state.orders=rows.filter(x=>!status||x.status===status);
-   if(!state.orders.length){surfaceState(root,'empty',{message:'No orders match this filter.'});return;}
+   if(!state.orders.length){surfaceState(root,'empty',{message:tr('surfaces.noOrdersMatchFilter','No orders match this filter.')});return;}
    root.innerHTML=state.orders.map(o=>'<article class="fulfill-order"><b>'+esc(o.order_number)+'</b><p>'+esc(o.customer_name)+' · '+esc(o.status)+' · '+Number(o.line_count||0)+' lines</p><button type="button" class="btn btn--sm" data-open-order="'+esc(o.id)+'">Open fulfillment</button></article>').join('');
    surfaceState(root,'ready');
    if(state.active&&state.orders.some(o=>o.id===state.active.order.id))await openOrder(state.active.order.id);
   }catch(error){
-   surfaceState(root,'error',{message:error.message||'Fulfillment queue is unavailable.',code:error.message||'FULFILLMENT_QUEUE_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
+   surfaceState(root,'error',{message:error.message||tr('surfaces.fulfillmentQueueUnavailable','Fulfillment queue is unavailable.'),code:error.message||'FULFILLMENT_QUEUE_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
    throw error;
   }
  }
