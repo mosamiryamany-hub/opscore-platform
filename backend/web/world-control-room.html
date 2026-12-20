@@ -70,6 +70,22 @@
     </form></article>
   </div>
 </section>
+<section class="world-section" id="geospatial-events">
+  <h2>المناطق الجغرافية والأحداث والتنبيهات</h2>
+  <p class="world-note">المناطق والأحداث أدناه تُقرأ من API المؤسسة. سجل انتقالات Geofence محفوظ ومتحقق من بصمة المحتوى. إقرار التصعيد أو حله متاح عبر صلاحيات API؛ لا يُحوّل حدث Geofence إلى حادثة قابلة للإقرار تلقائيًا دون ربط مصدر موثوق.</p>
+  <div class="world-grid">
+    <article class="world-module"><h3>المناطق الجغرافية</h3><p id="geofenceList">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>انتقالات الدخول والخروج</h3>
+      <label for="geofenceQueryId">معرّف المنطقة</label><input id="geofenceQueryId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button id="geofenceEventsRefresh" class="world-link" type="button">تحميل الأحداث</button><p id="geofenceEvents">لم يتم تحميل الأحداث.</p>
+    </article>
+    <article class="world-module"><h3>التصعيدات التشغيلية</h3><p id="escalationList">جارٍ التحميل…</p>
+      <label for="escalationId">معرّف التصعيد للإقرار أو الحل</label><input id="escalationId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <div class="world-actions"><button id="escalationAcknowledge" class="world-link" type="button">إقرار</button><button id="escalationResolve" class="world-link" type="button">حل</button></div>
+    </article>
+  </div>
+  <p id="geospatialStatus" role="status" aria-live="polite">جارٍ تحميل المناطق والأحداث…</p>
+</section>
 <section class="world-section" id="assets"><h2>المواقع والأصول والمناطق الجغرافية</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">طبقات موجودة</span><h3>المواقع والمنشآت</h3><p>الفروع والمخازن والمواقع التشغيلية المصرح بها عبر الإسقاط الجغرافي ذي قائمة الخصائص المسموح بها.</p></article>
 <article class="world-module"><span class="world-state ready">عقود موجودة</span><h3>Geofences</h3><p>المناطق الجغرافية وانتقالات الدخول/الخروج المحفوظة مع حدود المستأجر وسياسات التكرار.</p></article>
