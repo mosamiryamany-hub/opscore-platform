@@ -20,6 +20,10 @@ for (const f of SURFACES) {
   test(f + ' loads the shared state module and degrades without JavaScript', () => {
     const html = read(f);
     assert.match(html, /<script src="\/surface-state\.js"/, f + ' must load surface-state.js');
+    const stateIndex = html.indexOf('/surface-state.js');
+    const controller = f === 'store.html' ? '/store.js' : f === 'portal.html' ? '/portal.js' : f === 'order-fulfillment.html' ? '/order-fulfillment.js' : '/supply-chain.js';
+    assert.ok(stateIndex >= 0 && stateIndex < html.indexOf(controller),
+      f + ' must load the shared state runtime before its controller');
     assert.match(html, /<noscript>/, f + ' must carry a <noscript> fallback');
     assert.match(html, /role="alert"/, f + ' noscript fallback must be assertive');
   });
