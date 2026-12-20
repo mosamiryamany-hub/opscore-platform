@@ -308,6 +308,19 @@ async function refreshH3Overlay() {
   }
 }
 
+function loadCesiumStylesheet() {
+  const existing = document.querySelector('link[data-cesium-stylesheet]');
+  if (existing) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/vendor/cesium/1.127.0/Build/Cesium/Widgets/widgets.css';
+    link.dataset.cesiumStylesheet = '1';
+    link.onload = resolve;
+    link.onerror = () => reject(new Error('CESIUM_LOCAL_STYLESHEET_LOAD_FAILED'));
+    document.head.append(link);
+  });
+}
 function loadCesiumEngine() {
   if (window.Cesium) return Promise.resolve(window.Cesium);
   if (window.__opscoreCesiumLoading) return window.__opscoreCesiumLoading;
@@ -327,6 +340,7 @@ async function open3DWorldView() {
   if (panel) panel.hidden = false;
   if (button) button.disabled = true;
   try {
+    await loadCesiumStylesheet();
     const Cesium = await loadCesiumEngine();
     if (!cesiumViewer) cesiumViewer = new Cesium.Viewer('cesiumContainer', { animation:false, timeline:false, baseLayerPicker:false, geocoder:false, homeButton:false, sceneModePicker:false, navigationHelpButton:false, infoBox:false, selectionIndicator:false, baseLayer:false, terrainProvider:new Cesium.EllipsoidTerrainProvider() });
     const tilesetUrl = $('dispatcherMap')?.dataset.tilesetUrl || '/world/3d-tiles/tileset.json';
