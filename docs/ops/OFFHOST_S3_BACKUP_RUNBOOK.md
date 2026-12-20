@@ -8,7 +8,7 @@ The existing **backend/scripts/backup-postgres-encrypted.js** flow retains its A
 
 1. Requires a regular, non-empty encrypted artifact.
 2. Uses a temporary, permission-restricted rclone configuration file. Static S3 credentials are passed to the child process environment and are not written into that config file.
-3. Requires rclone v1.76.0 or later.
+3. Requires rclone v1.76.1 or later.
 4. Checks that bucket versioning is Enabled.
 5. Uploads the already-encrypted artifact to a unique object key with the selected per-object S3 Object Lock mode and retention period.
 6. Reads the object's metadata back and requires the SHA-256 metadata, artifact schema, Object Lock mode, and a sufficiently distant retention deadline.
@@ -55,7 +55,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export OPSC_RCLONE_BIN="$HOME/.local/bin/rclone"
 ```
 
-The installer supports Linux AMD64 and ARM64, downloads rclone v1.76.0, verifies the architecture-specific SHA-256 digest, and checks the installed version. The upstream rclone release changelog identifies v1.76.0 as released on 6 November 2026 and lists security fixes in that release. See the [rclone changelog](https://rclone.org/changelog/) and [release assets](https://github.com/rclone/rclone/releases).
+The installer supports Linux AMD64 and ARM64, downloads rclone v1.76.1, verifies the architecture-specific SHA-256 digest, and checks the installed version. The upstream rclone release changelog identifies v1.76.1 as released on 9 December 2026 and lists security fixes including the Go 1.27.5 standard-library updates. See the [rclone changelog](https://rclone.org/changelog/) and [release assets](https://github.com/rclone/rclone/releases).
 
 Configure these variables in the secret manager of the backup runner. Never commit secret values.
 

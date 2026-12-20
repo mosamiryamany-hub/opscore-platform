@@ -63,8 +63,9 @@ test('backup schema is strictly allowlisted for PostgreSQL and paired self-hoste
 });
 
 test('rclone minimum version is parsed and enforced', () => {
-  assert.deepEqual(parseRcloneVersion('rclone v1.76.0\n- os/version: linux'), [1, 76, 0]);
-  assert.equal(isVersionSupported([1, 76, 0]), true);
+  assert.deepEqual(parseRcloneVersion('rclone v1.76.1\n- os/version: linux'), [1, 76, 1]);
+  assert.equal(isVersionSupported([1, 76, 0]), false);
+  assert.equal(isVersionSupported([1, 76, 1]), true);
   assert.equal(isVersionSupported([1, 77, 0]), true);
   assert.equal(isVersionSupported([1, 75, 9]), false);
   assert.throws(() => parseRcloneVersion('not-rclone'), /OFFHOST_RCLONE_VERSION_UNREADABLE/);
@@ -275,7 +276,7 @@ test('external upload readback path follows injected UTC year/month instead of r
           assert.equal(stat.mode & 0o777, 0o600);
           const configText = fs.readFileSync(configPath, 'utf8');
           assert.doesNotMatch(configText, /unit-test-access-key|unit-test-secret-key-value/);
-          return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
         }
         if (args.includes('versioning')) return { code: 0, stdout: 'Enabled\n', stderr: '' };
         if (args.includes('copyto')) return { code: 0, stdout: '', stderr: '' };
@@ -350,7 +351,7 @@ test('remote paired bundle download validates bucket, key prefix, metadata, dige
         runCommand: async (_binary, args) => {
           calls.push(args.slice());
           if (args[args.length - 1] === 'version') {
-            return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+            return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
           }
           if (args.includes('lsjson')) {
             return {
@@ -397,7 +398,7 @@ test('remote paired bundle download rejects bucket and prefix escape attempts be
         env: localProtocolEnv(),
         runCommand: async (_binary, args) => {
           calls.push(args.slice());
-          return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
         }
       }),
       /OFFHOST_REMOTE_OBJECT_LOCATOR_INVALID/
@@ -408,7 +409,7 @@ test('remote paired bundle download rejects bucket and prefix escape attempts be
         env: localProtocolEnv(),
         runCommand: async (_binary, args) => {
           calls.push(args.slice());
-          return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
         }
       }),
       /OFFHOST_REMOTE_OBJECT_OUTSIDE_CONFIGURED_PREFIX/
@@ -432,7 +433,7 @@ test('missing object-lock metadata prevents external backup success', async () =
         env: productionEnv(),
         runCommand: async (_binary, args) => {
           calls.push(args.slice());
-          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
           if (args.includes('versioning')) return { code: 0, stdout: 'Enabled\n', stderr: '' };
           if (args.includes('copyto')) return { code: 0, stdout: '', stderr: '' };
           if (args.includes('lsjson')) return {
