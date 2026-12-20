@@ -119,7 +119,7 @@ function mobileOidcRedirectUri() {
 function createOwnerApprovalRequest(identity, origin) {
   return (async () => {
     const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ownerEmail)) throw new Error('OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) throw new Error('OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
     const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
     let publicOrigin;
     try { publicOrigin = new URL(redirectUri).origin; } catch { throw new Error('OWNER_APPROVAL_PUBLIC_ORIGIN_NOT_CONFIGURED'); }
