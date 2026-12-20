@@ -49,6 +49,9 @@ const DDL_STATEMENTS = [
 ];
 
 function ensureSchema(db) {
+  // PostgreSQL production roles deliberately have no direct table privileges.
+  // Migration 117/118 own schema creation and the SECURITY DEFINER API owns access.
+  if (db && db.engine === 'postgres') return true;
   // Runtime roles are intentionally not granted DDL privileges. A production
   // migration creates this table/index; tests and local SQLite may bootstrap it.
   let tableExists = false;
