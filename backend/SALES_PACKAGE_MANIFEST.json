@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-17T10:31:38.090Z",
+  "generatedAt": "2026-12-20T19:00:00.000Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -181,7 +181,7 @@
     },
     {
       "path": "docker-compose.self-hosted.yml",
-      "sha256": "a3437dc07b6a3018e4d21091a32041011b7c1bd8b0892b24b442d946d0937ed9",
+      "sha256": "4241b59ca22bd6e4c2f7f3026b1a9d67a870f3edf49d297faca4c7b56013625c",
       "bytes": 10526
     },
     {
@@ -191,8 +191,8 @@
     },
     {
       "path": "docker/Dockerfile",
-      "sha256": "839a70d630648873cf01ec88e0d34fa83d7cc7ba5f33b50d4b8687ba208fbb68",
-      "bytes": 3419
+      "sha256": "06312bfd25515173a5d99fb73a4d890f547524e1806d5b9a636295d070a405b2",
+      "bytes": 3394
     },
     {
       "path": "docker/postgres-init/10-opscore-roles.sh",
@@ -746,8 +746,8 @@
     },
     {
       "path": "scripts/install-rclone.sh",
-      "sha256": "c3cf285236b5f024a5e0eca35a5a4ee8ce069ab6c7400e7d322c994ce5b19019",
-      "bytes": 1747
+      "sha256": "ca505cab2f9f16e8a32f279c9c2a0acbd97880f5ed5e0217b6801c6d6a0620b1",
+      "bytes": 1749
     },
     {
       "path": "scripts/installation-verification.js",
