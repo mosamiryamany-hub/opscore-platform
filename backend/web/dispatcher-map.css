@@ -39,3 +39,6 @@
 .route-controls button:disabled{opacity:.45;cursor:not-allowed}
 .route-controls #routeStatus{grid-column:1/-1;min-height:18px}
 @media(max-width:520px){.route-controls{grid-template-columns:1fr}.route-controls>div,.route-controls button,.route-controls #routeStatus{grid-column:1}}
+
+.cesium-panel{grid-column:1/-1;min-width:0}.cesium-container{width:100%;height:min(62vh,560px);min-height:320px;background:#07111f;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}.cesium-panel>p{margin:8px 0 0;font-size:12px;color:var(--ink-3)}
+#h3Resolution{margin-inline-start:6px;min-height:30px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);padding:4px}
