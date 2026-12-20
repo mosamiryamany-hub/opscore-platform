@@ -163,6 +163,29 @@
   }
   $('escalationAcknowledge')?.addEventListener('click',()=>mutateEscalation('acknowledge'));
   $('escalationResolve')?.addEventListener('click',()=>mutateEscalation('resolve'));
+  $('routePlanForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const status=$('routePlanStatus'),result=$('routePlanResult'),button=event.currentTarget.querySelector('button[type="submit"]');
+    if(button)button.disabled=true;
+    if(status)status.textContent='جارٍ التحقق من إعداد OSRM المملوك وحساب المسار…';
+    if(result)result.textContent='لم تكتمل النتيجة بعد.';
+    try{
+      const coordinates=[
+        {lat:Number($('routeOriginLat').value),lon:Number($('routeOriginLon').value)},
+        {lat:Number($('routeDestinationLat').value),lon:Number($('routeDestinationLon').value)}
+      ];
+      const data=await deliveryRequest('/api/v1/routes/osrm','POST',{profile:$('routeProfile').value,coordinates});
+      const distanceKm=(Number(data.distanceMeters)/1000).toFixed(2);
+      const etaMinutes=Math.ceil(Number(data.durationSeconds)/60);
+      const points=Array.isArray(data.geometry?.coordinates)?data.geometry.coordinates.length:0;
+      if(status)status.textContent='تم حساب المسار من '+(data.provider||'مصدر غير محدد')+'.';
+      if(result)result.textContent='المسافة: '+distanceKm+' كم · ETA تقديري: '+etaMinutes+' دقيقة · مصدر الزمن: '+(data.etaSource||'غير محدد')+' · نقاط المسار: '+points+' · Live Traffic: '+(data.liveTraffic?.available===true?'متاح':'غير متاح؛ لا يُدّعى وجود بيانات حركة مباشرة')+'.';
+    }catch(error){
+      if(status)status.textContent=error.message||'تعذر حساب المسار.';
+      if(result)result.textContent='لم يتم عرض مسار بديل أو تقدير وهمي. تحقق من إعداد OSRM_PROVIDER_OWNED وقائمة المضيفين المسموح بها.';
+    }finally{if(button)button.disabled=false;}
+  });
+
   async function restoreTrackingSession() {
     try {
       const response = await fetch('/api/v1/technicians/tracking-sessions?technicianId=self&limit=20', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
