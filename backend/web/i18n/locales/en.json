@@ -383,6 +383,16 @@
     "noOrderSelected": "No order selected.",
     "noCountSheetSelected": "No count sheet selected.",
     "catalogUnavailable": "The customer catalogue could not be loaded. Try again.",
-    "warehouseDataUnavailable": "Warehouse data is unavailable. Try again."
+    "warehouseDataUnavailable": "Warehouse data is unavailable. Try again.",
+    "skuItemHeader": "SKU / Item",
+    "warehouseBinHeader": "Warehouse / Bin",
+    "onHand": "On hand",
+    "reserved": "Reserved",
+    "bin": "Bin",
+    "lotSerial": "Lot / serial",
+    "expected": "Expected",
+    "counted": "Counted",
+    "variance": "Variance",
+    "action": "Action"
   }
 }
