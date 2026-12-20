@@ -53,8 +53,10 @@ test('signed native state rejects nonce and PKCE substitution', () => {
 test('signed native state rejects tampering, expiry and unknown providers', () => {
   const input = base();
   const signedState = signMobileOidcState(input);
+  const [payloadPart, signaturePart] = signedState.split('.');
+  const tamperedState = payloadPart + '.' + (signaturePart[0] === 'A' ? 'B' : 'A') + signaturePart.slice(1);
   assert.throws(() => verifyMobileOidcState({
-    signedState: signedState.slice(0, -1) + (signedState.endsWith('A') ? 'B' : 'A'),
+    signedState: tamperedState,
     nonce: input.nonce, codeVerifier: verifier, provider: input.provider,
     secret, now: input.now + 1000
   }), e => e.code === 'OIDC_MOBILE_STATE_SIGNATURE_INVALID');
