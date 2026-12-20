@@ -209,7 +209,7 @@ function decide(options) {
   const { db, token, decision, decidedBy, audit, reason } = options || {};
   const sink = requireAudit(audit);
   if (decision !== 'approve' && decision !== 'reject') throw new ApprovalError('APPROVAL_DECISION_INVALID', 400);
-  let row = findByResumeToken(db, token);
+  let row = findByToken(db, token);
   if (!row) throw new ApprovalError('APPROVAL_REQUEST_NOT_FOUND', 404);
   if (row.status === 'pending' && Date.parse(row.expires_at) <= Date.now()) {
     row = markExpired(db, row);
