@@ -60,7 +60,17 @@
     try {
       const query = $('catalogSearch').value.trim();
       const sector = $('catalogSector').value;
-      const products = await api('/api/v1/commerce/store/catalog?' + new URLSearchParams({ q: query, sector }));
+      const catalogPath = '/api/v1/commerce/store/catalog?' + new URLSearchParams({ q: query, sector });
+      let products;
+      try {
+        products = await api(catalogPath);
+      } catch (error) {
+        if (error.message !== 'PORTAL_TOKEN_INVALID') throw error;
+        // Migrate sessions issued before the shared customer cookie path was widened.
+        // The portal overview route is only used as a one-time cookie-path bridge.
+        await api('/api/v1/portal/overview');
+        products = await api(catalogPath);
+      }
       if (!Array.isArray(products)) throw new Error('CATALOG_RESPONSE_INVALID');
       if (request !== state.catalogRequest) return;
       state.catalog = products;
@@ -73,7 +83,9 @@
     } catch (error) {
       if (request !== state.catalogRequest) return;
       surfaceState(root, 'error', {
-        message: tr('surfaces.catalogUnavailable','The customer catalogue could not be loaded. Try again.'),
+        message: error.message === 'PORTAL_TOKEN_INVALID'
+          ? tr('surfaces.customerSessionRequired','Open your customer invitation first, then use the Store link. An authorized customer session is required.')
+          : tr('surfaces.catalogUnavailable','The customer catalogue could not be loaded. Try again.'),
         code: error.message || 'CATALOG_UNAVAILABLE',
         retry: () => { loadCatalog().catch(() => {}); }
       });
