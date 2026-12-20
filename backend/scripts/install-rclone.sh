@@ -2,6 +2,7 @@
 set -euo pipefail
 
 VERSION="1.76.1"
+# SHA-256 values below are pinned to the official GitHub release asset digests.
 INSTALL_DIR="${RCLONE_INSTALL_DIR:-${HOME}/.local/bin}"
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "$TMP_DIR"; }
