@@ -7,7 +7,10 @@ const { runWithRequest } = require('../src/pg-database-sync');
 
 const args = process.argv.slice(2);
 const organizationId = String((args.find(arg => arg.startsWith('--organization=')) || '').slice('--organization='.length)).trim();
-const isPostgres = String(config.databaseEngine || '').trim().toLowerCase() === 'postgres' || Boolean(config.databaseUrl);
+function isPostgresConfig(value) {
+  return String(value?.databaseEngine || '').trim().toLowerCase() === 'postgres' || Boolean(value?.databaseUrl);
+}
+const isPostgres = isPostgresConfig(config);
 
 function retentionDays(name, fallback) {
   const value = Number(process.env[name] || fallback);
@@ -63,4 +66,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { runRetentionForTenant };
+module.exports = { runRetentionForTenant, isPostgresConfig };
