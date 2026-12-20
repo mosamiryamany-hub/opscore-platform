@@ -54,6 +54,11 @@ test('Every OIDC session issuance is behind the owner approval consume gate', ()
   assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'GET'/);
   assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'POST'/);
   assert.match(server, /ownerApprovalLogin\.decide\(/);
+  assert.match(server, /owner-approval#token=/);
+  assert.doesNotMatch(server, /owner-approval\\?token=/);
+  assert.match(server, /URLSearchParams\(location\.hash\.slice\(1\)\)/);
+  assert.match(server, /history\.replaceState\(null, '', location\.pathname\)/);
+  assert.match(server, /decision === 'view'/);
   assert.match(server, /__Host-opscore_oidc_resume=/);
   assert.ok(server.includes("parseCookies(req)['__Host-opscore_oidc_resume']"));
   assert.match(client, /owner_approval_required/);
