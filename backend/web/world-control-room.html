@@ -70,6 +70,23 @@
     </form></article>
   </div>
 </section>
+<section class="world-section" id="route-planning">
+  <h2>التوجيه وحساب ETA من مصدر موثوق</h2>
+  <p class="world-note">تُرسل الإحداثيات إلى OSRM فقط بعد إعلان المالك أن نقطة النهاية مملوكة ومُدارة داخل البنية التحتية عبر OSRM_PROVIDER_OWNED=true، ومع allowlist في Production. لا يُسمح بإرسال الإحداثيات إلى مزود خرائط خارجي غير معتمد. زمن OSRM تقدير مسار فقط وليس Live Traffic.</p>
+  <form id="routePlanForm" class="world-module" style="max-width:900px">
+    <label for="routeProfile">ملف التوجيه</label>
+    <select id="routeProfile" style="display:block;width:100%;margin:6px 0 12px;padding:9px"><option value="driving">قيادة</option><option value="cycling">دراجات</option><option value="walking">مشاة</option></select>
+    <div class="world-grid">
+      <div><label for="routeOriginLat">خط عرض نقطة البداية</label><input id="routeOriginLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeOriginLon">خط طول نقطة البداية</label><input id="routeOriginLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeDestinationLat">خط عرض الوجهة</label><input id="routeDestinationLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeDestinationLon">خط طول الوجهة</label><input id="routeDestinationLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+    </div>
+    <button class="world-link" type="submit">احسب المسار وETA</button>
+    <p id="routePlanStatus" role="status" aria-live="polite">لم يتم طلب مسار بعد.</p>
+    <p id="routePlanResult" class="world-note">لا توجد نتيجة مسار.</p>
+  </form>
+</section>
 <section class="world-section" id="resource-live">
   <h2>الموارد التشغيلية المرتبطة بالمؤسسة</h2>
   <p class="world-note">قراءة مباشرة من واجهات الفنيين وأوامر العمل والعملاء والمواقع والأصول والمخازن. كل قائمة مستقلة؛ تعذر الوصول إلى مورد لا يؤدي إلى عرض بيانات تجريبية مكانه.</p>
