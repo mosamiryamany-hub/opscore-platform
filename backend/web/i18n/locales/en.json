@@ -319,6 +319,9 @@
     "noSuppliersRegistered": "No suppliers registered.",
     "noPurchaseOrders": "No purchase orders.",
     "noCycleCountsYet": "No cycle counts yet.",
-    "noCountLines": "No count lines."
+    "noCountLines": "No count lines.",
+    "loadingFulfillmentQueue": "Loading fulfillment queue…",
+    "noOrdersMatchFilter": "No orders match this filter.",
+    "fulfillmentQueueUnavailable": "Fulfillment queue is unavailable."
   }
 }
