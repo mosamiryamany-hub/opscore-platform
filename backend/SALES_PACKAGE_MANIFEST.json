@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T16:13:52.987Z",
+  "generatedAt": "2026-12-20T16:15:07.515Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -921,8 +921,8 @@
     },
     {
       "path": "scripts/privacy-retention-worker.js",
-      "sha256": "b6cf21cd694d7f7f85df2ac0d623413a09dc847ce99053a7a2870805881b4044",
-      "bytes": 2427
+      "sha256": "2cd27f4332eab071e014883ca56ae2e9c00d5227daac19c2d6b56fb6806b6b5d",
+      "bytes": 2396
     },
     {
       "path": "scripts/privilege-review-gate.js",
@@ -3426,8 +3426,8 @@
     },
     {
       "path": "test/privacy-retention-worker-contract.test.js",
-      "sha256": "f98016ce7168506411cc6ffc85287865adc713c522145dd40ff7b6d610efde90",
-      "bytes": 1747
+      "sha256": "b5c80f9be3ed1096c7140d6fab7e9854db508e502b7505af88395ef3929257fb",
+      "bytes": 1748
     },
     {
       "path": "test/privilege-review-gate.test.js",
