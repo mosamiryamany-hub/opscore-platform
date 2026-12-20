@@ -65,7 +65,35 @@
  $('receiptWarehouse').addEventListener('change',e=>{const bins=state.bins.filter(x=>x.warehouse_id===e.target.value);select('receiptBin',bins,'Unassigned bin',x=>x.bin_code+' · '+x.zone)});
  $('receiptForm').addEventListener('submit',async e=>{e.preventDefault();const v=formData(e.target),button=e.target.querySelector('button');button.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(v.poId)+'/receive',{method:'POST',body:JSON.stringify({warehouseId:v.warehouseId,lines:[{poLineId:v.poLineId,quantity:Number(v.quantity),binId:v.binId||null,lotCode:v.lotCode||null,serialNumber:v.serialNumber||null}]})});e.target.reset();msg('Goods receipt posted and stock ledger updated.','success');await load();}catch(err){msg(err.message,'error')}finally{button.disabled=false;}});
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-approve-po]');if(!b)return;b.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(b.dataset.approvePo)+'/approve',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()}});msg('Purchase order approved.','success');await load();}catch(err){msg(err.message,'error');b.disabled=false;}});
- document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sc-section').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab)}));
+ const tabButtons=[...document.querySelectorAll('[role="tab"][data-tab]')];
+ function activateTab(button,moveFocus=false){
+  if(!button||!tabButtons.includes(button))return;
+  for(const tab of tabButtons){
+   const selected=tab===button;
+   tab.classList.toggle('active',selected);
+   tab.setAttribute('aria-selected',String(selected));
+   tab.tabIndex=selected?0:-1;
+  }
+  for(const panel of document.querySelectorAll('[role="tabpanel"]')){
+   const active=panel.id===button.getAttribute('aria-controls');
+   panel.hidden=!active;
+   panel.tabIndex=0;
+  }
+  if(moveFocus)button.focus();
+ }
+ for(const button of tabButtons){
+  button.addEventListener('click',()=>activateTab(button));
+  button.addEventListener('keydown',event=>{
+   const index=tabButtons.indexOf(button);
+   let next=null;
+   if(event.key==='ArrowRight')next=tabButtons[(index+1)%tabButtons.length];
+   else if(event.key==='ArrowLeft')next=tabButtons[(index-1+tabButtons.length)%tabButtons.length];
+   else if(event.key==='Home')next=tabButtons[0];
+   else if(event.key==='End')next=tabButtons[tabButtons.length-1];
+   if(next){event.preventDefault();activateTab(next,true);}
+  });
+ }
+ activateTab(tabButtons.find(tab=>tab.getAttribute('aria-selected')==='true')||tabButtons[0]);
 
 
 
