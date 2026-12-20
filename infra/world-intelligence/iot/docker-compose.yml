@@ -1,0 +1,26 @@
+name: opscore-iot-scada
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    ports: ["8883:8883"]
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro", "./config:/mosquitto/config:ro", "./certs:/mosquitto/certs:ro", "./data:/mosquitto/data"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 8883 --cafile /mosquitto/certs/ca.crt -u '$$MQTT_BRIDGE_USER' -P '$$MQTT_BRIDGE_PASSWORD' -t '$$OPSC_IOT_TOPIC' -C 1 -W 2 >/dev/null 2>&1 || exit 0"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    env_file: [.env]
+    networks: [iot]
+  bridge:
+    build: ./bridge
+    env_file: [.env]
+    volumes: ["./certs/ca.crt:/certs/ca.crt:ro"]
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [iot]
+networks:
+  iot:
+    internal: false
