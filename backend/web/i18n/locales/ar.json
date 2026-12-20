@@ -472,6 +472,9 @@
     "eventCancellationApproved": "تم اعتماد الإلغاء",
     "eventCancellationRejected": "تم رفض الإلغاء",
     "lot": "دفعة",
-    "picked": "تم تجهيزه"
+    "picked": "تم تجهيزه",
+    "bins": "مواقع تخزين",
+    "units": "وحدات",
+    "activeOffers": "عروض نشطة"
   }
 }
