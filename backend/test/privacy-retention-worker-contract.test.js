@@ -12,6 +12,11 @@ test('privacy retention worker requires an explicit tenant and pins PostgreSQL s
   assert.match(worker, /db\.setSession\(\{ tenantId: id, accessMode: 'system' \}\)/);
   assert.match(worker, /runWithRequest\(execute\)/);
   assert.match(worker, /purgeExpiredForTenant\(db, id/);
+  assert.match(worker, /openDatabase\(config\)/);
+  assert.match(worker, /sessionRetentionOnly:\s*true/);
+  assert.match(worker, /locationRetentionDays:/);
+  assert.match(worker, /trackingSessionRetentionDays:/);
+  assert.match(worker, /fleetTelemetryRetentionDays:/);
   assert.doesNotMatch(worker, /SELECT\s+id\s+FROM\s+organizations/i);
 });
 test('privacy retention worker is exposed as an explicit operator-invoked command', () => {
