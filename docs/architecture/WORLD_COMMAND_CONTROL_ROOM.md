@@ -42,3 +42,17 @@ A standalone geospatial command room for every location- and movement-related wo
 - Do not send customer/worker coordinates to external map tile, geocoding, analytics or AI providers.
 - Use coarse or aggregated data for analytics where possible.
 - Mutating actions require server-side authorization, idempotency and audit evidence.
+
+
+## Consent-bound technician tracking session API (PR implementation)
+
+The backend now defines a foreground-only, consent-bound session lifecycle:
+
+- `POST /api/v1/technicians/tracking-sessions`: requires signed write authorization, an `Idempotency-Key`, `consent: true`, a non-empty `consentVersion`, a purpose from `dispatch | safety | service_execution`, and a duration from 5 to 720 minutes.
+- `POST /api/v1/technicians/tracking-sessions/:id/points`: accepts a point only for the authenticated technician's active, unexpired session and persists it through the existing tenant-scoped trail writer.
+- `POST /api/v1/technicians/tracking-sessions/:id/stop`: stops the owner's session or permits owner/admin/manager intervention; stop is terminal and audited.
+- `GET /api/v1/technicians/tracking-sessions`: self-scoped for technicians; owner/admin/manager can filter within their tenant.
+
+The session record binds organization, technician, purpose, consent timestamp, disclosure version, expiry, status and stop reason. PostgreSQL migration `101_consent_bound_technician_tracking_sessions.sql` forces RLS and applies the tenant accessor. SQLite acceptance creates the equivalent local schema. The server rejects missing consent, unsupported purposes, invalid durations, cross-technician session access, stopped sessions and expired sessions.
+
+**Boundary:** this API is foreground-only. It does not enable background GPS, does not claim courier or fleet telemetry, and does not set the live snapshot's `continuousTracking`, `deliveryTracking` or `fleetTelemetry` flags to true. The existing legacy trail endpoint remains for compatibility; consumers must use the new session-bound endpoint for consent-bound tracking. Native/mobile UI integration remains out of scope and no location collection is activated by merely deploying these routes.
