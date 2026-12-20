@@ -248,7 +248,7 @@ function decide(options) {
         WHERE id=? AND status='pending' AND decided_at IS NULL`).run(
         nextStatus, decidedAt, String(decidedBy || 'owner').slice(0, 200), String(reason || '').slice(0, 200), row.id
       ).changes === 1;
-  if (changed !== 1) {
+  if (!changed) {
     emit(sink, { action: 'login_approval.decision_rejected', requestId: row.id, status: 'race' });
     throw new ApprovalError('APPROVAL_ALREADY_DECIDED', 409);
   }
