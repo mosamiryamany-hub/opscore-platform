@@ -337,6 +337,9 @@ jobs:
       - name: Install backend
         working-directory: backend
         run: npm ci --ignore-scripts
+      - name: Vendor pinned same-origin map engines
+        working-directory: backend
+        run: npm run vendor:map-engines
       - name: Verify Docker build context excludes private environment and runtime data
         shell: bash
         run: |
