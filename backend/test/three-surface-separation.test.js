@@ -42,6 +42,13 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
   assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
   const server = read('../src/server.js');
+  const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/API_INVENTORY.json'), 'utf8'));
+  for (const [method, route] of [['GET', '/api/v1/commerce/store/catalog'], ['POST', '/api/v1/commerce/store/orders']]) {
+    const entry = inventory.routes.find(item => item.method === method && item.route === route);
+    assert.ok(entry, 'source-derived API inventory must include ' + method + ' ' + route);
+    assert.equal(entry.auth, 'required');
+  }
+  assert.equal(inventory.routeCount, inventory.routes.length, 'API inventory route count must match its rows');
   assert.match(server, /\/api\/v1\/commerce\/store\/catalog/);
   assert.match(server, /\/api\/v1\/commerce\/store\/orders/);
   assert.match(server, /\/api\/v1\/portal\/store\/catalog/);
