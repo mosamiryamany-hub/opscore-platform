@@ -48,7 +48,17 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   for (const [method, route] of [['GET', '/api/v1/commerce/store/catalog'], ['POST', '/api/v1/commerce/store/orders']]) {
     const entry = inventory.routes.find(item => item.method === method && item.route === route);
     assert.ok(entry, 'source-derived API inventory must include ' + method + ' ' + route);
-    assert.equal(entry.auth, 'required');
+    assert.equal(entry.auth, 'customer-cookie');
+  }
+  const openapi = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/openapi.json'), 'utf8'));
+  for (const [method, route] of [['GET', '/api/v1/commerce/store/catalog'], ['POST', '/api/v1/commerce/store/orders']]) {
+    assert.deepEqual(openapi.paths[route][method.toLowerCase()].security, [{ customerSessionCookie: [] }]);
+  }
+  assert.equal(openapi.components.securitySchemes.customerSessionCookie.in, 'cookie');
+  assert.equal(openapi.components.securitySchemes.customerSessionCookie.name, '__opscore_portal');
+  assert.match(js, /error\.message !== 'PORTAL_TOKEN_INVALID'/);
+  assert.match(js, /api\('\/api\/v1\/portal\/overview'\)/);
+  assert.match(server, /Path=\/api\/v1\//);
   }
   assert.equal(inventory.routeCount, inventory.routes.length, 'API inventory route count must match its rows');
   assert.match(server, /\/api\/v1\/commerce\/store\/catalog/);
