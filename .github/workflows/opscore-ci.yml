@@ -288,6 +288,8 @@ jobs:
                'public.sc_inventory_ledger'::regclass,
                'public.sc_stock_reservations'::regclass,
                'public.sc_item_lots'::regclass,
+               'public.sc_stock_movements'::regclass,
+               'public.sc_stock_transfers'::regclass,
                'public.sc_customer_order_events'::regclass
              ]);
             IF role_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_RUNTIME_ROLE_INVALID'; END IF;
@@ -297,9 +299,12 @@ jobs:
             IF stock_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_STOCK_BALANCE_RUNTIME_PRIVILEGES_INVALID'; END IF;
             IF append_only_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_APPEND_ONLY_RUNTIME_PRIVILEGES_INVALID'; END IF;
             IF rls_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_TENANT_RLS_NOT_FORCED'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_balances' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_STOCK_BALANCE_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_inventory_ledger' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LEDGER_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_reservations' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_RESERVATION_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_item_lots' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LOT_TENANT_POLICY_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_movements' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_STOCK_MOVEMENT_TENANT_POLICY_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_transfers' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_STOCK_TRANSFER_TENANT_POLICY_MISSING'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_customer_order_events' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_ORDER_EVENT_TENANT_POLICY_MISSING'; END IF;
           END
           $verify_wms_ownership$;
