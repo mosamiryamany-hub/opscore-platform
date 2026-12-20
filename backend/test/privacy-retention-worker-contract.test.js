@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const worker = fs.readFileSync(path.join(root, 'scripts/privacy-retention-worker.js'), 'utf8');
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const { isPostgresConfig } = require('../scripts/privacy-retention-worker');
 test('privacy retention worker requires an explicit tenant and pins PostgreSQL system context', () => {
   assert.match(worker, /OPSC_PRIVACY_RETENTION_ORGANIZATION_REQUIRED/);
   assert.match(worker, /Boolean\(config\.databaseUrl\)/, 'configured PostgreSQL URL must select PostgreSQL even when DATABASE_ENGINE is omitted');
