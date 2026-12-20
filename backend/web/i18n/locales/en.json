@@ -323,6 +323,8 @@
     "loadingFulfillmentQueue": "Loading fulfillment queue…",
     "noOrdersMatchFilter": "No orders match this filter.",
     "fulfillmentQueueUnavailable": "Fulfillment queue is unavailable.",
-    "allSectors": "All sectors"
+    "allSectors": "All sectors",
+    "skipToContent": "Skip to content",
+    "javascriptRequired": "OpsCore needs JavaScript for live data. Enable it to use this surface."
   }
 }
