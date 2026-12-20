@@ -53,7 +53,7 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
     ['GET','/api/v1/supply/purchase-orders/{id}','required','read'],
     ['POST','/api/v1/marketplace/orders/{id}/transition','required','write'],
     ['GET','/api/v1/marketplace/orders/{id}','required','read'],
-    ['POST','/api/v1/portal/access','required','write'],
+    ['POST','/api/v1/portal/access','required','admin'],
     ['GET','/api/v1/portal/catalog','customer-cookie',null],
     ['POST','/api/v1/portal/orders','customer-cookie',null],
     ['GET','/api/v1/portal/orders/{id}','customer-cookie',null]
