@@ -823,6 +823,11 @@ function migrate56(db, storedVersion) {
   }
 }
 
+function migrate57(db, storedVersion) {
+  if (storedVersion >= 57) return;
+  db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/113_delivery_operations.sql'), 'utf8'));
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -893,6 +898,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate54(db, storedVersion);
   migrate55(db, storedVersion);
   migrate56(db, storedVersion);
+  migrate57(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
