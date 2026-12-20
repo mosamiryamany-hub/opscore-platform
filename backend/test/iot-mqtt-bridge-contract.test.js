@@ -26,7 +26,7 @@ test('MQTT ingestion is TLS-only, authenticated and limited to one tenant observ
   assert.match(setup, /MQTT_DEVICE_PASSWORD.*64/);
   assert.match(setup, /MQTT_DEVICE_PASSWORD.*MQTT_BRIDGE_PASSWORD/);
   assert.match(setup, /OPSC_IOT_API_ORIGIN/);
-  assert.match(setup, /OPSC_IOT_SESSION_COOKIE/);
+  assert.match(setup, /__Host-opscore_session/);
 });
 
 test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-scoped OpsCore writes', () => {
@@ -40,6 +40,7 @@ test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-sc
   assert.match(bridge, /-t "\$OPSC_IOT_TOPIC"/);
   assert.match(bridge, /\/api\/v1\/geofences\/dynamic-events/);
   assert.match(bridge, /Cookie: \$OPSC_IOT_SESSION_COOKIE/);
+  assert.match(bridge, /Origin: \$API_ORIGIN/);
   assert.match(bridge, /Idempotency-Key: \$key/);
   assert.match(bridge, /sourceEventId != "null"/);
   assert.match(bridge, /idempotencyKey != "mqtt-observation:null"/);
