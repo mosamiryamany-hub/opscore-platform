@@ -60,7 +60,8 @@ function purgeExpired(db, {
     trackingSessionsPurged: 0,
     zeroizedBuffers: purgeSensitiveMemory()
   };
-  const has = t => tableExists(db,t);
+  const isPostgres=String(db.engine||'').toLowerCase()==='postgres';
+  const has = t => isPostgres ? tableExists(db,t) : Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t));
   const tenant = organizationId ? String(organizationId) : null;
   const days = (value, fallback) => { const n=Number(value ?? fallback); if(!Number.isInteger(n)||n<1||n>365) throw new Error('PRIVACY_RETENTION_DAYS_INVALID'); return n; };
   const locationDays=days(locationRetentionDays,30), sessionDays=days(trackingSessionRetentionDays,90);
