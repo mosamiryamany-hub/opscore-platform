@@ -325,6 +325,10 @@
     "fulfillmentQueueUnavailable": "Fulfillment queue is unavailable.",
     "allSectors": "All sectors",
     "skipToContent": "Skip to content",
-    "javascriptRequired": "OpsCore needs JavaScript for live data. Enable it to use this surface."
+    "javascriptRequired": "OpsCore needs JavaScript for live data. Enable it to use this surface.",
+    "exploreCatalogue": "Explore the catalogue",
+    "portalHeroTitle": "Service, support and delivery visibility.",
+    "warehouseHeroTitle": "Warehouse operations",
+    "fulfillmentHeroTitle": "Order fulfillment desk"
   }
 }
