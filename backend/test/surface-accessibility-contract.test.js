@@ -46,7 +46,7 @@ test('warehouse console tabs are a real ARIA tablist', () => {
   for (const t of tabs) {
     assert.match(t, /role="tab"/);
     assert.match(t, /aria-selected="/);
-    assert.match(t, /aria-label="[^"]+"/);
+    assert.match(t, /data-i18n="surfaces\.[A-Za-z]+"/, 'tab accessible name must come from its translated visible label');
   }
 });
 
