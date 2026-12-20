@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:23:36.611Z",
+  "generatedAt": "2026-12-20T19:27:01.405Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -1916,7 +1916,7 @@
     },
     {
       "path": "sql/postgres/119_fleet_telemetry.sql",
-      "sha256": "b94bfda1c35e302622ee053f02b494f6f5bfb5f146e13d4f327b33e94784fa8e",
+      "sha256": "195d941ef6b77a4909795b25e6bb5401e45cebdf6aab1bbdcd7fe20547ab57bc",
       "bytes": 5871
     },
     {
