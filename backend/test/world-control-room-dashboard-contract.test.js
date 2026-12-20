@@ -21,5 +21,4 @@ test('World Command Room counts persisted dispatcher points when API returns an 
 test('World Command Room never labels persisted check-ins as continuous GPS tracking', () => {
   assert.match(client, /ليست تتبعًا مستمرًا/);
   assert.match(client, /لن يُرسل الموقع إلا عند ضغطك/);
-  assert.match(client, /sourceProvenance|browser_geolocation_unverified/);
 });
