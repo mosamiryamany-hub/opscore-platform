@@ -48,27 +48,37 @@ END
 $fn$;
 
 CREATE OR REPLACE FUNCTION public.opscore_owner_approval_get(p_hash text,p_kind text)
-RETURNS SETOF public.login_approval_requests LANGUAGE plpgsql SECURITY DEFINER
+RETURNS TABLE(
+  id text,provider text,origin text,email text,email_norm text,subject_hash text,issuer_hash text,
+  status text,attempt_count integer,created_at text,expires_at text,decided_at text,decided_by text,
+  consumed_at text,consumed_session_hash text,reason text
+) LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
 BEGIN
   IF p_hash IS NULL OR length(p_hash) <> 64 OR p_kind NOT IN ('owner','resume') THEN RETURN; END IF;
   IF p_kind='owner' THEN
-    RETURN QUERY SELECT * FROM public.login_approval_requests WHERE token_hash=p_hash LIMIT 1;
+    RETURN QUERY SELECT a.id,a.provider,a.origin,a.email,a.email_norm,a.subject_hash,a.issuer_hash,
+      a.status,a.attempt_count,a.created_at,a.expires_at,a.decided_at,a.decided_by,
+      a.consumed_at,a.consumed_session_hash,a.reason
+      FROM public.login_approval_requests a WHERE a.token_hash=p_hash LIMIT 1;
   ELSE
-    RETURN QUERY SELECT * FROM public.login_approval_requests WHERE resume_token_hash=p_hash LIMIT 1;
+    RETURN QUERY SELECT a.id,a.provider,a.origin,a.email,a.email_norm,a.subject_hash,a.issuer_hash,
+      a.status,a.attempt_count,a.created_at,a.expires_at,a.decided_at,a.decided_by,
+      a.consumed_at,a.consumed_session_hash,a.reason
+      FROM public.login_approval_requests a WHERE a.resume_token_hash=p_hash LIMIT 1;
   END IF;
 END
 $fn$;
 
 CREATE OR REPLACE FUNCTION public.opscore_owner_approval_expire(p_id text,p_now text)
-RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
-DECLARE n integer;
+DECLARE current_status text;
 BEGIN
   UPDATE public.login_approval_requests SET status='expired'
    WHERE id=p_id AND status='pending' AND expires_at<=p_now;
-  GET DIAGNOSTICS n=ROW_COUNT;
-  RETURN n=1;
+  SELECT a.status INTO current_status FROM public.login_approval_requests a WHERE a.id=p_id;
+  RETURN current_status;
 END
 $fn$;
 
@@ -140,15 +150,6 @@ BEGIN
    WHERE status='pending' AND expires_at<=p_now;
   GET DIAGNOSTICS n=ROW_COUNT;
   RETURN n;
-END
-$fn$;
-
-CREATE OR REPLACE FUNCTION public.opscore_owner_approval_get_id(p_id text)
-RETURNS SETOF public.login_approval_requests LANGUAGE plpgsql SECURITY DEFINER
-SET search_path=pg_catalog,public,pg_temp AS $fn$
-BEGIN
-  IF p_id IS NULL OR length(p_id)>128 THEN RETURN; END IF;
-  RETURN QUERY SELECT * FROM public.login_approval_requests WHERE id=p_id LIMIT 1;
 END
 $fn$;
 
