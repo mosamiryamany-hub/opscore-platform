@@ -32,7 +32,7 @@ const DDL_STATEMENTS = [
      subject_hash TEXT NOT NULL,
      issuer_hash TEXT NOT NULL,
      token_hash TEXT NOT NULL UNIQUE,
-     resume_token_hash TEXT UNIQUE,
+     resume_token_hash TEXT,
      status TEXT NOT NULL,
      attempt_count INTEGER NOT NULL DEFAULT 0,
      created_at TEXT NOT NULL,
@@ -43,6 +43,7 @@ const DDL_STATEMENTS = [
      consumed_session_hash TEXT,
      reason TEXT
    )`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)',
   'CREATE INDEX IF NOT EXISTS idx_login_approval_status_exp ON login_approval_requests(status, expires_at)',
   'CREATE INDEX IF NOT EXISTS idx_login_approval_email ON login_approval_requests(email_norm, created_at)'
 ];
