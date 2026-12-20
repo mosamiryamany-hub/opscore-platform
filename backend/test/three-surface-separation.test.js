@@ -59,7 +59,6 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.match(js, /error\.message !== 'PORTAL_TOKEN_INVALID'/);
   assert.match(js, /api\('\/api\/v1\/portal\/overview'\)/);
   assert.match(server, /Path=\/api\/v1\//);
-  }
   assert.equal(inventory.routeCount, inventory.routes.length, 'API inventory route count must match its rows');
   assert.match(server, /\/api\/v1\/commerce\/store\/catalog/);
   assert.match(server, /\/api\/v1\/commerce\/store\/orders/);
