@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
   const bootstrapToken = qs.get('token');
-  const state = { catalog: [], cart: new Map(), checkoutIdempotencyKey: null };
+  const state = { catalog: [], cart: new Map(), checkoutIdempotencyKey: null, catalogRequest: 0 };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
@@ -54,12 +54,14 @@
   }
   async function loadCatalog() {
     const root = $('catalogGrid');
+    const request = ++state.catalogRequest;
     surfaceState(root, 'loading', { message: 'Loading customer catalogue…' });
     try {
       const query = $('catalogSearch').value.trim();
       const sector = $('catalogSector').value;
       const products = await api('/api/v1/portal/store/catalog?' + new URLSearchParams({ q: query, sector }));
       if (!Array.isArray(products)) throw new Error('CATALOG_RESPONSE_INVALID');
+      if (request !== state.catalogRequest) return;
       state.catalog = products;
     const sectors = [...new Set(products.map(item => item.sector_code).filter(Boolean))].sort();
     const select = $('catalogSector');
@@ -68,6 +70,7 @@
       if (sectors.includes(current)) select.value = current;
       renderCatalog();
     } catch (error) {
+      if (request !== state.catalogRequest) return;
       surfaceState(root, 'error', {
         message: error.message || 'Customer catalogue is unavailable.',
         code: error.message || 'CATALOG_UNAVAILABLE',
