@@ -7,6 +7,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const SURFACES = ['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'];
 const read = (f) => fs.readFileSync(path.join(root, 'web', f), 'utf8');
+const surfaceState = require('../web/surface-state.js');
 
 test('the shared surface-state module is served as a real asset', () => {
   assert.equal(fs.existsSync(path.join(root, 'web', 'surface-state.js')), true);
@@ -30,4 +31,33 @@ test('every surface is language- and direction-tagged for i18n/RTL', () => {
     assert.match(html, /<html[^>]+lang="[a-z-]+"/i, f + ' missing lang');
     assert.match(html, /<html[^>]+dir="(auto|ltr|rtl)"/i, f + ' missing dir');
   }
+});
+
+test('shared state renderer safely escapes status text and exposes accessible transitions', () => {
+  const attrs = new Map();
+  const root = {
+    innerHTML: '',
+    setAttribute(name, value) { attrs.set(name, value); },
+    removeAttribute(name) { attrs.delete(name); },
+    querySelector() { return null; }
+  };
+  assert.equal(surfaceState.setState(root, 'loading', { message: '<loading>' }), 'loading');
+  assert.equal(attrs.get('aria-busy'), 'true');
+  assert.match(root.innerHTML, /&lt;loading&gt;/);
+  assert.equal(surfaceState.setState(root, 'empty', { message: 'No records' }), 'empty');
+  assert.equal(attrs.get('aria-busy'), 'false');
+  assert.match(root.innerHTML, /role="status"/);
+  assert.equal(surfaceState.setState(root, 'ready'), 'ready');
+  assert.equal(attrs.has('data-state'), false);
+  assert.throws(() => surfaceState.setState(root, 'unknown'), /SURFACE_STATE_INVALID/);
+});
+
+test('store catalogue uses shared loading, empty, ready and retryable error states', () => {
+  const controller = read('store.js');
+  assert.match(controller, /surfaceState\(root, 'loading'/);
+  assert.match(controller, /surfaceState\(root, 'empty'/);
+  assert.match(controller, /surfaceState\(root, 'ready'/);
+  assert.match(controller, /surfaceState\(root, 'error'/);
+  assert.match(controller, /retry:\s*\(\)\s*=>\s*\{\s*loadCatalog\(\)/);
+  assert.match(controller, /Array\.isArray\(products\)/);
 });
