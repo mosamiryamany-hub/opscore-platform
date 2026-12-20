@@ -75,12 +75,13 @@ function purgeExpired(db, {
     trackingSessionsExpired: 0,
     trackingSessionsPurged: 0,
     fleetTelemetryEvents: 0,
+    geofenceTransitionEvents: 0,
     zeroizedBuffers: purgeSensitiveMemory()
   };
   const postgres=isPostgres(db);
   const has = t => tableExistsForDb(db,t);
   const tenant = organizationId ? String(organizationId) : null;
-  if (postgres && !tenant && ['sessions','agent_memories','technician_location_trail','technician_tracking_sessions','sc_fleet_telemetry_events','idempotency_keys'].some(has)) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+  if (postgres && !tenant && ['sessions','agent_memories','technician_location_trail','technician_tracking_sessions','sc_fleet_telemetry_events','geofence_transition_events','idempotency_keys'].some(has)) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
   const days = (value, fallback) => { const n=Number(value ?? fallback); if(!Number.isInteger(n)||n<1||n>365) throw new Error('PRIVACY_RETENTION_DAYS_INVALID'); return n; };
   const locationDays=days(locationRetentionDays,30), sessionDays=days(trackingSessionRetentionDays,90), telemetryDays=days(fleetTelemetryRetentionDays,30);
   const cutoff = daysBack => new Date(Date.parse(now)-daysBack*24*60*60*1000).toISOString();
@@ -101,6 +102,13 @@ function purgeExpired(db, {
     result.locationTrailPoints = tenant
       ? db.prepare('DELETE FROM technician_location_trail WHERE organization_id=? AND recorded_at<=?').run(tenant,locationCutoff).changes
       : db.prepare('DELETE FROM technician_location_trail WHERE recorded_at<=?').run(locationCutoff).changes;
+  }
+  if (has('geofence_transition_events')) {
+    if (!tenant && postgres) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+    const geofenceCutoff=cutoff(locationDays);
+    result.geofenceTransitionEvents=tenant
+      ? db.prepare('DELETE FROM geofence_transition_events WHERE organization_id=? AND observed_at<=?').run(tenant,geofenceCutoff).changes
+      : db.prepare('DELETE FROM geofence_transition_events WHERE observed_at<=?').run(geofenceCutoff).changes;
   }
   if (has('sc_fleet_telemetry_events')) {
     if (!tenant && postgres) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
