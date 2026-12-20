@@ -1568,7 +1568,7 @@ function sendFile(res, file, download) {
     // external map assets on explicitly. The default document policy is same-origin
     // only, and the page body is rewritten below to match.
     headers['content-security-policy'] = externalDispatcherMapAssetsEnabled()
-      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob: https://unpkg.com;"
+      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob:;"
       : "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
   }
   // Item 196/197 (team 4): documents served by the app itself carry an explicit
