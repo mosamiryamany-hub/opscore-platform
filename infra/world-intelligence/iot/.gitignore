@@ -1,0 +1,5 @@
+.env
+certs/
+config/passwords
+config/acl
+data/
