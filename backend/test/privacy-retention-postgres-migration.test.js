@@ -11,6 +11,9 @@ test('PostgreSQL privacy purge receipts grant runtime INSERT while retaining for
   assert.match(sql, /opscore_current_tenant/);
   assert.match(sql, /SELECT EXISTS/);
   assert.match(sql, /policy_valid IS DISTINCT FROM true/);
+  assert.match(sql, /unsafe_policy_exists boolean/);
+  assert.match(sql, /permissive='PERMISSIVE'/);
+  assert.match(sql, /unsafe_policy_exists IS DISTINCT FROM false/);
   assert.match(sql, /'public'=ANY\(roles\) OR 'opscore_runtime'=ANY\(roles\)/);
   assert.match(sql, /has_table_privilege\('opscore_runtime','public\.privacy_purge_runs','INSERT'\)/);
   assert.match(sql, /PRIVACY_PURGE_RECEIPT_TENANT_RLS_OR_GRANT_VERIFY_FAILED/);
