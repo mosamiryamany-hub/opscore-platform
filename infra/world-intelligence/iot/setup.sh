@@ -23,7 +23,7 @@ if [[ ! -s certs/server.crt || ! -s certs/server.key ]] || ! openssl x509 -in ce
   printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n' "$MQTT_DOMAIN" > certs/server.ext
   openssl x509 -req -in certs/server.csr -CA certs/ca.crt -CAkey certs/ca.key -CAcreateserial -out certs/server.crt -days 825 -sha256 -extfile certs/server.ext
 fi
-chmod 600 certs/ca.key certs/server.key certs/server.csr certs/server.ext
+chmod 600 certs/ca.key certs/server.key
 chmod 644 certs/ca.crt certs/server.crt
 rm -f config/passwords
 printf '%s\n%s\n' "$MQTT_DEVICE_PASSWORD" "$MQTT_DEVICE_PASSWORD" | docker run --rm -i --user 0:0 --entrypoint mosquitto_passwd -v "$ROOT/config:/mosquitto/config" eclipse-mosquitto:2.0.22 -c /mosquitto/config/passwords "$MQTT_DEVICE_USER"
