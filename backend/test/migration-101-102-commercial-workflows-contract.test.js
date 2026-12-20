@@ -79,7 +79,7 @@ test('SQLite runtime loads new commercial schemas and advances schema version',(
  assert.ok(db.includes('migrate55(db, storedVersion);'));
  assert.ok(db.includes('function migrate56(db, storedVersion)'));
  assert.ok(db.includes('migrate56(db, storedVersion);'));
- assert.match(version,/CURRENT_SCHEMA_VERSION = 56/);
+ assert.match(version,/CURRENT_SCHEMA_VERSION = 59/);
  assert.match(db,/function migrate52\(db, storedVersion\)/);
  assert.match(db,/function migrate53\(db, storedVersion\)/);
  assert.match(db,/migrate52\(db, storedVersion\);/);

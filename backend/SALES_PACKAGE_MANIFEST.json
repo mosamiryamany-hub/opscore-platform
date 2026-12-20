@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:10:25.041Z",
+  "generatedAt": "2026-12-20T19:14:23.089Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -2486,8 +2486,8 @@
     },
     {
       "path": "src/production-api-route-acceptance-policy.js",
-      "sha256": "8f31f1e37ff0ab75b6cc3b6a7ff3dace4df4c2546f53613950614957ff936ed6",
-      "bytes": 21316
+      "sha256": "7cb0732a16d1c88be075bfea60be2f64ff395828f3bca315a017fe08ab371c4e",
+      "bytes": 24539
     },
     {
       "path": "src/production-database-identity-route.js",
@@ -3406,7 +3406,7 @@
     },
     {
       "path": "test/migration-101-102-commercial-workflows-contract.test.js",
-      "sha256": "7d984d175cf1bdede2e00bd781ea1818c73955f36ffaa0ea60606c74269567b6",
+      "sha256": "1969005ea56c8182896dca2c24656b39e104296c33760c0cd123d60917e140e3",
       "bytes": 25561
     },
     {
@@ -3481,7 +3481,7 @@
     },
     {
       "path": "test/next_value_2026.test.js",
-      "sha256": "b1c3b3c9478f3f3ee1bd63603e1caf12ca94ae838e4ff672099f1ef345a73595",
+      "sha256": "b1cbf76192ebe6fa83f8053b146324df5e8ba66ca951f91630e6a5a84aaf8423",
       "bytes": 8487
     },
     {
@@ -3851,7 +3851,7 @@
     },
     {
       "path": "test/production-api-route-acceptance-policy.test.js",
-      "sha256": "6699cb09269e88444446b310f8d3f4d00925f619a5b797be3cdf8df8a7a5c4ce",
+      "sha256": "37229619381cb8986a1ef59e7d178560dcf244f45fcae0a405976d17d59c867a",
       "bytes": 18410
     },
     {
