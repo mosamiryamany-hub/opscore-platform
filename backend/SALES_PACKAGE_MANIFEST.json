@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T17:38:52.742Z",
+  "generatedAt": "2026-12-20T17:40:58.731Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -191,8 +191,8 @@
     },
     {
       "path": "docker/Dockerfile",
-      "sha256": "62a31ff94babf269c3879917985a02e20a86ff7d3304bab62e56bfca3ff5b252",
-      "bytes": 3394
+      "sha256": "8ea55771d3148dbfd436646d6ef05ad4c18aafaad1388cfd1a7862df8cd0371e",
+      "bytes": 4006
     },
     {
       "path": "docker/postgres-init/10-opscore-roles.sh",
