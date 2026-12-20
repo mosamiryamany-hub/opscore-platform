@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/command-fabric-v3.css">
   <link rel="stylesheet" href="/dispatcher-map.css">
+  <link rel="stylesheet" href="/vendor/cesium/1.127.0/Build/Cesium/Widgets/widgets.css">
   <script type="module" src="/dispatcher-map.js"></script>
   <script defer src="/pwa-register.js"></script>
 </head>
@@ -40,7 +41,7 @@
       <div class="dispatcher-map-panel">
         <div class="dispatcher-map-head">
           <div><span class="eyebrow">GEOGRAPHIC VIEW</span><h2>Recorded positions &amp; GIS features</h2></div>
-          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showOperationalLayer" type="checkbox" checked> Show operational sites/assets</label><span class="badge" id="operationalFeatureCount">Operational layer idle</span><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span></div>
+          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showCheckins" type="checkbox" checked> Show recorded check-ins</label><label class="trail-toggle"><input id="showSpatialFeatures" type="checkbox" checked> Show authorized GIS layers</label><label class="trail-toggle"><input id="showOperationalLayer" type="checkbox" checked> Show operational sites/assets</label><span class="badge" id="operationalFeatureCount">Operational layer idle</span><label class="trail-toggle"><input id="showGeofences" type="checkbox" checked> Show tenant geofences</label><span class="badge" id="geofenceCount">Geofences not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span><label class="trail-toggle"><input id="showH3Grid" type="checkbox"> H3 spatial aggregation</label><label class="trail-toggle">H3 resolution<select id="h3Resolution"><option value="5">5 · regional</option><option value="6">6 · district</option><option value="7" selected>7 · operational</option><option value="8">8 · local</option><option value="9">9 · dense</option></select></label><span class="badge" id="h3Status">H3 grid off</span></div>
         </div>
         <!-- External map assets are a deployment decision, not a default. The server sets
              data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
@@ -54,7 +55,15 @@
           <button id="calculateRoute" type="button" disabled>Calculate road route</button>
           <p id="routeStatus" role="status" aria-live="polite">Waiting for two authorized recorded positions and an OSRM provider.</p>
         </section>
-        <p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
+                <section class="route-controls" aria-labelledby="world3dTitle">
+          <div><strong id="world3dTitle">3D World View</strong><p>CesiumJS loads locally. The viewer reads only an owner-hosted 3D Tiles dataset at the same-origin path shown below; no Cesium ion token or remote scene is used.</p></div>
+          <button id="open3DWorld" type="button">Open 3D World View</button>
+          <div id="cesiumPanel" class="cesium-panel" hidden>
+            <div id="cesiumContainer" class="cesium-container" role="region" aria-label="Three dimensional geospatial view"></div>
+            <p id="cesiumStatus" role="status" aria-live="polite">Waiting for owner-hosted 3D Tiles at /world/3d-tiles/tileset.json.</p>
+          </div>
+        </section>
+<p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
       </div>
       <aside class="dispatcher-side">
         <div class="dispatcher-side-head"><div><span class="eyebrow">SOURCE RECORDS</span><h2>Technician check-ins</h2></div><strong id="pointCount">—</strong></div>
