@@ -329,6 +329,9 @@
     "exploreCatalogue": "استكشف كتالوج المنتجات",
     "portalHeroTitle": "الخدمات والدعم ومتابعة التسليم.",
     "warehouseHeroTitle": "عمليات المستودعات",
-    "fulfillmentHeroTitle": "مكتب تنفيذ الطلبات"
+    "fulfillmentHeroTitle": "مكتب تنفيذ الطلبات",
+    "portalOrdersDescriptionPrefix": "أنشئ طلبات الشراء وأرسلها من",
+    "portalOrdersDescriptionSuffix": "تختص هذه البوابة بسجل الطلبات والفواتير وطلبات الإلغاء وتتبع التسليم.",
+    "opscoreStore": "متجر OpsCore"
   }
 }
