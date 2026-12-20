@@ -30,12 +30,13 @@ function attach(Store) {
         trackingSessionsExpired: result.trackingSessionsExpired,
         trackingSessionsPurged: result.trackingSessionsPurged,
         fleetTelemetryEvents: result.fleetTelemetryEvents,
+        geofenceTransitionEvents: result.geofenceTransitionEvents,
         authSessionsPurged: result.sessions
       }
     });
     return {
       ...result,
-      retentionPolicy: { locationTrailDays: locationRetentionDays, stoppedTrackingSessionDays: trackingSessionRetentionDays, fleetTelemetryDays: fleetTelemetryRetentionDays },
+      retentionPolicy: { locationTrailDays: locationRetentionDays, stoppedTrackingSessionDays: trackingSessionRetentionDays, fleetTelemetryDays: fleetTelemetryRetentionDays, geofenceTransitionEventDays: locationRetentionDays },
       note: 'Tenant-scoped retention purge; raw location points and stopped session metadata are deleted after their configured windows. This does not certify an external scheduler is configured.'
     };
   };
