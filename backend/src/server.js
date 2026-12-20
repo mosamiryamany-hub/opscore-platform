@@ -2213,9 +2213,22 @@ function route(req, res) {
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
   // The Store surface has a dedicated API namespace while reusing the
   // same tenant-scoped customer identity and authoritative commerce service.
+  // Canonical commerce namespace. The former portal/store paths remain as
+  // backwards-compatible aliases; both resolve to the same tenant-scoped
+  // commerce service and never grant warehouse write access to the Store.
+  if (req.method === 'GET' && url.pathname === '/api/v1/commerce/store/catalog') {
+    try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+    catch (e) { return fail(res,e); }
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/store/catalog') {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
     catch (e) { return fail(res,e); }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/commerce/store/orders') {
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
+    const key=idempotencyKey(req);
+    if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b||{},key))).catch(e => fail(res,e));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/store/orders') {
     try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
