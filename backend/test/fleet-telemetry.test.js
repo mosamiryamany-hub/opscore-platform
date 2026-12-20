@@ -71,8 +71,10 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  assert.match(server,/x-opscore-telemetry-token/);
  assert.match(server,/fleetTelemetry\.assertDeviceCredential/);
  assert.match(server,/deviceTokenFingerprint/);
- assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>fleetTelemetry\.listEvents/);
- assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>store\.dispatcherMapWithSiteDistance/);
+ assert.match(server,/fleetTelemetry\.listEvents/);
+ assert.match(server,/sendWorkOrderRead\(req,res,c,reader\)/);
+ assert.match(server,/store\.dispatcherMapWithSiteDistance/);
+ assert.match(server,/sendWorkOrderRead\(req,res,c,reader/);
  assert.match(store,/fleetPoints/);assert.match(store,/e\.observed_at>=\?/);assert.match(store,/d\.status='active'/);
  assert.match(mapClient,/function localMapStyle/);assert.doesNotMatch(mapClient,/OpenFreeMap|tiles\.openfreemap\.org/);
  assert.match(mapHtml,/data-external-assets="disabled"/);assert.match(mapHtml,/data-style-url="local"/);

@@ -268,7 +268,7 @@ p.stopTechnicianTrackingSession=function(ctx,d={}){
  return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,status:'stopped',stoppedAt:t,replayed:false};
 };
 p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
- requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);ensureTrailTable(this.db);
  const sessionId=clean(d.sessionId),t=now();if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
  const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=? AND technician_id=?').get(sessionId,ctx.organizationId,ctx.userId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
  if(row.status!=='active')throw new Error('TRACKING_SESSION_NOT_ACTIVE');

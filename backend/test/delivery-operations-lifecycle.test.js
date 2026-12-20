@@ -2,8 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
+const fs = require('node:fs');
+const path = require('node:path');
 const DeliveryOperations = require('../src/delivery-operations');
-const migration = require('../sql/sqlite/113_delivery_operations.sql');
+const migration = fs.readFileSync(path.join(__dirname, '../sql/sqlite/113_delivery_operations.sql'), 'utf8');
 function fixture() {
   const db = new DatabaseSync(':memory:');
   db.exec(`PRAGMA foreign_keys = ON;
@@ -31,10 +33,12 @@ test('delivery lifecycle: create courier and vehicle, prevent duplicate assignme
     const agent=f.api.createAgent(f.owner,{userId:'courier-a',agentCode:'CR-01',displayName:'Courier One'});
     const vehicle=f.api.createVehicle(f.owner,{vehicleCode:'VAN-01',plateNumber:'ABC 123',vehicleType:'van',maxLoadKg:900});
     assert.equal(agent.user_id,'courier-a'); assert.equal(vehicle.vehicle_code,'VAN-01');
-    assert.deepEqual(f.api.listVehicles(f.courier).map(row=>row.id),[vehicle.id]);
+    assert.deepEqual(f.api.listVehicles(f.courier).map(row=>row.id),[]);
     assert.deepEqual(f.api.listVehicles(f.outsider),[]);
+    assert.deepEqual(f.api.listVehicles(f.owner).map(row=>row.id),[vehicle.id]);
     const assignment=f.api.assignShipment(f.owner,'shipment-a',{agentId:agent.id,vehicleId:vehicle.id});
     assert.equal(assignment.assignment.status,'assigned');
+    assert.deepEqual(f.api.listVehicles(f.courier).map(row=>row.id),[vehicle.id]);
     assert.throws(()=>f.api.assignShipment(f.owner,'shipment-a',{agentId:agent.id,vehicleId:vehicle.id}),/DELIVERY_ASSIGNMENT_ACTIVE/);
     const accepted=f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'accepted'},'accept-a');
     const eventCount=accepted.events.length;
