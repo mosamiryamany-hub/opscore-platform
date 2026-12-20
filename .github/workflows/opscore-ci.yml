@@ -234,6 +234,69 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname='pgcrypto') THEN RAISE EXCEPTION 'SELF_HOSTED_PGCRYPTO_MISSING'; END IF;
           END
           $verify$;
+          DO $verify_wms_ownership$
+          DECLARE
+            role_ok boolean;
+            ledger_privileges_ok boolean;
+            reservation_privileges_ok boolean;
+            lot_privileges_ok boolean;
+            stock_privileges_ok boolean;
+            append_only_privileges_ok boolean;
+            rls_ok boolean;
+          BEGIN
+            SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+              AND NOT rolcreatedb AND NOT rolcreaterole
+              INTO role_ok FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime';
+            SELECT has_table_privilege('opscore_runtime','public.sc_inventory_ledger','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_inventory_ledger','INSERT')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_inventory_ledger','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_inventory_ledger','DELETE')
+              INTO ledger_privileges_ok;
+            SELECT has_table_privilege('opscore_runtime','public.sc_stock_reservations','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_reservations','INSERT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_reservations','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_stock_reservations','DELETE')
+              INTO reservation_privileges_ok;
+            SELECT has_table_privilege('opscore_runtime','public.sc_item_lots','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_item_lots','INSERT')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_item_lots','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_item_lots','DELETE')
+              INTO lot_privileges_ok;
+            SELECT has_table_privilege('opscore_runtime','public.sc_stock_balances','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_balances','INSERT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_balances','UPDATE')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_balances','DELETE')
+              INTO stock_privileges_ok;
+            SELECT has_table_privilege('opscore_runtime','public.sc_stock_movements','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_movements','INSERT')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_stock_movements','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_stock_movements','DELETE')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_transfers','SELECT')
+              AND has_table_privilege('opscore_runtime','public.sc_stock_transfers','INSERT')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_stock_transfers','UPDATE')
+              AND NOT has_table_privilege('opscore_runtime','public.sc_stock_transfers','DELETE')
+              INTO append_only_privileges_ok;
+            SELECT bool_and(relrowsecurity AND relforcerowsecurity)
+              INTO rls_ok
+              FROM pg_catalog.pg_class
+             WHERE oid = ANY(ARRAY[
+               'public.sc_stock_balances'::regclass,
+               'public.sc_inventory_ledger'::regclass,
+               'public.sc_stock_reservations'::regclass,
+               'public.sc_item_lots'::regclass
+             ]);
+            IF role_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_RUNTIME_ROLE_INVALID'; END IF;
+            IF ledger_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_LEDGER_RUNTIME_PRIVILEGES_INVALID'; END IF;
+            IF reservation_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_RESERVATION_RUNTIME_PRIVILEGES_INVALID'; END IF;
+            IF lot_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_LOT_RUNTIME_PRIVILEGES_INVALID'; END IF;
+            IF stock_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_STOCK_BALANCE_RUNTIME_PRIVILEGES_INVALID'; END IF;
+            IF append_only_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_APPEND_ONLY_RUNTIME_PRIVILEGES_INVALID'; END IF;
+            IF rls_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'WMS_TENANT_RLS_NOT_FORCED'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_inventory_ledger' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LEDGER_TENANT_POLICY_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_stock_reservations' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_RESERVATION_TENANT_POLICY_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='sc_item_lots' AND policyname='opscore_tenant_boundary_guard') THEN RAISE EXCEPTION 'WMS_LOT_TENANT_POLICY_MISSING'; END IF;
+          END
+          $verify_wms_ownership$;
           SQL
           worker_key="$(sed -n 's/^OPSC_TENANT_CONTEXT_HMAC_KEY=//p' .env.self-hosted)"
           test "${#worker_key}" = "64"
