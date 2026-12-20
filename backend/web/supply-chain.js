@@ -87,8 +87,9 @@
   button.addEventListener('keydown',event=>{
    const index=tabButtons.indexOf(button);
    let next=null;
-   if(event.key==='ArrowRight')next=tabButtons[(index+1)%tabButtons.length];
-   else if(event.key==='ArrowLeft')next=tabButtons[(index-1+tabButtons.length)%tabButtons.length];
+   const rtl=document.documentElement.dir==='rtl';
+   if(event.key==='ArrowRight')next=tabButtons[(index+(rtl?-1:1)+tabButtons.length)%tabButtons.length];
+   else if(event.key==='ArrowLeft')next=tabButtons[(index+(rtl?1:-1)+tabButtons.length)%tabButtons.length];
    else if(event.key==='Home')next=tabButtons[0];
    else if(event.key==='End')next=tabButtons[tabButtons.length-1];
    if(next){event.preventDefault();activateTab(next,true);}
