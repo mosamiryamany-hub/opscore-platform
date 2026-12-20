@@ -47,7 +47,7 @@ test('all four independent surfaces localize every static heading, action and le
   const missing = [];
   for (const file of SURFACES) {
     const html = read('web/' + file);
-    for (const match of html.matchAll(/<(h1|h2|h3|button|legend)\b([^>]*)>([\s\S]*?)<\/\\1>/g)) {
+    for (const match of html.matchAll(/<(h1|h2|h3|button|legend)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
       const attrs = match[2];
       const inner = match[3];
       if (!/data-i18n=/.test(attrs) && !/data-i18n=/.test(inner)) {
