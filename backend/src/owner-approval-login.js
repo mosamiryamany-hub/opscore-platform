@@ -145,7 +145,7 @@ function createRequest(options) {
     expiresAt
   });
 
-  return Object.freeze({ id, token, ownerToken: token, resumeToken, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
+  return Object.freeze({ id, ownerToken: token, resumeToken, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
 }
 
 function findByToken(db, token) {
