@@ -28,6 +28,20 @@ function walk(dir, base = dir, output = []) {
   }
   return output;
 }
+// Keep upstream license bytes intact, with an explicitly third-party filename.
+// A root LICENSE would falsely imply a first-party license grant in release gates.
+function copyThirdPartyLicense(pkgRoot, vendorRoot, candidates) {
+  const name = candidates.find(candidate => fs.existsSync(path.join(pkgRoot, candidate)));
+  if (!name) throw new Error('VENDOR_LICENSE_MISSING:' + path.basename(vendorRoot));
+  const filename = 'THIRD_PARTY_' + path.basename(name);
+  fs.mkdirSync(vendorRoot, { recursive: true });
+  const bytes = fs.readFileSync(path.join(pkgRoot, name));
+  fs.writeFileSync(path.join(vendorRoot, filename), bytes);
+  // Remove only the legacy copy from this exact package/version directory.
+  fs.rmSync(path.join(vendorRoot, path.basename(name)), { force: true });
+  return { path: filename, upstreamPath: name, bytes: bytes.length,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
+}
 function main() {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-map-vendor-'));
   const manifest = { schemaVersion: 'opscore.map-vendor-manifest.v1', packages: [] };
@@ -54,12 +68,8 @@ function main() {
         if (!fs.existsSync(esm)) throw new Error('VENDOR_H3_ESM_MISSING');
         fs.copyFileSync(esm, path.join(destination, 'h3-js.es.mjs'));
       }
-      const licenseName = item.license.find(name => fs.existsSync(path.join(pkgRoot, name)));
-      if (!licenseName) throw new Error('VENDOR_LICENSE_MISSING:' + item.name);
-      const licenseTarget = path.join(WEB, 'vendor', item.name, item.version, path.basename(licenseName));
-      fs.mkdirSync(path.dirname(licenseTarget), { recursive: true });
-      fs.copyFileSync(path.join(pkgRoot, licenseName), licenseTarget);
-      manifest.packages.push({ name: item.name, version: item.version, license: pkg.license || 'SEE_LICENSE_FILE', files: walk(destination) });
+      const licenseFile = copyThirdPartyLicense(pkgRoot, path.join(WEB, 'vendor', item.name, item.version), item.license);
+      manifest.packages.push({ name: item.name, version: item.version, license: pkg.license || 'SEE_LICENSE_FILE', licenseFile, files: walk(destination) });
     }
     const manifestPath = path.join(WEB, 'vendor', 'MANIFEST.json');
     fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
@@ -68,4 +78,4 @@ function main() {
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
 if (require.main === module) main();
-module.exports = { PACKAGES, walk };
+module.exports = { PACKAGES, walk, copyThirdPartyLicense };
