@@ -193,11 +193,8 @@ function findByResumeToken(db, token) {
 function markExpired(db, row) {
   if (row.status !== 'pending') return row;
   if (db.engine === 'postgres') {
-    const changed = db.prepare('SELECT public.opscore_owner_approval_expire(?,?) AS changed').get(row.id, nowIso());
-    if (!changed || changed.changed !== true) {
-      return db.prepare('SELECT * FROM public.opscore_owner_approval_get_id(?)').get(row.id) || row;
-    }
-    return { ...row, status: 'expired' };
+    const result = db.prepare('SELECT public.opscore_owner_approval_expire(?,?) AS status').get(row.id, nowIso());
+    return result && result.status ? { ...row, status: result.status } : row;
   }
   const changed = db.prepare(`UPDATE login_approval_requests SET status='expired'
     WHERE id=? AND status='pending'`).run(row.id).changes;
