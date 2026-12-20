@@ -8,30 +8,36 @@ const vm = require('node:vm');
 const web = path.join(__dirname, '..', 'web');
 const read = name => fs.readFileSync(path.join(web, name), 'utf8');
 
-test('customer service portal is service-first and no longer embeds commerce widgets', () => {
+test('customer portal owns order history and service workflows without embedding checkout', () => {
   const html = read('portal.html');
   const js = read('portal.js');
   assert.match(html, /Customer Service Portal/);
   assert.match(html, /workOrders/);
   assert.match(html, /appointments/);
-  for (const id of ['catalogGrid', 'cartLines', 'placeOrder', 'portalOrders', 'portalOrderDetails']) {
+  assert.match(html, /id="portalOrders"/);
+  assert.match(html, /id="portalOrderDetails"/);
+  assert.match(js, /data-view-order/);
+  assert.match(js, /data-start-payment/);
+  for (const id of ['catalogGrid', 'cartLines', 'placeOrder']) {
     assert.doesNotMatch(html, new RegExp('id="' + id + '"'));
   }
-  assert.doesNotMatch(js, /\/api\/v1\/portal\/(catalog|orders)/);
+  assert.match(html, /id="portalOrders"/);
+  assert.match(html, /id="portalOrderDetails"/);
+  assert.match(js, /\/api\/v1\/portal\/orders/);
   assert.match(js, /\/api\/v1\/portal\/overview/);
 });
 
-test('commerce store owns catalogue, basket and customer order presentation', () => {
+test('commerce store owns catalogue, basket and checkout; customer order management belongs to the portal', () => {
   const html = read('store.html');
   const js = read('store.js');
-  for (const id of ['catalogGrid', 'cartLines', 'placeOrder', 'portalOrders', 'portalOrderDetails']) {
+  for (const id of ['catalogGrid', 'cartLines', 'placeOrder']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(js, /\/api\/v1\/portal\/catalog/);
   assert.match(js, /\/api\/v1\/portal\/orders/);
   assert.match(js, /Idempotency-Key/);
-  assert.match(js, /data\.notifications/);
-  assert.match(js, /Shipment notifications/);
+  assert.doesNotMatch(js, /portalOrders|portalOrderDetails|data-view-order|data-start-payment/);
+  assert.match(html, /href="\/portal\.html#orders"/);
   assert.doesNotMatch(js, /\/api\/v1\/supply\//);
   assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
   assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
