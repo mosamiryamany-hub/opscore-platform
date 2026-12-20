@@ -44,7 +44,7 @@ test('all four providers are accepted; unknown provider rejected', () => {
 
 test('token is stored only as SHA-256 and never returned by any read path', () => {
   const { db, audit, events } = fixture();
-  const { token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   const row = db.prepare('SELECT token_hash,resume_token_hash FROM login_approval_requests WHERE id=?').get(id);
   assert.match(row.token_hash, /^[0-9a-f]{64}$/);
   assert.notEqual(row.token_hash, token);
@@ -61,7 +61,7 @@ test('token is stored only as SHA-256 and never returned by any read path', () =
 
 test('GET-equivalent view is read-only: it cannot approve and does not mutate state', () => {
   const { db, audit } = fixture();
-  const { token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   const v1 = appr.viewRequest({ db, token });
   assert.equal(v1.status, 'pending');
   assert.equal(v1.decidable, true);
@@ -75,7 +75,7 @@ test('GET-equivalent view is read-only: it cannot approve and does not mutate st
 test('no session is issued before owner approval', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
-  const { token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'mobile', audit });
+  const { ownerToken: token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'mobile', audit });
   assert.throws(
     () => appr.consume({ db, token: resumeToken, identity: ident(), issueSession: makeSessionFactory(counter), audit }),
     (e) => e.code === 'APPROVAL_PENDING_OWNER_DECISION' && e.httpStatus === 403
@@ -87,7 +87,7 @@ test('no session is issued before owner approval', () => {
 test('approved request issues exactly one session, then the token is dead', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
-  const { token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit });
   const out = appr.consume({ db, token: resumeToken, identity: ident(), issueSession: makeSessionFactory(counter), audit });
   assert.equal(out.session.token.startsWith('st_'), true);
@@ -102,7 +102,7 @@ test('approved request issues exactly one session, then the token is dead', () =
 test('rejected request can never be consumed', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
-  const { token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'reject', decidedBy: 'owner', audit });
   assert.throws(() => appr.consume({ db, token: resumeToken, identity: ident(), issueSession: makeSessionFactory(counter), audit }),
     (e) => e.code === 'APPROVAL_REJECTED');
@@ -114,7 +114,7 @@ test('rejected request can never be consumed', () => {
 test('expired request: view reports expired, decide and consume are refused', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
-  const { token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit, ttlSeconds: 60 });
+  const { ownerToken: token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit, ttlSeconds: 60 });
   db.prepare('UPDATE login_approval_requests SET expires_at=? WHERE id=?')
     .run(new Date(Date.now() - 1000).toISOString(), id);
   assert.equal(appr.viewRequest({ db, token }).status, 'expired');
@@ -136,7 +136,7 @@ test('expiry sweep closes abandoned pending requests', () => {
 
 test('double decision is refused (concurrent owner clicks)', () => {
   const { db, audit } = fixture();
-  const { token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit });
   assert.throws(() => appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit }),
     (e) => e.code === 'APPROVAL_APPROVED');
@@ -147,7 +147,7 @@ test('double decision is refused (concurrent owner clicks)', () => {
 test('identity swap after approval is refused and does not burn the approval', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
-  const { token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken, id } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit });
   assert.throws(
     () => appr.consume({ db, token: resumeToken, identity: ident({ subject: 'attacker-sub' }), issueSession: makeSessionFactory(counter), audit }),
@@ -165,7 +165,7 @@ test('identity swap after approval is refused and does not burn the approval', (
 
 test('failed session issuance is recorded and never returns a token', () => {
   const { db, audit, events } = fixture();
-  const { token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  const { ownerToken: token, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit });
   const { requestId: id } = appr.viewRequest({ db, token });
   assert.throws(
