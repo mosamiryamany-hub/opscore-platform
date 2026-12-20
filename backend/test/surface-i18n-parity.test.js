@@ -92,6 +92,7 @@ test('dynamic surface messages reference existing English and Arabic keys', () =
   const missing = [];
   for (const file of ['store.js', 'portal.js', 'supply-chain.js', 'order-fulfillment.js']) {
     const source = read('web/' + file);
+    assert.match(source, /await window\.OpsCoreI18n\?\.ready/, file + ' must wait for the locale dictionary before rendering');
     for (const match of source.matchAll(/surfaces\.([A-Za-z][A-Za-z0-9]*)/g)) {
       const key = match[1];
       if (typeof en.surfaces[key] !== 'string' || typeof ar.surfaces[key] !== 'string') missing.push(file + ': ' + key);
