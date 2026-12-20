@@ -29,6 +29,17 @@ const check = (name, ok, details = null) => {
     });
     const response = await page.goto(baseURL + '/dispatcher-map.html', { waitUntil: 'networkidle' });
     check('dispatcher map route responds', Boolean(response && response.ok()), response && response.status());
+    const localMapEngines = await Promise.all([
+      '/vendor/MANIFEST.json',
+      '/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs',
+      '/vendor/maplibre-gl/6.20.0/maplibre-gl.css',
+      '/vendor/h3-js/4.2.1/dist/h3-js.es.mjs',
+      '/vendor/cesium/1.127.0/Build/Cesium/Cesium.js',
+      '/vendor/cesium/1.127.0/Build/Cesium/Widgets/widgets.css'
+    ].map(async asset => ({ asset, status: (await page.request.get(baseURL + asset)).status() })));
+    check('pinned MapLibre, H3 and Cesium engines are available on the same origin', localMapEngines.every(x => x.status === 200), localMapEngines);
+    const engineManifest = await page.evaluate(async () => { const response = await fetch('/vendor/MANIFEST.json'); return response.ok ? response.json() : null; });
+    check('local map engine manifest pins all three OSS engines', Boolean(engineManifest && ['maplibre-gl','h3-js','cesium'].every(name => engineManifest.packages.some(pkg => pkg.name === name && pkg.files.length > 0))));
     check('manifest link exists', await page.locator('link[rel="manifest"][href="/manifest.webmanifest"]').count() === 1);
     const manifest = await page.evaluate(async () => {
       const response = await fetch('/manifest.webmanifest', { cache: 'no-store' });
