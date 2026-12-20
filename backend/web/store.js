@@ -74,7 +74,7 @@
     } catch (error) {
       if (request !== state.catalogRequest) return;
       surfaceState(root, 'error', {
-        message: error.message || 'Customer catalogue is unavailable.',
+        message: tr('surfaces.catalogUnavailable','The customer catalogue could not be loaded. Try again.'),
         code: error.message || 'CATALOG_UNAVAILABLE',
         retry: () => { loadCatalog().catch(() => {}); }
       });
