@@ -377,6 +377,8 @@
     "statusReadyToShip": "جاهز للشحن",
     "statusShipped": "تم الشحن",
     "statusDelivered": "تم التسليم",
-    "statusCancelled": "ملغي"
+    "statusCancelled": "ملغي",
+    "noReservationsRecorded": "لا توجد حجوزات مسجلة.",
+    "noPackagesRecorded": "لا توجد طرود مسجلة."
   }
 }
