@@ -60,4 +60,8 @@ test('store catalogue uses shared loading, empty, ready and retryable error stat
   assert.match(controller, /surfaceState\(root, 'error'/);
   assert.match(controller, /retry:\s*\(\)\s*=>\s*\{\s*loadCatalog\(\)/);
   assert.match(controller, /Array\.isArray\(products\)/);
+  assert.match(controller, /catalogRequest:\s*0/);
+  assert.match(controller, /const request = \+\+state\.catalogRequest/);
+  assert.equal((controller.match(/request !== state\.catalogRequest/g) || []).length, 2,
+    'stale catalogue responses and stale failures must both be ignored');
 });
