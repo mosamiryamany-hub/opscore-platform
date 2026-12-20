@@ -60,7 +60,7 @@ function purgeSensitiveMemory() {
  */
 function purgeExpired(db, {
   now = new Date().toISOString(),
-  repositoryPath = process.env.OPSC_REPOSITORY_PATH || './data/files',
+  repositoryPath = null,
   sessionRetentionOnly = true,
   tempMaxAgeMs = 24 * 60 * 60 * 1000,
   purgeIdempotencyKeys = false,
@@ -122,9 +122,9 @@ function purgeExpired(db, {
         : db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(keyCutoff).changes;
     } catch (_) { /* optional column shapes */ }
   }
-  // A tenant-scoped purge must never sweep shared filesystem paths belonging to other tenants.
-  if (!tenant) {
-  const root = path.resolve(repositoryPath);
+  // Tenant-scoped file cleanup is allowed only when the caller supplies a tenant-owned path.
+  if (!tenant || repositoryPath) {
+  const root = path.resolve(repositoryPath || process.env.OPSC_REPOSITORY_PATH || './data/files');
   for (const sub of ['.tmp', 'tmp', 'cache', 'purgeable']) {
     const dir = path.join(root, sub);
     if (!fs.existsSync(dir)) continue;
