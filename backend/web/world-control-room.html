@@ -105,13 +105,21 @@
   <p class="world-note">المناطق والأحداث أدناه تُقرأ من API المؤسسة. سجل انتقالات Geofence محفوظ ومتحقق من بصمة المحتوى. إقرار التصعيد أو حله متاح عبر صلاحيات API؛ لا يُحوّل حدث Geofence إلى حادثة قابلة للإقرار تلقائيًا دون ربط مصدر موثوق.</p>
   <div class="world-grid">
     <article class="world-module"><h3>المناطق الجغرافية</h3><p id="geofenceList">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>إنشاء منطقة جغرافية</h3>
+      <form id="geofenceCreateForm">
+        <label for="geofenceCreateName">اسم المنطقة</label><input id="geofenceCreateName" maxlength="120" required style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+        <label for="geofenceCreateGeometry">هندسة GeoJSON (Polygon أو MultiPolygon)</label>
+        <textarea id="geofenceCreateGeometry" rows="5" required spellcheck="false" placeholder="أدخل هندسة GeoJSON المعتمدة من بيانات منشأتك فقط" style="display:block;width:100%;margin:6px 0 10px;padding:9px"></textarea>
+        <button class="world-link" type="submit">حفظ المنطقة</button>
+      </form>
+    </article>
     <article class="world-module"><h3>انتقالات الدخول والخروج</h3>
       <label for="geofenceQueryId">معرّف المنطقة</label><input id="geofenceQueryId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
       <button id="geofenceEventsRefresh" class="world-link" type="button">تحميل الأحداث</button><p id="geofenceEvents">لم يتم تحميل الأحداث.</p>
     </article>
     <article class="world-module"><h3>التصعيدات التشغيلية</h3><p id="escalationList">جارٍ التحميل…</p>
       <label for="escalationId">معرّف التصعيد للإقرار أو الحل</label><input id="escalationId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
-      <div class="world-actions"><button id="escalationAcknowledge" class="world-link" type="button">إقرار</button><button id="escalationResolve" class="world-link" type="button">حل</button></div>
+      <div class="world-actions"><button id="escalationAcknowledge" class="world-link" type="button">إقرار</button><button id="escalationResolve" class="world-link" type="button">حل</button></div><button id="escalationEvaluate" class="world-link" type="button" style="margin-top:10px">تقييم إشارات التصعيد الحالية</button>
     </article>
   </div>
   <p id="geospatialStatus" role="status" aria-live="polite">جارٍ تحميل المناطق والأحداث…</p>
