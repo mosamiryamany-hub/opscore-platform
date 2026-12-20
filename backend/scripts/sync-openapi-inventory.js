@@ -41,6 +41,7 @@ for(const entry of inventory.routes){
   if(!openapi.paths[route]) openapi.paths[route]={};
   if(!openapi.paths[route][method]){openapi.paths[route][method]=fallbackOperation(route,entry);added++;}
   const operation=openapi.paths[route][method];
+  if(operation['x-opscore-source']) operation['x-opscore-source']=`src/server.js:${entry.sourceLine}`;
   if(entry.auth==='required') operation.security=[{bearerAuth:[]}];
   else if(entry.auth==='customer-cookie') operation.security=[{customerSessionCookie:[]}];
   else delete operation.security;
