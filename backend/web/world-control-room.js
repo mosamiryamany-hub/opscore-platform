@@ -16,35 +16,26 @@
     return data;
   }
   async function refresh() {
-    const sources = [
-      ['نقاط حضور الفنيين', '/api/v1/dispatcher-map', 'liveTechnicians'],
-      ['أوامر العمل', '/api/v1/work-orders?limit=100', 'liveWorkOrders'],
-      ['التصعيدات', '/api/v1/escalations', 'liveHazards']
-    ];
-    const results = await Promise.allSettled(sources.map(source => readJson(source[1])));
-    let available = 0;
-    const errors = [];
-    results.forEach((result, index) => {
-      const [, , target] = sources[index];
-      if (result.status === 'fulfilled') {
-        const data = result.value;
-        const count = index === 0
-          ? (Array.isArray(data) ? data.length : Number(data?.pointCount ?? data?.technicianPointCount ?? data?.points?.length ?? 0))
-          : rowsFrom(data).length;
-        put(target, Number.isFinite(count) ? count : '—');
-        available += 1;
-      } else {
-        put(target, '—');
-        errors.push(sources[index][0] + ': ' + (result.reason?.message || 'غير متاح'));
-      }
-    });
-    put('liveConnection', available === sources.length ? 'متصل' : available ? 'متصل جزئيًا' : 'غير متاح');
-    put('liveUpdated', available ? 'آخر تحقق: ' + new Date().toLocaleString() : 'لم يتم تحميل بيانات');
-    put('liveTrackingTruth', 'نقاط الفنيين هي آخر تسجيلات الحضور المحفوظة من واجهة الخريطة، وليست تتبعًا مستمرًا. جلسات الموقع تتطلب موافقة صريحة وتسجيلًا يدويًا؛ تتبع المندوبين وتليماتكس الأسطول يعتمدان على أجهزة مسجلة وبيانات واردة فعلًا.');
-    const errorNode = $('liveError');
-    if (errorNode) {
-      errorNode.textContent = errors.join(' · ');
-      errorNode.hidden = errors.length === 0;
+    try {
+      const snapshot = await readJson('/api/v1/field/live-snapshot');
+      const map = snapshot?.map;
+      const points = Array.isArray(map) ? map : Array.isArray(map?.points) ? map.points : null;
+      put('liveTechnicians', points ? points.length : '—');
+      put('liveWorkOrders', Number.isFinite(Number(snapshot?.openWorkOrders)) ? Number(snapshot.openWorkOrders) : '—');
+      put('liveHazards', Number.isFinite(Number(snapshot?.dynamicHazardEvents)) ? Number(snapshot.dynamicHazardEvents) : '—');
+      put('liveConnection', 'متصل');
+      put('liveUpdated', 'آخر تحقق: ' + (snapshot.generatedAt ? new Date(snapshot.generatedAt).toLocaleString() : new Date().toLocaleString()));
+      const source = snapshot?.source || {};
+      put('liveTrackingTruth', 'مصدر المواقع: ' + (source.positions || 'غير محدد') + '. التتبع المستمر: ' + (source.continuousTracking === true ? 'مفعّل وفق سياسة الجلسة' : 'غير مفعّل') + '. تتبع التوصيل: ' + (source.deliveryTracking === true ? 'متاح' : 'غير موصول') + '. تليماتكس الأسطول: ' + (source.fleetTelemetry === true ? 'متاح' : 'غير موصول') + '. لا يتم الادعاء بوجود بث GPS مستمر.');
+      const errorNode = $('liveError');
+      if (errorNode) { errorNode.textContent = points ? '' : 'لقطة العمليات وصلت، لكن بنية نقاط الخريطة غير معروفة؛ لم يُعرض رقم تقديري.'; errorNode.hidden = Boolean(points); }
+    } catch (error) {
+      ['liveTechnicians','liveWorkOrders','liveHazards'].forEach(id => put(id, '—'));
+      put('liveConnection', 'غير متاح');
+      put('liveUpdated', 'لم يتم تحميل بيانات');
+      const errorNode = $('liveError');
+      if (errorNode) { errorNode.textContent = error.message || 'تعذر تحميل لقطة العمليات الميدانية.'; errorNode.hidden = false; }
+      put('liveTrackingTruth', 'لم تصل لقطة تشغيل موثقة؛ لا يتم عرض بيانات بديلة أو افتراض وجود تتبع حي.');
     }
   }
 
