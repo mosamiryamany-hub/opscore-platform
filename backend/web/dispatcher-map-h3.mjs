@@ -14,7 +14,7 @@ function buildH3FeatureCollection(h3, points, resolution = 7) {
   }
   const features = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([cell, count]) => {
     const boundary = h3.cellToBoundary(cell, true);
-    if (!Array.isArray(boundary) || boundary.length < 5) throw new Error('H3_BOUNDARY_INVALID');
+    if (!Array.isArray(boundary) || boundary.length < 3) throw new Error('H3_BOUNDARY_INVALID');
     const ring = boundary.map(pair => {
       if (!Array.isArray(pair) || pair.length < 2) throw new Error('H3_BOUNDARY_INVALID');
       const lon = Number(pair[0]), lat = Number(pair[1]);
