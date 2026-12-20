@@ -93,7 +93,7 @@ test('customer invitation administration is a separate privileged employee surfa
 });
 
 test('all separated frontend scripts parse without executing browser code', () => {
-  for (const name of ['portal.js', 'store.js', 'supply-chain.js', 'customer-admin.js']) {
+  for (const name of ['portal.js', 'store.js', 'supply-chain.js', 'order-fulfillment.js', 'customer-admin.js']) {
     assert.doesNotThrow(() => new vm.Script(read(name), { filename: name }), name);
   }
 });
