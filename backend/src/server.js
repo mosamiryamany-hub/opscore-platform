@@ -2204,7 +2204,17 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/overview') {
     try {
-      return json(res, 200, store.portalOverview(portalToken));
+      const session = store.portalContext(portalToken);
+      if (!session) throw new Error('PORTAL_TOKEN_INVALID');
+      const maxAge = Math.max(0, Math.floor((new Date(session.expiresAt).getTime() - Date.now()) / 1000));
+      const overview = store.portalOverview(portalToken);
+      return json(res, 200, overview, {
+        'set-cookie': [
+          `__opscore_portal=${ encodeURIComponent(portalToken) }; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
+          '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure'
+        ],
+        'cache-control': 'no-store'
+      });
     } catch (e) {
       return fail(res, e);
     }
