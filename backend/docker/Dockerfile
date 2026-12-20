@@ -57,7 +57,7 @@ RUN go get golang.org/x/net@v0.64.0 \
 RUN mkdir -p /out \
     && CGO_ENABLED=0 go build -v -trimpath -ldflags="-s -w -X github.com/rclone/rclone/fs.Version=v1.76.1" -o /out/rclone .
 RUN go version -m /out/rclone | tee /tmp/rclone-build-info \
-    && grep -F "golang.org/x/net v0.64.0" /tmp/rclone-build-info \
+    && grep -E "golang.org/x/net[[:space:]]+v0.64.0" /tmp/rclone-build-info \
     && grep -F "go1.27.5" /tmp/rclone-build-info \
     && /out/rclone version | tee /tmp/rclone-version \
     && grep -Fx "rclone v1.76.1" /tmp/rclone-version
