@@ -8,7 +8,7 @@ set -eu
 API_ORIGIN="${OPSC_IOT_API_ORIGIN%/}"
 echo "OpsCore IoT bridge started for configured topic; session and payload values are never logged."
 while :; do
-  mosquitto_sub -h mosquitto -p 8883 --cafile /certs/ca.crt -u "$MQTT_BRIDGE_USER" -P "$MQTT_BRIDGE_PASSWORD" -i opscore-iot-bridge -c -q 1 -t "$OPSC_IOT_TOPIC" -v | while IFS=' ' read -r topic payload; do
+  mosquitto_sub -h "$MQTT_DOMAIN" -p 8883 --cafile /certs/ca.crt -u "$MQTT_BRIDGE_USER" -P "$MQTT_BRIDGE_PASSWORD" -i opscore-iot-bridge -c -q 1 -t "$OPSC_IOT_TOPIC" -v | while IFS=' ' read -r topic payload; do
     [ -n "${payload:-}" ] || continue
     normalized="$(printf '%s' "$payload" | jq -ce '
       . as $o
