@@ -5,6 +5,7 @@ CREATE TABLE public.technician_tracking_sessions (
  organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
  technician_id text NOT NULL,
  purpose text NOT NULL CHECK (purpose IN ('dispatch','safety','service_execution')),
+ consent_version text NOT NULL,
  consented_at timestamptz NOT NULL,
  expires_at timestamptz NOT NULL,
  status text NOT NULL CHECK (status IN ('active','stopped','expired')),
