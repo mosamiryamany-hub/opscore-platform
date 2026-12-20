@@ -33,8 +33,8 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   for (const id of ['catalogGrid', 'cartLines', 'placeOrder']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(js, /\/api\/v1\/portal\/catalog/);
-  assert.match(js, /\/api\/v1\/portal\/orders/);
+  assert.match(js, /\/api\/v1\/portal\/store\/catalog/);
+  assert.match(js, /\/api\/v1\/portal\/store\/orders/);
   assert.match(js, /Idempotency-Key/);
   assert.doesNotMatch(js, /portalOrders|portalOrderDetails|data-view-order|data-start-payment/);
   assert.match(html, /href="\/portal\.html#orders"/);
@@ -43,6 +43,9 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
 });
 
+  const server = read('../src/server.js');
+  assert.match(server, /\/api\/v1\/portal\/store\/catalog/);
+  assert.match(server, /\/api\/v1\/portal\/store\/orders/);
 test('home page presents Warehouse, Commerce Store and Customer Portal as three peer products', () => {
   const html = read('index.html');
   assert.match(html, /href="\/supply-chain\.html"/);
