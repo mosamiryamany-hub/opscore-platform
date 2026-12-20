@@ -6,6 +6,16 @@
   const state = { workOrders: [], cases: [], activeCaseId: null, pendingDocumentKey: null, pendingDocumentFingerprint: null, stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tr = (key, fallback, params) => window.OpsCoreI18n?.t(key, params, fallback) || fallback;
+  const statusText = value => {
+    const keys = {submitted:'statusSubmitted',accepted:'statusAccepted',processing:'statusProcessing',ready_to_ship:'statusReadyToShip',shipped:'statusShipped',delivered:'statusDelivered',cancelled:'statusCancelled',requested:'statusRequested',approved:'statusApproved',rejected:'statusRejected',open:'statusOpen',in_progress:'statusInProgress',waiting_on_customer:'statusWaitingOnCustomer',resolved:'statusResolved',closed:'statusClosed',scheduled:'statusScheduled',confirmed:'statusConfirmed',completed:'statusCompleted',issued:'statusIssued',partially_paid:'statusPartiallyPaid',overdue:'statusOverdue',paid:'statusPaid',void:'statusVoid'};
+    const key = keys[String(value || '').toLowerCase()];
+    return key ? tr('surfaces.' + key, String(value)) : String(value || '—').replaceAll('_', ' ');
+  };
+  const priorityText = value => {
+    const keys = {low:'priorityLow',normal:'priorityNormal',high:'priorityHigh',urgent:'priorityUrgent'};
+    const key = keys[String(value || '').toLowerCase()];
+    return key ? tr('surfaces.' + key, String(value)) : String(value || '—');
+  };
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
     catch { return Number(value || 0).toFixed(2) + ' ' + currency; }
@@ -45,7 +55,7 @@
     try {
       const data = await api('/api/v1/portal/work-orders/' + encodeURIComponent(id));
       $('liveJob').innerHTML = '<b>' + esc(data.workOrder.number) + ' · ' + esc(data.workOrder.title) + '</b>' +
-        '<p>Status: ' + esc(data.workOrder.status) + ' · Appointment: ' + esc(data.appointment?.status || '—') + '</p>' +
+        '<p>Status: ' + esc(statusText(data.workOrder.status)) + ' · Appointment: ' + esc(statusText(data.appointment?.status)) + '</p>' +
         '<p>Evidence files: ' + (data.attachments?.length || 0) + ' · Sign-offs: ' + (data.signoffs?.length || 0) + '</p>';
     } catch (error) { $('msg').textContent = error.message; }
   }
@@ -89,7 +99,7 @@
         return;
       }
       root.innerHTML = orders.map(order =>
-        '<article class="order-card"><div><strong>' + esc(order.order_number) + '</strong><span class="order-status">' + esc(order.status) +
+        '<article class="order-card"><div><strong>' + esc(order.order_number) + '</strong><span class="order-status">' + esc(statusText(order.status)) +
         '</span></div><p>' + esc(order.line_count) + ' line items · ' + new Date(order.created_at).toLocaleString() +
         '</p><strong>' + money(order.total, order.currency) + '</strong><button type="button" class="btn btn--sm" data-view-order="' +
         esc(order.id) + '">'+esc(tr('surfaces.viewOrderAndTracking','View order & tracking'))+'</button></article>'
@@ -119,12 +129,12 @@
       const cancellationPending=latestCancellation?.status==='requested';
       const canRequestCancellation=['submitted','accepted','processing'].includes(data.order.status)&&!cancellationPending&&!(data.invoice&&Number(data.invoice.amount_paid)>0);
       const cancellationPanel='<section class="payment-card"><h4>'+esc(tr('surfaces.orderCancellation','Order cancellation'))+'</h4>'+
-        (latestCancellation?'<p>Status: <b>'+esc(latestCancellation.status)+'</b></p><p>'+esc(latestCancellation.reason)+'</p>'+(latestCancellation.decision_reason?'<p>'+esc(latestCancellation.decision_reason)+'</p>':''):'')+
+        (latestCancellation?'<p>Status: <b>'+esc(statusText(latestCancellation.status))+'</b></p><p>'+esc(latestCancellation.reason)+'</p>'+(latestCancellation.decision_reason?'<p>'+esc(latestCancellation.decision_reason)+'</p>':''):'')+
         (canRequestCancellation?'<label for="cancelReason">'+esc(tr('surfaces.cancellationReason','Why do you need to cancel?'))+'</label><textarea id="cancelReason" rows="3" required maxlength="1000"></textarea><button type="button" class="btn" data-cancel-order="'+esc(id)+'">'+esc(tr('surfaces.requestCancellationReview','Request cancellation review'))+'</button>':'')+
         (data.invoice&&Number(data.invoice.amount_paid)>0?'<p>'+esc(tr('surfaces.refundReviewRequired','Refund review is required before this order can be cancelled.'))+'</p>':'')+'<p id="cancellationMessage" role="status"></p>'+
         (cancellationPending?'<p>'+esc(tr('surfaces.requestAwaitingStaffApproval','Your request is awaiting staff approval.'))+'</p>':'')+'</section>';
       const invoicePanel = data.invoice
-        ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">'+esc(tr('surfaces.invoice','INVOICE'))+'</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
+        ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">'+esc(tr('surfaces.invoice','INVOICE'))+'</p><h4>' + esc(data.invoice.number) + ' · ' + esc(statusText(data.invoice.status)) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
           (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">'+esc(tr('surfaces.payInvoiceSecurely','Pay invoice securely'))+'</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
         : '';
       const packagePanel = (data.packages || []).length
@@ -147,7 +157,7 @@
         ? '<h4>'+esc(tr('surfaces.shipmentNotifications','Shipment notifications'))+'</h4><ul class="portal-notification-list">' + notifications + '</ul>'
         : '';
       root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">'+esc(tr('surfaces.orderDetail','ORDER DETAIL'))+'</p><h3>' +
-        esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
+        esc(order.order_number) + ' · ' + esc(statusText(order.status)) + '</h3></div><strong>' + money(order.total, order.currency) +
         '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>'+esc(tr('surfaces.deliveryAndTracking','Delivery & tracking'))+'</h4>' + shipment +
         notificationPanel + invoicePanel + cancellationPanel + '<h4>'+esc(tr('surfaces.orderTimeline','Order timeline'))+'</h4><ol class="order-timeline">' + events + '</ol></article>';
       if (trackingUrl) {
@@ -177,14 +187,14 @@
       $('caseWorkOrder').innerHTML='<option value="">'+esc(tr('surfaces.noWorkOrder','No work order'))+'</option>'+state.workOrders.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.number)+' · '+esc(x.title)+'</option>').join('');
       $('workOrders').innerHTML = data.workOrders.map(workOrder =>
         '<article class="notification"><b>' + esc(workOrder.number) + ' — ' + esc(workOrder.title) + '</b>' +
-        '<p>' + esc(workOrder.status) + ' · ' + esc(workOrder.priority) + ' · ' + esc(workOrder.site_name || 'No site') +
+        '<p>' + esc(statusText(workOrder.status)) + ' · ' + esc(priorityText(workOrder.priority)) + ' · ' + esc(workOrder.site_name || 'No site') +
         ' · ' + Number(workOrder.evidence_count || 0) + ' evidence</p><button type="button" data-live-job="' + esc(workOrder.id) +
         '">'+esc(tr('surfaces.viewServiceDetails','View service details'))+'</button></article>'
       ).join('') || '<p>'+esc(tr('surfaces.noWorkOrders','No work orders.'))+'</p>';
       if (data.workOrders[0]) await loadLiveJob(data.workOrders[0].id);
       $('appointments').innerHTML = data.appointments.map(appointment =>
         '<article class="notification"><b>' + esc(appointment.number) + ' — ' + new Date(appointment.start_at).toLocaleString() +
-        '</b><p>' + esc(appointment.status) + ' · ' + esc(appointment.site_name || 'No site') +
+        '</b><p>' + esc(statusText(appointment.status)) + ' · ' + esc(appointment.site_name || 'No site') +
         '</p><button type="button" data-reschedule="' + esc(appointment.id) + '">'+esc(tr('surfaces.requestReschedule','Request reschedule'))+'</button></article>'
       ).join('') || '<p>'+esc(tr('surfaces.noAppointments','No appointments.'))+'</p>';
       await loadOrders();
@@ -236,12 +246,12 @@
   });
   async function loadCases() {
     const rows=await api('/api/v1/portal/cases');state.cases=rows;
-    $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(item.status)+' · '+esc(item.priority)+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">'+esc(tr('surfaces.openConversation','Open conversation'))+'</button></article>').join('')||'<p>'+esc(tr('surfaces.noSupportCases','No support cases yet.'))+'</p>';
+    $('caseList').innerHTML=rows.map(item=>'<article class="notification"><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b><p>'+esc(statusText(item.status))+' · '+esc(priorityText(item.priority))+' · '+new Date(item.updated_at).toLocaleString()+'</p><button type="button" data-open-case="'+esc(item.id)+'">'+esc(tr('surfaces.openConversation','Open conversation'))+'</button></article>').join('')||'<p>'+esc(tr('surfaces.noSupportCases','No support cases yet.'))+'</p>';
     if(state.activeCaseId&&rows.some(x=>x.id===state.activeCaseId))await openCase(state.activeCaseId);
   }
   async function openCase(id) {
     const item=await api('/api/v1/portal/cases/'+encodeURIComponent(id));state.activeCaseId=id;
-    $('caseDetail').innerHTML='<p><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b></p><p>Status: '+esc(item.status)+' · Priority: '+esc(item.priority)+'</p><div class="case-messages">'+item.messages.map(m=>'<article class="notification"><b>'+esc(m.sender_type==='customer'?'You':m.sender_type==='staff'?'OpsCore Support':'System')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></article>').join('')+'</div>';
+    $('caseDetail').innerHTML='<p><b>'+esc(item.case_number)+' · '+esc(item.subject)+'</b></p><p>Status: '+esc(statusText(item.status))+' · Priority: '+esc(priorityText(item.priority))+'</p><div class="case-messages">'+item.messages.map(m=>'<article class="notification"><b>'+esc(m.sender_type==='customer'?'You':m.sender_type==='staff'?'OpsCore Support':'System')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString()+'</small></article>').join('')+'</div>';
     $('caseReplyForm').hidden=item.status==='closed';
     $('caseReplyBody').value='';
   }
