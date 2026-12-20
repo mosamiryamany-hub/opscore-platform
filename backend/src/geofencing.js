@@ -251,6 +251,7 @@ p.startTechnicianTrackingSession=function(ctx,d={}){
  if(!this.db.prepare('SELECT 1 FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,ctx.userId))throw new Error('TECHNICIAN_NOT_FOUND');
  const minutes=Number(d.durationMinutes??30);if(!Number.isInteger(minutes)||minutes<5||minutes>720)throw new Error('TRACKING_DURATION_INVALID');
  const t=now(),expiresAt=new Date(Date.parse(t)+minutes*60000).toISOString();
+ this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE organization_id=? AND technician_id=? AND status='active' AND expires_at<=?").run(t,t,ctx.organizationId,ctx.userId,t);
  const active=this.db.prepare("SELECT id FROM technician_tracking_sessions WHERE organization_id=? AND technician_id=? AND status='active' AND expires_at>? LIMIT 1").get(ctx.organizationId,ctx.userId,t);if(active)throw new Error('TRACKING_SESSION_ALREADY_ACTIVE');
  const sessionId=id('trk');
  this.db.prepare("INSERT INTO technician_tracking_sessions(id,organization_id,technician_id,purpose,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',NULL,NULL,?,?)").run(sessionId,ctx.organizationId,ctx.userId,purpose,t,expiresAt,t,t);
