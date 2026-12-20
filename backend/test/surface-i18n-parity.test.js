@@ -100,3 +100,20 @@ test('dynamic surface messages reference existing English and Arabic keys', () =
   }
   assert.deepEqual([...new Set(missing)], [], 'missing dynamic translation keys: ' + [...new Set(missing)].join(' | '));
 });
+
+
+test('all static explanatory paragraphs and navigation links are localized', () => {
+  const missing = [];
+  for (const file of SURFACES) {
+    const html = read('web/' + file);
+    for (const match of html.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)) {
+      const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (text && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) missing.push(file + ': paragraph ' + text.slice(0, 80));
+    }
+    for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (text && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) missing.push(file + ': link ' + text.slice(0, 80));
+    }
+  }
+  assert.deepEqual(missing, [], 'unlocalized copy: ' + missing.join(' | '));
+});
