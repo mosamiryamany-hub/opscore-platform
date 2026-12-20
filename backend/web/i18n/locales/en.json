@@ -281,6 +281,12 @@
     "optionalBin": "Bin (optional)",
     "lotBatch": "Lot / batch",
     "serialNumber": "Serial number",
-    "countNote": "Count note"
+    "countNote": "Count note",
+    "packageNumber": "Package number",
+    "weightKg": "Weight (kg)",
+    "carrier": "Carrier",
+    "trackingNumber": "Tracking number",
+    "trackingUrl": "Tracking URL",
+    "ordered": "Ordered"
   }
 }
