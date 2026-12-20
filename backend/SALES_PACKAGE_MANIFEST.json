@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T15:01:26.759Z",
+  "generatedAt": "2026-12-20T15:03:05.109Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -2261,8 +2261,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "6f3e1e90ac3cba326c9caebf04de8bd9af49b1060859ddcc8241fbb9a3cf1d20",
-      "bytes": 275969
+      "sha256": "c1e74e131cb6a8aa4d31b4f5da48da77551c3badc4967c7c34613d9d341d7bd8",
+      "bytes": 276137
     },
     {
       "path": "src/signature-chain.js",
@@ -2806,8 +2806,8 @@
     },
     {
       "path": "test/fleet-telemetry.test.js",
-      "sha256": "3316ff936d960133b3d0b8534c7e039e000181c4fcc0c3a3ed11cad4b79dfcfa",
-      "bytes": 6268
+      "sha256": "e653babfa97324c9e9f712c0a711e87131b09372e198e077c94d3149b7c32427",
+      "bytes": 6316
     },
     {
       "path": "test/frontend-http-smoke.test.js",
