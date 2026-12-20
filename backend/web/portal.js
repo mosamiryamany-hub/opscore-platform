@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const state = { workOrders: [], cases: [], activeCaseId: null, pendingDocumentKey: null, pendingDocumentFingerprint: null, stripe: null, stripeCard: null, paymentIntent: null, currentInvoice: null };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tr = (key, fallback, params) => window.OpsCoreI18n?.t(key, params, fallback) || fallback;
   function money(value, currency = 'USD') {
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value || 0)); }
     catch { return Number(value || 0).toFixed(2) + ' ' + currency; }
@@ -79,12 +80,12 @@
   }
   async function loadOrders() {
     const root = $('portalOrders');
-    surfaceState(root, 'loading', { message: 'Loading your orders…' });
+    surfaceState(root, 'loading', { message: tr('surfaces.loadingYourOrders','Loading your orders…') });
     try {
       const orders = await api('/api/v1/portal/orders');
       if (!Array.isArray(orders)) throw new Error('PORTAL_ORDERS_RESPONSE_INVALID');
       if (!orders.length) {
-        surfaceState(root, 'empty', { message: 'No orders yet.' });
+        surfaceState(root, 'empty', { message: tr('surfaces.noOrdersYet','No orders yet.') });
         return;
       }
       root.innerHTML = orders.map(order =>
@@ -104,7 +105,7 @@
   }
   async function viewOrder(id) {
     const root = $('portalOrderDetails');
-    surfaceState(root, 'loading', { message: 'Loading order details…' });
+    surfaceState(root, 'loading', { message: tr('surfaces.loadingOrderDetails','Loading order details…') });
     try {
       const data = await api('/api/v1/portal/orders/' + encodeURIComponent(id));
       const order = data.order;
@@ -192,7 +193,7 @@
       await loadPortalDocuments();
     } catch (error) {
       $('msg').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
-        ? 'Your customer session is unavailable. Open the secure invitation link provided by the company.'
+        ? tr('surfaces.customerSessionUnavailable','Your customer session is unavailable. Open the secure invitation link provided by the company.')
         : error.message;
     }
   }
