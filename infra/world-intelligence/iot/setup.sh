@@ -7,6 +7,10 @@ set -a; source .env; set +a
 for name in MQTT_DOMAIN MQTT_DEVICE_USER MQTT_DEVICE_PASSWORD MQTT_BRIDGE_USER MQTT_BRIDGE_PASSWORD OPSC_IOT_TOPIC; do
   [[ -n "${!name:-}" ]] || { echo "Missing $name" >&2; exit 1; }
 done
+[[ "$OPSC_IOT_TOPIC" =~ ^opscore/[A-Za-z0-9_-]{1,128}/observations$ ]] || { echo "OPSC_IOT_TOPIC must be one tenant topic: opscore/<tenant-id>/observations" >&2; exit 1; }
+[[ "$MQTT_DEVICE_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ && "$MQTT_BRIDGE_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ ]] || { echo "MQTT passwords must each be unique 64-hex-character secrets" >&2; exit 1; }
+[[ "$MQTT_DEVICE_PASSWORD" != "$MQTT_BRIDGE_PASSWORD" ]] || { echo "Device and bridge MQTT passwords must differ" >&2; exit 1; }
+case "$OPSC_IOT_API_ORIGIN" in https://*) ;; *) echo "OPSC_IOT_API_ORIGIN must use HTTPS" >&2; exit 1 ;; esac
 mkdir -p certs config data
 if [[ ! -s certs/ca.crt || ! -s certs/server.crt || ! -s certs/server.key ]]; then
   openssl req -x509 -newkey rsa:4096 -nodes -keyout certs/ca.key -out certs/ca.crt -days 3650 -subj "/CN=OpsCore-IoT-CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
@@ -26,5 +30,7 @@ user $MQTT_BRIDGE_USER
 topic read $OPSC_IOT_TOPIC
 EOF
 chmod 600 config/passwords config/acl
+chown 1883:1883 config/passwords config/acl data certs/server.key
+chmod 600 certs/ca.key certs/server.key
 chmod 600 .env
 echo "MQTT TLS, password and topic ACL prepared. Distribute certs/ca.crt to devices; keep certs/ca.key offline."
