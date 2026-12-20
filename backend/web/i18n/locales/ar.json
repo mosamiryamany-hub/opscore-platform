@@ -475,6 +475,11 @@
     "picked": "تم تجهيزه",
     "bins": "مواقع تخزين",
     "units": "وحدات",
-    "activeOffers": "عروض نشطة"
+    "activeOffers": "عروض نشطة",
+    "linesCounted": "بنود تم جردها",
+    "openCountSheet": "فتح ورقة الجرد",
+    "countedQuantityFor": "الكمية التي تم جردها لـ {label}",
+    "countNoteFor": "ملاحظة الجرد لـ {label}",
+    "saveCount": "حفظ الجرد"
   }
 }
