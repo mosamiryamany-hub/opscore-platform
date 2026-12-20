@@ -27,6 +27,13 @@
     if (!response.ok) throw new Error(data?.error?.code || 'REQUEST_FAILED');
     return data;
   }
+  function surfaceState(root, stateName, detail) {
+    const controller = window.OpscSurfaceState;
+    if (!controller || typeof controller.setState !== 'function') {
+      throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');
+    }
+    return controller.setState(root, stateName, detail);
+  }
   async function bootstrap() {
     if (!bootstrapToken) return;
     const result = await api('/api/v1/portal/exchange', { method: 'POST', body: JSON.stringify({ token: bootstrapToken }) });
@@ -72,19 +79,32 @@
   }
   async function loadOrders() {
     const root = $('portalOrders');
+    surfaceState(root, 'loading', { message: 'Loading your orders…' });
     try {
       const orders = await api('/api/v1/portal/orders');
-      root.innerHTML = orders.length ? orders.map(order =>
+      if (!Array.isArray(orders)) throw new Error('PORTAL_ORDERS_RESPONSE_INVALID');
+      if (!orders.length) {
+        surfaceState(root, 'empty', { message: 'No orders yet.' });
+        return;
+      }
+      root.innerHTML = orders.map(order =>
         '<article class="order-card"><div><strong>' + esc(order.order_number) + '</strong><span class="order-status">' + esc(order.status) +
         '</span></div><p>' + esc(order.line_count) + ' line items · ' + new Date(order.created_at).toLocaleString() +
         '</p><strong>' + money(order.total, order.currency) + '</strong><button type="button" class="btn btn--sm" data-view-order="' +
         esc(order.id) + '">View order & tracking</button></article>'
-      ).join('') : '<p class="empty">No orders yet.</p>';
-    } catch (error) { root.textContent = error.message; }
+      ).join('');
+      surfaceState(root, 'ready');
+    } catch (error) {
+      surfaceState(root, 'error', {
+        message: error.message || 'Orders are unavailable.',
+        code: error.message || 'PORTAL_ORDERS_UNAVAILABLE',
+        retry: () => { loadOrders().catch(() => {}); }
+      });
+    }
   }
   async function viewOrder(id) {
     const root = $('portalOrderDetails');
-    root.textContent = 'Loading order details…';
+    surfaceState(root, 'loading', { message: 'Loading order details…' });
     try {
       const data = await api('/api/v1/portal/orders/' + encodeURIComponent(id));
       const order = data.order;
@@ -133,8 +153,15 @@
         const trackingLink = root.querySelector('[data-shipment-tracking]');
         if (trackingLink) trackingLink.href = trackingUrl.href;
       }
+      surfaceState(root, 'ready');
       root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } catch (error) { root.textContent = error.message; }
+    } catch (error) {
+      surfaceState(root, 'error', {
+        message: error.message || 'Order details are unavailable.',
+        code: error.message || 'PORTAL_ORDER_DETAILS_UNAVAILABLE',
+        retry: () => { viewOrder(id).catch(() => {}); }
+      });
+    }
   }
   async function load() {
     try {
