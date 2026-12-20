@@ -11,6 +11,8 @@ Set the following variables in the intended Vercel environment (Preview first; P
 - `OIDC_STATE_SECRET` (independent random secret of at least 32 characters)
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_AUTO_LINK_EMAIL=false` unless a separately reviewed account-linking policy approves verified-email linking.
+- `OPSC_IDENTITY_OWNER_EMAIL` (the owner's approval mailbox; set only in the deployment environment).
+- `OPSC_NOTIFY_EMAIL_PROVIDER=sendgrid` or `mailgun`, plus `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (and `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun).
 
 The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce before creating the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
 
@@ -36,9 +38,16 @@ Configure Keycloak Identity Providers with these exact aliases because the appli
 | GitHub | `github` |
 | Microsoft | `microsoft` |
 | Apple | `apple` |
-| Facebook | `facebook` |
 
 For every upstream provider, register Keycloak's broker callback URI (normally `https://KEYCLOAK_HOST/realms/REALM_NAME/broker/ALIAS/endpoint`) with that provider. Store upstream provider client IDs and secrets in Keycloak, not in Vercel or this repository. The browser does not call Keycloak token/discovery endpoints directly; no cross-origin browser CORS allowance is required.
+
+## Owner-mediated sign-in approval
+
+Every supported Google, GitHub, Microsoft and Apple OIDC callback/exchange is gated by the same owner-approval state machine. The first verified sign-in creates a pending request and sends an approval link to `OPSC_IDENTITY_OWNER_EMAIL`. The emailed bearer is owner-only; a separate random continuation bearer is returned only to the requesting browser/native app and is stored server-side as a SHA-256 hash. The owner link's GET is read-only; only its explicit POST approve/reject action changes state.
+
+After approval, the requester must authenticate again with the same provider and the same verified OIDC identity. The server atomically consumes the continuation before invoking the existing provisioned-user session issuer. Pending, rejected, expired, mismatched and replayed requests never issue a session. Email delivery failure is fail-closed. Web continuation uses an HttpOnly, Secure, SameSite=Strict host cookie; native continuation is stored in device-only SecureStore and bound to provider and expiry.
+
+Do not enable OIDC until the owner mailbox and email provider are configured and each provider has passed an end-to-end Preview test. Never put owner tokens or provider credentials in source control.
 
 ## Account and tenant safety
 
