@@ -414,6 +414,19 @@
     "viewServiceDetails": "عرض تفاصيل الخدمة",
     "noWorkOrders": "لا توجد أوامر عمل.",
     "requestReschedule": "طلب إعادة جدولة",
-    "noAppointments": "لا توجد مواعيد."
+    "noAppointments": "لا توجد مواعيد.",
+    "preparingSecurePayment": "جارٍ تجهيز الدفع الآمن…",
+    "paymentReceivedPendingSettlement": "تم استلام الدفعة عبر Stripe. سيحدد OpsCore الفاتورة كمدفوعة بعد التحقق من إشعار التسوية الموقع.",
+    "paymentStatusPending": "حالة الدفع: {status}. التسوية في انتظار إشعار الويب هوك المعتمد.",
+    "enterCardDetails": "أدخل بيانات البطاقة أدناه. لا يتم تأكيد التسوية إلا من خلال إشعار Stripe الموقع.",
+    "chooseFileSizeLimit": "اختر ملفًا لا يتجاوز 5 ميجابايت.",
+    "uploadingVerifyingDocument": "جارٍ رفع المستند والتحقق من سلامة الملف…",
+    "documentUploadedVerified": "تم رفع المستند والتحقق من سلامته.",
+    "notificationPreferencesSaved": "تم حفظ تفضيلات الإشعارات.",
+    "supportCaseSubmitted": "تم إرسال حالة الدعم. يمكنك متابعة المحادثة أدناه.",
+    "replySent": "تم إرسال الرد.",
+    "confirmCardPayment": "تأكيد الدفع بالبطاقة",
+    "openConversation": "فتح المحادثة",
+    "noSupportCases": "لا توجد حالات دعم بعد."
   }
 }
