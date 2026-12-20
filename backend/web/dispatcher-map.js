@@ -427,20 +427,11 @@ function renderList(points) {
 // deployment explicitly opts in. Everything below runs only when the server has
 // marked the container as enabled, so the default page makes no external request
 // at all - not for the library, its stylesheet, tiles, glyphs or sprites.
-function externalMapAssetsEnabled() {
-  const container = $('dispatcherMap');
-  return Boolean(container && container.dataset.externalAssets === 'enabled');
-}
+function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}]};}
 
 async function ensureMap() {
   if (state.map) return;
   const container = $('dispatcherMap');
-  if (!externalMapAssetsEnabled()) {
-    const provider = $('mapProvider');
-    if (provider) provider.textContent = 'External map assets disabled by policy';
-    message('External map tiles are disabled for this deployment. Recorded check-ins are listed beside the map and no map provider receives a request.', 'warn');
-    return;
-  }
   if (!maplibregl) {
     if (!document.querySelector('link[data-maplibre-stylesheet]')) {
       const link = document.createElement('link');
@@ -452,13 +443,13 @@ async function ensureMap() {
     maplibregl = await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs');
   }
   const attribution = $('mapAttribution');
-  if (attribution) attribution.hidden = false;
+  if (attribution) attribution.hidden = true;
   const provider = $('mapProvider');
-  if (provider) provider.textContent = 'MapLibre · OpenFreeMap';
+  if (provider) provider.textContent = 'OpsCore local GIS · no external provider';
 
   state.map = new maplibregl.Map({
     container,
-    style: container.dataset.styleUrl,
+    style: localMapStyle(),
     center: [0, 0],
     zoom: 1.2,
     attributionControl: true,
