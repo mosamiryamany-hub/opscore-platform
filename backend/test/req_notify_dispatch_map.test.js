@@ -166,3 +166,21 @@ test('REQ-04: member role cannot read dispatcherMap', () => {
     close(f);
   }
 });
+
+
+test('REQ-04: live field snapshot never claims continuous technician, courier, or fleet tracking without producers', () => {
+  const f = fixture(), s = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    s.bootstrap({ orgName: 'Map Org', email: 'owner@example.com', password: 'Strong-pass-2026' });
+    const owner = s.login('owner@example.com', 'Strong-pass-2026');
+    const snapshot = s.liveFieldOperationsSnapshot(owner);
+    assert.equal(snapshot.schemaVersion, 'opscore.live-field-operations.v1');
+    assert.equal(snapshot.source.continuousTracking, false);
+    assert.equal(snapshot.source.deliveryTracking, false);
+    assert.equal(snapshot.source.fleetTelemetry, false);
+    assert.equal(snapshot.source.positions, 'latest_appointment_checkin');
+    assert.equal(snapshot.source.trail, 'foreground_technician_trail');
+  } finally {
+    close(f);
+  }
+});
