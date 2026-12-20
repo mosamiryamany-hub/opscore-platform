@@ -3,6 +3,7 @@
 <body data-branding-page="supply-chain"><a class="skip" href="#main">Skip to content</a>
 <header class="sc-top"><div class="brand"><span class="mark" data-branding-logo></span><span><b data-branding-platform>OpsCore</b><small>Warehouse Operations</small></span></div><span class="spacer"></span><a class="btn btn--sm" href="/customer-admin.html">Customer access administration</a><a class="btn btn--sm" href="/customer-support.html">Customer support desk</a><a class="btn btn--sm" href="/order-fulfillment.html">Order fulfillment</a><a class="btn btn--sm" href="/">Home</a><span id="identity" class="sc-identity">Authentication required</span></header>
 <main id="main" class="sc-shell">
+    <noscript><p role="alert">OpsCore needs JavaScript for live data. Enable it to use this surface.</p></noscript>
 <section id="loginPanel" class="sc-login"><p class="eyebrow">ENTERPRISE OPERATIONS</p><h1>Warehouse operations</h1><p class="muted">Private employee workspace for warehouses, inventory, stock movements, suppliers, procurement and fulfilment.</p><form id="loginForm"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><label>Organization ID <small>(optional)</small><input name="organizationId" autocomplete="off"></label><button class="btn btn--primary" type="submit">Secure sign in</button><p id="loginMessage" role="status"></p></form></section>
 <section id="appPanel" hidden>
 <div class="sc-hero"><div><p class="eyebrow">PRIVATE WAREHOUSE OPERATIONS</p><h1>Warehouse & inventory control</h1><p>Employee-only inventory operations, supplier receiving, purchasing and fulfilment. Store and customer-facing experiences are separate applications.</p></div><div class="sc-actions"><button class="btn" id="refresh">Refresh data</button><button class="btn btn--ghost" id="logout">Sign out</button></div></div>
@@ -36,4 +37,5 @@
  </form>
  <div class="sc-table-wrap"><table><thead><tr><th>Bin</th><th>Lot / serial</th><th>Expected</th><th>Counted</th><th>Variance</th><th>Count note</th><th>Action</th></tr></thead><tbody id="cycleCountLines"><tr><td colspan="7">No count sheet selected.</td></tr></tbody></table></div>
 <div class="sc-actions"><button class="btn" id="submitCycleCount" disabled>Submit for approval</button><button class="btn btn--primary" id="approveCycleCount" disabled>Approve & post variances</button></div></article>
-</section></section></main><script src="/branding.js"></script><script src="/supply-chain.js"></script></body></html>
+</section></section></main><script src="/branding.js"></script><script src="/supply-chain.js"></script>  <script src="/surface-state.js" defer></script>
+</body></html>
