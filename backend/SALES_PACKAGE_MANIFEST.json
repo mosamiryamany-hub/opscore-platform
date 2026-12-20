@@ -1710,7 +1710,7 @@
       "bytes": 2215
     },
     {
-      "path": "sql/postgres/101_consent_bound_technician_tracking_sessions.sql",
+      "path": "sql/postgres/117_consent_bound_technician_tracking_sessions.sql",
       "sha256": "f54feed6fadb2604f072f8a7df41c3ac7c0ca735ec76535be683d0da70e2c03a",
       "bytes": 2749
     },

@@ -167,6 +167,11 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/supply/cycle-counts/{id}/lines',
     'PATCH /api/v1/supply/cycle-counts/{id}/lines/{id}',
     'POST /api/v1/supply/cycle-counts/{id}/submit'
+    // PR #1180: consent-bound foreground tracking session routes; writes use signed tenant context and idempotency.
+    'GET /api/v1/technicians/tracking-sessions',
+    'POST /api/v1/technicians/tracking-sessions',
+    'POST /api/v1/technicians/tracking-sessions/{id}/points',
+    'POST /api/v1/technicians/tracking-sessions/{id}/stop'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

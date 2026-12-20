@@ -1,4 +1,4 @@
--- 101: Consent-bound foreground technician tracking sessions.
+-- 117: Consent-bound foreground technician tracking sessions.
 BEGIN;
 CREATE TABLE public.technician_tracking_sessions (
  id text PRIMARY KEY,
