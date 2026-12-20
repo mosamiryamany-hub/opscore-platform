@@ -32,6 +32,44 @@
 <article class="world-module"><span class="world-state ready">عقد تقني موجود</span><h3>H3 والتحليل المكاني</h3><p>تجميع مكاني للمواقع المصرح بها، كثافة الطلبات، تغطية المناطق، وتحليل دون كشف إحداثيات حساسة لمزود خارجي.</p></article>
 <article class="world-module"><span class="world-state pending">تشغيل مطلوب</span><h3>IoT والأحداث الحية</h3><p>عقد MQTT/IoT موجودة بالمستودع؛ يلزم إثبات تشغيل الجسر، مصادقة الأجهزة، مراقبة الرسائل، وسياسة إعادة المحاولة.</p></article>
 </div></section>
+<section class="world-section" id="delivery-live">
+  <h2>إدارة التوصيل والأسطول — بيانات API الفعلية</h2>
+  <p class="world-note">تُحمّل القوائم من واجهات التوصيل المحمية في جلسة مؤسستك. إنشاء المندوب والمركبة والإسناد وتغيير الحالة عمليات حقيقية مدققة؛ تتطلب صلاحيات الكتابة ومفتاح Idempotency. لا تُعرض مواقع مندوبين أو مركبات لعدم وجود مصدر GPS موثوق موصول بعد.</p>
+  <p id="deliveryLiveStatus" role="status" aria-live="polite">جارٍ تحميل بيانات التوصيل…</p>
+  <div class="world-grid">
+    <article class="world-module"><h3>المندوبون</h3><p id="deliveryAgents">لم يتم التحميل بعد.</p></article>
+    <article class="world-module"><h3>المركبات</h3><p id="deliveryVehicles">لم يتم التحميل بعد.</p></article>
+    <article class="world-module"><h3>الشحنات والإسنادات</h3><p id="deliveryShipments">لم يتم التحميل بعد.</p></article>
+  </div>
+  <div class="world-grid" style="margin-top:14px">
+    <article class="world-module"><h3>إضافة مندوب</h3><form id="deliveryAgentForm">
+      <label for="deliveryAgentUser">معرّف مستخدم عضو المؤسسة</label><input id="deliveryAgentUser" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentCode">كود المندوب</label><input id="deliveryAgentCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentName">اسم العرض</label><input id="deliveryAgentName" required maxlength="120" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentPhone">الهاتف بصيغة دولية (اختياري)</label><input id="deliveryAgentPhone" maxlength="32" placeholder="+201000000000" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إنشاء المندوب</button>
+    </form></article>
+    <article class="world-module"><h3>إضافة مركبة</h3><form id="deliveryVehicleForm">
+      <label for="deliveryVehicleCode">كود المركبة</label><input id="deliveryVehicleCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryPlate">رقم اللوحة</label><input id="deliveryPlate" required maxlength="32" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryVehicleType">النوع</label><select id="deliveryVehicleType" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="van">Van</option><option value="truck">Truck</option><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="bicycle">Bicycle</option><option value="other">Other</option></select>
+      <label for="deliveryCapacity">الحمولة بالكيلوجرام (اختياري)</label><input id="deliveryCapacity" type="number" min="0.001" max="100000" step="0.001" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إنشاء المركبة</button>
+    </form></article>
+    <article class="world-module"><h3>إسناد شحنة</h3><form id="deliveryAssignForm">
+      <label for="deliveryShipmentId">معرّف الشحنة</label><input id="deliveryShipmentId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAssignAgent">معرّف المندوب</label><input id="deliveryAssignAgent" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAssignVehicle">معرّف المركبة (اختياري)</label><input id="deliveryAssignVehicle" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إسناد الشحنة</button>
+    </form></article>
+    <article class="world-module"><h3>تحديث حالة الإسناد</h3><form id="deliveryTransitionForm">
+      <label for="deliveryAssignmentId">معرّف الإسناد</label><input id="deliveryAssignmentId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryTargetStatus">الحالة المطلوبة</label><select id="deliveryTargetStatus" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="accepted">قبول</option><option value="picked_up">استلام</option><option value="in_transit">في الطريق / إعادة محاولة</option><option value="delivered">تسليم</option><option value="failed">فشل</option><option value="returned">إرجاع</option><option value="cancelled">إلغاء</option></select>
+      <label for="deliveryFailureReason">سبب الفشل (عند الحاجة)</label><input id="deliveryFailureReason" maxlength="500" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">تحديث الحالة</button>
+    </form></article>
+  </div>
+</section>
 <section class="world-section" id="assets"><h2>المواقع والأصول والمناطق الجغرافية</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">طبقات موجودة</span><h3>المواقع والمنشآت</h3><p>الفروع والمخازن والمواقع التشغيلية المصرح بها عبر الإسقاط الجغرافي ذي قائمة الخصائص المسموح بها.</p></article>
 <article class="world-module"><span class="world-state ready">عقود موجودة</span><h3>Geofences</h3><p>المناطق الجغرافية وانتقالات الدخول/الخروج المحفوظة مع حدود المستأجر وسياسات التكرار.</p></article>
