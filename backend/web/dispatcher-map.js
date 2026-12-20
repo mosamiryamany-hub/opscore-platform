@@ -329,7 +329,8 @@ async function open3DWorldView() {
   try {
     const Cesium = await loadCesiumEngine();
     if (!cesiumViewer) cesiumViewer = new Cesium.Viewer('cesiumContainer', { animation:false, timeline:false, baseLayerPicker:false, geocoder:false, homeButton:false, sceneModePicker:false, navigationHelpButton:false, infoBox:false, selectionIndicator:false, baseLayer:false, terrainProvider:new Cesium.EllipsoidTerrainProvider() });
-    const tileset = await Cesium.Cesium3DTileset.fromUrl('/world/3d-tiles/tileset.json');
+    const tilesetUrl = $('dispatcherMap')?.dataset.tilesetUrl || '/world/3d-tiles/tileset.json';
+    const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl);
     cesiumViewer.scene.primitives.add(tileset);
     await cesiumViewer.zoomTo(tileset);
     if (status) status.textContent = 'Owner-hosted 3D Tiles loaded from the same origin.';
