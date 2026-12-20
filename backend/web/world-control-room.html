@@ -22,7 +22,8 @@
 <section class="world-section" id="field"><h2>إدارة القوى العاملة الميدانية</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">عقد موجود جزئيًا</span><h3>الفنيون والحضور</h3><p>آخر تسجيل حضور، أمر العمل المرتبط، حالة الموعد، وإظهار الموقع المسجل وفق صلاحيات المستأجر.</p></article>
 <article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>التتبع الحي للفنيين</h3><p>يتطلب تطبيقًا يرسل تحديثات موقع بموافقة واضحة، سياسة تردد وعمر بيانات، وإيقافًا مؤقتًا/إنهاءً للتتبع، مع بث آمن متعدد المستأجرين.</p></article>
-<article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>توزيع المهام والفرق</h3><p>لوحة تعيين موحدة، مهارات وتوفر ومناوبات، مناطق تغطية، تعارضات، ETA، وإعادة توزيع بموافقة المشرف.</p></article>
+<article class="world-module"><span class="world-state ready">تخطيط استشاري</span><h3>اقتراح توزيع المهام</h3><p>ترتيب المرشحين حسب المهارات والمسافة والحمولة والتوفر. التخطيط لا يغيّر التعيين ولا يرسل إشعارات؛ اعتماد المشرف مطلوب لأي تنفيذ.</p>
+<form id="fieldDispatchPlanForm" style="display:grid;gap:8px"><label for="fieldDispatchWorkOrderId">معرّف أمر العمل</label><input id="fieldDispatchWorkOrderId" required maxlength="128" autocomplete="off" placeholder="أدخل معرّفًا من أوامر العمل"/><button type="submit">حساب المرشحين والتوصية</button></form><p id="fieldDispatchPlanStatus" role="status">لم يتم حساب خطة بعد.</p><div id="fieldDispatchPlanResult" aria-live="polite"></div></article>
 </div></section>
 <section class="world-section" id="delivery"><h2>التوصيل والأسطول والحركة</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">إدارة API متاحة جزئيًا</span><h3>مناديب التوصيل</h3><p>إدارة المندوبين المرتبطين بعضوية المؤسسة ودورة إسناد الشحنة وقبولها واستلامها وتسليمها وفشلها وإرجاعها. تتبع GPS للمندوب وإثبات التسليم وتطبيق المندوب لم تُعتمد بعد.</p></article>
