@@ -25,12 +25,12 @@
 <article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>توزيع المهام والفرق</h3><p>لوحة تعيين موحدة، مهارات وتوفر ومناوبات، مناطق تغطية، تعارضات، ETA، وإعادة توزيع بموافقة المشرف.</p></article>
 </div></section>
 <section class="world-section" id="delivery"><h2>التوصيل والأسطول والحركة</h2><div class="world-grid">
-<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>مناديب التوصيل</h3><p>تطبيق مندوب مع قبول المهمة، حالات الاستلام والخروج والتسليم، إثبات التسليم، الموقع المشارك، ومزامنة العمل دون اتصال.</p></article>
-<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>المركبات والأسطول</h3><p>تعريف المركبة والسائق، أجهزة GPS/telematics، حالة المركبة، الرحلات، الصيانة، وسجل الحركة.</p></article>
-<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>إدارة الشحنات والرحلات</h3><p>ربط الطلب والشحنة والمندوب والمركبة والمسار والتوقفات، مع حالات تأخير وإعادة محاولة وتسليم مرتجع.</p></article>
+<article class="world-module"><span class="world-state ready">إدارة API متاحة جزئيًا</span><h3>مناديب التوصيل</h3><p>إدارة المندوبين المرتبطين بعضوية المؤسسة ودورة إسناد الشحنة وقبولها واستلامها وتسليمها وفشلها وإرجاعها. تتبع GPS للمندوب وإثبات التسليم وتطبيق المندوب لم تُعتمد بعد.</p></article>
+<article class="world-module"><span class="world-state ready">سجل المركبات متاح جزئيًا</span><h3>المركبات والأسطول</h3><p>سجل المركبات وربطها بإسنادات التوصيل متاح عبر API. أجهزة GPS/telematics وهوية الجهاز والرحلات والصيانة وسجل الحركة الحي ما زالت غير موصولة.</p></article>
+<article class="world-module"><span class="world-state ready">دورة الإسناد متاحة جزئيًا</span><h3>إدارة الشحنات والرحلات</h3><p>إسناد الشحنة والقبول والاستلام والتحرك والفشل وإعادة المحاولة والتسليم والإرجاع متاحة. إثبات التسليم ومواقع التوقف والرحلات الحية لم تُستكمل.</p></article>
 <article class="world-module"><span class="world-state pending">مزود OSRM مطلوب</span><h3>التوجيه وETA</h3><p>مسارات طرق فعلية، مصفوفة زمن/مسافة، قيود المركبات، تحسين التوقفات، وبيان واضح بأن ETA ليس حركة مرور مباشرة ما لم يتوفر مزود بذلك.</p></article>
 <article class="world-module"><span class="world-state ready">عقد تقني موجود</span><h3>H3 والتحليل المكاني</h3><p>تجميع مكاني للمواقع المصرح بها، كثافة الطلبات، تغطية المناطق، وتحليل دون كشف إحداثيات حساسة لمزود خارجي.</p></article>
-<article class="world-module"><span class="world-state pending">تشغيل مطلوب</span><h3>IoT والأحداث الحية</h3><p>عقد MQTT/IoT موجودة بالمستودع؛ يلزم إثبات تشغيل الجسر، مصادقة الأجهزة، مراقبة الرسائل، وسياسة إعادة المحاولة.</p></article>
+<article class="world-module"><span class="world-state pending">تشغيل ميداني غير مثبت</span><h3>IoT والأحداث الحية</h3><p>جسر MQTT/TLS وطابور إعادة المحاولة موجودان في المستودع ويرسلان إنذارات مكانية فقط. لا يوجد دليل نشر أو اتصال جهاز فعلي؛ ولا يُدّعى تليماتكس مركبات.</p></article>
 </div></section>
 <section class="world-section" id="delivery-live">
   <h2>إدارة التوصيل والأسطول — بيانات API الفعلية</h2>
@@ -100,8 +100,8 @@
   <p id="geospatialStatus" role="status" aria-live="polite">جارٍ تحميل المناطق والأحداث…</p>
 </section>
 <section class="world-section" id="assets"><h2>المواقع والأصول والمناطق الجغرافية</h2><div class="world-grid">
-<article class="world-module"><span class="world-state ready">طبقات موجودة</span><h3>المواقع والمنشآت</h3><p>الفروع والمخازن والمواقع التشغيلية المصرح بها عبر الإسقاط الجغرافي ذي قائمة الخصائص المسموح بها.</p></article>
-<article class="world-module"><span class="world-state ready">عقود موجودة</span><h3>Geofences</h3><p>المناطق الجغرافية وانتقالات الدخول/الخروج المحفوظة مع حدود المستأجر وسياسات التكرار.</p></article>
+<article class="world-module"><span class="world-state ready">واجهات API موصولة</span><h3>المواقع والمنشآت</h3><p>تُعرض المواقع والفروع والمخازن من واجهات المؤسسة المصرح بها؛ وتُخفى الموارد التي لا تسمح بها صلاحية الجلسة.</p></article>
+<article class="world-module"><span class="world-state ready">API وسجل أحداث موصولان</span><h3>Geofences</h3><p>المناطق وانتقالات الدخول/الخروج المحفوظة مع عزل المؤسسة والتحقق من بصمة الحدث؛ ربطها بتنبيهات قابلة للإقرار يحتاج عقدًا تشغيليًا إضافيًا.</p></article>
 <article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>الأصول والمعدات</h3><p>ربط سجل الأصل بموقعه وحالته وأحداث الصيانة والاستشعار، مع ملكية واضحة ومصدر موثوق لكل إحداثية.</p></article>
 <article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>الحوادث والتنبيهات</h3><p>انحراف عن المسار، توقف طويل، دخول/خروج منطقة، فقد إشارة، تأخير SLA، وتصعيد وفق قواعد معتمدة.</p></article>
 <article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحليلات والتقارير</h3><p>مؤشرات التغطية، الإنتاجية، زمن الوصول، الالتزام بالمسارات، التسليم من أول مرة، وسجل التدقيق.</p></article>
