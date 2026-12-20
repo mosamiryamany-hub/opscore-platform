@@ -54,6 +54,7 @@ function ensureSchema(db) {
   try { db.prepare('SELECT 1 FROM login_approval_requests LIMIT 0').all(); tableExists = true; }
   catch (_) { tableExists = false; }
   if (!tableExists) {
+    if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') throw new ApprovalError('APPROVAL_SCHEMA_MIGRATION_REQUIRED', 503);
     for (const statement of DDL_STATEMENTS) db.exec(statement);
     return true;
   }
@@ -62,6 +63,7 @@ function ensureSchema(db) {
   } catch (_) {
     // Only legacy schemas reach this branch. The forward migration is required
     // in production; this additive fallback is for local/test compatibility.
+    if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') throw new ApprovalError('APPROVAL_SCHEMA_MIGRATION_REQUIRED', 503);
     db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
   }
