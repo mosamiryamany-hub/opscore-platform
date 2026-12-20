@@ -102,6 +102,43 @@
   $('deliveryTransitionForm')?.addEventListener('submit',event=>submitDeliveryForm(event,'/api/v1/delivery/assignments/'+encodeURIComponent($('deliveryAssignmentId').value.trim())+'/transition',{
     targetStatus:$('deliveryTargetStatus').value,failureReason:$('deliveryFailureReason').value.trim()||undefined
   },'تم إرسال انتقال الحالة؛ يتم تحديث القوائم.'));
+  const geospatialStatus=(message,error=false)=>{const node=$('geospatialStatus');if(node){node.textContent=message;node.style.color=error?'#ffb4b4':'#b9cadd';}};
+  const renderEventRows=(id,rows,fields,empty)=>{
+    const node=$(id);if(!node)return;const list=document.createElement('ul');list.style.paddingInlineStart='20px';
+    if(!rows.length){const li=document.createElement('li');li.textContent=empty;list.appendChild(li);}
+    rows.forEach(row=>{const li=document.createElement('li');li.style.margin='7px 0';li.textContent=fields.map(([key,label])=>label+': '+(row[key]??'—')).join(' · ');list.appendChild(li);});
+    node.replaceChildren(list);
+  };
+  async function refreshGeospatial(){
+    try{
+      const zones=await deliveryRequest('/api/v1/geofences');
+      const list=Array.isArray(zones)?zones:(zones.items||zones.geofences||[]);
+      renderEventRows('geofenceList',list,[['name','المنطقة'],['id','المعرّف'],['enabled','مفعّلة']],'لا توجد مناطق جغرافية مرئية لهذه الجلسة.');
+      geospatialStatus('تم تحميل '+list.length+' منطقة من API المؤسسة.');
+    }catch(error){$('geofenceList').textContent='غير متاح — لم تُعرض بيانات بديلة.';geospatialStatus(error.message||'تعذر تحميل المناطق.',true);}
+    try{
+      const items=await deliveryRequest('/api/v1/escalations');
+      const rows=Array.isArray(items)?items:(items.items||items.escalations||[]);
+      renderEventRows('escalationList',rows,[['id','المعرّف'],['title','العنوان'],['status','الحالة'],['severity','الخطورة']],'لا توجد تصعيدات متاحة.');
+    }catch(error){$('escalationList').textContent='غير متاح — لم تُعرض بيانات بديلة.';geospatialStatus(error.message||'تعذر تحميل التصعيدات.',true);}
+  }
+  async function refreshGeofenceEvents(){
+    const fenceId=$('geofenceQueryId')?.value.trim();if(!fenceId){geospatialStatus('أدخل معرّف المنطقة لتحميل سجل انتقالاتها.',true);return;}
+    try{
+      const data=await deliveryRequest('/api/v1/geofences?view=transitions&geofenceId='+encodeURIComponent(fenceId)+'&limit=100');
+      const rows=Array.isArray(data.events)?data.events:[];
+      renderEventRows('geofenceEvents',rows,[['event_type','الحدث'],['subject_id','الموضوع'],['observed_at','وقت الرصد'],['source_event_id','مصدر الحدث']],'لا توجد انتقالات محفوظة لهذه المنطقة.');
+      geospatialStatus('تم تحميل '+rows.length+' انتقالًا مع التحقق من سلامة بصمة الحدث.');
+    }catch(error){$('geofenceEvents').textContent='غير متاح — لم تُعرض بيانات بديلة.';geospatialStatus(error.message||'تعذر تحميل انتقالات المنطقة.',true);}
+  }
+  $('geofenceEventsRefresh')?.addEventListener('click',refreshGeofenceEvents);
+  async function mutateEscalation(action){
+    const id=$('escalationId')?.value.trim();if(!id){geospatialStatus('أدخل معرّف التصعيد أولًا.',true);return;}
+    try{await deliveryRequest('/api/v1/escalations/'+encodeURIComponent(id)+'/'+action,'POST',{});geospatialStatus(action==='acknowledge'?'تم إرسال طلب الإقرار.':'تم إرسال طلب الحل.');await refreshGeospatial();}
+    catch(error){geospatialStatus(error.message||'تعذر تحديث التصعيد.',true);}
+  }
+  $('escalationAcknowledge')?.addEventListener('click',()=>mutateEscalation('acknowledge'));
+  $('escalationResolve')?.addEventListener('click',()=>mutateEscalation('resolve'));
   async function restoreTrackingSession() {
     try {
       const response = await fetch('/api/v1/technicians/tracking-sessions?technicianId=self&limit=20', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
@@ -119,6 +156,8 @@
   restoreTrackingSession();
   refresh();
   refreshDelivery();
+  refreshGeospatial();
   window.setInterval(refresh, 30000);
   window.setInterval(refreshDelivery, 30000);
+  window.setInterval(refreshGeospatial, 60000);
 })();
