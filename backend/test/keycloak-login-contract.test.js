@@ -16,7 +16,7 @@ test('Keycloak config endpoint exposes only public issuer and client metadata', 
 });
 
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
-  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook'\]\)/);
+  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
   assert.match(server, /kc_idp_hint: provider/);
   assert.match(server, /OIDC_CLIENT_SECRET/);
@@ -32,8 +32,8 @@ test('Callback binds state to an HttpOnly signed cookie and validates nonce serv
   assert.match(server, /__Host-opscore_session=.*HttpOnly; Secure; Path=\/; SameSite=Strict/);
 });
 
-test('Control Plane exposes the five configured Keycloak broker entry points', () => {
-  for (const provider of ['google', 'github', 'microsoft', 'apple', 'facebook']) {
+test('Control Plane exposes the four supported Keycloak broker entry points', () => {
+  for (const provider of ['google', 'github', 'microsoft', 'apple']) {
     assert.match(html, new RegExp('data-oidc-provider="' + provider + '"'));
   }
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
