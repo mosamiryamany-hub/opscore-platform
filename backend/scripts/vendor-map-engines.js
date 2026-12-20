@@ -49,6 +49,11 @@ function main() {
       fs.rmSync(destination, { recursive: true, force: true });
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.cpSync(source, destination, { recursive: true });
+      if (item.name === 'h3-js') {
+        const esm = path.join(destination, 'h3-js.es.js');
+        if (!fs.existsSync(esm)) throw new Error('VENDOR_H3_ESM_MISSING');
+        fs.copyFileSync(esm, path.join(destination, 'h3-js.es.mjs'));
+      }
       const licenseName = item.license.find(name => fs.existsSync(path.join(pkgRoot, name)));
       if (!licenseName) throw new Error('VENDOR_LICENSE_MISSING:' + item.name);
       const licenseTarget = path.join(WEB, 'vendor', item.name, item.version, path.basename(licenseName));
