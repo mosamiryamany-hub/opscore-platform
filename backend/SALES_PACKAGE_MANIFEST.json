@@ -2211,8 +2211,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "7897a55933e55c6bd65632293723ea92b649739476400da797dae225a17988d4",
-      "bytes": 270205
+      "sha256": "ce2f772f84acd140a868072f0cc4649f2f762156c8ba747e02123e5facb4942c",
+      "bytes": 270296
     },
     {
       "path": "src/signature-chain.js",
@@ -5031,8 +5031,8 @@
     },
     {
       "path": "web/world-control-room.js",
-      "sha256": "e8f7d59b618e26cfd12192d8e7d9f4c24dd8e60505fc2b8aa18bc1b4f580de74",
-      "bytes": 6463
+      "sha256": "f8260c3e8903cbb06cff8eef1e784e280862d48f02a862d0ff059df7a762488b",
+      "bytes": 7722
     }
   ]
 }

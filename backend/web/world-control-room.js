@@ -28,7 +28,7 @@
 
   const trackingState = { sessionId: null, busy: false };
   const trackingMessage = (message, error = false) => { const node = $('trackingSessionState'); if (node) { node.textContent = message; node.style.color = error ? '#ffb4b4' : '#b9cadd'; } };
-  const trackingBusy = busy => { trackingState.busy = busy; ['trackingStart','trackingPoint','trackingStop'].forEach(id => { const node = $(id); if (node) node.disabled = busy || (id !== 'trackingStart' && !trackingState.sessionId); }); };
+  const trackingBusy = busy => { trackingState.busy = busy; ['trackingStart','trackingPoint','trackingStop'].forEach(id => { const node = $(id); if (node) node.disabled = busy || (id === 'trackingStart' ? !!trackingState.sessionId : !trackingState.sessionId); }); };
   const requestId = () => (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : 'trk-' + Date.now() + '-' + Math.random().toString(16).slice(2);
   async function trackingRequest(url, method, payload) { const response = await fetch(url, { method, credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json', 'content-type': 'application/json', 'Idempotency-Key': requestId() }, body: JSON.stringify(payload) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || data.message || ('تعذر تنفيذ الطلب (' + response.status + ').')); return data; }
   $('trackingStart')?.addEventListener('click', async () => {
@@ -47,6 +47,22 @@
   });
   $('trackingStop')?.addEventListener('click', async () => { if (!trackingState.sessionId || trackingState.busy) return; trackingBusy(true); try { await trackingRequest('/api/v1/technicians/tracking-sessions/' + encodeURIComponent(trackingState.sessionId) + '/stop', 'POST', { sessionId: trackingState.sessionId, reason: 'user_opt_out' }); trackingState.sessionId = null; $('trackingStart').disabled = false; $('trackingPoint').disabled = true; $('trackingStop').disabled = true; trackingMessage('تم إيقاف الجلسة. لن تُرسل أي نقاط أخرى.'); } catch (error) { trackingMessage(error.message || 'تعذر إيقاف الجلسة.', true); } finally { trackingBusy(false); if (!trackingState.sessionId) { $('trackingPoint').disabled = true; $('trackingStop').disabled = true; } } });
 
+
+  async function restoreTrackingSession() {
+    try {
+      const response = await fetch('/api/v1/technicians/tracking-sessions?technicianId=self&limit=20', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
+      if (!response.ok) { if (response.status !== 401 && response.status !== 403) trackingMessage('تعذر استعادة حالة جلسة الموقع (' + response.status + ').', true); return; }
+      const data = await response.json();
+      const active = (Array.isArray(data.sessions) ? data.sessions : []).find(session => session.status === 'active' && Date.parse(session.expires_at || session.expiresAt || 0) > Date.now());
+      if (!active) return;
+      trackingState.sessionId = active.id;
+      $('trackingStart').disabled = true; $('trackingPoint').disabled = false; $('trackingStop').disabled = false;
+      const expiry = active.expires_at || active.expiresAt;
+      trackingMessage('تم استعادة جلستك النشطة (' + active.purpose + ')' + (expiry ? ' حتى ' + new Date(expiry).toLocaleString() : '') + '. يمكنك تسجيل نقطة يدويًا أو إيقاف الجلسة.');
+    } catch (error) { trackingMessage('تعذر استعادة جلسة الموقع: ' + (error.message || 'خطأ اتصال'), true); }
+  }
+
+  restoreTrackingSession();
   refresh();
   window.setInterval(refresh, 30000);
 })();
