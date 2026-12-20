@@ -12,7 +12,7 @@ Set the following variables in the intended Vercel environment (Preview first; P
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_AUTO_LINK_EMAIL=false` unless a separately reviewed account-linking policy approves verified-email linking.
 - `OPSC_IDENTITY_OWNER_EMAIL` (the owner's approval mailbox; set only in the deployment environment).
-- `OPSC_NOTIFY_EMAIL_PROVIDER=sendgrid` or `mailgun`, plus `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (and `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun).
+- `OPSC_NOTIFY_EMAIL_PROVIDER=resend|sendgrid|mailgun`, plus `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (and `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun). The sender must be verified by the selected provider.
 
 The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce, then requires the owner-mediated approval and a second authentication before issuing the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
 
