@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T21:36:41.148Z",
+  "generatedAt": "2026-12-20T21:38:24.972Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -221,8 +221,8 @@
     },
     {
       "path": "docs/openapi.json",
-      "sha256": "5f0c341a69501bc62c944182cd951c7e47739122fe76ca141951cba82a389fce",
-      "bytes": 396299
+      "sha256": "42ef47965053d0b4c47cc25a2d11710640a370841265276176209b1d2b4d58de",
+      "bytes": 454120
     },
     {
       "path": "docs/OPERATIONAL_LOOP.md",
