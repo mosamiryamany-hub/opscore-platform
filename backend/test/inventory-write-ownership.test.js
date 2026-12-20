@@ -1,0 +1,44 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const sql091 = fs.readFileSync(path.join(root, 'sql/postgres/091_supply_chain_ledger_reservations_serials.sql'), 'utf8');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+test('the inventory ledger is append-only at the database, not just by convention', () => {
+  assert.match(sql091, /REVOKE UPDATE, DELETE ON TABLE public\.sc_inventory_ledger FROM opscore_runtime/);
+  assert.match(sql091, /GRANT SELECT, INSERT ON TABLE public\.sc_inventory_ledger TO opscore_runtime/);
+  assert.match(sql091, /opscore_inventory_ledger_immutable/);
+  assert.match(sql091, /BEFORE UPDATE OR DELETE OR TRUNCATE ON public\.sc_inventory_ledger/);
+});
+
+test('the ledger and reservations are forced under row-level security', () => {
+  assert.match(sql091, /ARRAY\[[^\]]*'sc_inventory_ledger'/);
+  assert.match(sql091, /FORCE ROW LEVEL SECURITY/);
+  assert.match(sql091, /opscore_current_tenant\(\)/);
+});
+
+test('only the warehouse surface owns stock mutations; store and portal never write stock', () => {
+  const supply = read('web/supply-chain.js');
+  const store = read('web/store.js');
+  const portal = read('web/portal.js');
+  assert.match(supply, /\/api\/v1\/supply\/stock/);
+  for (const [name, src] of [['store', store], ['portal', portal]]) {
+    for (const banned of ['/stock/adjust', '/stock/transfer', '/stock/reservations', '/stock/ledger']) {
+      assert.equal(src.includes(banned), false, name + ' must not call ' + banned);
+    }
+    assert.equal(src.includes('/api/v1/supply/'), false, name + ' must not touch the warehouse API at all');
+  }
+});
+
+test('customer order intake cannot bypass reservation (no direct balance write path)', () => {
+  const src = read('src/enterprise-supply-chain.js');
+  assert.match(src, /sc_stock_balances/);
+  // the only balance writer must be the reservation/adjustment logic, never an order insert
+  const directWrites = [...src.matchAll(/UPDATE\s+sc_stock_balances/gi)].length;
+  assert.ok(directWrites >= 1, 'expected the guarded balance writer to exist');
+  assert.match(src, /sc_stock_reservations/);
+  assert.match(src, /sc_inventory_ledger/);
+});

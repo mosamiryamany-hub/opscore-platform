@@ -1,111 +1,125 @@
 {
-  "nativeName": "English",
-  "nav": {
-    "title": "AI Contact Center",
-    "subtitle": "Multilingual self-service with governed human handoff.",
-    "operationsConsole": "Operations console",
-    "interfaceLanguage": "Interface language"
-  },
-  "status": {
-    "configured": "Guarded mode configured",
-    "setupIncomplete": "Setup incomplete",
-    "apiUnavailable": "Sign-in / API unavailable"
-  },
-  "stats": {
-    "catalogueRows": "Catalogue rows",
-    "catalogueRowsNote": "Input list preserved",
-    "uniqueCodes": "Unique language codes",
-    "uniqueCodesNote": "Duplicates are flagged",
-    "providerQualification": "Provider qualification",
-    "providerQualificationNote": "Only independently tested languages count",
-    "liveQueue": "Live human queue",
-    "liveQueueNote": "Tenant-scoped handoffs"
+  "boundaries": {
+    "automateBody": "Multilingual first response, clarification, intent and risk triage, secure transcript storage, queue creation and agent assignment.",
+    "automateTitle": "Designed to automate",
+    "humanBody": "Explicit human request, low confidence, high or critical risk, missing policy, unresolved case, privacy or security complaint, or uncertain action.",
+    "humanTitle": "Human takeover required",
+    "notEnabledBody": "PSTN/SIP/WhatsApp/email routing, live telephony bridge, CRM identity verification and language-quality claims need a real provider adapter, credentials and acceptance tests.",
+    "notEnabledTitle": "Not enabled by this package alone",
+    "title": "Operational boundaries"
   },
   "customer": {
-    "eyebrow": "CUSTOMER EXPERIENCE",
-    "title": "Start a conversation",
-    "consentPill": "Consent required",
-    "preferredLanguage": "Preferred language",
-    "consentText": "I agree this conversation may be processed by the configured AI provider. Transcripts are encrypted before storage.",
-    "startChat": "Start secure text chat",
-    "startVoice": "Start browser voice",
-    "setupHint": "Unavailable until an administrator configures the encryption key and AI provider.",
-    "noConversation": "No active conversation",
-    "startHint": "Create a consented session to begin.",
-    "requestHuman": "Request human",
     "chatEmpty": "Messages appear here. AI actions are suggestions only; no payments, account changes, refunds, or dispatches are executed.",
+    "consentPill": "Consent required",
+    "consentText": "I agree this conversation may be processed by the configured AI provider. Transcripts are encrypted before storage.",
+    "eyebrow": "CUSTOMER EXPERIENCE",
     "messagePlaceholder": "Write a message…",
+    "noConversation": "No active conversation",
+    "preferredLanguage": "Preferred language",
+    "requestHuman": "Request human",
     "send": "Send",
+    "setupHint": "Unavailable until an administrator configures the encryption key and AI provider.",
+    "startChat": "Start secure text chat",
+    "startHint": "Create a consented session to begin.",
+    "startVoice": "Start browser voice",
     "stopVoice": "Stop voice session",
+    "title": "Start a conversation",
     "voiceOff": "Voice is off.",
-    "voiceStreamNote": "Browser voice is streamed to the configured provider; OpsCore does not claim to store raw audio.",
-    "voiceRequirement": "Browser voice requires HTTPS (or localhost), a microphone, consent, a configured Realtime model and provider key. It is not a PSTN/SIP phone bridge."
+    "voiceRequirement": "Browser voice requires HTTPS (or localhost), a microphone, consent, a configured Realtime model and provider key. It is not a PSTN/SIP phone bridge.",
+    "voiceStreamNote": "Browser voice is streamed to the configured provider; OpsCore does not claim to store raw audio."
   },
-  "queue": {
-    "eyebrow": "HUMAN INTERVENTION",
-    "title": "Escalation queue",
-    "refresh": "Refresh",
-    "description": "High-risk, unresolved, or human-requested conversations appear here. A queue item means requested, not connected.",
-    "loading": "Loading queue…",
-    "empty": "No active human handoffs for this organization.",
-    "openAssignment": "Open assignment",
-    "claimAndReview": "Claim and review",
-    "resolve": "Resolve",
-    "reply": "Reply",
-    "agentAssignedTitle": "Assigned conversation",
-    "replyStorageNote": "Human replies are encrypted at rest and are visible in the conversation transcript.",
-    "resolveNote": "Resolved by assigned human operator."
-  },
-  "boundaries": {
-    "title": "Operational boundaries",
-    "automateTitle": "Designed to automate",
-    "automateBody": "Multilingual first response, clarification, intent and risk triage, secure transcript storage, queue creation and agent assignment.",
-    "humanTitle": "Human takeover required",
-    "humanBody": "Explicit human request, low confidence, high or critical risk, missing policy, unresolved case, privacy or security complaint, or uncertain action.",
-    "notEnabledTitle": "Not enabled by this package alone",
-    "notEnabledBody": "PSTN/SIP/WhatsApp/email routing, live telephony bridge, CRM identity verification and language-quality claims need a real provider adapter, credentials and acceptance tests."
-  },
-  "roles": {
-    "customer": "Customer",
-    "human": "Human agent",
-    "ai": "AI assistant"
+  "errors": {
+    "BROWSER_REALTIME_VOICE_UNSUPPORTED": "This browser does not support realtime voice.",
+    "CONTACT_CENTER_CONSENT_REQUIRED": "Consent is required before a conversation can start.",
+    "CONTACT_CENTER_DUPLICATE_MESSAGE": "Duplicate message ignored.",
+    "CONTACT_CENTER_REALTIME_CONNECT_FAILED": "The realtime voice provider could not be reached.",
+    "HANDOFF_NOT_CLAIMED": "The handoff could not be claimed.",
+    "REQUEST_FAILED": "The request failed.",
+    "SERVER_RESPONSE_INVALID": "The server response could not be read."
   },
   "handoffReasons": {
     "customer_requested_human": "Customer requested a human",
-    "low_confidence": "Low confidence",
     "high_risk": "High risk",
-    "policy_refusal": "Policy refusal / restriction",
-    "unresolved": "Unresolved issue",
-    "repeated_failure": "Repeated failure",
+    "low_confidence": "Low confidence",
     "model_requested": "AI requested review",
-    "voice_review_required": "Voice review required",
-    "other": "Other"
+    "other": "Other",
+    "policy_refusal": "Policy refusal / restriction",
+    "repeated_failure": "Repeated failure",
+    "unresolved": "Unresolved issue",
+    "voice_review_required": "Voice review required"
   },
   "messages": {
-    "qualificationNotice": "No language is production-qualified until text, ASR, TTS, accent and escalation tests pass.",
+    "actionNotCompleted": "Action not completed: {reason}.",
+    "aiResponseFailed": "The AI response was not completed. No action was executed. You can request a human representative.",
+    "apiUnavailable": "The Contact Center API could not be loaded. Sign in to the OpsCore console, then reload this page.",
     "configNeeded": "Configuration still needed: {missing}.",
     "configOk": "Configuration exists. Provider connectivity and language quality still need live acceptance tests.",
     "conversationCreated": "Secure conversation created. Language quality is not yet production-qualified.",
     "handoffQueued": "Human handoff queued ({reason}). This is a queue request, not a live connection.",
-    "aiResponseFailed": "The AI response was not completed. No action was executed. You can request a human representative.",
-    "actionNotCompleted": "Action not completed: {reason}.",
-    "apiUnavailable": "The Contact Center API could not be loaded. Sign in to the OpsCore console, then reload this page.",
-    "suggestedNextStep": "Suggested next step only (not executed): {step}.",
     "handoffQueuedQueueOnly": "Human handoff queued ({reason}). The queue does not prove an agent is connected.",
-    "voiceHandoffStopped": "Human handoff queued. The browser AI session is stopping; live telephony transfer is not configured.",
-    "voiceCredentialRequest": "Requesting a short-lived voice credential…",
-    "voiceRealtimeError": "Realtime provider reported an error. Stop the voice session and retry after checking provider configuration.",
+    "qualificationNotice": "No language is production-qualified until text, ASR, TTS, accent and escalation tests pass.",
+    "queueUnavailable": "Queue unavailable: {reason}.",
+    "suggestedNextStep": "Suggested next step only (not executed): {step}.",
     "voiceActive": "Voice session is active. Press “Request human” at any time; this creates a queue item, not a PSTN transfer.",
     "voiceCredentialActive": "{languageCode} · temporary provider credential",
-    "queueUnavailable": "Queue unavailable: {reason}."
+    "voiceCredentialRequest": "Requesting a short-lived voice credential…",
+    "voiceHandoffStopped": "Human handoff queued. The browser AI session is stopping; live telephony transfer is not configured.",
+    "voiceRealtimeError": "Realtime provider reported an error. Stop the voice session and retry after checking provider configuration."
   },
-  "errors": {
-    "CONTACT_CENTER_CONSENT_REQUIRED": "Consent is required before a conversation can start.",
-    "SERVER_RESPONSE_INVALID": "The server response could not be read.",
-    "REQUEST_FAILED": "The request failed.",
-    "CONTACT_CENTER_REALTIME_CONNECT_FAILED": "The realtime voice provider could not be reached.",
-    "BROWSER_REALTIME_VOICE_UNSUPPORTED": "This browser does not support realtime voice.",
-    "HANDOFF_NOT_CLAIMED": "The handoff could not be claimed.",
-    "CONTACT_CENTER_DUPLICATE_MESSAGE": "Duplicate message ignored."
+  "nativeName": "English",
+  "nav": {
+    "interfaceLanguage": "Interface language",
+    "operationsConsole": "Operations console",
+    "subtitle": "Multilingual self-service with governed human handoff.",
+    "title": "AI Contact Center"
+  },
+  "queue": {
+    "agentAssignedTitle": "Assigned conversation",
+    "claimAndReview": "Claim and review",
+    "description": "High-risk, unresolved, or human-requested conversations appear here. A queue item means requested, not connected.",
+    "empty": "No active human handoffs for this organization.",
+    "eyebrow": "HUMAN INTERVENTION",
+    "loading": "Loading queue…",
+    "openAssignment": "Open assignment",
+    "refresh": "Refresh",
+    "reply": "Reply",
+    "replyStorageNote": "Human replies are encrypted at rest and are visible in the conversation transcript.",
+    "resolve": "Resolve",
+    "resolveNote": "Resolved by assigned human operator.",
+    "title": "Escalation queue"
+  },
+  "roles": {
+    "ai": "AI assistant",
+    "customer": "Customer",
+    "human": "Human agent"
+  },
+  "stats": {
+    "catalogueRows": "Catalogue rows",
+    "catalogueRowsNote": "Input list preserved",
+    "liveQueue": "Live human queue",
+    "liveQueueNote": "Tenant-scoped handoffs",
+    "providerQualification": "Provider qualification",
+    "providerQualificationNote": "Only independently tested languages count",
+    "uniqueCodes": "Unique language codes",
+    "uniqueCodesNote": "Duplicates are flagged"
+  },
+  "status": {
+    "apiUnavailable": "Sign-in / API unavailable",
+    "configured": "Guarded mode configured",
+    "setupIncomplete": "Setup incomplete"
+  },
+  "surfaces": {
+    "basket": "Your basket",
+    "cases": "Your cases",
+    "fulfillment": "Order Fulfillment",
+    "orders": "Orders",
+    "portal": "Customer Service Portal",
+    "products": "Products",
+    "reserve": "Reserve stock",
+    "searchProducts": "Search products or SKU",
+    "ship": "Ship order",
+    "store": "Commerce Store",
+    "submitRequest": "Submit purchase request",
+    "warehouse": "Warehouse Operations"
   }
 }

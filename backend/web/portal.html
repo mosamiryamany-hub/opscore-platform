@@ -24,14 +24,14 @@
   </header>
   <main id="main">
     <noscript><p role="alert">OpsCore needs JavaScript for live data. Enable it to use this surface.</p></noscript>
-    <section class="hero">
+    <section class="hero" aria-label="Service, support and delivery visibility.">
       <div>
         <p class="eyebrow">YOUR CUSTOMER WORKSPACE</p>
-        <h1>Service, support and delivery visibility.</h1>
+        <h1 data-i18n="surfaces.portal">Service, support and delivery visibility.</h1>
         <p class="lead">A private workspace for your service activity, work orders, appointments and evidence. Shopping and purchase requests are handled in the separate OpsCore Store.</p>
       </div>
     </section>
-    <section class="panel">
+    <section class="panel" aria-label="Loading customer account…">
       <h2 id="customer">Loading customer account…</h2>
       <div class="portal-stats" id="portalStats" aria-live="polite"></div>
       <div class="split">
@@ -54,11 +54,11 @@
         <section aria-labelledby="newCaseTitle">
           <h3 id="newCaseTitle">Open a support case</h3>
           <form id="caseForm" class="sc-form">
-            <label>Subject<input name="subject" required maxlength="200"></label>
-            <label>Category<select name="category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
-            <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
-            <label>Related work order (optional)<select name="workOrderId" id="caseWorkOrder"><option value="">No work order</option></select></label>
-            <label>Describe the issue<textarea name="description" required maxlength="4000" rows="4"></textarea></label>
+            <label>Subject<input name="subject" required maxlength="200" aria-label="Subject"></label>
+            <label>Category<select name="category" aria-label="Category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
+            <label>Priority<select name="priority" aria-label="Priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+            <label>Related work order (optional)<select name="workOrderId" id="caseWorkOrder" aria-label="Case Work Order"><option value="">No work order</option></select></label>
+            <label>Describe the issue<textarea name="description" required maxlength="4000" rows="4" aria-label="Description"></textarea></label>
             <button class="btn btn--primary" type="submit">Submit support case</button>
           </form>
         </section>
@@ -94,16 +94,16 @@
       <form id="portalPreferencesForm" class="sc-form">
         <fieldset>
           <legend>Channels</legend>
-          <label><input type="checkbox" name="in_app_enabled"> In-app notifications</label>
-          <label><input type="checkbox" name="email_enabled"> Email notifications</label>
-          <label><input type="checkbox" name="sms_enabled"> SMS notifications</label>
-          <label><input type="checkbox" name="whatsapp_enabled"> WhatsApp notifications</label>
+          <label><input type="checkbox" name="in_app_enabled" aria-label="In app enabled"> In-app notifications</label>
+          <label><input type="checkbox" name="email_enabled" aria-label="Email enabled"> Email notifications</label>
+          <label><input type="checkbox" name="sms_enabled" aria-label="Sms enabled"> SMS notifications</label>
+          <label><input type="checkbox" name="whatsapp_enabled" aria-label="Whatsapp enabled"> WhatsApp notifications</label>
         </fieldset>
         <fieldset>
           <legend>Update categories</legend>
-          <label><input type="checkbox" name="order_updates"> Order and delivery updates</label>
-          <label><input type="checkbox" name="service_updates"> Service and work-order updates</label>
-          <label><input type="checkbox" name="marketing_opt_in"> Optional product and marketing updates</label>
+          <label><input type="checkbox" name="order_updates" aria-label="Order updates"> Order and delivery updates</label>
+          <label><input type="checkbox" name="service_updates" aria-label="Service updates"> Service and work-order updates</label>
+          <label><input type="checkbox" name="marketing_opt_in" aria-label="Marketing opt in"> Optional product and marketing updates</label>
         </fieldset>
         <button class="btn btn--primary" type="submit">Save preferences</button>
       </form>
