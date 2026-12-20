@@ -1,4 +1,5 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
+import { buildH3FeatureCollection } from './dispatcher-map-h3.mjs';
 import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map-viewport.mjs';
 import { validateTechnicianTrailCollection } from './dispatcher-map-trails.mjs';
 import {
@@ -9,6 +10,8 @@ import {
   emptyOperationalCollection
 } from './operational-map-projection.mjs';
 let maplibregl = null;
+let h3Engine = null;
+let cesiumViewer = null;
 
 const $ = id => document.getElementById(id);
 const directionToggle = document.querySelector('[data-dir-toggle]');
@@ -19,7 +22,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0 };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0, h3Features: { type: 'FeatureCollection', features: [] } };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -283,6 +286,58 @@ async function calculateRoadRoute() {
   }
 }
 
+async function refreshH3Overlay() {
+  const toggle = $('showH3Grid'), status = $('h3Status'), resolution = Number($('h3Resolution')?.value || 7);
+  if (!toggle?.checked) {
+    state.h3Features = { type: 'FeatureCollection', features: [] };
+    state.map?.getSource('dispatcher-h3-cells')?.setData(state.h3Features);
+    if (status) status.textContent = 'H3 aggregation off';
+    return;
+  }
+  try {
+    if (!h3Engine) h3Engine = await import('/vendor/h3-js/4.2.1/dist/h3-js.es.js');
+    state.h3Features = buildH3FeatureCollection(h3Engine, state.points, resolution);
+    const source = state.map?.getSource('dispatcher-h3-cells');
+    if (!source) throw new Error('H3_MAP_SOURCE_UNAVAILABLE');
+    source.setData(state.h3Features);
+    if (status) status.textContent = state.h3Features.features.length + ' H3 cells · resolution ' + resolution + ' · authorized check-ins only';
+  } catch (error) {
+    state.h3Features = { type: 'FeatureCollection', features: [] };
+    state.map?.getSource('dispatcher-h3-cells')?.setData(state.h3Features);
+    if (status) status.textContent = 'H3 unavailable: ' + (error.message || 'engine error');
+  }
+}
+
+function loadCesiumEngine() {
+  if (window.Cesium) return Promise.resolve(window.Cesium);
+  if (window.__opscoreCesiumLoading) return window.__opscoreCesiumLoading;
+  window.CESIUM_BASE_URL = '/vendor/cesium/1.127.0/Build/Cesium/';
+  window.__opscoreCesiumLoading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/vendor/cesium/1.127.0/Build/Cesium/Cesium.js';
+    script.onload = () => window.Cesium ? resolve(window.Cesium) : reject(new Error('CESIUM_GLOBAL_UNAVAILABLE'));
+    script.onerror = () => reject(new Error('CESIUM_LOCAL_ASSET_LOAD_FAILED'));
+    document.head.append(script);
+  });
+  return window.__opscoreCesiumLoading;
+}
+
+async function open3DWorldView() {
+  const panel = $('cesiumPanel'), status = $('cesiumStatus'), button = $('open3DWorld');
+  if (panel) panel.hidden = false;
+  if (button) button.disabled = true;
+  try {
+    const Cesium = await loadCesiumEngine();
+    if (!cesiumViewer) cesiumViewer = new Cesium.Viewer('cesiumContainer', { animation:false, timeline:false, baseLayerPicker:false, geocoder:false, homeButton:false, sceneModePicker:false, navigationHelpButton:false, infoBox:false, selectionIndicator:false, baseLayer:false, terrainProvider:new Cesium.EllipsoidTerrainProvider() });
+    const tileset = await Cesium.Cesium3DTileset.fromUrl('/world/3d-tiles/tileset.json');
+    cesiumViewer.scene.primitives.add(tileset);
+    await cesiumViewer.zoomTo(tileset);
+    if (status) status.textContent = 'Owner-hosted 3D Tiles loaded from the same origin.';
+  } catch (error) {
+    if (status) status.textContent = error.message === 'CESIUM_LOCAL_ASSET_LOAD_FAILED' ? 'Local Cesium assets are missing; the pinned vendor build must run before deployment.' : 'No owner-provided 3D Tiles dataset is installed at /world/3d-tiles/tileset.json. No remote or sample scene is substituted.';
+  } finally { if (button) button.disabled = false; }
+}
+
 function createPopup(feature) {
   const root = document.createElement('section');
   root.className = 'dispatcher-popup';
@@ -355,11 +410,11 @@ async function ensureMap() {
     if (!document.querySelector('link[data-maplibre-stylesheet]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css';
+      link.href = '/vendor/maplibre-gl/6.20.0/maplibre-gl.css';
       link.dataset.maplibreStylesheet = '1';
       document.head.append(link);
     }
-    maplibregl = await import('https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs');
+    maplibregl = await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs');
   }
   const attribution = $('mapAttribution');
   if (attribution) attribution.hidden = false;
@@ -398,6 +453,9 @@ async function ensureMap() {
       }
     });
     state.map.addSource('dispatcher-road-route', { type: 'geojson', data: state.routeFeature });
+    state.map.addSource('dispatcher-h3-cells', { type: 'geojson', data: state.h3Features });
+    state.map.addLayer({ id: 'dispatcher-h3-fill', type: 'fill', source: 'dispatcher-h3-cells', paint: { 'fill-color': '#22d3ee', 'fill-opacity': 0.12 } });
+    state.map.addLayer({ id: 'dispatcher-h3-outline', type: 'line', source: 'dispatcher-h3-cells', paint: { 'line-color': '#22d3ee', 'line-width': 1.5, 'line-opacity': 0.85 } });
     state.map.addLayer({
       id: 'dispatcher-road-route-line',
       type: 'line',
@@ -725,6 +783,7 @@ async function refresh() {
     state.map?.getSource('dispatcher-road-route')?.setData(state.routeFeature);
     renderList(state.points);
     $('dataState').textContent = state.points.length + ' recorded positions';
+    await refreshH3Overlay();
     try {
       await ensureMap();
       updateMapPoints();
@@ -767,4 +826,7 @@ $('showOperationalLayer')?.addEventListener('change', event => {
 $('refreshMap').addEventListener('click', refresh);
 $('showTechnicianTrails')?.addEventListener('change', refreshTechnicianTrails);
 $('calculateRoute')?.addEventListener('click', calculateRoadRoute);
+$('showH3Grid')?.addEventListener('change', refreshH3Overlay);
+$('h3Resolution')?.addEventListener('change', refreshH3Overlay);
+$('open3DWorld')?.addEventListener('click', open3DWorldView);
 refresh();
