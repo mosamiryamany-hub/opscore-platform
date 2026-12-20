@@ -329,6 +329,9 @@
     "exploreCatalogue": "Explore the catalogue",
     "portalHeroTitle": "Service, support and delivery visibility.",
     "warehouseHeroTitle": "Warehouse operations",
-    "fulfillmentHeroTitle": "Order fulfillment desk"
+    "fulfillmentHeroTitle": "Order fulfillment desk",
+    "portalOrdersDescriptionPrefix": "Create and submit purchase requests in the separate",
+    "portalOrdersDescriptionSuffix": "This portal owns order history, invoices, cancellation requests and delivery tracking.",
+    "opscoreStore": "OpsCore Store"
   }
 }
