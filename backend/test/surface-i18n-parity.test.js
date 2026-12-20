@@ -77,7 +77,7 @@ test('every form control accessible name follows the selected locale', () => {
   const missing = [];
   for (const file of SURFACES) {
     const html = read('web/' + file);
-    for (const match of html.matchAll(/<(input|select|textarea)\\b([^>]*)>/g)) {
+    for (const match of html.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
       if (/aria-label=/.test(match[2]) && !/data-i18n-aria-label=/.test(match[2])) {
         missing.push(file + ': ' + match[0].slice(0, 100));
       }
