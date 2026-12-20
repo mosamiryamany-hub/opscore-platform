@@ -1557,7 +1557,9 @@ function sendFile(res, file, download) {
     'permissions-policy': 'camera=(),microphone=(),geolocation=(self)',
     'content-security-policy': 'default-src \'self\'; base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; form-action \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\'' + mapTileOrigin()
   };
-  if (path.basename(file) === 'store.html') {
+  if (['store.html', 'portal.html'].includes(path.basename(file))) {
+    // Stripe.js is used by the Customer Portal invoice-payment flow; keep the
+    // same narrowly scoped provider origins on both customer-facing surfaces.
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com";
   }
   if (path.basename(file) === 'contact-center.html') {
