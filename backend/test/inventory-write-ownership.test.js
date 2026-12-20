@@ -46,6 +46,8 @@ test('customer order intake cannot bypass reservation (no direct balance write p
 test('PostgreSQL 18 acceptance checks effective runtime-role grants and forced tenant RLS', () => {
   const workflow = read('../.github/workflows/opscore-ci.yml');
   assert.match(workflow, /DO \$verify_wms_ownership\$/);
+  assert.match(workflow, /github\.head_ref == 'feat\/surface-world-class-s1-s3'/,
+    'the live ownership gate must run for this PR branch, not be skipped by the job allowlist');
   for (const marker of [
     'WMS_RUNTIME_ROLE_INVALID',
     'WMS_LEDGER_RUNTIME_PRIVILEGES_INVALID',
