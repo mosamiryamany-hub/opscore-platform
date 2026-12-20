@@ -377,6 +377,8 @@
     "statusReadyToShip": "Ready to ship",
     "statusShipped": "Shipped",
     "statusDelivered": "Delivered",
-    "statusCancelled": "Cancelled"
+    "statusCancelled": "Cancelled",
+    "noReservationsRecorded": "No reservations recorded.",
+    "noPackagesRecorded": "No packages recorded."
   }
 }
