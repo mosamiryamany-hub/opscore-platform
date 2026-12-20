@@ -5,6 +5,7 @@ set -eu
 : "${OPSC_IOT_TOPIC:?Set one tenant-specific MQTT topic}"
 : "${MQTT_BRIDGE_USER:?Set MQTT bridge username}"
 : "${MQTT_BRIDGE_PASSWORD:?Set MQTT bridge password}"
+: "${MQTT_DOMAIN:?Set broker TLS hostname}"
 API_ORIGIN="${OPSC_IOT_API_ORIGIN%/}"
 echo "OpsCore IoT bridge started for configured topic; session and payload values are never logged."
 while :; do
@@ -17,7 +18,7 @@ while :; do
       | ($r.eventType // $o.eventType) as $eventType
       | if ($eventType == "clear") then ($r.clearOfSourceEventId // $o.clearOfSourceEventId // $o.sourceEventId) else ($o.sourceEventId // $o["@iot.id"]) end as $sourceEventId
       | {
-          idempotencyKey: ($o["@iot.id"] // $o.messageId // $sourceEventId),
+          idempotencyKey: ("mqtt-observation:" + ($rawIdempotencyKey | tostring)),
           source: (if $eventType == "clear" then "mqtt-sensor-gateway-clear" else "mqtt-sensor-gateway" end),
           eventType: $eventType,
           severity: ($r.severity // $o.severity),
