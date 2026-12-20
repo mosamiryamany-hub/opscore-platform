@@ -52,7 +52,7 @@
   catch(e){msg(e.message,'error');}finally{b.disabled=false;}
  }
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await api('/api/v1/auth/login',{method:'POST',body:JSON.stringify(formData(e.target))});await establish();}catch(err){$('loginMessage').textContent=err.message;}finally{b.disabled=false;}});
- async function establish(){try{state.identity=await api('/api/v1/me');$('identity').textContent=(state.identity.organization?.name||'Organization')+' · '+(state.identity.role||'member');$('loginPanel').hidden=true;$('appPanel').hidden=false;await load();}catch(e){$('loginPanel').hidden=false;$('appPanel').hidden=true;if(e.status!==401)$('loginMessage').textContent=e.message;}}
+ async function establish(){await window.OpsCoreI18n?.ready;try{state.identity=await api('/api/v1/me');$('identity').textContent=(state.identity.organization?.name||'Organization')+' · '+(state.identity.role||'member');$('loginPanel').hidden=true;$('appPanel').hidden=false;await load();}catch(e){$('loginPanel').hidden=false;$('appPanel').hidden=true;if(e.status!==401)$('loginMessage').textContent=e.message;}}
  $('itemForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/items',v=>({...v,listPrice:0,reorderPoint:Number(v.reorderPoint||0),published:false}), 'Inventory item created.')});
  $('warehouseForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/warehouses',v=>v,'Warehouse registered.')});
  $('binForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/bins',v=>({...v,capacityUnits:num(v.capacityUnits)}),'Storage bin created.')});
