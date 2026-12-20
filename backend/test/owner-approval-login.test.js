@@ -29,6 +29,19 @@ function makeSessionFactory(counter) {
   return () => { counter.n += 1; return { token: 'st_' + 'x'.repeat(40), user: 'u1' }; };
 }
 
+test('legacy approval rows without a requester continuation are expired during schema upgrade', () => {
+  const db = openDb(':memory:');
+  db.exec('CREATE TABLE login_approval_requests (id TEXT PRIMARY KEY, status TEXT NOT NULL)');
+  db.prepare('INSERT INTO login_approval_requests(id,status) VALUES(?,?)').run('legacy-pending', 'pending');
+  db.prepare('INSERT INTO login_approval_requests(id,status) VALUES(?,?)').run('legacy-approved', 'approved');
+  db.prepare('INSERT INTO login_approval_requests(id,status) VALUES(?,?)').run('legacy-rejected', 'rejected');
+  appr.ensureSchema(db);
+  assert.equal(db.prepare('SELECT status FROM login_approval_requests WHERE id=?').get('legacy-pending').status, 'expired');
+  assert.equal(db.prepare('SELECT status FROM login_approval_requests WHERE id=?').get('legacy-approved').status, 'expired');
+  assert.equal(db.prepare('SELECT status FROM login_approval_requests WHERE id=?').get('legacy-rejected').status, 'rejected');
+  db.close();
+});
+
 test('all four providers are accepted; unknown provider rejected', () => {
   for (const provider of ['google', 'microsoft', 'apple', 'github']) {
     const { db, audit } = fixture();
