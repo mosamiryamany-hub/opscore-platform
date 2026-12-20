@@ -13,8 +13,8 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
   assert.ok(server.includes("url.pathname==='/api/v1/field/live-snapshot'"), 'missing registered live snapshot route');
   assert.ok(server.includes('store.liveFieldOperationsSnapshot(c)'), 'route must call the tenant-scoped store snapshot');
   assert.ok(store.includes('p.liveFieldOperationsSnapshot'), 'snapshot source must exist');
-  assert.match(store, /SELECT COUNT\\(\\*\\) AS count FROM work_orders WHERE organization_id=\\? AND status NOT IN \\(\'completed\',\'cancelled\'\\)/);
-  assert.match(store, /openWorkOrders:Number\\(openWorkOrderCount\\?\\.count\\|\\|0\\)/);
+  assert.ok(store.includes("SELECT COUNT(*) AS count FROM work_orders WHERE organization_id=? AND status NOT IN ('completed','cancelled')"));
+  assert.ok(store.includes('openWorkOrders:Number(openWorkOrderCount?.count||0)'));
   assert.ok(client.includes("readJson('/api/v1/field/live-snapshot')"), 'dashboard must read the canonical snapshot');
   assert.match(client, /snapshot\?\.openWorkOrders/);
   assert.match(client, /snapshot\?\.dynamicHazardEvents/);
