@@ -325,6 +325,10 @@
     "fulfillmentQueueUnavailable": "قائمة تنفيذ الطلبات غير متاحة.",
     "allSectors": "جميع القطاعات",
     "skipToContent": "تجاوز إلى المحتوى",
-    "javascriptRequired": "يحتاج OpsCore إلى JavaScript لعرض البيانات المباشرة. فعّله لاستخدام هذه الواجهة."
+    "javascriptRequired": "يحتاج OpsCore إلى JavaScript لعرض البيانات المباشرة. فعّله لاستخدام هذه الواجهة.",
+    "exploreCatalogue": "استكشف كتالوج المنتجات",
+    "portalHeroTitle": "الخدمات والدعم ومتابعة التسليم.",
+    "warehouseHeroTitle": "عمليات المستودعات",
+    "fulfillmentHeroTitle": "مكتب تنفيذ الطلبات"
   }
 }
