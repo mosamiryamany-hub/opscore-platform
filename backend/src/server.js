@@ -1589,7 +1589,7 @@ function sendFile(res, file, download) {
     // opt-in flips the marker the client reads before importing MapLibre.
     const html = fs.readFileSync(file, 'utf8')
       .replace('data-external-assets="disabled"', `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`)
-      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/3d-tiles/tileset.json"');
+      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"');
     res.end(html);
     return;
   }
@@ -1756,17 +1756,6 @@ function route(req, res) {
 
   if (req.method === 'GET' && (url.pathname === '/api/verify/release' || url.pathname === '/verify/release.json')) {
     return json(res, 200, createPlatformReleaseProof(process.env));
-  }
-  if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map/runtime-config') {
-    const c = requireCtx(req, res); if (!c) return;
-    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
-    return json(res, 200, { schemaVersion: 'opscore.dispatcher-map-runtime-config.v1', externalAssetsEnabled: externalDispatcherMapAssetsEnabled(), tilesetConfigured: Boolean(resolveMapTileOrigin(process.env.OPSCORE_3D_TILES_ORIGIN || '')), tilesetUrl: '/api/v1/dispatcher-map/3d-tiles/tileset.json' });
-  }
-  const map3DTileMatch = url.pathname.match(/^\\/api\\/v1\\/dispatcher-map\\/3d-tiles\\/(.+)$/);
-  if (req.method === 'GET' && map3DTileMatch) {
-    const c = requireCtx(req, res); if (!c) return;
-    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
-    return proxy3DTilesRequest(req, res, process.env.OPSCORE_3D_TILES_ORIGIN || '', map3DTileMatch[1]);
   }
   if (req.method === 'GET' && url.pathname === '/api/verify/database-security') {
     const checkedAt = new Date().toISOString();
@@ -3158,6 +3147,10 @@ function route(req, res) {
     try { return json(res, 200, store.dailyPlanningBoard(c, url.searchParams.get('date')), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map/v2') {
+    if (url.searchParams.has('tile')) {
+      try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
+      return proxy3DTilesRequest(req, res, process.env.OPSCORE_3D_TILES_ORIGIN || '', url.searchParams.get('tile'));
+    }
     try { return json(res, 200, store.dispatcherMapWithSiteDistance(c), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/pm-templates') {
