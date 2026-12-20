@@ -67,6 +67,7 @@ test('fleet telemetry migrations and HTTP routes are tenant-scoped and credentia
  assert.match(postgres,/opscore_current_tenant\(\)/);
  assert.match(server,/x-opscore-telemetry-token/);
  assert.match(server,/fleetTelemetry\.assertDeviceCredential/);
+ assert.match(server,/deviceTokenFingerprint/);
  assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>fleetTelemetry\.listEvents/);
  assert.match(dbSource,/migrate59\(db, storedVersion\)/);
 });
