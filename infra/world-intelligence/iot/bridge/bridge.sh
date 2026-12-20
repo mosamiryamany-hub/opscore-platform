@@ -15,16 +15,6 @@ umask 077
 mkdir -p "$QUEUE_DIR"
 chmod 700 "$QUEUE_DIR"
 echo "OpsCore IoT bridge started; persisted events are retried by a separate queue worker. Secrets/payloads are never logged."
-flush_worker() {
-  while :; do
-    flush_pending || true
-    sleep 5
-  done
-}
-flush_worker &
-FLUSH_PID=$!
-trap 'kill "$FLUSH_PID" 2>/dev/null || true; wait "$FLUSH_PID" 2>/dev/null || true; exit 0' TERM INT
-
 next_sequence() {
   sequence=0
   if [ -f "$QUEUE_DIR/.sequence" ]; then
@@ -90,8 +80,17 @@ enqueue_event() {
   mv "$temporary" "$pending"
 }
 
+flush_worker() {
+  while :; do
+    flush_pending || true
+    sleep 5
+  done
+}
+flush_worker &
+FLUSH_PID=$!
+trap 'kill "$FLUSH_PID" 2>/dev/null || true; wait "$FLUSH_PID" 2>/dev/null || true; exit 0' TERM INT
+
 while :; do
-  flush_pending || true
   mosquitto_sub -h "$MQTT_DOMAIN" -p 8883 --cafile /certs/ca.crt -u "$MQTT_BRIDGE_USER" -P "$MQTT_BRIDGE_PASSWORD" -i opscore-iot-bridge -c -q 1 -t "$OPSC_IOT_TOPIC" -v | while IFS=' ' read -r topic payload; do
     [ -n "${payload:-}" ] || continue
     normalized="$(printf '%s' "$payload" | jq -ce '
