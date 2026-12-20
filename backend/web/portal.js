@@ -97,7 +97,7 @@
       surfaceState(root, 'ready');
     } catch (error) {
       surfaceState(root, 'error', {
-        message: error.message || 'Orders are unavailable.',
+        message: tr('surfaces.ordersUnavailable','Orders are unavailable.'),
         code: error.message || 'PORTAL_ORDERS_UNAVAILABLE',
         retry: () => { loadOrders().catch(() => {}); }
       });
