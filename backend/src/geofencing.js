@@ -245,7 +245,7 @@ function ensureTrackingSessionTable(db){
 }
 p.startTechnicianTrackingSession=function(ctx,d={}){
  requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
- const purpose=clean(d.purpose),consentVersion=clean(d.consentVersion);if(d.consent!==true||!consentVersion||consentVersion.length>64)throw new Error('TRACKING_CONSENT_REQUIRED');
+ const purpose=clean(d.purpose),consentVersion=clean(d.consentVersion);if(d.consent!==true||!consentVersion)throw new Error('TRACKING_CONSENT_REQUIRED');if(consentVersion!=='field-location-v1')throw new Error('TRACKING_CONSENT_VERSION_UNSUPPORTED');
  if(!['dispatch','safety','service_execution'].includes(purpose))throw new Error('TRACKING_PURPOSE_INVALID');
  if(d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('TECHNICIAN_IDENTITY_MISMATCH');
  if(!this.db.prepare('SELECT 1 FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,ctx.userId))throw new Error('TECHNICIAN_NOT_FOUND');
@@ -277,7 +277,7 @@ p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
 p.listTechnicianTrackingSessions=function(ctx,d={}){
  requireRole(ctx.role,'read');ensureTrackingSessionTable(this.db);const privileged=['owner','admin','manager'].includes(ctx.role);const technicianId=privileged?clean(d.technicianId||''):ctx.userId;
  if(!privileged&&d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('FORBIDDEN');
- const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);const sql='SELECT id,organization_id,technician_id,purpose,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at FROM technician_tracking_sessions WHERE organization_id=?'+(technicianId?' AND technician_id=?':'')+' ORDER BY created_at DESC LIMIT ?';
+ const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);const sql='SELECT id,organization_id,technician_id,purpose,consent_version,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at FROM technician_tracking_sessions WHERE organization_id=?'+(technicianId?' AND technician_id=?':'')+' ORDER BY created_at DESC LIMIT ?';
  const rows=this.db.prepare(sql).all(...(technicianId?[ctx.organizationId,technicianId,limit]:[ctx.organizationId,limit]));return {schemaVersion:'opscore.technician-tracking-sessions.v1',organizationId:ctx.organizationId,count:rows.length,sessions:rows};
 };
 /**
