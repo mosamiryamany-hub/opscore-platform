@@ -281,6 +281,12 @@
     "optionalBin": "موقع التخزين (اختياري)",
     "lotBatch": "الدفعة أو التشغيلة",
     "serialNumber": "الرقم التسلسلي",
-    "countNote": "ملاحظة الجرد"
+    "countNote": "ملاحظة الجرد",
+    "packageNumber": "رقم الطرد",
+    "weightKg": "الوزن (كجم)",
+    "carrier": "شركة النقل",
+    "trackingNumber": "رقم التتبع",
+    "trackingUrl": "رابط التتبع",
+    "ordered": "الكمية المطلوبة"
   }
 }
