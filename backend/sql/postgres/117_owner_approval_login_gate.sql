@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS login_approval_requests (
 );
 ALTER TABLE login_approval_requests
   ADD COLUMN IF NOT EXISTS resume_token_hash TEXT;
+UPDATE login_approval_requests
+  SET status='expired'
+  WHERE resume_token_hash IS NULL AND status IN ('pending','approved');
 CREATE INDEX IF NOT EXISTS idx_login_approval_status_exp
   ON login_approval_requests(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_login_approval_email
