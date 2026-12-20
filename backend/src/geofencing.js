@@ -238,6 +238,47 @@ p.getTechnicianTrailGeoJSON=function(ctx,d={}){
   return {schemaVersion:'opscore.tech-trail-geojson.v1',type:'FeatureCollection',features,count:list.count};
 };
 
+function ensureTrackingSessionTable(db){
+ if(db.engine==='postgres'){const r=db.prepare("SELECT pg_catalog.to_regclass('public.technician_tracking_sessions') AS relation").get();if(!r||!r.relation)throw new Error('TECHNICIAN_TRACKING_SESSION_SCHEMA_MISSING');return;}
+ db.exec("CREATE TABLE IF NOT EXISTS technician_tracking_sessions (id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,technician_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,purpose TEXT NOT NULL CHECK(purpose IN ('dispatch','safety','service_execution')),consented_at TEXT NOT NULL,expires_at TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('active','stopped','expired')),stopped_at TEXT,stop_reason TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)");
+ db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_tracking_one_active ON technician_tracking_sessions(organization_id,technician_id) WHERE status='active'");
+}
+p.startTechnicianTrackingSession=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
+ const purpose=clean(d.purpose);if(d.consent!==true)throw new Error('TRACKING_CONSENT_REQUIRED');
+ if(!['dispatch','safety','service_execution'].includes(purpose))throw new Error('TRACKING_PURPOSE_INVALID');
+ if(d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('TECHNICIAN_IDENTITY_MISMATCH');
+ if(!this.db.prepare('SELECT 1 FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,ctx.userId))throw new Error('TECHNICIAN_NOT_FOUND');
+ const minutes=Number(d.durationMinutes??30);if(!Number.isInteger(minutes)||minutes<5||minutes>720)throw new Error('TRACKING_DURATION_INVALID');
+ const t=now(),expiresAt=new Date(Date.parse(t)+minutes*60000).toISOString();
+ const active=this.db.prepare("SELECT id FROM technician_tracking_sessions WHERE organization_id=? AND technician_id=? AND status='active' AND expires_at>? LIMIT 1").get(ctx.organizationId,ctx.userId,t);if(active)throw new Error('TRACKING_SESSION_ALREADY_ACTIVE');
+ const sessionId=id('trk');
+ this.db.prepare("INSERT INTO technician_tracking_sessions(id,organization_id,technician_id,purpose,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',NULL,NULL,?,?)").run(sessionId,ctx.organizationId,ctx.userId,purpose,t,expiresAt,t,t);
+ const {audit}=require('./audit');audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'technician_tracking_consent_granted',resourceType:'technician_tracking_session',resourceId:sessionId,metadata:{purpose,durationMinutes:minutes,expiresAt}});
+ return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,organizationId:ctx.organizationId,technicianId:ctx.userId,purpose,consentedAt:t,expiresAt,status:'active',trackingMode:'foreground_only'};
+};
+p.stopTechnicianTrackingSession=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);const sessionId=clean(d.sessionId);if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
+ const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=?').get(sessionId,ctx.organizationId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
+ if(row.technician_id!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
+ if(row.status!=='active')return {schemaVersion:'opscore.technician-tracking-session.v1',id:row.id,status:row.status,replayed:true};
+ const t=now(),reason=clean(d.reason||'user_stopped').slice(0,80);this.db.prepare("UPDATE technician_tracking_sessions SET status='stopped',stopped_at=?,stop_reason=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,reason,t,sessionId,ctx.organizationId);
+ const {audit}=require('./audit');audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'technician_tracking_session_stopped',resourceType:'technician_tracking_session',resourceId:sessionId,metadata:{reason}});
+ return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,status:'stopped',stoppedAt:t,replayed:false};
+};
+p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);const sessionId=clean(d.sessionId),t=now();if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
+ const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=? AND technician_id=?').get(sessionId,ctx.organizationId,ctx.userId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
+ if(row.status!=='active')throw new Error('TRACKING_SESSION_NOT_ACTIVE');
+ if(Date.parse(row.expires_at)<=Date.parse(t)){this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,t,sessionId,ctx.organizationId);throw new Error('TRACKING_SESSION_EXPIRED');}
+ const saved=this.recordTechnicianTrailPoint(ctx,{...d,technicianId:ctx.userId,source:'device'});return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:saved.point,idempotentReplay:saved.idempotentReplay===true};
+};
+p.listTechnicianTrackingSessions=function(ctx,d={}){
+ requireRole(ctx.role,'read');ensureTrackingSessionTable(this.db);const privileged=['owner','admin','manager'].includes(ctx.role);const technicianId=privileged?clean(d.technicianId||''):ctx.userId;
+ if(!privileged&&d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('FORBIDDEN');
+ const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);const sql='SELECT id,organization_id,technician_id,purpose,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at FROM technician_tracking_sessions WHERE organization_id=?'+(technicianId?' AND technician_id=?':'')+' ORDER BY created_at DESC LIMIT ?';
+ const rows=this.db.prepare(sql).all(...(technicianId?[ctx.organizationId,technicianId,limit]:[ctx.organizationId,limit]));return {schemaVersion:'opscore.technician-tracking-sessions.v1',organizationId:ctx.organizationId,count:rows.length,sessions:rows};
+};
 /**
  * Load operational geofence polygons for role isolation from:
  * 1) technician_geofences assignments (real table)
