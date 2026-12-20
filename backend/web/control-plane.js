@@ -142,7 +142,7 @@
   }
 
 
-  const oidcProviders = ['google', 'github', 'microsoft', 'apple', 'facebook'];
+  const oidcProviders = ['google', 'github', 'microsoft', 'apple'];
   const oidcPanel = $('oidcLogin');
   const oidcMessage = $('oidcMessage');
   async function oidcConfig() {
