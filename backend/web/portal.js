@@ -92,7 +92,7 @@
         '<article class="order-card"><div><strong>' + esc(order.order_number) + '</strong><span class="order-status">' + esc(order.status) +
         '</span></div><p>' + esc(order.line_count) + ' line items · ' + new Date(order.created_at).toLocaleString() +
         '</p><strong>' + money(order.total, order.currency) + '</strong><button type="button" class="btn btn--sm" data-view-order="' +
-        esc(order.id) + '">View order & tracking</button></article>'
+        esc(order.id) + '">'+esc(tr('surfaces.viewOrderAndTracking','View order & tracking'))+'</button></article>'
       ).join('');
       surfaceState(root, 'ready');
     } catch (error) {
@@ -118,17 +118,17 @@
       const latestCancellation=(data.cancellationRequests||[])[0]||null;
       const cancellationPending=latestCancellation?.status==='requested';
       const canRequestCancellation=['submitted','accepted','processing'].includes(data.order.status)&&!cancellationPending&&!(data.invoice&&Number(data.invoice.amount_paid)>0);
-      const cancellationPanel='<section class="payment-card"><h4>Order cancellation</h4>'+
+      const cancellationPanel='<section class="payment-card"><h4>'+esc(tr('surfaces.orderCancellation','Order cancellation'))+'</h4>'+
         (latestCancellation?'<p>Status: <b>'+esc(latestCancellation.status)+'</b></p><p>'+esc(latestCancellation.reason)+'</p>'+(latestCancellation.decision_reason?'<p>'+esc(latestCancellation.decision_reason)+'</p>':''):'')+
-        (canRequestCancellation?'<label for="cancelReason">Why do you need to cancel?</label><textarea id="cancelReason" rows="3" required maxlength="1000"></textarea><button type="button" class="btn" data-cancel-order="'+esc(id)+'">Request cancellation review</button>':'')+
-        (data.invoice&&Number(data.invoice.amount_paid)>0?'<p>Refund review is required before this order can be cancelled.</p>':'')+'<p id="cancellationMessage" role="status"></p>'+
-        (cancellationPending?'<p>Your request is awaiting staff approval.</p>':'')+'</section>';
+        (canRequestCancellation?'<label for="cancelReason">'+esc(tr('surfaces.cancellationReason','Why do you need to cancel?'))+'</label><textarea id="cancelReason" rows="3" required maxlength="1000"></textarea><button type="button" class="btn" data-cancel-order="'+esc(id)+'">'+esc(tr('surfaces.requestCancellationReview','Request cancellation review'))+'</button>':'')+
+        (data.invoice&&Number(data.invoice.amount_paid)>0?'<p>'+esc(tr('surfaces.refundReviewRequired','Refund review is required before this order can be cancelled.'))+'</p>':'')+'<p id="cancellationMessage" role="status"></p>'+
+        (cancellationPending?'<p>'+esc(tr('surfaces.requestAwaitingStaffApproval','Your request is awaiting staff approval.'))+'</p>':'')+'</section>';
       const invoicePanel = data.invoice
-        ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">INVOICE</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
-          (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">Pay invoice securely</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
+        ? '<section class="payment-card"><div class="commerce-head"><div><p class="eyebrow">'+esc(tr('surfaces.invoice','INVOICE'))+'</p><h4>' + esc(data.invoice.number) + ' · ' + esc(data.invoice.status) + '</h4></div><strong>' + money(Number(data.invoice.total)-Number(data.invoice.amount_paid), data.invoice.currency) + '</strong></div><p>' + esc(data.invoice.currency) + ' · ' + esc(data.invoice.due_at || 'Due on receipt') + '</p>' +
+          (['issued','partially_paid','overdue'].includes(data.invoice.status) && Number(data.invoice.total)>Number(data.invoice.amount_paid) ? '<button type="button" class="btn btn--primary" data-start-payment="' + esc(id) + '">'+esc(tr('surfaces.payInvoiceSecurely','Pay invoice securely'))+'</button><div id="paymentMount"></div><p id="paymentMessage" role="status"></p>' : '') + '</section>'
         : '';
       const packagePanel = (data.packages || []).length
-        ? '<h4>Fulfillment packages</h4><div class="package-list">' + data.packages.map(pack =>
+        ? '<h4>'+esc(tr('surfaces.fulfillmentPackages','Fulfillment packages'))+'</h4><div class="package-list">' + data.packages.map(pack =>
           '<article class="shipment-panel"><b>' + esc(pack.package_number) + '</b><span>' + Number(pack.weight_kg) + ' kg · ' +
           pack.lines.map(line => esc(line.sku) + ' × ' + Number(line.quantity)).join(', ') + '</span></article>'
         ).join('') + '</div>'
@@ -137,19 +137,19 @@
       const shipment = data.shipment
         ? '<div class="shipment-panel"><b>' + esc(data.shipment.carrier) + ' · ' + esc(data.shipment.tracking_number) +
           '</b><span>' + esc(String(data.shipment.shipment_status).replaceAll('_', ' ')) + '</span>' +
-          (trackingUrl ? '<a data-shipment-tracking target="_blank" rel="noopener noreferrer">Track shipment</a>' : '') + '</div>'
-        : '<p class="muted">Shipment details will appear here after dispatch.</p>';
+          (trackingUrl ? '<a data-shipment-tracking target="_blank" rel="noopener noreferrer">'+esc(tr('surfaces.trackShipment','Track shipment'))+'</a>' : '') + '</div>'
+        : '<p class="muted">'+esc(tr('surfaces.shipmentDetailsAfterDispatch','Shipment details will appear here after dispatch.'))+'</p>';
       const notifications = (data.notifications || []).map(notification =>
         '<li class="portal-notification"><strong>' + esc(notification.title) + '</strong><p>' + esc(notification.body) +
         '</p><time>' + new Date(notification.created_at).toLocaleString() + '</time></li>'
       ).join('');
       const notificationPanel = notifications
-        ? '<h4>Shipment notifications</h4><ul class="portal-notification-list">' + notifications + '</ul>'
+        ? '<h4>'+esc(tr('surfaces.shipmentNotifications','Shipment notifications'))+'</h4><ul class="portal-notification-list">' + notifications + '</ul>'
         : '';
-      root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>' +
+      root.innerHTML = '<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">'+esc(tr('surfaces.orderDetail','ORDER DETAIL'))+'</p><h3>' +
         esc(order.order_number) + ' · ' + esc(order.status) + '</h3></div><strong>' + money(order.total, order.currency) +
-        '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>Delivery & tracking</h4>' + shipment +
-        notificationPanel + invoicePanel + cancellationPanel + '<h4>Order timeline</h4><ol class="order-timeline">' + events + '</ol></article>';
+        '</strong></div><div class="order-lines">' + lines + '</div>' + packagePanel + '<h4>'+esc(tr('surfaces.deliveryAndTracking','Delivery & tracking'))+'</h4>' + shipment +
+        notificationPanel + invoicePanel + cancellationPanel + '<h4>'+esc(tr('surfaces.orderTimeline','Order timeline'))+'</h4><ol class="order-timeline">' + events + '</ol></article>';
       if (trackingUrl) {
         const trackingLink = root.querySelector('[data-shipment-tracking]');
         if (trackingLink) trackingLink.href = trackingUrl.href;
@@ -171,22 +171,22 @@
       const data = await api('/api/v1/portal/overview');
       $('customer').textContent = data.customer.name;
       $('portalStats').innerHTML =
-        '<div><span>Work orders</span><strong>' + data.workOrders.length + '</strong></div>' +
-        '<div><span>Appointments</span><strong>' + data.appointments.length + '</strong></div>';
+        '<div><span>'+esc(tr('surfaces.workOrders','Work orders'))+'</span><strong>' + data.workOrders.length + '</strong></div>' +
+        '<div><span>'+esc(tr('surfaces.appointments','Appointments'))+'</span><strong>' + data.appointments.length + '</strong></div>';
       state.workOrders=data.workOrders||[];
-      $('caseWorkOrder').innerHTML='<option value="">No work order</option>'+state.workOrders.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.number)+' · '+esc(x.title)+'</option>').join('');
+      $('caseWorkOrder').innerHTML='<option value="">'+esc(tr('surfaces.noWorkOrder','No work order'))+'</option>'+state.workOrders.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.number)+' · '+esc(x.title)+'</option>').join('');
       $('workOrders').innerHTML = data.workOrders.map(workOrder =>
         '<article class="notification"><b>' + esc(workOrder.number) + ' — ' + esc(workOrder.title) + '</b>' +
         '<p>' + esc(workOrder.status) + ' · ' + esc(workOrder.priority) + ' · ' + esc(workOrder.site_name || 'No site') +
         ' · ' + Number(workOrder.evidence_count || 0) + ' evidence</p><button type="button" data-live-job="' + esc(workOrder.id) +
-        '">View service details</button></article>'
-      ).join('') || '<p>No work orders.</p>';
+        '">'+esc(tr('surfaces.viewServiceDetails','View service details'))+'</button></article>'
+      ).join('') || '<p>'+esc(tr('surfaces.noWorkOrders','No work orders.'))+'</p>';
       if (data.workOrders[0]) await loadLiveJob(data.workOrders[0].id);
       $('appointments').innerHTML = data.appointments.map(appointment =>
         '<article class="notification"><b>' + esc(appointment.number) + ' — ' + new Date(appointment.start_at).toLocaleString() +
         '</b><p>' + esc(appointment.status) + ' · ' + esc(appointment.site_name || 'No site') +
-        '</p><button type="button" data-reschedule="' + esc(appointment.id) + '">Request reschedule</button></article>'
-      ).join('') || '<p>No appointments.</p>';
+        '</p><button type="button" data-reschedule="' + esc(appointment.id) + '">'+esc(tr('surfaces.requestReschedule','Request reschedule'))+'</button></article>'
+      ).join('') || '<p>'+esc(tr('surfaces.noAppointments','No appointments.'))+'</p>';
       await loadOrders();
       await loadCases();
       await loadPortalPreferences();
