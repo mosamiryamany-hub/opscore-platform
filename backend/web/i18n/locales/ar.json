@@ -332,6 +332,16 @@
     "fulfillmentHeroTitle": "مكتب تنفيذ الطلبات",
     "portalOrdersDescriptionPrefix": "أنشئ طلبات الشراء وأرسلها من",
     "portalOrdersDescriptionSuffix": "تختص هذه البوابة بسجل الطلبات والفواتير وطلبات الإلغاء وتتبع التسليم.",
-    "opscoreStore": "متجر OpsCore"
+    "opscoreStore": "متجر OpsCore",
+    "opscoreCommerce": "متجر OpsCore",
+    "secureOrderRequest": "طلب شراء آمن",
+    "loadingCatalogue": "جارٍ تحميل الكتالوج…",
+    "yourCustomerWorkspace": "مساحة العميل الخاصة بك",
+    "commerceAndDelivery": "التجارة والتسليم",
+    "privateWarehouseOperations": "عمليات المستودعات الخاصة",
+    "warehouseEmployeeDescription": "مساحة للموظفين فقط لإدارة المخزون واستلام الموردين والمشتريات والتنفيذ. المتجر وتجارب العملاء تطبيقات مستقلة.",
+    "stockAdjustmentNote": "لا يمكن أن تخفض التسويات المخزون عن الكميات المحجوزة. يتم تسجيل كل حركة مع المستخدم المنفذ والطابع الزمني.",
+    "stockTransferNote": "يسجل النقل حركتي دفتر أستاذ مترابطتين ولا يسمح بانخفاض المتاح عن الكمية المحجوزة.",
+    "cycleCountNote": "تعرض أوراق الجرد المخزون المتوقع حسب موقع التخزين والدفعة أو الرقم التسلسلي. يجب جرد الأصناف المتتبعة مقابل سجل دفعة أو رقم تسلسلي محدد؛ ولا يسمح بتسويات إجمالية."
   }
 }
