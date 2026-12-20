@@ -783,10 +783,10 @@ async function refresh() {
     state.map?.getSource('dispatcher-road-route')?.setData(state.routeFeature);
     renderList(state.points);
     $('dataState').textContent = state.points.length + ' recorded positions';
-    await refreshH3Overlay();
     try {
       await ensureMap();
       updateMapPoints();
+      await refreshH3Overlay();
       await refreshSpatialFeatures();
       if ($('showTechnicianTrails')?.checked) await refreshTechnicianTrails();
     } catch (_) {
