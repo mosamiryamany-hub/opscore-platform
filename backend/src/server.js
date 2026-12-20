@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {Store} = require('./store');
 const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
+const DeliveryOperations = require('./delivery-operations');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
@@ -3395,10 +3396,23 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
-  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/')) {
     const supplyApi = new EnterpriseSupplyChain(store);
+    const deliveryApi = new DeliveryOperations(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'read'); return json(res,200,deliveryApi.listAgents(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('delivery_agent_create',b,()=>deliveryApi.createAgent(c,b||{})))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/vehicles') { requireScope(c,'read'); return json(res,200,deliveryApi.listVehicles(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/delivery/vehicles') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('delivery_vehicle_create',b,()=>deliveryApi.createVehicle(c,b||{})))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/shipments') { requireScope(c,'read'); return json(res,200,deliveryApi.listShipments(c)); }
+      const deliveryAssignmentDetails=url.pathname.match(/^\\/api\\/v1\\/delivery\\/assignments\\/([^/]+)$/);
+      if (req.method==='GET' && deliveryAssignmentDetails) { requireScope(c,'read'); return json(res,200,deliveryApi.details(c,decodeURIComponent(deliveryAssignmentDetails[1]))); }
+      const deliveryAssign=url.pathname.match(/^\\/api\\/v1\\/delivery\\/shipments\\/([^/]+)\\/assign$/);
+      if (req.method==='POST' && deliveryAssign) { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('delivery_shipment_assign',{shipmentId:deliveryAssign[1],...b},()=>deliveryApi.assignShipment(c,decodeURIComponent(deliveryAssign[1]),b||{})))).catch(e=>fail(res,e)); }
+      const deliveryTransition=url.pathname.match(/^\\/api\\/v1\\/delivery\\/assignments\\/([^/]+)\\/transition$/);
+      if (req.method==='POST' && deliveryTransition) { requireScope(c,'write'); const key=idempotencyKey(req); if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>json(res,200,writeOnce('delivery_assignment_transition',{assignmentId:deliveryTransition[1],...b},()=>deliveryApi.transitionAssignment(c,decodeURIComponent(deliveryTransition[1]),b||{},key)))).catch(e=>fail(res,e)); }
+
       if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
       if (req.method==='GET' && url.pathname==='/api/v1/supply/legacy-parts/reconciliation') {
         requireScope(c,'read');

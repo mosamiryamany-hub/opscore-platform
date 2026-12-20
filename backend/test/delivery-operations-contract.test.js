@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const sqlite=fs.readFileSync(path.join(root,'sql/sqlite/113_delivery_operations.sql'),'utf8');
+const postgres=fs.readFileSync(path.join(root,'sql/postgres/118_delivery_operations.sql'),'utf8');
+const service=fs.readFileSync(path.join(root,'src/delivery-operations.js'),'utf8');
+const server=fs.readFileSync(path.join(root,'src/server.js'),'utf8');
+const tables=['sc_delivery_agents','sc_delivery_vehicles','sc_delivery_assignments','sc_delivery_events'];
+test('delivery lifecycle provisions tenant-composite keys and immutable event evidence',()=>{for(const t of tables){assert.match(sqlite,new RegExp('CREATE TABLE IF NOT EXISTS '+t));assert.match(postgres,new RegExp('CREATE TABLE public\\.'+t));}assert.match(sqlite,/FOREIGN KEY\\(organization_id,shipment_id\\) REFERENCES sc_shipments\\(organization_id,id\\)/);assert.match(postgres,/FOREIGN KEY\\(organization_id,shipment_id\\) REFERENCES public\\.sc_shipments\\(organization_id,id\\)/);assert.match(sqlite,/UNIQUE\\(organization_id,idempotency_key\\)/);assert.match(sqlite,/SC_DELIVERY_EVENT_IMMUTABLE/);assert.match(postgres,/ENABLE ROW LEVEL SECURITY/);assert.match(postgres,/FORCE ROW LEVEL SECURITY/);assert.match(postgres,/opscore_current_tenant/);assert.match(postgres,/GRANT SELECT,INSERT ON TABLE public\\.sc_delivery_events/);});
+test('delivery service enforces tenant scope, courier identity and legal state transitions',()=>{assert.match(service,/organization_id=\\?/);assert.match(service,/courier_user_id!==c.userId/);assert.match(service,/INVALID_DELIVERY_TRANSITION/);assert.match(service,/DELIVERY_ASSIGNMENT_ACTIVE/);assert.match(service,/audit\\(this.db/);assert.match(server,/api\\/v1\\/delivery\\/assignments/);assert.match(server,/idempotencyKey\\(req\\)/);});
