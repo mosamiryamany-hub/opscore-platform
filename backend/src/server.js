@@ -1595,7 +1595,8 @@ function sendFile(res, file, download) {
     // and 3D tile gateways remain available independently.
     const html = fs.readFileSync(file, 'utf8')
       .replace('data-external-assets="disabled"', 'data-external-assets="disabled"')
-      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"');
+      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
+      .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
     res.end(html);
     return;
   }
