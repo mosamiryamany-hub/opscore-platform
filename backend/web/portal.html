@@ -61,11 +61,11 @@
         <section aria-labelledby="newCaseTitle">
           <h3 id="newCaseTitle" data-i18n="surfaces.openSupportCase">Open a support case</h3>
           <form id="caseForm" class="sc-form">
-            <label><span data-i18n="surfaces.subject">Subject</span><input name="subject" required maxlength="200" aria-label="Subject"></label>
-            <label><span data-i18n="surfaces.category">Category</span><select name="category" aria-label="Category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
-            <label><span data-i18n="surfaces.priority">Priority</span><select name="priority" aria-label="Priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
-            <label><span data-i18n="surfaces.relatedWorkOrderOptional">Related work order (optional)</span><select name="workOrderId" id="caseWorkOrder" aria-label="Case Work Order"><option value="">No work order</option></select></label>
-            <label><span data-i18n="surfaces.describeIssue">Describe the issue</span><textarea name="description" required maxlength="4000" rows="4" aria-label="Description"></textarea></label>
+            <label><span data-i18n="surfaces.subject">Subject</span><input name="subject" required maxlength="200" aria-label="Subject" data-i18n-aria-label="surfaces.subject"></label>
+            <label><span data-i18n="surfaces.category">Category</span><select name="category" aria-label="Category" data-i18n-aria-label="surfaces.category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
+            <label><span data-i18n="surfaces.priority">Priority</span><select name="priority" aria-label="Priority" data-i18n-aria-label="surfaces.priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+            <label><span data-i18n="surfaces.relatedWorkOrderOptional">Related work order (optional)</span><select name="workOrderId" id="caseWorkOrder" aria-label="Case Work Order" data-i18n-aria-label="surfaces.relatedWorkOrderOptional"><option value="">No work order</option></select></label>
+            <label><span data-i18n="surfaces.describeIssue">Describe the issue</span><textarea name="description" required maxlength="4000" rows="4" aria-label="Description" data-i18n-aria-label="surfaces.describeIssue"></textarea></label>
             <button class="btn btn--primary" type="submit" data-i18n="surfaces.submitSupportCase">Submit support case</button>
           </form>
         </section>
@@ -101,16 +101,16 @@
       <form id="portalPreferencesForm" class="sc-form">
         <fieldset>
           <legend data-i18n="surfaces.channels">Channels</legend>
-          <label><input type="checkbox" name="in_app_enabled" aria-label="In app enabled"> <span data-i18n="surfaces.inAppNotifications">In-app notifications</span></label>
-          <label><input type="checkbox" name="email_enabled" aria-label="Email enabled"> <span data-i18n="surfaces.emailNotifications">Email notifications</span></label>
-          <label><input type="checkbox" name="sms_enabled" aria-label="Sms enabled"> <span data-i18n="surfaces.smsNotifications">SMS notifications</span></label>
-          <label><input type="checkbox" name="whatsapp_enabled" aria-label="Whatsapp enabled"> <span data-i18n="surfaces.whatsappNotifications">WhatsApp notifications</span></label>
+          <label><input type="checkbox" name="in_app_enabled" aria-label="In app enabled" data-i18n-aria-label="surfaces.inAppNotifications"> <span data-i18n="surfaces.inAppNotifications">In-app notifications</span></label>
+          <label><input type="checkbox" name="email_enabled" aria-label="Email enabled" data-i18n-aria-label="surfaces.emailNotifications"> <span data-i18n="surfaces.emailNotifications">Email notifications</span></label>
+          <label><input type="checkbox" name="sms_enabled" aria-label="Sms enabled" data-i18n-aria-label="surfaces.smsNotifications"> <span data-i18n="surfaces.smsNotifications">SMS notifications</span></label>
+          <label><input type="checkbox" name="whatsapp_enabled" aria-label="Whatsapp enabled" data-i18n-aria-label="surfaces.whatsappNotifications"> <span data-i18n="surfaces.whatsappNotifications">WhatsApp notifications</span></label>
         </fieldset>
         <fieldset>
           <legend data-i18n="surfaces.updateCategories">Update categories</legend>
-          <label><input type="checkbox" name="order_updates" aria-label="Order updates"> <span data-i18n="surfaces.orderDeliveryUpdates">Order and delivery updates</span></label>
-          <label><input type="checkbox" name="service_updates" aria-label="Service updates"> <span data-i18n="surfaces.serviceWorkOrderUpdates">Service and work-order updates</span></label>
-          <label><input type="checkbox" name="marketing_opt_in" aria-label="Marketing opt in"> <span data-i18n="surfaces.optionalMarketingUpdates">Optional product and marketing updates</span></label>
+          <label><input type="checkbox" name="order_updates" aria-label="Order updates" data-i18n-aria-label="surfaces.orderDeliveryUpdates"> <span data-i18n="surfaces.orderDeliveryUpdates">Order and delivery updates</span></label>
+          <label><input type="checkbox" name="service_updates" aria-label="Service updates" data-i18n-aria-label="surfaces.serviceWorkOrderUpdates"> <span data-i18n="surfaces.serviceWorkOrderUpdates">Service and work-order updates</span></label>
+          <label><input type="checkbox" name="marketing_opt_in" aria-label="Marketing opt in" data-i18n-aria-label="surfaces.optionalMarketingUpdates"> <span data-i18n="surfaces.optionalMarketingUpdates">Optional product and marketing updates</span></label>
         </fieldset>
         <button class="btn btn--primary" type="submit" data-i18n="surfaces.savePreferences">Save preferences</button>
       </form>
