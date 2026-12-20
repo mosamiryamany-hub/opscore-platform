@@ -213,6 +213,10 @@ test('owner decision bearer cannot be used as requester continuation credential'
     () => appr.consume({ db, token: ownerToken, identity: ident(), issueSession: makeSessionFactory(counter), audit }),
     (e) => e.code === 'APPROVAL_REQUEST_NOT_FOUND'
   );
+  assert.throws(
+    () => appr.decide({ db, token: resumeToken, decision: 'approve', decidedBy: 'owner', audit }),
+    (e) => e.code === 'APPROVAL_REQUEST_NOT_FOUND'
+  );
   assert.equal(counter.n, 0);
 });
 
