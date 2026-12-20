@@ -383,6 +383,16 @@
     "noOrderSelected": "لم يتم اختيار طلب.",
     "noCountSheetSelected": "لم يتم اختيار ورقة جرد.",
     "catalogUnavailable": "تعذر تحميل كتالوج العملاء. حاول مرة أخرى.",
-    "warehouseDataUnavailable": "بيانات المستودع غير متاحة. حاول مرة أخرى."
+    "warehouseDataUnavailable": "بيانات المستودع غير متاحة. حاول مرة أخرى.",
+    "skuItemHeader": "رمز الصنف / الصنف",
+    "warehouseBinHeader": "المستودع / موقع التخزين",
+    "onHand": "المتاح فعليًا",
+    "reserved": "المحجوز",
+    "bin": "موقع التخزين",
+    "lotSerial": "الدفعة / الرقم التسلسلي",
+    "expected": "المتوقع",
+    "counted": "المعدود",
+    "variance": "الفرق",
+    "action": "الإجراء"
   }
 }
