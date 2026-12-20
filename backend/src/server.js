@@ -3856,8 +3856,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     )).catch(e => fail(res,e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/technicians/tracking-sessions') {
-    try { requireScope(c,'read'); const requestedTechnicianId=url.searchParams.get('technicianId'); return json(res,200,store.listTechnicianTrackingSessions(c,{technicianId:requestedTechnicianId==='self'?c.userId:(requestedTechnicianId||undefined),limit:url.searchParams.get('limit')||undefined})); }
-    catch(e) { return fail(res,e); }
+    try {
+      requireScope(c,'read');
+      const requestedTechnicianId=url.searchParams.get('technicianId');
+      return sendWorkOrderRead(req,res,c,()=>store.listTechnicianTrackingSessions(c,{
+        technicianId:requestedTechnicianId==='self'?c.userId:(requestedTechnicianId||undefined),
+        limit:url.searchParams.get('limit')||undefined
+      }));
+    } catch(e) { return fail(res,e); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/technicians/trail') {
     try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
