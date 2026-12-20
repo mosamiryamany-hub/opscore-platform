@@ -2,7 +2,28 @@
 const { warn } = require('./observability');
 const fs = require('node:fs');
 const path = require('node:path');
-const { tableExists } = require('./table-exists');
+
+function isPostgres(db) {
+  return String(db?.engine || process.env.DATABASE_ENGINE || '').toLowerCase() === 'postgres';
+}
+function tableExistsForDb(db, tableName) {
+  const name=String(tableName||'');
+  if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name))return false;
+  if(!isPostgres(db)){
+    try{return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));}
+    catch(_){return false;}
+  }
+  const sp='opsc_privacy_table_exists';
+  try{
+    db.exec(`SAVEPOINT ${sp}`);
+    const row=db.prepare("SELECT pg_catalog.to_regclass(?) AS relation").get('public.'+name);
+    db.exec(`RELEASE SAVEPOINT ${sp}`);
+    return Boolean(row?.relation);
+  }catch(error){
+    try{db.exec(`ROLLBACK TO SAVEPOINT ${sp}`);}catch(_){}
+    return false;
+  }
+}
 
 const sensitiveBuffers = new Set();
 
@@ -60,8 +81,8 @@ function purgeExpired(db, {
     trackingSessionsPurged: 0,
     zeroizedBuffers: purgeSensitiveMemory()
   };
-  const isPostgres=String(db.engine||'').toLowerCase()==='postgres';
-  const has = t => isPostgres ? tableExists(db,t) : Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t));
+  const postgres=isPostgres(db);
+  const has = t => tableExistsForDb(db,t);
   const tenant = organizationId ? String(organizationId) : null;
   const days = (value, fallback) => { const n=Number(value ?? fallback); if(!Number.isInteger(n)||n<1||n>365) throw new Error('PRIVACY_RETENTION_DAYS_INVALID'); return n; };
   const locationDays=days(locationRetentionDays,30), sessionDays=days(trackingSessionRetentionDays,90);
@@ -79,7 +100,7 @@ function purgeExpired(db, {
   }
   if (has('technician_location_trail')) {
     const locationCutoff=cutoff(locationDays);
-    if (!tenant && String(db.engine||'').toLowerCase()==='postgres') throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
+    if (!tenant && postgres) throw new Error('PRIVACY_PURGE_TENANT_REQUIRED');
     result.locationTrailPoints = tenant
       ? db.prepare('DELETE FROM technician_location_trail WHERE organization_id=? AND recorded_at<=?').run(tenant,locationCutoff).changes
       : db.prepare('DELETE FROM technician_location_trail WHERE recorded_at<=?').run(locationCutoff).changes;
@@ -101,6 +122,8 @@ function purgeExpired(db, {
         : db.prepare('DELETE FROM idempotency_keys WHERE created_at<=?').run(keyCutoff).changes;
     } catch (_) { /* optional column shapes */ }
   }
+  // A tenant-scoped purge must never sweep shared filesystem paths belonging to other tenants.
+  if (!tenant) {
   const root = path.resolve(repositoryPath);
   for (const sub of ['.tmp', 'tmp', 'cache', 'purgeable']) {
     const dir = path.join(root, sub);
@@ -116,12 +139,13 @@ function purgeExpired(db, {
       }
     }
   }
+  }
   return result;
 }
 
 function purgeExpiredForTenant(db, organizationId, opts = {}) {
   const result = purgeExpired(db, { ...opts, organizationId });
-  if (tableExists(db,'privacy_purge_runs')) {
+  if (tableExistsForDb(db,'privacy_purge_runs')) {
     try {
       const { id } = require('./security');
       db.prepare(
@@ -129,6 +153,7 @@ function purgeExpiredForTenant(db, organizationId, opts = {}) {
       ).run(id('purge'), organizationId, JSON.stringify(result), result.at);
     } catch (persistError) {
       warn('privacy_purge_audit_persist_failed', { organizationId, error: persistError });
+      throw new Error('PRIVACY_PURGE_AUDIT_PERSIST_FAILED', { cause: persistError });
     }
   }
   return { ...result, organizationId };
