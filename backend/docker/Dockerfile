@@ -2,6 +2,7 @@
 # This keeps package managers/build tooling out of the shipped images and avoids
 # carrying Debian dpkg into production containers.
 FROM node:22.24.0-alpine3.25 AS runtime-base
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 RUN npm install -g npm@11 --silent \
@@ -20,7 +21,8 @@ RUN mkdir -p /var/lib/opscore/files && chown -R 1000:1000 /var/lib/opscore /app
 # and production app tree cross the build boundary; no apk tooling or build tools
 # from the builder are copied into this image.
 FROM alpine:3.25 AS app
-RUN apk add --no-cache ca-certificates libstdc++ \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates libstdc++ \
     && mkdir -p /var/lib/opscore/files /app \
     && chown -R 1000:1000 /var/lib/opscore /app
 WORKDIR /app
@@ -51,17 +53,20 @@ RUN git init \
     && test "$(git rev-parse HEAD)" = "90b51bb9bccc1df9ab0edb9524b30345315ab00b"
 RUN go get golang.org/x/net@v0.64.0 \
     && go mod tidy \
-    && go mod verify \
-    && mkdir -p /out \
-    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/rclone/rclone/fs.Version=v1.76.1" -o /out/rclone . \
-    && go version -m /out/rclone | grep -F "golang.org/x/net v0.64.0" \
-    && go version -m /out/rclone | grep -F "go1.27.5" \
-    && /out/rclone version | grep -Fx "rclone v1.76.1"
+    && go mod verify
+RUN mkdir -p /out \
+    && CGO_ENABLED=0 go build -v -trimpath -ldflags="-s -w -X github.com/rclone/rclone/fs.Version=v1.76.1" -o /out/rclone .
+RUN go version -m /out/rclone | tee /tmp/rclone-build-info \
+    && grep -F "golang.org/x/net v0.64.0" /tmp/rclone-build-info \
+    && grep -F "go1.27.5" /tmp/rclone-build-info \
+    && /out/rclone version | tee /tmp/rclone-version \
+    && grep -Fx "rclone v1.76.1" /tmp/rclone-version
 
 # One-shot maintenance runtime: minimal Alpine plus the patched static rclone binary.
 # No Go toolchain, Git, curl, unzip, bash or package manager is copied from builders.
 FROM alpine:3.25 AS backup-tools
-RUN apk add --no-cache ca-certificates libstdc++ \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates libstdc++ \
     && mkdir -p /var/lib/opscore/files /app \
     && chown -R 1000:1000 /var/lib/opscore /app
 WORKDIR /app
