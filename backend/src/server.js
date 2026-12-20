@@ -3376,11 +3376,9 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   }
   const cand = url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/dispatch-candidates$/);
   if (cand && req.method === 'GET')
-    return sendWorkOrderRead(req, res, c, () => store.dispatchCandidates(c, cand[1]));
-  const dispatchPlan = url.pathname.match(/^\\/api\\/v1\\/work-orders\\/([^/]+)\\/dispatch-plan$/);
-  if (dispatchPlan && req.method === 'GET')
-    return sendWorkOrderRead(req, res, c, () => require('./autonomous-field-dispatch').buildFieldDispatchPlan(store, c, decodeURIComponent(dispatchPlan[1])));
-
+    return sendWorkOrderRead(req, res, c, () => url.searchParams.get('plan') === 'true'
+      ? require('./autonomous-field-dispatch').buildFieldDispatchPlan(store, c, decodeURIComponent(cand[1]))
+      : store.dispatchCandidates(c, cand[1]));
   if (req.method === 'POST' && url.pathname === '/api/v1/scheduling/conflicts/analyze') {
     try { const c=requireCtx(req,res); if(!c)return; requireScope(c,'read');
       return body(req).then(b=>json(res,200,schedulingConflictAnalysis(store,c,b))).catch(e=>fail(res,e));
