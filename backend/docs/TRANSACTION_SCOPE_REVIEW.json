@@ -191,8 +191,8 @@
     },
     {
       "file": "backend/src/owner-approval-login.js",
-      "line": 150,
-      "sha256": "b9315b968ce11815ef31a581b1d148edbd13cedde2999b5464bb63fab38c92ff",
+      "line": 160,
+      "sha256": "912f9b49751918070331d84145262fe3b8cf07f8d3cf5d403d7e2c56e1413345",
       "reason": "Platform-level login approval ledger write: resume_token_hash is assigned to the random request primary key created immediately above, only while the column is NULL. This stores a hash of the requester-only continuation bearer on the authentication approval row; it does not mutate tenant-owned business data. The exact source-line SHA binding reopens review if the statement changes."
     }
   ],
