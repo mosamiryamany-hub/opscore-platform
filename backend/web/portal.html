@@ -15,12 +15,12 @@
   <header>
     <div class="brand">
       <span class="mark" data-branding-logo aria-hidden="true"></span>
-      <span><span data-branding-platform>OpsCore</span><small>Customer Service Portal</small></span>
+      <span><span data-branding-platform>OpsCore</span><small data-i18n="surfaces.customerServicePortal">Customer Service Portal</small></span>
     </div>
-    <nav aria-label="Customer navigation">
-      <a class="btn btn--sm btn--primary" href="/store.html">Commerce Store</a>
-      <a class="btn btn--sm" href="/supply-chain.html">Warehouse Operations</a>
-      <a class="btn btn--sm" href="/">Home</a>
+    <nav aria-label="Customer navigation" data-i18n-aria-label="surfaces.customerNavigation">
+      <a class="btn btn--sm btn--primary" href="/store.html" data-i18n="surfaces.commerceStore">Commerce Store</a>
+      <a class="btn btn--sm" href="/supply-chain.html" data-i18n="surfaces.warehouseOperations">Warehouse Operations</a>
+      <a class="btn btn--sm" href="/" data-i18n="surfaces.home">Home</a>
     </nav>
   </header>
   <main id="main">
@@ -29,90 +29,90 @@
       <div>
         <p class="eyebrow">YOUR CUSTOMER WORKSPACE</p>
         <h1 data-i18n="surfaces.portal" data-i18n-fallback="Service, support and delivery visibility.">Service, support and delivery visibility.</h1>
-        <p class="lead">A private workspace for your service activity, work orders, appointments and evidence. Shopping and purchase requests are handled in the separate OpsCore Store.</p>
+        <p class="lead" data-i18n="surfaces.portalHeroDescription">A private workspace for your service activity, work orders, appointments and evidence. Shopping and purchase requests are handled in the separate OpsCore Store.</p>
       </div>
     </section>
     <section class="panel" aria-label="Loading customer account…">
-      <h2 id="customer">Loading customer account…</h2>
+      <h2 id="customer" data-i18n="surfaces.loadingCustomerAccount">Loading customer account…</h2>
       <div class="portal-stats" id="portalStats" aria-live="polite"></div>
       <section class="panel-soft" id="orders" aria-labelledby="customerOrdersTitle">
-        <div class="commerce-head"><div><p class="eyebrow">COMMERCE & DELIVERY</p><h2 id="customerOrdersTitle">Your orders, invoices & deliveries</h2></div><button id="refreshOrders" class="btn btn--sm" type="button">Refresh orders</button></div>
+        <div class="commerce-head"><div><p class="eyebrow">COMMERCE & DELIVERY</p><h2 id="customerOrdersTitle" data-i18n="surfaces.customerOrdersTitle">Your orders, invoices & deliveries</h2></div><button id="refreshOrders" class="btn btn--sm" type="button" data-i18n="surfaces.refreshOrders">Refresh orders</button></div>
         <div id="portalOrders" class="orders-list" aria-live="polite">Loading orders…</div>
         <div id="portalOrderDetails" class="order-details" aria-live="polite"></div>
-        <p class="muted small">Create and submit purchase requests in the separate <a href="/store.html">OpsCore Store</a>. This portal owns order history, invoices, cancellation requests and delivery tracking.</p>
+        <p class="muted small" data-i18n="surfaces.portalOrdersDescription">Create and submit purchase requests in the separate <a href="/store.html">OpsCore Store</a>. This portal owns order history, invoices, cancellation requests and delivery tracking.</p>
       </section>
       <div class="split">
         <section aria-labelledby="workOrdersTitle">
-          <h3 id="workOrdersTitle">Your work orders</h3>
+          <h3 id="workOrdersTitle" data-i18n="surfaces.yourWorkOrders">Your work orders</h3>
           <div id="workOrders"></div>
           <div id="liveJob" class="panel-soft"></div>
         </section>
         <section aria-labelledby="appointmentsTitle">
-          <h3 id="appointmentsTitle">Your appointments</h3>
+          <h3 id="appointmentsTitle" data-i18n="surfaces.yourAppointments">Your appointments</h3>
           <div id="appointments"></div>
         </section>
       </div>
       <div id="msg" class="msg" role="status" aria-live="polite"></div>
     </section>
     <section class="panel" aria-labelledby="supportTitle">
-      <h2 id="supportTitle">Support cases & conversations</h2>
-      <p class="muted">Create a service case, follow its status, and continue the conversation with the OpsCore support team.</p>
+      <h2 id="supportTitle" data-i18n="surfaces.supportCasesTitle">Support cases & conversations</h2>
+      <p class="muted" data-i18n="surfaces.supportCasesDescription">Create a service case, follow its status, and continue the conversation with the OpsCore support team.</p>
       <div class="split">
         <section aria-labelledby="newCaseTitle">
-          <h3 id="newCaseTitle">Open a support case</h3>
+          <h3 id="newCaseTitle" data-i18n="surfaces.openSupportCase">Open a support case</h3>
           <form id="caseForm" class="sc-form">
-            <label>Subject<input name="subject" required maxlength="200" aria-label="Subject"></label>
-            <label>Category<select name="category" aria-label="Category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
-            <label>Priority<select name="priority" aria-label="Priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
-            <label>Related work order (optional)<select name="workOrderId" id="caseWorkOrder" aria-label="Case Work Order"><option value="">No work order</option></select></label>
-            <label>Describe the issue<textarea name="description" required maxlength="4000" rows="4" aria-label="Description"></textarea></label>
-            <button class="btn btn--primary" type="submit">Submit support case</button>
+            <label><span data-i18n="surfaces.subject">Subject</span><input name="subject" required maxlength="200" aria-label="Subject"></label>
+            <label><span data-i18n="surfaces.category">Category</span><select name="category" aria-label="Category"><option value="general">General</option><option value="order">Order</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option><option value="technical">Technical</option></select></label>
+            <label><span data-i18n="surfaces.priority">Priority</span><select name="priority" aria-label="Priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+            <label><span data-i18n="surfaces.relatedWorkOrderOptional">Related work order (optional)</span><select name="workOrderId" id="caseWorkOrder" aria-label="Case Work Order"><option value="">No work order</option></select></label>
+            <label><span data-i18n="surfaces.describeIssue">Describe the issue</span><textarea name="description" required maxlength="4000" rows="4" aria-label="Description"></textarea></label>
+            <button class="btn btn--primary" type="submit" data-i18n="surfaces.submitSupportCase">Submit support case</button>
           </form>
         </section>
         <section aria-labelledby="caseListTitle">
-          <h3 id="caseListTitle">Your cases</h3>
+          <h3 id="caseListTitle" data-i18n="surfaces.yourCases">Your cases</h3>
           <div id="caseList" aria-live="polite"></div>
         </section>
       </div>
       <section class="panel-soft" aria-labelledby="caseConversationTitle">
-        <h3 id="caseConversationTitle">Case conversation</h3>
-        <div id="caseDetail">Choose a case to view its messages.</div>
+        <h3 id="caseConversationTitle" data-i18n="surfaces.caseConversation">Case conversation</h3>
+        <div id="caseDetail" data-i18n="surfaces.chooseCaseToViewMessages">Choose a case to view its messages.</div>
         <form id="caseReplyForm" hidden>
-          <label for="caseReplyBody">Reply to support</label>
+          <label for="caseReplyBody" data-i18n="surfaces.replyToSupport">Reply to support</label>
           <textarea id="caseReplyBody" name="body" required maxlength="4000" rows="3"></textarea>
-          <button class="btn btn--primary" type="submit">Send reply</button>
+          <button class="btn btn--primary" type="submit" data-i18n="surfaces.sendReply">Send reply</button>
         </form>
       </section>
     </section>
     <section class="panel" aria-labelledby="portalDocumentsTitle">
-      <h2 id="portalDocumentsTitle">Customer documents</h2>
-      <p class="muted">Upload and retrieve documents associated with your customer account. Files are type-checked and integrity-verified.</p>
+      <h2 id="portalDocumentsTitle" data-i18n="surfaces.customerDocuments">Customer documents</h2>
+      <p class="muted" data-i18n="surfaces.customerDocumentsDescription">Upload and retrieve documents associated with your customer account. Files are type-checked and integrity-verified.</p>
       <form id="portalDocumentForm" class="sc-form">
-        <label for="portalDocumentFile">Choose a document</label>
+        <label for="portalDocumentFile" data-i18n="surfaces.chooseDocument">Choose a document</label>
         <input id="portalDocumentFile" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json" required>
-        <button class="btn btn--primary" type="submit">Upload document</button>
+        <button class="btn btn--primary" type="submit" data-i18n="surfaces.uploadDocument">Upload document</button>
       </form>
       <p id="portalDocumentsMessage" class="msg" role="status" aria-live="polite"></p>
       <div id="portalDocumentsList" aria-live="polite"></div>
     </section>
     <section class="panel" aria-labelledby="portalPreferencesTitle">
-      <h2 id="portalPreferencesTitle">Notification preferences</h2>
-      <p class="muted">Choose which updates you want to receive. Email, SMS and WhatsApp delivery depend on the organization’s configured providers.</p>
+      <h2 id="portalPreferencesTitle" data-i18n="surfaces.notificationPreferences">Notification preferences</h2>
+      <p class="muted" data-i18n="surfaces.notificationPreferencesDescription">Choose which updates you want to receive. Email, SMS and WhatsApp delivery depend on the organization’s configured providers.</p>
       <form id="portalPreferencesForm" class="sc-form">
         <fieldset>
-          <legend>Channels</legend>
-          <label><input type="checkbox" name="in_app_enabled" aria-label="In app enabled"> In-app notifications</label>
-          <label><input type="checkbox" name="email_enabled" aria-label="Email enabled"> Email notifications</label>
-          <label><input type="checkbox" name="sms_enabled" aria-label="Sms enabled"> SMS notifications</label>
-          <label><input type="checkbox" name="whatsapp_enabled" aria-label="Whatsapp enabled"> WhatsApp notifications</label>
+          <legend data-i18n="surfaces.channels">Channels</legend>
+          <label><input type="checkbox" name="in_app_enabled" aria-label="In app enabled"> <span data-i18n="surfaces.inAppNotifications">In-app notifications</span></label>
+          <label><input type="checkbox" name="email_enabled" aria-label="Email enabled"> <span data-i18n="surfaces.emailNotifications">Email notifications</span></label>
+          <label><input type="checkbox" name="sms_enabled" aria-label="Sms enabled"> <span data-i18n="surfaces.smsNotifications">SMS notifications</span></label>
+          <label><input type="checkbox" name="whatsapp_enabled" aria-label="Whatsapp enabled"> <span data-i18n="surfaces.whatsappNotifications">WhatsApp notifications</span></label>
         </fieldset>
         <fieldset>
-          <legend>Update categories</legend>
-          <label><input type="checkbox" name="order_updates" aria-label="Order updates"> Order and delivery updates</label>
-          <label><input type="checkbox" name="service_updates" aria-label="Service updates"> Service and work-order updates</label>
-          <label><input type="checkbox" name="marketing_opt_in" aria-label="Marketing opt in"> Optional product and marketing updates</label>
+          <legend data-i18n="surfaces.updateCategories">Update categories</legend>
+          <label><input type="checkbox" name="order_updates" aria-label="Order updates"> <span data-i18n="surfaces.orderDeliveryUpdates">Order and delivery updates</span></label>
+          <label><input type="checkbox" name="service_updates" aria-label="Service updates"> <span data-i18n="surfaces.serviceWorkOrderUpdates">Service and work-order updates</span></label>
+          <label><input type="checkbox" name="marketing_opt_in" aria-label="Marketing opt in"> <span data-i18n="surfaces.optionalMarketingUpdates">Optional product and marketing updates</span></label>
         </fieldset>
-        <button class="btn btn--primary" type="submit">Save preferences</button>
+        <button class="btn btn--primary" type="submit" data-i18n="surfaces.savePreferences">Save preferences</button>
       </form>
       <p id="portalPreferencesMessage" class="msg" role="status" aria-live="polite"></p>
     </section>
