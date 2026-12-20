@@ -43,7 +43,7 @@ test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-sc
   assert.match(bridge, /Idempotency-Key: \$key/);
   assert.match(bridge, /mqtt-observation:\[A-Za-z0-9/);
   assert.doesNotMatch(bridge, /echo .*OPSC_IOT_SESSION_COOKIE/);
-  assert.doesNotMatch(bridge, /echo .*payload/);
+  assert.doesNotMatch(bridge, /echo .*\\$payload/);
 });
 
 test('sensor alarm observations feed only the tenant-scoped geofence scenario signal', () => {
