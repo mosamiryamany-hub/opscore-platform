@@ -2,6 +2,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {DatabaseSync}=require('node:sqlite');
+const fs=require('node:fs');
+const path=require('node:path');
 const FleetTelemetry=require('../src/fleet-telemetry');
 function fixture(){
  const db=new DatabaseSync(':memory:');
@@ -48,4 +50,20 @@ test('fleet telemetry event reads are tenant scoped and never expose device toke
   assert.equal(f.service.listDevices(f.outsider).length,0);assert.equal(f.service.listEvents(f.outsider).length,0);
   assert.equal(Object.hasOwn(f.service.listDevices(f.owner)[0],'token_sha256'),false);
  }finally{f.db.close();}
+});
+
+test('fleet telemetry migrations and HTTP routes are tenant-scoped and credential-gated',()=>{
+ const root=path.resolve(__dirname,'..');
+ const sqlite=fs.readFileSync(path.join(root,'sql/sqlite/115_fleet_telemetry.sql'),'utf8');
+ const postgres=fs.readFileSync(path.join(root,'sql/postgres/119_fleet_telemetry.sql'),'utf8');
+ const server=fs.readFileSync(path.join(root,'src/server.js'),'utf8');
+ const dbSource=fs.readFileSync(path.join(root,'src/db.js'),'utf8');
+ assert.match(sqlite,/UNIQUE\(organization_id,event_id\)/);
+ assert.match(sqlite,/source_provenance TEXT NOT NULL CHECK\(source_provenance='registered_device_credential'\)/);
+ assert.match(postgres,/ENABLE ROW LEVEL SECURITY/);assert.match(postgres,/FORCE ROW LEVEL SECURITY/);
+ assert.match(postgres,/opscore_current_tenant\(\)/);
+ assert.match(server,/x-opscore-telemetry-token/);
+ assert.match(server,/fleetTelemetry\.assertDeviceCredential/);
+ assert.match(server,/sendWorkOrderRead\(req,res,c,\(\)=>fleetTelemetry\.listEvents/);
+ assert.match(dbSource,/migrate59\(db, storedVersion\)/);
 });
