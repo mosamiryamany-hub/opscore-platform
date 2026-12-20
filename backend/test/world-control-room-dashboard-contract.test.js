@@ -31,10 +31,10 @@ test('World Command Room describes GPS as opt-in/manual and does not claim a con
 });
 
 test('World Command Room exposes advisory dispatch planning without automatic assignment', () => {
-  assert.ok(server.includes('/dispatch-plan$/'), 'missing dispatch plan route');
+  assert.ok(server.includes("url.searchParams.get('plan') === 'true'"), 'missing advisory dispatch mode on existing candidate route');
   assert.ok(server.includes("require('./autonomous-field-dispatch').buildFieldDispatchPlan"), 'route must call the existing dispatch planner');
   assert.ok(html.includes('id="fieldDispatchPlanForm"'));
-  assert.ok(client.includes('/dispatch-plan'));
+  assert.ok(client.includes('/dispatch-candidates?plan=true'));
   assert.match(client, /لم يتغير أي تعيين/);
   const planner = fs.readFileSync(path.join(root, 'src/autonomous-field-dispatch.js'), 'utf8');
   assert.match(planner, /humanApprovalRequired:\s*true/);
