@@ -32,6 +32,7 @@ const DDL_STATEMENTS = [
      subject_hash TEXT NOT NULL,
      issuer_hash TEXT NOT NULL,
      token_hash TEXT NOT NULL UNIQUE,
+     resume_token_hash TEXT UNIQUE,
      status TEXT NOT NULL,
      attempt_count INTEGER NOT NULL DEFAULT 0,
      created_at TEXT NOT NULL,
@@ -48,6 +49,13 @@ const DDL_STATEMENTS = [
 
 function ensureSchema(db) {
   for (const statement of DDL_STATEMENTS) db.exec(statement);
+  // Additive compatibility for databases created before token separation.
+  try { db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT'); }
+  catch (error) {
+    const message = String(error && (error.message || error.code) || '');
+    if (!/duplicate column|already exists/i.test(message)) throw error;
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
   return true;
 }
 
@@ -114,16 +122,19 @@ function createRequest(options) {
   ensureSchema(db);
 
   const id = `lar_${crypto.randomBytes(16).toString('hex')}`;
-  const token = newToken();
+  const token = newToken(); // owner-only decision bearer; never returned to the requester
+  const resumeToken = newToken(); // requester-only continuation bearer
   const createdAt = nowIso();
   const expiresAt = nowIso(Date.now() + ttlOf(ttlSeconds) * 1000);
 
   db.prepare(`INSERT INTO login_approval_requests
-    (id,provider,origin,email,email_norm,subject_hash,issuer_hash,token_hash,status,attempt_count,created_at,expires_at,reason)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    undefined`).run(
     id, claims.provider, String(origin), claims.email, claims.emailNorm, claims.subjectHash,
     claims.issuerHash, sha256(token), 'pending', 0, createdAt, expiresAt, String(reason || '').slice(0, 200)
   );
+
+  const resumeWrite = db.prepare('UPDATE login_approval_requests SET resume_token_hash=? WHERE id=? AND resume_token_hash IS NULL').run(sha256(resumeToken), id);
+  if (resumeWrite.changes !== 1) throw new ApprovalError('APPROVAL_RESUME_TOKEN_PERSIST_FAILED', 500);
 
   emit(sink, {
     action: 'login_approval.requested',
@@ -134,7 +145,7 @@ function createRequest(options) {
     expiresAt
   });
 
-  return Object.freeze({ id, token, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
+  return Object.freeze({ id, token, ownerToken: token, resumeToken, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
 }
 
 function findByToken(db, token) {
@@ -143,6 +154,14 @@ function findByToken(db, token) {
   if (raw.length < 32 || raw.length > 256) throw new ApprovalError('APPROVAL_TOKEN_INVALID', 400);
   ensureSchema(db);
   return db.prepare('SELECT * FROM login_approval_requests WHERE token_hash=?').get(sha256(raw));
+}
+
+function findByResumeToken(db, token) {
+  if (!db) throw new ApprovalError('APPROVAL_DB_REQUIRED', 500);
+  const raw = String(token || '');
+  if (raw.length < 32 || raw.length > 256) throw new ApprovalError('APPROVAL_RESUME_TOKEN_INVALID', 400);
+  ensureSchema(db);
+  return db.prepare('SELECT * FROM login_approval_requests WHERE resume_token_hash=?').get(sha256(raw));
 }
 
 function markExpired(db, row) {
@@ -178,7 +197,7 @@ function decide(options) {
   const { db, token, decision, decidedBy, audit, reason } = options || {};
   const sink = requireAudit(audit);
   if (decision !== 'approve' && decision !== 'reject') throw new ApprovalError('APPROVAL_DECISION_INVALID', 400);
-  let row = findByToken(db, token);
+  let row = findByResumeToken(db, token);
   if (!row) throw new ApprovalError('APPROVAL_REQUEST_NOT_FOUND', 404);
   if (row.status === 'pending' && Date.parse(row.expires_at) <= Date.now()) {
     row = markExpired(db, row);
