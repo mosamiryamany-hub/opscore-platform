@@ -29,7 +29,7 @@
       if (result.status === 'fulfilled') {
         const data = result.value;
         const count = index === 0
-          ? Number(data?.pointCount ?? data?.technicianPointCount ?? data?.points?.length ?? 0)
+          ? (Array.isArray(data) ? data.length : Number(data?.pointCount ?? data?.technicianPointCount ?? data?.points?.length ?? 0))
           : rowsFrom(data).length;
         put(target, Number.isFinite(count) ? count : '—');
         available += 1;
