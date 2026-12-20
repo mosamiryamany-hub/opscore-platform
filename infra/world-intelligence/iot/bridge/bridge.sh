@@ -36,6 +36,7 @@ post_event() {
   curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' \
     -X POST "$API_ORIGIN/api/v1/geofences/dynamic-events" \
     -H "Cookie: $OPSC_IOT_SESSION_COOKIE" \
+    -H "Origin: $API_ORIGIN" \
     -H 'Content-Type: application/json' \
     -H "Idempotency-Key: $event_key" \
     --data "$event_body" || true
