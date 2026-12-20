@@ -6,22 +6,24 @@ DO $verify$
 DECLARE
  rls_enabled boolean;
  rls_forced boolean;
- policy_qual text;
- policy_check text;
+ policy_valid boolean;
 BEGIN
  SELECT relrowsecurity,relforcerowsecurity
    INTO rls_enabled,rls_forced
    FROM pg_catalog.pg_class
   WHERE oid='public.privacy_purge_runs'::regclass;
- SELECT qual,with_check INTO policy_qual,policy_check
-   FROM pg_catalog.pg_policies
-  WHERE schemaname='public'
-    AND tablename='privacy_purge_runs'
-    AND ('public'=ANY(roles) OR 'opscore_runtime'=ANY(roles));
+ SELECT EXISTS (
+   SELECT 1
+     FROM pg_catalog.pg_policies
+    WHERE schemaname='public'
+      AND tablename='privacy_purge_runs'
+      AND ('public'=ANY(roles) OR 'opscore_runtime'=ANY(roles))
+      AND COALESCE(qual,'') LIKE '%opscore_current_tenant%'
+      AND COALESCE(with_check,'') LIKE '%opscore_current_tenant%'
+ ) INTO policy_valid;
  IF rls_enabled IS DISTINCT FROM true
     OR rls_forced IS DISTINCT FROM true
-    OR COALESCE(policy_qual,'') NOT LIKE '%opscore_current_tenant%'
-    OR COALESCE(policy_check,'') NOT LIKE '%opscore_current_tenant%'
+    OR policy_valid IS DISTINCT FROM true
     OR NOT has_table_privilege('opscore_runtime','public.privacy_purge_runs','INSERT') THEN
    RAISE EXCEPTION 'PRIVACY_PURGE_RECEIPT_TENANT_RLS_OR_GRANT_VERIFY_FAILED';
  END IF;
