@@ -21,7 +21,9 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
   const refreshStart = client.indexOf('async function refresh()');
   const refreshEnd = client.indexOf('\n\n  const trackingState', refreshStart);
   const refreshBlock = client.slice(refreshStart, refreshEnd);
-  assert.doesNotMatch(refreshBlock, /\\/api\\/v1\\/dispatcher-map|\\/api\\/v1\\/work-orders\\?limit=100|\\/api\\/v1\\/escalations/);
+  assert.equal(refreshBlock.includes('/api/v1/dispatcher-map'), false);
+  assert.equal(refreshBlock.includes('/api/v1/work-orders?limit=100'), false);
+  assert.equal(refreshBlock.includes('/api/v1/escalations'), false);
 });
 test('World Command Room distinguishes persisted map points from continuous GPS tracking', () => {
   assert.match(client, /Array\.isArray\(map\?\.points\)/);
