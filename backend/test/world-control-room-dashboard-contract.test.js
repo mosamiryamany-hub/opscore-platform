@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'web/world-control-room.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/world-control-room.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'src/server.js'), 'utf8');
+const store = fs.readFileSync(path.join(root, 'src/field-value-extensions.js'), 'utf8');
 test('World Command Room KPI reads the registered tenant-scoped live field snapshot', () => {
   assert.ok(server.includes("url.pathname==='/api/v1/field/live-snapshot'"), 'missing registered live snapshot route');
   assert.ok(server.includes('store.liveFieldOperationsSnapshot(c)'), 'route must call the tenant-scoped store snapshot');
@@ -24,7 +25,7 @@ test('World Command Room distinguishes persisted map points from continuous GPS 
   assert.match(html, /id="liveWorkOrders"/);
   assert.match(html, /id="liveHazards"/);
 });
-test('World Command Room never labels persisted check-ins as continuous GPS tracking', () => {
-  assert.match(client, /ليست تتبعًا مستمرًا/);
-  assert.match(client, /لن يُرسل الموقع إلا عند ضغطك/);
+test('World Command Room describes GPS as opt-in/manual and does not claim a continuous stream', () => {
+  assert.match(client, /لا يتم الادعاء بوجود بث GPS مستمر/);
+  assert.match(client, /لن يتم عرض بيانات بديلة أو افتراض وجود تتبع حي/);
 });
