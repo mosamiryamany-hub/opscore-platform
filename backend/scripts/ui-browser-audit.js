@@ -89,7 +89,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
           dir: document.documentElement.dir,
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
-          hasArabic: /[\\u0600-\\u06FF]/.test(document.body.innerText)
+          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText)
         }));
         report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
         if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
