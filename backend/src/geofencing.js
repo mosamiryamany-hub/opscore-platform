@@ -275,8 +275,8 @@ p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
  const nowMs=Date.parse(t);
  if(Date.parse(row.expires_at)<=nowMs){this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,t,sessionId,ctx.organizationId);throw new Error('TRACKING_SESSION_EXPIRED');}
  const latitude=Number(d.latitude),longitude=Number(d.longitude),accuracy=Number(d.accuracyMeters);
- if(!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('TRAIL_COORDINATE_INVALID');
- if(!Number.isFinite(accuracy)||accuracy<0||accuracy>1000)throw new Error('TRACKING_POINT_ACCURACY_INVALID');
+ if(d.latitude==null||d.longitude==null||!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('TRAIL_COORDINATE_INVALID');
+ if(d.accuracyMeters==null||!Number.isFinite(accuracy)||accuracy<0||accuracy>1000)throw new Error('TRACKING_POINT_ACCURACY_INVALID');
  const recordedAt=clean(d.recordedAt||d.recorded_at||''),recordedMs=Date.parse(recordedAt);
  if(!recordedAt||!Number.isFinite(recordedMs)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(recordedAt))throw new Error('TRAIL_TIMESTAMP_INVALID');
  if(recordedMs>nowMs+60000||recordedMs<nowMs-15*60000)throw new Error('TRACKING_POINT_TIMESTAMP_OUT_OF_RANGE');
