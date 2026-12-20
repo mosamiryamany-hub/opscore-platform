@@ -184,3 +184,41 @@ test('REQ-04: live field snapshot never claims continuous technician, courier, o
     close(f);
   }
 });
+
+test('REQ-04: technician GPS trails remain isolated across real tenant records', () => {
+  const first = fixture(), second = fixture();
+  const firstStore = new Store(first.db, { sessionTtlHours: 24 });
+  const secondStore = new Store(second.db, { sessionTtlHours: 24 });
+  try {
+    firstStore.bootstrap({ orgName: 'Trail Tenant A', email: 'owner-a@example.com', password: 'Strong-pass-2026' });
+    secondStore.bootstrap({ orgName: 'Trail Tenant B', email: 'owner-b@example.com', password: 'Strong-pass-2026' });
+    const ownerA = firstStore.login('owner-a@example.com', 'Strong-pass-2026');
+    const ownerB = secondStore.login('owner-b@example.com', 'Strong-pass-2026');
+    const recordedAt = '2026-12-20T10:00:00.000Z';
+
+    const written = firstStore.recordTechnicianTrailPoint(ownerA, {
+      technicianId: ownerA.userId,
+      latitude: 29.9792,
+      longitude: 31.1342,
+      accuracyMeters: 8,
+      recordedAt,
+      source: 'device',
+      clientEventId: 'tenant-a-trail-event-001'
+    });
+
+    assert.equal(written.schemaVersion, 'opscore.tech-trail-point.v1');
+    assert.equal(firstStore.listTechnicianTrail(ownerA).count, 1);
+    assert.equal(secondStore.listTechnicianTrail(ownerB).count, 0);
+    assert.deepEqual(secondStore.getTechnicianTrailGeoJSON(ownerB).features, []);
+    assert.throws(() => secondStore.recordTechnicianTrailPoint(ownerB, {
+      technicianId: ownerA.userId,
+      latitude: 29.9792,
+      longitude: 31.1342,
+      recordedAt,
+      source: 'device'
+    }), /TECHNICIAN_IDENTITY_MISMATCH/);
+  } finally {
+    close(second);
+    close(first);
+  }
+});
