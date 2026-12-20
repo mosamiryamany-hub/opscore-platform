@@ -86,7 +86,7 @@ test('interrupted upload rejects, never reports PASS, and leaves the artifact by
         schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
         env,
         runCommand: async (binary, args) => {
-          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
           if (args.includes('mkdir')) return { code: 0, stdout: '', stderr: '' };
           if (args.includes('copyto')) {
             // The module delegates exit-code handling to the injected runner,
@@ -128,7 +128,7 @@ test('upload refuses PASS when remote metadata digest readback mismatches', asyn
         schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
         env,
         runCommand: async (binary, args) => {
-          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
           if (args.includes('versioning')) return { code: 0, stdout: 'Enabled\n', stderr: '' };
           if (args.includes('copyto')) return { code: 0, stdout: '', stderr: '' };
           if (args.includes('lsjson')) {
