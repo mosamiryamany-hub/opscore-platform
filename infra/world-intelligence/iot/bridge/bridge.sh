@@ -8,9 +8,9 @@ set -eu
 : "${MQTT_DOMAIN:?Set broker TLS hostname}"
 API_ORIGIN="${OPSC_IOT_API_ORIGIN%/}"
 QUEUE_DIR="${OPSC_IOT_QUEUE_DIR:-/data/queue}"
-QUEUE_MAX_FILES="${OPSC_IOT_QUEUE_MAX_FILES:-1000}"
-case "$QUEUE_MAX_FILES" in ''|*[!0-9]*) echo "OPSC_IOT_QUEUE_MAX_FILES must be an integer" >&2; exit 1 ;; esac
-[ "$QUEUE_MAX_FILES" -ge 1 ] && [ "$QUEUE_MAX_FILES" -le 10000 ] || { echo "OPSC_IOT_QUEUE_MAX_FILES must be between 1 and 10000" >&2; exit 1; }
+QUEUE_WARN_FILES="${OPSC_IOT_QUEUE_WARN_FILES:-1000}"
+case "$QUEUE_WARN_FILES" in ''|*[!0-9]*) echo "OPSC_IOT_QUEUE_WARN_FILES must be an integer" >&2; exit 1 ;; esac
+[ "$QUEUE_WARN_FILES" -ge 1 ] && [ "$QUEUE_WARN_FILES" -le 10000 ] || { echo "OPSC_IOT_QUEUE_WARN_FILES must be between 1 and 10000" >&2; exit 1; }
 umask 077
 mkdir -p "$QUEUE_DIR"
 chmod 700 "$QUEUE_DIR"
@@ -65,9 +65,12 @@ enqueue_event() {
   digest="$(printf '%s' "$event_key" | sha256sum | cut -d ' ' -f 1)"
   count=0
   for item in "$QUEUE_DIR"/*.json; do [ -f "$item" ] && count=$((count + 1)); done
-  if [ "$count" -ge "$QUEUE_MAX_FILES" ]; then
-    echo "OpsCore IoT durable queue reached its configured limit; refusing additional unspooled messages." >&2
-    return 1
+  if [ "$count" -ge "$QUEUE_WARN_FILES" ] && [ ! -f "$QUEUE_DIR/.queue-warning" ]; then
+    : > "$QUEUE_DIR/.queue-warning"
+    chmod 600 "$QUEUE_DIR/.queue-warning"
+    echo "OpsCore IoT durable queue crossed its warning threshold; delivery continues while disk monitoring alerts the operator." >&2
+  elif [ "$count" -lt "$QUEUE_WARN_FILES" ] && [ -f "$QUEUE_DIR/.queue-warning" ]; then
+    rm -f "$QUEUE_DIR/.queue-warning"
   fi
   sequence="$(next_sequence)"
   pending="$QUEUE_DIR/$sequence-$digest.json"
@@ -88,7 +91,7 @@ while :; do
       | ($r.eventType // $o.eventType) as $eventType
       | if ($eventType == "clear") then ($r.clearOfSourceEventId // $o.clearOfSourceEventId // $o.sourceEventId) else ($o.sourceEventId // $o["@iot.id"]) end as $rawSourceEventId
       | ($rawSourceEventId | tostring) as $sourceEventId
-      | ($o["@iot.id"] // $o.messageId // $rawSourceEventId | tostring) as $rawIdempotencyKey
+      | ($o["@iot.id"] // $o.messageId // null | tostring) as $rawIdempotencyKey
       | {
           idempotencyKey: ("mqtt-observation:" + $rawIdempotencyKey),
           source: (if $eventType == "clear" then "mqtt-sensor-gateway-clear" else "mqtt-sensor-gateway" end),
