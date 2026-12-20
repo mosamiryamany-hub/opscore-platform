@@ -4555,8 +4555,12 @@ class Store {
         siteLongitude: r.siteLongitude
       });
     }
+    const postgresRuntime=this.db.engine==='postgres'||String(process.env.DATABASE_ENGINE||'').toLowerCase()==='postgres';
+    const fleetTablesPresent=postgresRuntime
+      ? Boolean(this.db.prepare("SELECT pg_catalog.to_regclass('public.sc_fleet_telemetry_events') AS relation").get()?.relation && this.db.prepare("SELECT pg_catalog.to_regclass('public.sc_fleet_telemetry_devices') AS relation").get()?.relation)
+      : Boolean(this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sc_fleet_telemetry_events'").get() && this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sc_fleet_telemetry_devices'").get());
     const fleetCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const fleetRows = this.db.prepare(`
+    const fleetRows = fleetTablesPresent ? this.db.prepare(`
       SELECT v.id AS vehicleId,v.vehicle_code AS vehicleCode,e.latitude,e.longitude,
              e.accuracy_m AS accuracyMeters,e.speed_kph AS speedKph,e.heading_deg AS headingDeg,
              e.observed_at AS observedAt,e.received_at AS receivedAt,
@@ -4573,7 +4577,7 @@ class Store {
           ORDER BY e2.observed_at DESC,e2.id DESC LIMIT 1
         )
       ORDER BY e.observed_at DESC LIMIT 500
-    `).all(ctx.organizationId,fleetCutoff);
+    `).all(ctx.organizationId,fleetCutoff) : [];
     const fleetPoints=fleetRows.map(row=>({
       vehicleId:row.vehicleId,vehicleCode:row.vehicleCode,
       latitude:Number(row.latitude),longitude:Number(row.longitude),
