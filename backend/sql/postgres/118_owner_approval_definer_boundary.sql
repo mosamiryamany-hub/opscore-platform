@@ -143,6 +143,15 @@ BEGIN
 END
 $fn$;
 
+CREATE OR REPLACE FUNCTION public.opscore_owner_approval_get_id(p_id text)
+RETURNS SETOF public.login_approval_requests LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,public,pg_temp AS $fn$
+BEGIN
+  IF p_id IS NULL OR length(p_id)>128 THEN RETURN; END IF;
+  RETURN QUERY SELECT * FROM public.login_approval_requests WHERE id=p_id LIMIT 1;
+END
+$fn$;
+
 DO $secure$
 DECLARE fn record; r text;
 BEGIN
