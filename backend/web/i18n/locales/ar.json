@@ -120,6 +120,11 @@
     "ship": "شحن الطلب",
     "store": "متجر التجارة",
     "submitRequest": "إرسال طلب الشراء",
-    "warehouse": "عمليات المستودع"
+    "warehouse": "عمليات المستودع",
+    "inventory": "المخزون",
+    "warehouses": "المستودعات",
+    "suppliers": "الموردون",
+    "procurement": "المشتريات",
+    "cycleCounts": "الجرد الدوري"
   }
 }
