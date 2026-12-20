@@ -2,6 +2,7 @@
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tr=(key,fallback,params)=>window.OpsCoreI18n?.t(key,params,fallback)||fallback;
+ const statusText=value=>{const keys={draft:'statusDraft',submitted:'statusSubmitted',approved:'statusApproved',rejected:'statusRejected',received:'statusReceived',partially_received:'statusPartiallyReceived',cancelled:'statusCancelled',open:'statusOpen',posted:'statusPosted',active:'statusActive',pending:'statusPending'};const key=keys[String(value||'').toLowerCase()];return key?tr('surfaces.'+key,String(value)):String(value||'—').replaceAll('_',' ');};
  const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],cycleCounts:[],activeCycleCount:null};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
  function surfaceState(root,stateName,detail){const controller=window.OpscSurfaceState;if(!controller||typeof controller.setState!=='function')throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');return controller.setState(root,stateName,detail);}
@@ -41,7 +42,7 @@
   $('itemRows').innerHTML=state.items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.item_type)+'</td></tr>').join('')||'<tr><td colspan="4">'+esc(tr('surfaces.noInventoryItems','No inventory items.'))+'</td></tr>';
   $('warehouseCards').innerHTML=state.warehouses.map(x=>'<article class="sc-mini-card"><span>'+esc(x.warehouse_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.sector_code)+' · '+esc(x.country_code)+' · '+esc(x.timezone)+'</p><strong>'+Number(x.bin_count||0)+' '+tr('surfaces.bins','bins')+' · '+Number(x.stock_units||0)+' '+tr('surfaces.units','units')</strong></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noWarehousesRegistered','No warehouses registered.'))+'</p>';
   $('supplierCards').innerHTML=state.suppliers.map(x=>'<article class="sc-mini-card"><span>'+esc(x.supplier_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.country_code)+' · '+esc(x.email||tr('surfaces.noEmail','No email'))+'</p><strong>'+Number(x.offered_items||0)+' '+tr('surfaces.activeOffers','active offers')</strong></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noSuppliersRegistered','No suppliers registered.'))+'</p>';
-  $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' '+tr('surfaces.lines','lines')</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">'+esc(tr('surfaces.approve','Approve'))+'</button>':'')+'</div></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noPurchaseOrders','No purchase orders.'))+'</p>';
+  $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(statusText(x.status))+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' '+tr('surfaces.lines','lines')</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">'+esc(tr('surfaces.approve','Approve'))+'</button>':'')+'</div></article>').join('')||'<p class="muted">'+esc(tr('surfaces.noPurchaseOrders','No purchase orders.'))+'</p>';
 
 
   renderCycleCountList();
@@ -102,7 +103,7 @@
  function renderCycleCountList(){
   const root=$('cycleCountList');if(!root)return;
   if(!state.cycleCounts.length){surfaceState(root,'empty',{message:tr('surfaces.noCycleCountsYet','No cycle counts yet.')});return;}
-  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' '+tr('surfaces.linesCounted','lines counted')+'</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">'+esc(tr('surfaces.openCountSheet','Open count sheet'))+'</button></article>').join('');
+  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(statusText(x.status))+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' '+tr('surfaces.linesCounted','lines counted')+'</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">'+esc(tr('surfaces.openCountSheet','Open count sheet'))+'</button></article>').join('');
   surfaceState(root,'ready');
  }
  async function openCycleCount(id){
