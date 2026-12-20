@@ -68,7 +68,7 @@
     const sectors = [...new Set(products.map(item => item.sector_code).filter(Boolean))].sort();
     const select = $('catalogSector');
     const current = select.value;
-    select.innerHTML = '<option value="">All sectors</option>' + sectors.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
+    select.innerHTML = '<option value="">' + esc(tr('surfaces.allSectors','All sectors')) + '</option>' + sectors.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
       if (sectors.includes(current)) select.value = current;
       renderCatalog();
     } catch (error) {
@@ -147,7 +147,7 @@
       $('storeMessage').textContent = error.message === 'REQUEST_FAILED' || error.message === 'PORTAL_TOKEN_INVALID'
         ? tr('surfaces.customerSessionRequired','Please open the Customer Service Portal invitation first, then use the Store link. Your customer session is required.')
         : error.message;
-      $('catalogGrid').innerHTML = '<p class="empty">The customer catalogue is unavailable until an authorized customer session is established.</p>';
+      $('catalogGrid').textContent = tr('surfaces.storeCatalogSessionUnavailable','The customer catalogue is unavailable until an authorized customer session is established.');
     }
   }
   renderCart();
