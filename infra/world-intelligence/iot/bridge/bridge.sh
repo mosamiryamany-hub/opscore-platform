@@ -111,8 +111,8 @@ while :; do
             and (.severity == "low" or .severity == "medium" or .severity == "high" or .severity == "critical")
             and (.latitude|type == "number") and (.longitude|type == "number")
             and (.radiusM|type == "number") and (.reason|type == "string")
-            and (.sourceEventId|type == "string") and (.sourceEventId|test("^[A-Za-z0-9._:-]{1,200}$"))
-            and (.idempotencyKey|type == "string") and (.idempotencyKey|test("^mqtt-observation:[A-Za-z0-9._:-]{1,200}$"))
+            and (.sourceEventId|type == "string") and (.sourceEventId != "null") and (.sourceEventId|test("^[A-Za-z0-9._:-]{1,200}$"))
+            and (.idempotencyKey|type == "string") and (.idempotencyKey != "mqtt-observation:null") and (.idempotencyKey|test("^mqtt-observation:[A-Za-z0-9._:-]{1,200}$"))
             and (.expiresAt|type == "string")) then . else error("SENSOR_OBSERVATION_INVALID") end
     ' 2>/dev/null)" || { echo "Rejected malformed MQTT observation; source message not forwarded." >&2; continue; }
     key="$(printf '%s' "$normalized" | jq -r '.idempotencyKey')"
