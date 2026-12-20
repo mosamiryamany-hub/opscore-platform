@@ -85,3 +85,17 @@ test('every form control accessible name follows the selected locale', () => {
   }
   assert.deepEqual(missing, [], 'form controls with hard-coded accessible names: ' + missing.join(' | '));
 });
+
+test('dynamic surface messages reference existing English and Arabic keys', () => {
+  const en = JSON.parse(read('web/i18n/locales/en.json'));
+  const ar = JSON.parse(read('web/i18n/locales/ar.json'));
+  const missing = [];
+  for (const file of ['store.js', 'portal.js', 'supply-chain.js', 'order-fulfillment.js']) {
+    const source = read('web/' + file);
+    for (const match of source.matchAll(/surfaces\\.([A-Za-z][A-Za-z0-9]*)/g)) {
+      const key = match[1];
+      if (typeof en.surfaces[key] !== 'string' || typeof ar.surfaces[key] !== 'string') missing.push(file + ': ' + key);
+    }
+  }
+  assert.deepEqual([...new Set(missing)], [], 'missing dynamic translation keys: ' + [...new Set(missing)].join(' | '));
+});
