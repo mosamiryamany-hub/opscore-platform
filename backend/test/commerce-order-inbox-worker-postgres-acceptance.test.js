@@ -286,6 +286,10 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       'Customer Portal detail must resolve the same canonical order state');
     assert.equal(bAfter.portalOrders.find(row => row.id === b.orderId)?.status, 'submitted',
       'Tenant B portal history must remain independent before its worker runs');
+    assert.equal(aAfter.portalOrders.some(row => row.id === b.orderId), false,
+      'Tenant A Customer Portal must never expose Tenant B orders');
+    assert.equal(bAfter.portalOrders.some(row => row.id === a.orderId), false,
+      'Tenant B Customer Portal must never expose Tenant A orders');
     assert.equal(aAfter.outbox.status, 'delivered');
     assert.ok(aAfter.outbox.delivered_at);
     assert.equal(aAfter.inbox.status, 'processed');
