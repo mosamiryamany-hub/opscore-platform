@@ -20,6 +20,7 @@ test('World Command Room KPI reads the registered tenant-scoped live field snaps
 });
 test('World Command Room distinguishes persisted map points from continuous GPS tracking', () => {
   assert.match(client, /Array\.isArray\(map\?\.points\)/);
+  assert.match(client, /map\?\.pointCount/);
   assert.match(store, /continuousTracking:false,deliveryTracking:false,fleetTelemetry:false/);
   assert.match(client, /لا يتم الادعاء بوجود بث GPS مستمر/);
   assert.match(html, /id="liveTechnicians"/);
