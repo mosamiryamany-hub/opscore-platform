@@ -333,7 +333,7 @@ async function open3DWorldView() {
     const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl);
     cesiumViewer.scene.primitives.add(tileset);
     await cesiumViewer.zoomTo(tileset);
-    if (status) status.textContent = 'Owner-hosted 3D Tiles loaded from the same origin.';
+    if (status) status.textContent = 'Owner-hosted 3D Tiles loaded from the configured origin.';
   } catch (error) {
     if (status) status.textContent = error.message === 'CESIUM_LOCAL_ASSET_LOAD_FAILED' ? 'Local Cesium assets are missing; the pinned vendor build must run before deployment.' : 'No owner-provided 3D Tiles dataset is installed at /world/3d-tiles/tileset.json. No remote or sample scene is substituted.';
   } finally { if (button) button.disabled = false; }
