@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
@@ -27,6 +28,8 @@ test('MQTT ingestion is TLS-only, authenticated and limited to one tenant observ
   assert.match(setup, /MQTT_DEVICE_PASSWORD.*MQTT_BRIDGE_PASSWORD/);
   assert.match(setup, /OPSC_IOT_API_ORIGIN/);
   assert.match(setup, /__Host-opscore_session/);
+  execFileSync('bash', ['-n', path.join(root, 'infra/world-intelligence/iot/setup.sh')]);
+  execFileSync('sh', ['-n', path.join(root, 'infra/world-intelligence/iot/bridge/bridge.sh')]);
 });
 
 test('MQTT bridge uses verified TLS, constrained event identifiers and tenant-scoped OpsCore writes', () => {
