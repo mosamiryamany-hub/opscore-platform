@@ -42,6 +42,23 @@ test('operational intelligence fabric detects every deterministic fault scenario
  }finally{try{db?.close()}catch{}cleanup(fs,dbPath)}
 });
 
+test('high-severity MQTT-ingested dynamic geofence alarms feed operational scenario detection',()=>{
+ const dbPath=tmpDbPath('fabric-sensor-hazards');let db;
+ try{
+  db=openDb(dbPath);const store=new Store(db,{...config,sqlitePath:dbPath});
+  const boot=store.bootstrap({orgName:'Sensor Hazard Test',email:'sensor-hazard@example.test',password:'long-secure-test-password'});
+  const c=ctx(boot);
+  const expiresAt=new Date(Date.now()+60*60*1000).toISOString();
+  store.recordDynamicGeofenceEvent(c,{source:'mqtt-sensor-gateway',eventType:'hazard',severity:'critical',latitude:30,longitude:31,radiusM:250,reason:'SensorThings high-pressure alarm',sourceEventId:'sensor-alarm-001',expiresAt});
+  const signals=store.detectOperationalFabric(c);
+  assert.equal(signals.sensorHazards.length,1);
+  assert.equal(signals.detected.geofenceAnomaly,true);
+  const scenario=store.simulateOperationalScenario(c,{scenario:'geofence-anomalies',geofenceAnomalies:0});
+  assert.equal(scenario.detected,true);
+  assert.equal(scenario.after.detected.geofenceAnomaly,true);
+ }finally{try{db?.close()}catch{}cleanup(fs,dbPath)}
+});
+
 test('guardrails block forbidden actions and causal graph is evidence-linked and tenant scoped',()=>{
  const dbPath=tmpDbPath('fabric-governance');let db;
  try{
