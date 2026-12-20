@@ -35,7 +35,8 @@ test('all four providers are accepted; unknown provider rejected', () => {
     const r = appr.createRequest({ db, identity: ident({ provider }), origin: 'web', audit });
     assert.equal(r.status, 'pending');
     assert.equal(r.provider, provider);
-    assert.ok(r.token.length >= 43, 'token has >=256 bits of entropy (base64url)');
+    assert.ok(r.ownerToken.length >= 43, 'owner decision token has >=256 bits of entropy (base64url)');
+    assert.ok(r.resumeToken.length >= 43, 'requester continuation token has >=256 bits of entropy (base64url)');
   }
   const { db, audit } = fixture();
   assert.throws(() => appr.createRequest({ db, identity: ident({ provider: 'okta' }), origin: 'web', audit }),
@@ -197,8 +198,8 @@ test('web and mobile paths share one gate and stay independent', () => {
   const web = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   const mob = appr.createRequest({ db, identity: ident(), origin: 'mobile', audit });
   assert.notEqual(web.id, mob.id);
-  appr.decide({ db, token: web.token, decision: 'approve', decidedBy: 'owner', audit });
-  assert.equal(appr.viewRequest({ db, token: mob.token }).status, 'pending');
+  appr.decide({ db, token: web.ownerToken, decision: 'approve', decidedBy: 'owner', audit });
+  assert.equal(appr.viewRequest({ db, token: mob.ownerToken }).status, 'pending');
   assert.throws(() => appr.consume({ db, token: mob.resumeToken, identity: ident(), issueSession: () => ({ token: 't' }), audit }),
     (e) => e.code === 'APPROVAL_PENDING_OWNER_DECISION');
 });
