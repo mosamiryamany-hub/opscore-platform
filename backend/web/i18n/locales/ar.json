@@ -499,6 +499,13 @@
     "reservedQuantitiesPicked": "تم تسجيل الكميات المحجوزة كمجهزة.",
     "pickingCompletionRecorded": "تم تسجيل اكتمال التجهيز.",
     "packageVerified": "تم التحقق من الطرد. يمكن الآن نقل الطلب إلى حالة الجاهزية للشحن.",
-    "shipmentCreated": "تم إنشاء الشحنة وإضافة حدث التتبع إلى قائمة المعالجة."
+    "shipmentCreated": "تم إنشاء الشحنة وإضافة حدث التتبع إلى قائمة المعالجة.",
+    "statusDraft": "مسودة",
+    "statusReceived": "مستلم",
+    "statusPartiallyReceived": "مستلم جزئيًا",
+    "statusOpen": "مفتوح",
+    "statusPosted": "مُرحّل",
+    "statusActive": "نشط",
+    "statusPending": "قيد الانتظار"
   }
 }
