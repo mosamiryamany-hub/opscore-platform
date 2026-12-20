@@ -128,7 +128,8 @@ function createRequest(options) {
   const expiresAt = nowIso(Date.now() + ttlOf(ttlSeconds) * 1000);
 
   db.prepare(`INSERT INTO login_approval_requests
-    undefined`).run(
+    (id,provider,origin,email,email_norm,subject_hash,issuer_hash,token_hash,status,attempt_count,created_at,expires_at,reason)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     id, claims.provider, String(origin), claims.email, claims.emailNorm, claims.subjectHash,
     claims.issuerHash, sha256(token), 'pending', 0, createdAt, expiresAt, String(reason || '').slice(0, 200)
   );
@@ -237,7 +238,7 @@ function consume(options) {
   const sink = requireAudit(audit);
   if (typeof issueSession !== 'function') throw new ApprovalError('APPROVAL_SESSION_FACTORY_REQUIRED', 500);
   const claims = validateIdentity(identity);
-  let row = findByToken(db, token);
+  let row = findByResumeToken(db, token);
   if (!row) throw new ApprovalError('APPROVAL_REQUEST_NOT_FOUND', 404);
   if (row.status === 'pending' && Date.parse(row.expires_at) <= Date.now()) row = markExpired(db, row);
 
