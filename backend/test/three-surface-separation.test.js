@@ -42,6 +42,8 @@ test('commerce store owns catalogue, basket and checkout; customer order managem
   assert.match(html, /Commerce Store|OPSCORE COMMERCE/);
   assert.doesNotMatch(html, /Warehouse Operations|cycle count/i);
   const server = read('../src/server.js');
+  assert.match(server, /\/api\/v1\/commerce\/store\/catalog/);
+  assert.match(server, /\/api\/v1\/commerce\/store\/orders/);
   assert.match(server, /\/api\/v1\/portal\/store\/catalog/);
   assert.match(server, /\/api\/v1\/portal\/store\/orders/);
 });
