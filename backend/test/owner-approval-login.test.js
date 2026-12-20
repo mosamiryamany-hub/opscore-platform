@@ -49,7 +49,7 @@ test('token is stored only as SHA-256 and never returned by any read path', () =
   assert.match(row.token_hash, /^[0-9a-f]{64}$/);
   assert.notEqual(row.token_hash, token);
   assert.match(row.resume_token_hash, /^[0-9a-f]{64}$/);
-  assert.notEqual(row.resume_token_hash, sha256ForTest(resumeToken));
+  assert.equal(row.resume_token_hash, sha256ForTest(resumeToken));
   assert.notEqual(row.token_hash, row.resume_token_hash);
   assert.notEqual(token, resumeToken);
   const view = appr.viewRequest({ db, token });
