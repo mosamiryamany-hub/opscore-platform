@@ -47,7 +47,7 @@
   async function loadCatalog() {
     const query = $('catalogSearch').value.trim();
     const sector = $('catalogSector').value;
-    const products = await api('/api/v1/portal/catalog?' + new URLSearchParams({ q: query, sector }));
+    const products = await api('/api/v1/portal/store/catalog?' + new URLSearchParams({ q: query, sector }));
     state.catalog = products;
     const sectors = [...new Set(products.map(item => item.sector_code).filter(Boolean))].sort();
     const select = $('catalogSector');
@@ -100,7 +100,7 @@
       const lines = [...state.cart.values()].map(line => ({ itemId: line.id, quantity: line.quantity }));
       const currencies = new Set([...state.cart.values()].map(line => line.currency));
       if (currencies.size !== 1) throw new Error('Please place separate orders for different currencies.');
-      const result = await api('/api/v1/portal/orders', {
+      const result = await api('/api/v1/portal/store/orders', {
         method: 'POST',
         headers: { 'Idempotency-Key': state.checkoutIdempotencyKey },
         body: JSON.stringify({ currency: [...currencies][0], lines, notes: $('orderNotes').value })
