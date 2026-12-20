@@ -23,6 +23,8 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(login,/provider: pending\.provider/);
  assert.match(login,/OIDC_APPROVAL_RESUME_KEY/);
  assert.match(login,/result\?\.approvalRequired === true/);
+ assert.match(login,/token: result\.resumeToken, provider: pending\.provider, expiresAt: result\.expiresAt/);
+ assert.match(login,/approvalState\.provider === pending\.provider/);
  assert.match(login,/SecureStore\.WHEN_UNLOCKED_THIS_DEVICE_ONLY/);
  assert.match(login,/Linking\.addEventListener\('url'/);
  assert.match(login,/oidcCallbackUrl/);
