@@ -3147,7 +3147,7 @@ function route(req, res) {
     try { return json(res, 201, store.runDemoCloseoutPath(c)); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map') {
-    try { return json(res, 200, store.dispatcherMap(c)); } catch (e) { return fail(res, e); }
+    try { return sendWorkOrderRead(req,res,c,()=>store.dispatcherMap(c)); } catch (e) { return fail(res, e); }
   }
     
   if (req.method === 'GET' && url.pathname === '/api/v1/daily-planning-board') {
@@ -3158,7 +3158,7 @@ function route(req, res) {
       try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
       return proxy3DTilesRequest(req, res, process.env.OPSCORE_3D_TILES_ORIGIN || '', url.searchParams.get('tile'));
     }
-    try { return json(res, 200, store.dispatcherMapWithSiteDistance(c), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
+    try { return sendWorkOrderRead(req,res,c,()=>store.dispatcherMapWithSiteDistance(c),{ 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/pm-templates') {
     try { return json(res, 200, store.listPreventiveMaintenanceTemplates(c), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
