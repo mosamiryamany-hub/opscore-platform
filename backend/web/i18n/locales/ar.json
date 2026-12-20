@@ -323,6 +323,8 @@
     "loadingFulfillmentQueue": "جارٍ تحميل قائمة تنفيذ الطلبات…",
     "noOrdersMatchFilter": "لا توجد طلبات تطابق عامل التصفية.",
     "fulfillmentQueueUnavailable": "قائمة تنفيذ الطلبات غير متاحة.",
-    "allSectors": "جميع القطاعات"
+    "allSectors": "جميع القطاعات",
+    "skipToContent": "تجاوز إلى المحتوى",
+    "javascriptRequired": "يحتاج OpsCore إلى JavaScript لعرض البيانات المباشرة. فعّله لاستخدام هذه الواجهة."
   }
 }
