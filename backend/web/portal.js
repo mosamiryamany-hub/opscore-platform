@@ -164,6 +164,7 @@
     }
   }
   async function load() {
+    await window.OpsCoreI18n?.ready;
     try {
       await bootstrap();
       const data = await api('/api/v1/portal/overview');
