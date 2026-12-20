@@ -56,6 +56,9 @@ test('PostgreSQL 18 acceptance checks effective runtime-role grants and forced t
     'WMS_STOCK_BALANCE_RUNTIME_PRIVILEGES_INVALID',
     'WMS_APPEND_ONLY_RUNTIME_PRIVILEGES_INVALID',
     'WMS_TENANT_RLS_NOT_FORCED',
+    'WMS_STOCK_BALANCE_TENANT_POLICY_MISSING',
+    'WMS_STOCK_MOVEMENT_TENANT_POLICY_MISSING',
+    'WMS_STOCK_TRANSFER_TENANT_POLICY_MISSING',
     'WMS_ORDER_EVENT_TENANT_POLICY_MISSING'
   ]) assert.ok(workflow.includes(marker), 'live PostgreSQL gate missing ' + marker);
   assert.match(workflow, /has_table_privilege\('opscore_runtime','public\.sc_inventory_ledger','UPDATE'\)\s+AND NOT has_table_privilege/);
