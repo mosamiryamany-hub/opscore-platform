@@ -10,9 +10,11 @@ function attach(Store) {
     if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error('PRIVACY_PURGE_OPTIONS_INVALID');
     const locationRetentionDays = Number(process.env.OPSC_LOCATION_RETENTION_DAYS || 30);
     const trackingSessionRetentionDays = Number(process.env.OPSC_TRACKING_SESSION_RETENTION_DAYS || 90);
+    const fleetTelemetryRetentionDays = Number(process.env.OPSC_FLEET_TELEMETRY_RETENTION_DAYS || 30);
     const result = purgeExpiredForTenant(this.db, ctx.organizationId, {
       locationRetentionDays,
       trackingSessionRetentionDays,
+      fleetTelemetryRetentionDays,
       sessionRetentionOnly: true
     });
     audit(this.db, {
@@ -27,12 +29,13 @@ function attach(Store) {
         locationTrailPoints: result.locationTrailPoints,
         trackingSessionsExpired: result.trackingSessionsExpired,
         trackingSessionsPurged: result.trackingSessionsPurged,
+        fleetTelemetryEvents: result.fleetTelemetryEvents,
         authSessionsPurged: result.sessions
       }
     });
     return {
       ...result,
-      retentionPolicy: { locationTrailDays: locationRetentionDays, stoppedTrackingSessionDays: trackingSessionRetentionDays },
+      retentionPolicy: { locationTrailDays: locationRetentionDays, stoppedTrackingSessionDays: trackingSessionRetentionDays, fleetTelemetryDays: fleetTelemetryRetentionDays },
       note: 'Tenant-scoped retention purge; raw location points and stopped session metadata are deleted after their configured windows. This does not certify an external scheduler is configured.'
     };
   };
