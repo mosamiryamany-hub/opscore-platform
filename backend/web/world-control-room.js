@@ -83,6 +83,37 @@
       deliveryStatus(error.message||'تعذر تحميل بيانات التوصيل.',true);
     }
   }
+  async function refreshFleetTelemetry(){
+    try{
+      const [devices,events]=await Promise.all([
+        deliveryRequest('/api/v1/fleet/telemetry/devices'),
+        deliveryRequest('/api/v1/fleet/telemetry/events?limit=50')
+      ]);
+      const d=Array.isArray(devices)?devices:(devices.items||devices.devices||[]);
+      const e=Array.isArray(events)?events:(events.items||events.events||[]);
+      renderEventRows('fleetTelemetryDevices',d,[['device_code','الجهاز'],['device_type','النوع'],['vehicle_id','المركبة'],['status','الحالة'],['last_seen_at','آخر اتصال']],'لا توجد أجهزة تليماتكس مسجلة لهذه الجلسة.');
+      renderEventRows('fleetTelemetryEvents',e,[['event_id','الحدث'],['vehicle_id','المركبة'],['observed_at','وقت الرصد'],['latitude','خط العرض'],['longitude','خط الطول'],['accuracy_m','الدقة بالمتر'],['source_provenance','مصدر الثقة']],'لا توجد أحداث GPS موثقة من أجهزة مسجلة.');
+      const node=$('fleetTelemetryStatus');if(node)node.textContent='الأجهزة: '+d.length+' · أحداث GPS: '+e.length+' · '+new Date().toLocaleString();
+    }catch(error){
+      ['fleetTelemetryDevices','fleetTelemetryEvents'].forEach(id=>{const node=$(id);if(node)node.textContent='غير متاح — لم تُعرض بيانات بديلة.';});
+      const node=$('fleetTelemetryStatus');if(node)node.textContent=error.message||'تعذر تحميل بيانات التليماتكس.';
+    }
+  }
+  $('fleetTelemetryDeviceForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+    if(button)button.disabled=true;
+    try{
+      const data=await deliveryRequest('/api/v1/fleet/telemetry/devices','POST',{
+        vehicleId:$('fleetTelemetryVehicle').value.trim(),
+        deviceCode:$('fleetTelemetryDeviceCode').value.trim(),
+        deviceType:$('fleetTelemetryDeviceType').value
+      });
+      $('fleetTelemetryToken').textContent=data.deviceToken||data.payload?.deviceToken||'لم تُرجع الخدمة اعتمادًا جديدًا؛ لا تعِد التسجيل قبل فحص الجهاز.';
+      form.reset();await refreshFleetTelemetry();
+      const node=$('fleetTelemetryStatus');if(node)node.textContent='تم تسجيل الجهاز. انسخ الاعتماد الظاهر مرة واحدة إلى بوابة الجهاز الآمنة.';
+    }catch(error){const node=$('fleetTelemetryStatus');if(node)node.textContent=error.message||'تعذر تسجيل الجهاز.';}
+    finally{if(button)button.disabled=false;}
+  });
   async function submitDeliveryForm(event,url,payload,success) {
     event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');
     if(button)button.disabled=true;
@@ -228,10 +259,12 @@
   restoreTrackingSession();
   refresh();
   refreshDelivery();
+  refreshFleetTelemetry();
   refreshGeospatial();
   refreshResources();
   window.setInterval(refresh, 30000);
   window.setInterval(refreshDelivery, 30000);
+  window.setInterval(refreshFleetTelemetry, 30000);
   window.setInterval(refreshGeospatial, 60000);
   window.setInterval(refreshResources, 60000);
 })();
