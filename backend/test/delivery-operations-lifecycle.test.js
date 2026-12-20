@@ -40,9 +40,11 @@ test('delivery lifecycle: create courier and vehicle, prevent duplicate assignme
     const eventCount=accepted.events.length;
     const replay=f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'accepted'},'accept-a');
     assert.equal(replay.events.length,eventCount); assert.equal(replay.assignment.status,'accepted');
+    assert.throws(()=>f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'cancelled'},'accept-a'),/DELIVERY_IDEMPOTENCY_CONFLICT/);
     f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'picked_up'},'pickup-a');
     f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'in_transit'},'transit-a');
     f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'failed',failureReason:'Customer unavailable'},'failed-a');
+    assert.throws(()=>f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'failed',failureReason:'Different reason'},'failed-a'),/DELIVERY_IDEMPOTENCY_CONFLICT/);
     assert.equal(f.db.prepare('SELECT shipment_status FROM sc_shipments WHERE id=?').get('shipment-a').shipment_status,'exception');
     f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'in_transit'},'retry-a');
     const delivered=f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'delivered'},'delivered-a');
@@ -64,6 +66,7 @@ test('delivery lifecycle: failed shipment can be returned and tenant/courier rea
     assert.equal(returned.assignment.status,'returned');
     assert.equal(f.db.prepare('SELECT shipment_status FROM sc_shipments WHERE id=?').get('shipment-b').shipment_status,'exception');
     assert.throws(()=>f.api.details(f.outsider,assignment.assignment.id),/DELIVERY_ASSIGNMENT_NOT_FOUND/);
+    assert.deepEqual(f.api.listShipments(f.outsider),[]);
     assert.throws(()=>f.api.details({...f.courier,userId:'another-courier'},assignment.assignment.id),/DELIVERY_ASSIGNMENT_NOT_FOUND/);
     assert.throws(()=>f.api.createAgent(f.courier,{userId:'courier-a',agentCode:'NOPE',displayName:'Not allowed'}),/FORBIDDEN/);
     assert.throws(()=>f.db.prepare('UPDATE sc_delivery_events SET event_type=? WHERE assignment_id=?').run('changed',assignment.assignment.id),/SC_DELIVERY_EVENT_IMMUTABLE/);
