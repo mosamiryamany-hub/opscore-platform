@@ -133,3 +133,16 @@ test('human-readable select options are localized while currency codes remain ca
   }
   assert.deepEqual(missing, [], 'unlocalized select options: ' + missing.join(' | '));
 });
+
+
+test('all static table headers across the four surfaces are localized', () => {
+  const missing = [];
+  for (const file of SURFACES) {
+    const html = read('web/' + file);
+    for (const match of html.matchAll(/<th\b([^>]*)>([\s\S]*?)<\/th>/g)) {
+      const text = match[2].replace(/<[^>]*>/g, ' ').trim();
+      if (text && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) missing.push(file + ': ' + text);
+    }
+  }
+  assert.deepEqual(missing, [], 'unlocalized table headers: ' + missing.join(' | '));
+});
