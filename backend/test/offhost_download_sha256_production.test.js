@@ -30,7 +30,7 @@ const LOCATOR = 's3://opscore-production-backups/tenant-backups/2026/12/opscore-
 
 function makeRunCommand(handlers) {
   return async (_binary, args) => {
-    if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+    if (args[args.length - 1] === 'version') return { code: 0, stdout: 'rclone v1.76.1\n', stderr: '' };
     if (args.includes('versioning')) return { code: 0, stdout: 'Versioning enabled for bucket opscore-production-backups\n', stderr: '' };
     if (args.includes('lsjson')) return { code: 0, stdout: JSON.stringify(handlers.stat()), stderr: '' };
     if (args.includes('copyto')) {
