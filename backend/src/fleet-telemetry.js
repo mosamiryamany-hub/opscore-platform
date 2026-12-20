@@ -15,6 +15,19 @@ class FleetTelemetry {
     catch(error){this.store._txDepth=Math.max(0,Number(this.store._txDepth||1)-1);if(outer){try{this.db.exec('ROLLBACK');}catch(rollbackError){throw new AggregateError([error,rollbackError],'Fleet telemetry transaction failed and rollback also failed',{cause:error});}}throw error;}
   }
   manager(ctx){return ['owner','admin','manager'].includes(ctx.role);}
+  assertDeviceCredential(ctx,deviceToken){
+    requireRole(ctx.role,'write');
+    const token=clean(deviceToken,256),tokenHash=digest(token);
+    const device=this.db.prepare("SELECT id,vehicle_id,token_sha256,status FROM sc_fleet_telemetry_devices WHERE organization_id=? AND token_sha256=?").get(ctx.organizationId,tokenHash);
+    if(!device||device.status!=='active')throw new Error('FLEET_DEVICE_AUTHENTICATION_FAILED');
+    const expected=Buffer.from(device.token_sha256,'hex'),actual=Buffer.from(tokenHash,'hex');
+    if(expected.length!==actual.length||!crypto.timingSafeEqual(expected,actual))throw new Error('FLEET_DEVICE_AUTHENTICATION_FAILED');
+    if(!this.manager(ctx)){
+      const assigned=this.db.prepare("SELECT 1 AS ok FROM sc_delivery_assignments a JOIN sc_delivery_agents da ON da.id=a.agent_id AND da.organization_id=a.organization_id WHERE a.organization_id=? AND a.vehicle_id=? AND da.user_id=? AND a.status NOT IN ('delivered','returned','cancelled')").get(ctx.organizationId,device.vehicle_id,ctx.userId);
+      if(!assigned)throw new Error('FLEET_DEVICE_VEHICLE_FORBIDDEN');
+    }
+    return device;
+  }
   registerDevice(ctx,data={}){
     requireRole(ctx.role,'write');if(!this.manager(ctx))throw new Error('FORBIDDEN');
     const vehicleId=clean(data.vehicleId,100),deviceCode=clean(data.deviceCode,64).toUpperCase(),deviceType=clean(data.deviceType||'gps',24).toLowerCase();
@@ -23,6 +36,7 @@ class FleetTelemetry {
     return this.atomic(()=>{
       const vehicle=this.db.prepare("SELECT id FROM sc_delivery_vehicles WHERE id=? AND organization_id=? AND status='active'").get(vehicleId,ctx.organizationId);
       if(!vehicle)throw new Error('FLEET_VEHICLE_NOT_FOUND');
+      if(this.db.prepare('SELECT id FROM sc_fleet_telemetry_devices WHERE organization_id=? AND device_code=?').get(ctx.organizationId,deviceCode))throw new Error('FLEET_DEVICE_CODE_EXISTS');
       const deviceId=id('ftdev'),token=crypto.randomBytes(32).toString('base64url'),tokenHash=digest(token),stamp=now();
       this.db.prepare("INSERT INTO sc_fleet_telemetry_devices(id,organization_id,vehicle_id,device_code,device_type,token_sha256,status,registered_by,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?,?)")
         .run(deviceId,ctx.organizationId,vehicleId,deviceCode,deviceType,tokenHash,ctx.userId,stamp,stamp);
@@ -44,14 +58,7 @@ class FleetTelemetry {
     const canonical={eventId,observedAt:new Date(observedMs).toISOString(),latitude,longitude,accuracyMeters:accuracy,speedKph:speed,headingDeg:heading};
     const payloadHash=digest(JSON.stringify(canonical));
     return this.atomic(()=>{
-      const device=this.db.prepare("SELECT id,vehicle_id,token_sha256,status FROM sc_fleet_telemetry_devices WHERE organization_id=? AND token_sha256=?").get(ctx.organizationId,digest(token));
-      if(!device||device.status!=='active')throw new Error('FLEET_DEVICE_AUTHENTICATION_FAILED');
-      const supplied=Buffer.from(device.token_sha256,'hex'),actual=Buffer.from(digest(token),'hex');
-      if(supplied.length!==actual.length||!crypto.timingSafeEqual(supplied,actual))throw new Error('FLEET_DEVICE_AUTHENTICATION_FAILED');
-      if(!this.manager(ctx)){
-        const assigned=this.db.prepare("SELECT 1 AS ok FROM sc_delivery_assignments a JOIN sc_delivery_agents da ON da.id=a.agent_id AND da.organization_id=a.organization_id WHERE a.organization_id=? AND a.vehicle_id=? AND da.user_id=? AND a.status NOT IN ('delivered','returned','cancelled')").get(ctx.organizationId,device.vehicle_id,ctx.userId);
-        if(!assigned)throw new Error('FLEET_DEVICE_VEHICLE_FORBIDDEN');
-      }
+      const device=this.assertDeviceCredential(ctx,token);
       const prior=this.db.prepare('SELECT id,payload_sha256 FROM sc_fleet_telemetry_events WHERE organization_id=? AND event_id=?').get(ctx.organizationId,eventId);
       if(prior){if(prior.payload_sha256!==payloadHash)throw new Error('FLEET_TELEMETRY_IDEMPOTENCY_CONFLICT');return {id:prior.id,eventId,vehicleId:device.vehicle_id,idempotentReplay:true,sourceProvenance:'registered_device_credential'};}
       const eventIdDb=id('ftevt');
