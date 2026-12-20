@@ -3,6 +3,7 @@
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],cycleCounts:[],activeCycleCount:null};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
+ function surfaceState(root,stateName,detail){const controller=window.OpscSurfaceState;if(!controller||typeof controller.setState!=='function')throw new Error('SURFACE_STATE_CONTROLLER_UNAVAILABLE');return controller.setState(root,stateName,detail);}
  async function api(path,options={}){
   const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};
   if(options.method&&options.method!=='GET'&&!headers['Idempotency-Key'])headers['Idempotency-Key']=crypto.randomUUID();
@@ -13,7 +14,10 @@
  const num=(v)=>v===''||v==null?undefined:Number(v);
  const select=(id,rows,placeholder,labelFn)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>').join('');if(rows.some(x=>x.id===old))el.value=old;};
  async function load(){
+  const cycleRoot=$('cycleCountList');
+  surfaceState(cycleRoot,'loading',{message:'Refreshing tenant-scoped warehouse data…'});
   msg('Refreshing tenant-scoped supply data…');
+  try{
   const [warehouses,bins,items,suppliers,stock,orders,cycleCounts]=await Promise.all([
    api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/supply/cycle-counts')
   ]);
@@ -24,6 +28,10 @@
   select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
+  }catch(error){
+   surfaceState(cycleRoot,'error',{message:error.message||'Warehouse data is unavailable.',code:error.message||'WAREHOUSE_DATA_UNAVAILABLE',retry:()=>{load().catch(()=>{});}});
+   throw error;
+  }
  }
  function render(){
   $('metrics').innerHTML=[['Warehouses',state.warehouses.length],['Inventory items',state.items.length],['Suppliers',state.suppliers.length],['Tracked stock lines',state.stock.length],['Open purchase orders',state.orders.filter(x=>!['received','cancelled'].includes(x.status)).length]].map(([k,v])=>'<div class="sc-metric"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
@@ -63,7 +71,9 @@
 
  function renderCycleCountList(){
   const root=$('cycleCountList');if(!root)return;
-  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' lines counted</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">Open count sheet</button></article>').join('')||'<p class="muted">No cycle counts yet.</p>';
+  if(!state.cycleCounts.length){surfaceState(root,'empty',{message:'No cycle counts yet.'});return;}
+  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' lines counted</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">Open count sheet</button></article>').join('');
+  surfaceState(root,'ready');
  }
  async function openCycleCount(id){
   const data=await api('/api/v1/supply/cycle-counts/'+encodeURIComponent(id));state.activeCycleCount=data;
