@@ -79,3 +79,13 @@ A dedicated operator-invoked worker is available as `npm run privacy:retention:r
 Migration `121_privacy_purge_receipt_runtime_grant.sql` grants only `INSERT` on `privacy_purge_runs` to `opscore_runtime` and fails closed unless forced RLS, the `opscore_current_tenant()` policy, and the runtime insert privilege are all present. The matching regression contract is `backend/test/privacy-retention-postgres-migration.test.js`.
 
 This command is not evidence of a deployed scheduler. Production operations must schedule it independently for each authorized tenant (for example, through an owner-managed scheduler) and retain the resulting tenant-scoped purge receipts. Do not enable it as a production schedule until the PostgreSQL 18 acceptance job verifies the actual role, RLS policies, and receipt persistence.
+
+
+## Advisory technician dispatch planning
+
+The control room exposes the existing deterministic field-dispatch planner through the tenant-scoped work-order candidate read route:
+
+- `GET /api/v1/work-orders/:id/dispatch-candidates?plan=true`
+- Candidate ranking considers the planner's available skill match, distance, active appointment load, availability, and work-order priority inputs.
+- The result is advisory. It must report `humanApprovalRequired: true` and `automaticExecution: false`; the read route must not mutate work-order assignments, appointments, notifications, or external systems.
+- This does not claim shift-roster coverage, route-optimized ETA, technician van-stock readiness, or live GPS. Those remain separate acceptance items until backed by persisted contracts and real operational evidence.
