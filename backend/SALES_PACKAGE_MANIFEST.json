@@ -176,8 +176,8 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "aeb51d984764a8fff2515f79df4bb1a6b53961735d8a618572dfa3dba324ca97",
-      "bytes": 67971
+      "sha256": "89ea720d7f6dd46b495d2c6e246f9700432f6e94642d0aa9b5b80b2456ec5eaa",
+      "bytes": 68663
     },
     {
       "path": "docs/API_SECURITY_CONTRACT_GATE_RESULT.json",
@@ -451,7 +451,7 @@
     },
     {
       "path": "docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json",
-      "sha256": "6c94b89ff7f065c9fc1c343b899c1168bb6a0b586beba4a4dd362eb3877dc0c5",
+      "sha256": "29c5abb48db66f1b691a0e4eb86ba9f856d1c60bdef34f970378e611e275890a",
       "bytes": 7719
     },
     {
