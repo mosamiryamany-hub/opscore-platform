@@ -196,12 +196,21 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         quantityDelta: 10,
         reason: 'PostgreSQL inbox acceptance opening stock'
       });
-      const order = supply.createOrder(ctx, {
-        customerId,
-        orderNumber: 'SO-' + tenant.suffix + '-' + crypto.randomUUID().slice(0, 8),
+      // Exercise the customer-facing Store contract on the real PostgreSQL
+      // database: issue and exchange a one-time customer invitation, read the
+      // published catalogue, and create the order through the portal-scoped
+      // commerce service with an idempotency key.
+      const portalAccess = store.createPortalAccess(ctx, { customerId, ttlHours: 1 });
+      const portalSession = store.exchangePortalAccess(portalAccess.token);
+      assert.ok(portalSession.token, 'customer invitation must exchange to a scoped session');
+      const catalog = supplyFlow.portalCatalog(portalSession.token);
+      assert.ok(catalog.some(row => row.id === item.id), 'Store catalogue must expose the published tenant item');
+      const order = supplyFlow.createPortalOrder(portalSession.token, {
         currency: 'USD',
         lines: [{ itemId: item.id, quantity: 2 }]
-      });
+      }, 'pg-inbox-' + tenant.suffix + '-' + crypto.randomUUID());
+      const portalOrders = supplyFlow.portalOrders(portalSession.token);
+      assert.ok(portalOrders.some(row => row.id === order.id), 'Customer Portal must list the Store-created order');
       const reservations = supply.reserveOrder(ctx, order.id);
       assert.equal(reservations.length, 1, 'WMS must reserve stock for the submitted commerce order');
       const outbox = db.prepare(
@@ -222,7 +231,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         reservationId: reservations[0].id,
         outboxId: outbox.id,
         eventId: outbox.event_key,
-        correlationId: envelope.correlationId
+        correlationId: envelope.correlationId,
+        portalSessionToken: portalSession.token
       };
     });
   }
@@ -244,7 +254,9 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       const acknowledgements = db.prepare(
         "SELECT COUNT(*) AS n FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='order_acknowledged'"
       ).get(tenant.organizationId, tenant.orderId);
-      return { order, outbox, inbox, balance, reservation, ledger, acknowledgements: Number(acknowledgements.n) };
+      const portalOrders = supplyFlow.portalOrders(tenant.portalSessionToken);
+      const portalDetails = supplyFlow.portalOrderDetails(tenant.portalSessionToken, tenant.orderId);
+      return { order, outbox, inbox, balance, reservation, ledger, acknowledgements: Number(acknowledgements.n), portalOrders, portalDetails };
     });
   }
 
