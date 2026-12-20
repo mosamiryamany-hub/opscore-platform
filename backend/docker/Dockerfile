@@ -36,6 +36,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node 
 CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec env NODE_ENV=production node src/server.js"]
 
 # Build rclone from the verified v1.76.1 source tag using Go 1.27.5.
+# The build asserts the patched x/net module version in the final binary build info.
 # The upstream release fixes the Go standard-library CVEs; its go.mod still pins
 # golang.org/x/net v0.62.0, so update that module to v0.64.0 before compiling to
 # include the fixes for CVE-2026-97044 and CVE-2026-97047. The final image receives
