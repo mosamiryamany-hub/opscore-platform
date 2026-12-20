@@ -102,7 +102,7 @@
  function renderCycleCountList(){
   const root=$('cycleCountList');if(!root)return;
   if(!state.cycleCounts.length){surfaceState(root,'empty',{message:tr('surfaces.noCycleCountsYet','No cycle counts yet.')});return;}
-  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' lines counted</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">Open count sheet</button></article>').join('');
+  root.innerHTML=state.cycleCounts.map(x=>'<article class="sc-po"><div><b>'+esc(x.count_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.sku)+' · '+esc(x.item_name)+' · '+esc(x.warehouse_code)+' · '+Number(x.counted_line_count||0)+'/'+Number(x.line_count||0)+' '+tr('surfaces.linesCounted','lines counted')+'</p><button class="btn btn--sm" data-open-cycle-count="'+esc(x.id)+'">'+esc(tr('surfaces.openCountSheet','Open count sheet'))+'</button></article>').join('');
   surfaceState(root,'ready');
  }
  async function openCycleCount(id){
@@ -121,7 +121,7 @@
    const editable=data.status==='draft';
    const identity=[line.lot_code,line.serial_number].filter(Boolean).join(' / ')||'—';
    const label=(line.bin_code||'unassigned bin')+' '+identity;
-   return '<tr><td>'+esc(line.bin_code||'Unassigned')+'</td><td>'+esc(identity)+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="Counted quantity for '+esc(label)+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+(line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="Count note for '+esc(label)+'" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">Save count</button>':'—')+'</td></tr>';
+   return '<tr><td>'+esc(line.bin_code||tr('surfaces.unassigned','Unassigned'))+'</td><td>'+esc(identity)+'</td><td>'+Number(line.expected_quantity)+'</td><td>'+(editable?'<input aria-label="'+esc(tr('surfaces.countedQuantityFor','Counted quantity for {label}',{label}))+'" type="number" min="0" step="any" data-count-qty="'+esc(line.id)+'" value="'+(line.counted_quantity==null?'':Number(line.counted_quantity))+'">':(line.counted_quantity==null?'—':Number(line.counted_quantity)))+'</td><td>'+(line.variance==null?'—':Number(line.variance))+'</td><td>'+(editable?'<input aria-label="'+esc(tr('surfaces.countNoteFor','Count note for {label}',{label}))+'" maxlength="500" data-count-note="'+esc(line.id)+'" value="'+esc(line.note||'')+'">':esc(line.note||''))+'</td><td>'+(editable?'<button class="btn btn--sm" data-save-count-line="'+esc(line.id)+'">'+esc(tr('surfaces.saveCount','Save count'))+'</button>':'—')+'</td></tr>';
   }).join('')||'<tr><td colspan="7">'+esc(tr('surfaces.noCountLines','No count lines.'))+'</td></tr>';
   $('submitCycleCount').disabled=data.status!=='draft'||data.lines.some(x=>x.counted_quantity==null);
   $('approveCycleCount').disabled=data.status!=='submitted'||!['owner','admin'].includes(state.identity?.role)||data.created_by===state.identity?.user?.id;
