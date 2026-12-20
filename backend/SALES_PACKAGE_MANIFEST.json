@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-20T19:14:23.089Z",
+  "generatedAt": "2026-12-20T19:19:15.277Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -156,8 +156,8 @@
     },
     {
       "path": "contracts/openapi/v1/customer-experience.openapi.json",
-      "sha256": "1a610f7b27ba1f60d9f200f23d81024ea2a26e79218949a2310838a665414512",
-      "bytes": 10004
+      "sha256": "178e44156c8001183e386846c5f8018e60d9f4cde39245922510f7565bc8509b",
+      "bytes": 14123
     },
     {
       "path": "contracts/openapi/v1/global-commerce.openapi.json",
@@ -311,8 +311,8 @@
     },
     {
       "path": "docs/openapi.json",
-      "sha256": "5f0c341a69501bc62c944182cd951c7e47739122fe76ca141951cba82a389fce",
-      "bytes": 396299
+      "sha256": "f270ad0e6d1d0a8ea26912cbe705d0554f0f87e782a4ea2e0dc566e2cabde352",
+      "bytes": 467387
     },
     {
       "path": "docs/ops/SQLITE_BACKUP_RESTORE_SAFETY.md",
@@ -511,8 +511,8 @@
     },
     {
       "path": "docs/verification/SYSTEM_OPERATIONS_SCOPE_REGISTER.json",
-      "sha256": "b67089bb63118dc2eb01aaa9b5ad8bfb08e65e14eec8c4203bfa337459697949",
-      "bytes": 7137
+      "sha256": "a744527888419b6bec75cfb589d979ad5e7bea5037cd2627f3f9e41654966bb3",
+      "bytes": 7523
     },
     {
       "path": "docs/verification/TEAM01_PG18_ACCEPTANCE_RESULT_20261218.json",
@@ -1076,8 +1076,8 @@
     },
     {
       "path": "scripts/red-team-transaction-audit.js",
-      "sha256": "1458a9829d1147173cd9b2c331ed011d47275bc79924446ae2b12b34a50b6d1e",
-      "bytes": 9308
+      "sha256": "d8bce38cba5e21aa5fd5399aa665326e09346a1b689701360191d40b1cc3b5d9",
+      "bytes": 9363
     },
     {
       "path": "scripts/release-hardening-gate.js",
@@ -2670,6 +2670,11 @@
       "bytes": 2219
     },
     {
+      "path": "system-operations-inventory.json",
+      "sha256": "df22761cd76456e0771f76150e82f4aac42041064d940dde45d6b5ee6b15d839",
+      "bytes": 16118
+    },
+    {
       "path": "test/a7-ci-gate-wiring.test.js",
       "sha256": "c9006195bd16170d44d8f548dd2d3a12ba31c2871c78344b9a0663159c6a2056",
       "bytes": 2505
@@ -4151,8 +4156,8 @@
     },
     {
       "path": "test/section6_item109_111_external_map_default.test.js",
-      "sha256": "a3015504be693900337679a72fff0f6fd6e4d7395af05d7ec0b0989181efdaaf",
-      "bytes": 3904
+      "sha256": "cfc88e3a5a7b516d06a6ac8db4e223a78e743412edb47b82fb0ba3f28751bd1a",
+      "bytes": 4008
     },
     {
       "path": "test/section6_item111_map_privacy.test.js",

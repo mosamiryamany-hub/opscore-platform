@@ -121,6 +121,13 @@
       "reason": "Decrypts and restores an artifact into a disposable target to prove restorability; a whole-database operation by construction.",
       "owner": "mosamiryamany-hub",
       "reviewBy": "2027-03-31"
+    },
+    "privacy-retention-worker.js": {
+      "scope": "tenant",
+      "permissionRequired": "operator host with explicit --organization pin and production database credentials",
+      "reason": "Purges aged location trail, tracking session and fleet telemetry rows for one organization only; never cross-tenant.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-06-20"
     }
   }
 }

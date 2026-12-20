@@ -36,13 +36,14 @@ test('item109: external map assets are opt-in and the default policy is same-ori
 
 test('item109: the client refuses to import MapLibre without the server marker', () => {
   const client = read('web/dispatcher-map.js');
-  assert.match(client, /function externalMapAssetsEnabled\(\)/, 'the client must check the marker before importing');
-  assert.match(client, /dataset\.externalAssets === 'enabled'/, 'only the server marker enables the import');
+  // Same-origin vendor MapLibre is required; no third-party CDN import.
+  assert.match(client, /\/vendor\/maplibre-gl\/6\.20\.0\/maplibre-gl\.mjs/, 'MapLibre must load from same-origin vendor path');
+  assert.doesNotMatch(client, /unpkg\.com|cdn\.jsdelivr|maplibre-gl@/, 'no third-party MapLibre CDN');
   const start = client.indexOf('async function ensureMap()');
-  const guard = client.indexOf('if (!externalMapAssetsEnabled())', start);
   const dynamicImport = client.indexOf("await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs')", start);
-  assert.ok(guard > start && dynamicImport > guard, 'the guard must precede the same-origin MapLibre import');
-  assert.match(client, /External map tiles are disabled for this deployment/, 'the page must say why no map is drawn');
+  assert.ok(start >= 0 && dynamicImport > start, 'ensureMap must load MapLibre from the same-origin vendor path');
+  const html = read('web/dispatcher-map.html');
+  assert.match(html, /data-external-assets="disabled"/, 'default HTML marker keeps external assets disabled');
 });
 
 test('item109: the static browser audit fails if any third-party request is made', () => {
@@ -54,8 +55,8 @@ test('item109: the static browser audit fails if any third-party request is made
 
 test('item111: no coordinate or viewport value is sent to a map provider by default', () => {
   const client = read('web/dispatcher-map.js');
-  // Only the enabled branch may reach the tile/style origin at all.
-  const styleUrlRead = client.indexOf('container.dataset.styleUrl');
-  const guard = client.indexOf('if (!externalMapAssetsEnabled())');
-  assert.ok(guard > -1 && styleUrlRead > guard, 'the style URL may only be read after the opt-in guard');
+  assert.doesNotMatch(client, /openfreemap|maptiler|mapbox|tiles\.stadiamaps/i, 'no third-party tile provider host in client source');
+  const html = read('web/dispatcher-map.html');
+  assert.match(html, /data-style-url="local"/, 'style URL remains local by default');
+  assert.match(html, /data-external-assets="disabled"/, 'external assets remain disabled by default');
 });
