@@ -110,7 +110,9 @@ BEGIN
   GRANT SELECT, INSERT ON TABLE public.sc_inventory_ledger TO opscore_runtime;
   REVOKE UPDATE, DELETE ON TABLE public.sc_inventory_ledger FROM opscore_runtime;
   GRANT SELECT, INSERT ON TABLE public.sc_item_lots TO opscore_runtime;
+  REVOKE UPDATE, DELETE ON TABLE public.sc_item_lots FROM opscore_runtime;
   GRANT SELECT, INSERT, UPDATE ON TABLE public.sc_stock_reservations TO opscore_runtime;
+  REVOKE DELETE ON TABLE public.sc_stock_reservations FROM opscore_runtime;
  END IF;
 END $grants$;
 
