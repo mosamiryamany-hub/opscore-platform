@@ -260,7 +260,27 @@ if (strict) {
   const expectedLocaleSet = new Set(expectedLocales);
   const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
   const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
+  const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
+  let visibleStringMap = null;
+  try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
   const placeholderTokens = (value) => [...String(value).matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}|\[[A-Z][A-Z0-9_:-]{1,80}\]/g)].map((match) => match[0]).sort();
+
+  if (!visibleStringMap || visibleStringMap.schemaVersion !== 'opscore.visible-string-map.v1') {
+    problems.push('VISIBLE_STRING_MAP_MISSING_OR_INVALID');
+  } else {
+    if (visibleStringMap.sourceCommit !== extractedManifest.sourceCommit) problems.push('VISIBLE_STRING_MAP_SOURCE_COMMIT_MISMATCH');
+    if (!visibleStringMap.strings || typeof visibleStringMap.strings !== 'object' || Array.isArray(visibleStringMap.strings)) {
+      problems.push('VISIBLE_STRING_MAP_PAYLOAD_INVALID');
+    } else {
+      for (const entry of extractedManifest.strings || []) {
+        const source = String(entry.sourceText || '').replace(/\\s+/g, ' ').trim();
+        if (visibleStringMap.strings[source] !== entry.key) problems.push(`VISIBLE_STRING_MAP_ENTRY_MISSING_OR_MISMATCH:${entry.key}`);
+      }
+      for (const [source, key] of Object.entries(visibleStringMap.strings)) {
+        if (!expectedKeys.has(key)) problems.push(`VISIBLE_STRING_MAP_UNKNOWN_KEY:${source.slice(0, 80)}:${key}`);
+      }
+    }
+  }
 
   if (expectedLocales.length !== localeManifest.localeCount || expectedLocaleSet.size !== expectedLocales.length) {
     problems.push(`LOCALE_MANIFEST_INVALID:declared=${localeManifest.localeCount}:actual=${expectedLocales.length}:unique=${expectedLocaleSet.size}`);
