@@ -368,6 +368,12 @@ export const api = {
     if (!Object.prototype.hasOwnProperty.call(paths, room)) throw new Error('CONTROL_ROOM_NOT_ALLOWED');
     return request(paths[room]);
   },
+  // Mirrors control-room.js loadAudit() and the tenant-context API handler.
+  controlRoomAuditRead: resourceId => {
+    const id = String(resourceId || '').trim();
+    if (!id || id.length > 256) throw new Error('CONTROL_ROOM_AUDIT_RESOURCE_ID_INVALID');
+    return request('/api/v1/audit?resourceId=' + encodeURIComponent(id));
+  },
   // Executive Command mirrors the web source register with independent, fail-closed reads.
   executiveCommandSources: async () => {
     const sources = [
