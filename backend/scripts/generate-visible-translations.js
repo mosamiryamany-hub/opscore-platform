@@ -11,7 +11,7 @@ const outDir = path.join(web, 'i18n', 'visible-translations');
 const args = process.argv.slice(2);
 function arg(name) { const i = args.indexOf(name); return i < 0 ? null : args[i + 1] || null; }
 function fail(message) { console.error('VISIBLE_TRANSLATION_GENERATOR_FAIL ' + message); process.exitCode = 1; }
-function tokens(value) { return [...String(value).matchAll(/\\{[a-zA-Z][a-zA-Z0-9_]*\\}|\\[[A-Z][A-Z0-9_:-]{1,80}\\]/g)].map(x => x[0]).sort(); }
+function tokens(value) { return [...String(value).matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}|\[[A-Z][A-Z0-9_:-]{1,80}\]/g)].map(x => x[0]).sort(); }
 function bundleFor(code, input, provider) {
   const meta = localeManifest.locales.find(item => item.code === code);
   if (!meta) throw new Error('LOCALE_NOT_IN_MANIFEST:' + code);

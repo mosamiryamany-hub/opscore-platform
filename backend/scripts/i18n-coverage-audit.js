@@ -154,7 +154,7 @@ for (const file of pageFiles()) {
 
 const visibleBundles = {};
 for (const file of locales) {
-  const code = file.replace(/\\.json$/, '');
+  const code = file.replace(/\.json$/, '');
   const bundlePath = path.join(VISIBLE_TRANSLATIONS, `${code}.json`);
   try { visibleBundles[code] = JSON.parse(fs.readFileSync(bundlePath, 'utf8')); } catch { visibleBundles[code] = null; }
 }
