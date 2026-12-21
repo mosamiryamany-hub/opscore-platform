@@ -8,6 +8,7 @@ const { openDb } = require('../src/db');
 
 const root=path.resolve(__dirname,'..');
 const postgres=fs.readFileSync(path.join(root,'sql/postgres/090_supply_chain_customer_marketplace.sql'),'utf8');
+const postgres125=fs.readFileSync(path.join(root,'sql/postgres/125_restore_inventory_immutable_runtime_acl.sql'),'utf8');
 const appendOnly=['sc_stock_movements','sc_stock_transfers','sc_customer_order_events'];
 const tenantTables=[
  'sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_transfers',
@@ -30,10 +31,10 @@ test('PostgreSQL 090 provisions every supply-chain table under forced tenant RLS
 });
 
 test('PostgreSQL runtime grants are append-only for ledger, transfer and order timeline evidence',()=>{
-  const block=postgres.slice(postgres.indexOf('DO $rls$'),postgres.indexOf('END $rls$;'));
-  for(const table of appendOnly) assert.match(block,new RegExp(table));
-  assert.match(block,/GRANT SELECT, INSERT ON TABLE public\.%I TO opscore_runtime/);
-  assert.match(block,/GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public\.%I TO opscore_runtime/);
+  for(const table of appendOnly) assert.ok(postgres125.includes('public.'+table), 'forward ACL migration must cover '+table);
+  assert.ok(postgres125.includes('REVOKE UPDATE, DELETE ON TABLE'));
+  assert.ok(postgres125.includes('GRANT SELECT, INSERT ON TABLE'));
+  assert.ok(postgres125.includes('FROM opscore_runtime') && postgres125.includes('TO opscore_runtime'));
 });
 
 test('SQLite 090 creates the same tenant supply tables and append-only evidence triggers',()=>{

@@ -168,6 +168,10 @@ jobs:
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               echo "PRODUCTION_PENDING_SET_KIND=commerce_wms_105_116" >> "$GITHUB_OUTPUT"
               ;;
+            '117_consent_bound_technician_tracking_sessions.sql,118_delivery_operations.sql,119_fleet_telemetry.sql,120_geofence_event_retention.sql,121_privacy_purge_receipt_runtime_grant.sql,122_delivery_fleet_fk_covering_indexes.sql,123_owner_approval_login_gate.sql,124_owner_approval_definer_boundary.sql,125_restore_inventory_immutable_runtime_acl.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=world_room_owner_acl_117_125" >> "$GITHUB_OUTPUT"
+              ;;
             *)
               echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116" >&2
               exit 1
@@ -209,6 +213,26 @@ jobs:
               fi
             done
             echo "PRODUCTION_MIGRATION_PIN_OK 105_116"
+          fi
+          if [ "$pending" = '117_consent_bound_technician_tracking_sessions.sql,118_delivery_operations.sql,119_fleet_telemetry.sql,120_geofence_event_retention.sql,121_privacy_purge_receipt_runtime_grant.sql,122_delivery_fleet_fk_covering_indexes.sql,123_owner_approval_login_gate.sql,124_owner_approval_definer_boundary.sql,125_restore_inventory_immutable_runtime_acl.sql' ]; then
+            for pair in \
+              "117_consent_bound_technician_tracking_sessions.sql:18a4441f6e6d5ab934c1d52f4b9dd8cbbf9fb0495ddb695bfd7fcf5e638fe398" \
+              "118_delivery_operations.sql:cd7239074a99b0946daf975fe4c5bd4432c17c60ab9b18b895d6d0cebc954477" \
+              "119_fleet_telemetry.sql:195d941ef6b77a4909795b25e6bb5401e45cebdf6aab1bbdcd7fe20547ab57bc" \
+              "120_geofence_event_retention.sql:a0abc80b2b239e1c9db8a667422602e257a1cf95c1ffe1ed9be42f7fbe8c947d" \
+              "121_privacy_purge_receipt_runtime_grant.sql:4d4a7c02dda3cfff4a587d888536f9726f05385f7f0b003dbff18940e9a4fd4f" \
+              "122_delivery_fleet_fk_covering_indexes.sql:441dbec2baea0aa440944225387f5e609c6126e9bf15b10fce250b1a1c8c7058" \
+              "123_owner_approval_login_gate.sql:f06898975ca7c0553b66774b0517b45506bf8f9d3bf5d380f38475e9db37d5b2" \
+              "124_owner_approval_definer_boundary.sql:0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804" \
+              "125_restore_inventory_immutable_runtime_acl.sql:8242d709ae106a2713524fb5ae02cab728aa1f9d44618701c041bf322420c86f"; do
+              name="${pair%%:*}"; want="${pair##*:}"
+              got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+                exit 1
+              fi
+            done
+            echo "PRODUCTION_MIGRATION_PIN_OK 117_125"
           fi
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
@@ -342,13 +366,44 @@ jobs:
             exit 1
           fi
           echo "APPLY_OK status=$status"
+      - name: Apply exact pending World Room, owner approval and inventory ACL migrations 117-125
+        if: needs.rehearse.outputs.pending == '117_consent_bound_technician_tracking_sessions.sql,118_delivery_operations.sql,119_fleet_telemetry.sql,120_geofence_event_retention.sql,121_privacy_purge_receipt_runtime_grant.sql,122_delivery_fleet_fk_covering_indexes.sql,123_owner_approval_login_gate.sql,124_owner_approval_definer_boundary.sql,125_restore_inventory_immutable_runtime_acl.sql'
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          OPSC_MIGRATION_TARGET_CLASS: production
+          OPSC_MIGRATION_ALLOW_PRODUCTION: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_EXPECTED_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_CONFIRM_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/apply-postgres-migrations.js --apply > /tmp/apply.json
+          rc=$?
+          set -e
+          cat /tmp/apply.json || true
+          status=$(node -e "let d={};try{d=JSON.parse(require('fs').readFileSync('/tmp/apply.json','utf8'))}catch{};console.log(d.status||'')")
+          if [ "$rc" -ne 0 ] || [ "$status" != "APPLIED_AND_VERIFIED" ]; then
+            echo "APPLY_FAILED status=$status rc=$rc"
+            exit 1
+          fi
+          echo "APPLY_OK status=$status"
       - name: Verify geofence 101-104 migration ledger pins
         if: needs.rehearse.outputs.pending == '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql'
         working-directory: backend
         env:
           MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          ROLLBACK_POINT_ID: ${{ needs.rehearse.outputs.snapshot_id }}
         run: |
           set -euo pipefail
+          test -n "${ROLLBACK_POINT_ID:-}"
           node <<'EOF'
           const fs=require('fs'); const crypto=require('crypto'); const {Client}=require('pg');
           (async()=>{
@@ -364,6 +419,22 @@ jobs:
             }
             const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
             await c.connect();
+            const manifest=JSON.parse(fs.readFileSync('SALES_PACKAGE_MANIFEST.json','utf8'));
+            const manifestMigrations=(manifest.files||[]).filter(x=>/^sql\/postgres\/(088|089|09[0-9]|1[01][0-9]|12[0-5])_/.test(x.path));
+            if(manifestMigrations.length!==38)throw new Error('PRODUCTION_MIGRATION_088_125_MANIFEST_COUNT '+manifestMigrations.length);
+            for(const entry of manifestMigrations){
+              const name=entry.path.split('/').pop();
+              const actual=crypto.createHash('sha256').update(fs.readFileSync(entry.path)).digest('hex');
+              if(actual!==entry.sha256)throw new Error('PRODUCTION_MIGRATION_MANIFEST_SOURCE_MISMATCH '+name);
+            }
+            const allNames=manifestMigrations.map(x=>x.path.split('/').pop());
+            const allRows=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[allNames])).rows;
+            if(allRows.length!==38)throw new Error('PRODUCTION_MIGRATION_088_125_LEDGER_COUNT '+allRows.length);
+            for(const entry of manifestMigrations){
+              const name=entry.path.split('/').pop();
+              const row=allRows.find(x=>x.filename===name);
+              if(!row||row.sha256!==entry.sha256)throw new Error('PRODUCTION_MIGRATION_088_125_LEDGER_MISMATCH '+name);
+            }
             const names=need.map(x=>x[0]);
             const rows=(await c.query('SELECT filename,lower(sha256) AS sha256 FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[names])).rows;
             if (rows.length!==4) throw new Error('PRODUCTION_MIGRATION_101_104_LEDGER_COUNT '+rows.length);
@@ -562,8 +633,69 @@ jobs:
             if(trigger!==1)throw new Error('PRODUCTION_CYCLE_COUNT_LOT_TRIGGER_MISSING');
             const evidence={schemaVersion:'opscore.production-migration-evidence.v5',generatedAt:new Date().toISOString(),migrations105to116:rows,commerceWmsCatalog:catalog,systemActorColumns:columns,guardConstraints:guards,cycleCountLotTrigger:true,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
-            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             console.log('PRODUCTION_MIGRATION_105_116_VERIFIED',rows.length,'migrations',catalog.length,'RLS tables');
+            await c.end();
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          EOF
+      - name: Verify World Room, owner approval and inventory ACL migrations 117-125
+        if: needs.rehearse.outputs.pending == '117_consent_bound_technician_tracking_sessions.sql,118_delivery_operations.sql,119_fleet_telemetry.sql,120_geofence_event_retention.sql,121_privacy_purge_receipt_runtime_grant.sql,122_delivery_fleet_fk_covering_indexes.sql,123_owner_approval_login_gate.sql,124_owner_approval_definer_boundary.sql,125_restore_inventory_immutable_runtime_acl.sql'
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+        run: |
+          set -euo pipefail
+          node <<'EOF'
+          const fs=require('fs');
+          const crypto=require('crypto');
+          const {Client}=require('pg');
+          const need=[
+            ['117_consent_bound_technician_tracking_sessions.sql','18a4441f6e6d5ab934c1d52f4b9dd8cbbf9fb0495ddb695bfd7fcf5e638fe398'],
+            ['118_delivery_operations.sql','cd7239074a99b0946daf975fe4c5bd4432c17c60ab9b18b895d6d0cebc954477'],
+            ['119_fleet_telemetry.sql','195d941ef6b77a4909795b25e6bb5401e45cebdf6aab1bbdcd7fe20547ab57bc'],
+            ['120_geofence_event_retention.sql','a0abc80b2b239e1c9db8a667422602e257a1cf95c1ffe1ed9be42f7fbe8c947d'],
+            ['121_privacy_purge_receipt_runtime_grant.sql','4d4a7c02dda3cfff4a587d888536f9726f05385f7f0b003dbff18940e9a4fd4f'],
+            ['122_delivery_fleet_fk_covering_indexes.sql','441dbec2baea0aa440944225387f5e609c6126e9bf15b10fce250b1a1c8c7058'],
+            ['123_owner_approval_login_gate.sql','f06898975ca7c0553b66774b0517b45506bf8f9d3bf5d380f38475e9db37d5b2'],
+            ['124_owner_approval_definer_boundary.sql','0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804'],
+            ['125_restore_inventory_immutable_runtime_acl.sql','8242d709ae106a2713524fb5ae02cab728aa1f9d44618701c041bf322420c86f']
+          ];
+          (async()=>{
+            for(const [name,want] of need){
+              const got=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+name)).digest('hex');
+              if(got!==want)throw new Error('SOURCE_PIN_MISMATCH '+name);
+            }
+            const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
+            await c.connect();
+            const names=need.map(x=>x[0]);
+            const rows=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[names])).rows;
+            if(rows.length!==need.length)throw new Error('PRODUCTION_MIGRATION_117_125_LEDGER_COUNT '+rows.length);
+            for(const [name,want] of need){
+              const row=rows.find(x=>x.filename===name);
+              if(!row||row.sha256!==want)throw new Error('PRODUCTION_MIGRATION_117_125_LEDGER_MISMATCH '+name);
+            }
+            const acl=(await c.query(`
+              SELECT c.relname AS table_name,c.relrowsecurity,c.relforcerowsecurity,
+                has_table_privilege('opscore_runtime',c.oid,'SELECT') AS can_select,
+                has_table_privilege('opscore_runtime',c.oid,'INSERT') AS can_insert,
+                has_table_privilege('opscore_runtime',c.oid,'UPDATE') AS can_update,
+                has_table_privilege('opscore_runtime',c.oid,'DELETE') AS can_delete
+              FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+              WHERE n.nspname='public' AND c.relname=ANY($1::text[]) ORDER BY c.relname
+            `,[['sc_stock_movements','sc_stock_transfers','sc_customer_order_events','sc_item_lots','sc_stock_reservations','sc_inventory_ledger']])).rows;
+            if(acl.length!==6||acl.some(x=>!x.relrowsecurity||!x.relforcerowsecurity))throw new Error('PRODUCTION_INVENTORY_RLS_POSTCONDITION_FAILED');
+            for(const x of acl){
+              if(!x.can_select||!x.can_insert)throw new Error('PRODUCTION_INVENTORY_RUNTIME_READ_INSERT_FAILED '+x.table_name);
+              if(x.table_name==='sc_stock_reservations'){
+                if(!x.can_update||x.can_delete)throw new Error('PRODUCTION_RESERVATION_RUNTIME_ACL_FAILED');
+              }else if(x.can_update||x.can_delete){
+                throw new Error('PRODUCTION_APPEND_ONLY_RUNTIME_ACL_FAILED '+x.table_name);
+              }
+            }
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v6',generatedAt:new Date().toISOString(),rollbackPointId:process.env.ROLLBACK_POINT_ID,migrations088to125:allRows,migrations117to125:rows,runtimeInventoryAcl:acl,verified:true};
+            fs.mkdirSync('docs/verification',{recursive:true});
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
+            console.log('PRODUCTION_MIGRATION_117_125_VERIFIED',rows.length,'migrations',acl.length,'RLS/ACL tables');
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
@@ -613,5 +745,6 @@ jobs:
           path: |
             backend/docs/verification/PRODUCTION_MIGRATION_101_104_EVIDENCE.json
             backend/docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json
           if-no-files-found: error
           retention-days: 30

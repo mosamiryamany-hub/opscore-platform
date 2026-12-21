@@ -1771,13 +1771,13 @@
     },
     {
       "path": "sql/postgres/090_supply_chain_customer_marketplace.sql",
-      "sha256": "43f1a8d813f6519864dbceb09134b2ef0ec633ef9a0266a4ad45bd08c88f0344",
-      "bytes": 22019
+      "sha256": "e5f302abf51f36c982dfe3c9dcd58c8ddc32d47a7957fbb14d10fdfd2db31130",
+      "bytes": 21932
     },
     {
       "path": "sql/postgres/091_supply_chain_ledger_reservations_serials.sql",
-      "sha256": "4846646b293314822b4ea5c2624d489244b8fd13ecce3509f8a5cc0d9d5b5395",
-      "bytes": 8329
+      "sha256": "c7b67eb42a645ca41357450982fa1c2a4847d8ee129fe66c4ad1100977eead9c",
+      "bytes": 8178
     },
     {
       "path": "sql/postgres/092_supply_chain_force_rls_all.sql",
@@ -1943,6 +1943,11 @@
       "path": "sql/postgres/124_owner_approval_definer_boundary.sql",
       "sha256": "0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804",
       "bytes": 7276
+    },
+    {
+      "path": "sql/postgres/125_restore_inventory_immutable_runtime_acl.sql",
+      "sha256": "8242d709ae106a2713524fb5ae02cab728aa1f9d44618701c041bf322420c86f",
+      "bytes": 901
     },
     {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",
