@@ -13,7 +13,7 @@ function semver(v) { return String(v).split('.').map(x => Number(x) || 0); }
 function gte(a, b) { const A=semver(a),B=semver(b); for(let i=0;i<3;i++){ if(A[i]!==B[i]) return A[i]>B[i]; } return true; }
 const pkg = JSON.parse(text('backend/package.json'));
 const mobilePkg = JSON.parse(text('mobile/package.json'));
-const nodeRequired = (pkg.engines?.node || '').match(/>=(\d+)\.(\d+)\.(\d+)/)?.[1] || '22.23.4';
+const nodeRequired = (pkg.engines?.node || '').match(/>=(\d+\.\d+\.\d+)/)?.[1] || '22.23.4';
 const nodeActual = process.versions.node;
 add('node-engine', gte(nodeActual, nodeRequired) ? 'PASS' : 'UNVERIFIED', `required=${nodeRequired}; actual=${nodeActual}`, `Run under Node ${nodeRequired}+ for release certification.`);
 add('backend-lockfile', exists('backend/package-lock.json') ? 'PASS' : 'FAIL', 'Committed backend package-lock.json required for deterministic install.');
