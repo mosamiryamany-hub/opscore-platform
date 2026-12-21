@@ -52,7 +52,7 @@ try {
       try {
         if (!fs.existsSync(file)) throw new Error('INPUT_MISSING:' + locale.code);
         const result = bundleFor(locale.code, JSON.parse(fs.readFileSync(file, 'utf8')), provider);
-        fs.writeFileSync(path.join(outDir, locale.code + '.json'), JSON.stringify(result, null, 2) + '\\n');
+        fs.writeFileSync(path.join(outDir, locale.code + '.json'), JSON.stringify(result, null, 2) + '\n');
       } catch (error) { errors.push(String(error.message || error)); }
     }
     if (errors.length) throw new Error(errors.join('\\n'));
@@ -69,7 +69,7 @@ try {
     }
     const result = bundleFor(code, input, provider);
     const output = path.join(outDir, code + '.json');
-    fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\\n');
+    fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
     console.log('VISIBLE_TRANSLATION_BUNDLE=' + path.relative(root, output));
     console.log('VISIBLE_TRANSLATION_KEYS=' + result.totalKeys);
   }

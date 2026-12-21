@@ -226,11 +226,11 @@
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
       const source = record && current === record.rendered ? record.source : current;
-      const normalized = source.replace(/\\s+/g, ' ').trim();
+      const normalized = source.replace(/\s+/g, ' ').trim();
       const key = visibleTextMap[normalized];
       const translated = key ? lookup(key) : undefined;
-      const leading = (source.match(/^\\s*/) || [''])[0];
-      const trailing = (source.match(/\\s*$/) || [''])[0];
+      const leading = (source.match(/^\s*/) || [''])[0];
+      const trailing = (source.match(/\s*$/) || [''])[0];
       const rendered = typeof translated === 'string' && translated.trim() ? leading + translated + trailing : source;
       if (rendered !== current) node.nodeValue = rendered;
       visibleTextOriginals.set(node, { source, rendered });
