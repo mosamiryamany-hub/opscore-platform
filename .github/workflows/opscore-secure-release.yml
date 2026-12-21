@@ -14,6 +14,9 @@ on:
       - 'backend/web/i18n/**'
       - 'backend/test/contact_center_i18n.test.js'
       - 'backend/test/security_scopes.test.js'
+      - 'backend/scripts/production-readiness.js'
+      - 'backend/scripts/deployment-qualification.js'
+      - 'backend/test/production-readiness-docker-contract.test.js'
   workflow_dispatch:
 
 permissions:
