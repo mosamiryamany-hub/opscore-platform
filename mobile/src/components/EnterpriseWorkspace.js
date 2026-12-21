@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, Share, StyleSheet
 import { api, apiBase } from '../api';
 
 const C={bg:'#04060F',panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',red:'#FF6B8A',line:'#26334A'};
-const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['customerChat','Customer Chat'],['contact','Contact Center'],['control','Control Plane'],['customerAdmin','Customer Access'],['verification','Release & Trust'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
+const tabs=[['store','Commerce Store'],['warehouse','Warehouse'],['customer','Customer Portal'],['customerChat','Customer Chat'],['contact','Contact Center'],['control','Control Plane'],['rooms','Control Rooms'],['customerAdmin','Customer Access'],['verification','Release & Trust'],['executive','Executive Command'],['operations','Operations'],['twin','Digital Twin'],['agent','AI & Autopilot'],['workflow','Workflow & Simulation']];
 function Action({label,onPress,secondary=false,disabled=false}){return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[S.action,secondary&&S.secondary,disabled&&{opacity:.45}]}><Text style={[S.actionText,secondary&&{color:C.text}]}>{label}</Text></TouchableOpacity>}
 function Card({title,children}){return <View style={S.card}><Text style={S.cardTitle}>{title}</Text>{children}</View>}
 function Line({title,subtitle,meta,action}){return <View style={S.line}><View style={{flex:1}}><Text style={S.lineTitle}>{title||'Unnamed record'}</Text>{subtitle?<Text style={S.sub}>{subtitle}</Text>:null}{meta?<Text style={S.meta}>{meta}</Text>:null}</View>{action||null}</View>}
@@ -80,6 +80,46 @@ function ContactCenterWorkspace(){
  {(conversation.messages||[]).map((m,i)=><View key={m.id||i} style={S.line}><View style={{flex:1}}><Text style={S.lineTitle}>{m.actorType||m.actor_type||m.role||'Message'}</Text><Text style={S.copy}>{m.content||m.text||''}</Text><Text style={S.sub}>{m.createdAt||m.created_at||''}</Text></View></View>)}
  <TextInput value={reply} onChangeText={setReply} editable={canOperate&&!busy} multiline placeholder="Reply to customer" placeholderTextColor="#65748B" style={[S.input,{minHeight:80}]}/><Action label="Send human reply" onPress={send} disabled={!canOperate||busy||!reply.trim()}/><TextInput value={note} onChangeText={setNote} editable={canOperate&&!busy} placeholder="Resolution note (required)" placeholderTextColor="#65748B" style={S.input}/><Action label="Resolve handoff" secondary onPress={resolve} disabled={!canOperate||busy||note.trim().length<3}/><Action label="Close conversation view" secondary onPress={()=>{setSelected(null);setConversation(null);}}/></Card>:null}
  {error?<Text style={S.error}>{error}</Text>:null}</ScrollView>;
+}
+
+const CONTROL_ROOMS=[
+ ['dispatch','Dispatch & Scheduling','Assignments, appointments and unassigned work.'],
+ ['assurance','Assurance & Acceptance','Work orders and acceptance records.'],
+ ['inventory','Inventory Control','Inventory positions returned by the inventory service.'],
+ ['field','Field Operations','Recorded field activity and live operational snapshot.'],
+ ['incident','Incident & Security Response','Security posture, integrity and incident signals.'],
+ ['tenant','Tenant Boundary & Access','Authorization decisions and access evidence.'],
+ ['billing','Billing & Reconciliation','Configured billing providers; not payment execution.'],
+ ['release','Release & Deployment Assurance','Release verification response for this deployment.']
+];
+function ControlRoomsWorkspace(){
+ const [room,setRoom]=useState('dispatch'),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
+ const load=useCallback(async()=>{
+  setBusy(true);setError('');setSelected(null);
+  try{setResult(await api.controlRoomRead(room));}
+  catch(e){setResult(null);setError(e.message||'Control Room source unavailable');}
+  finally{setBusy(false);}
+ },[room]);
+ useEffect(()=>{load();},[load]);
+ const rows=useMemo(()=>{
+  if(!result||typeof result!=='object')return [];
+  if(Array.isArray(result))return result;
+  const preferred={dispatch:['appointments','unassigned'],assurance:['workorders','items','rows'],inventory:['stock','inventory','items'],field:['appointments','attention','technicians','events'],incident:['incidents','findings','anomalies','degraded'],tenant:['decisions','items','rows'],billing:['providers','items','rows'],release:['checks','gates','results','items']}[room]||[];
+  for(const key of preferred)if(Array.isArray(result[key]))return result[key];
+  const arrays=Object.entries(result).filter(([,v])=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'));
+  return arrays.sort((a,b)=>b[1].length-a[1].length)[0]?.[1]||[result];
+ },[result,room]);
+ const visible=useMemo(()=>rows.filter(row=>!query.trim()||JSON.stringify(row).toLowerCase().includes(query.trim().toLowerCase())),[rows,query]);
+ const label=CONTROL_ROOMS.find(x=>x[0]===room)?.[1]||'Control Room';
+ return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
+  <Card title="Enterprise Control Rooms"><Text style={S.copy}>Eight independent native workspaces mapped to the web Control Room source contracts. Reads are authenticated and tenant-scoped; this screen does not invent data or perform operational mutations.</Text><View style={S.tabs}>{CONTROL_ROOMS.map(([key,name])=><Action key={key} label={name} secondary={room!==key} onPress={()=>{setRoom(key);setQuery('');setSelected(null);}}/>)}</View></Card>
+  <Card title={label}><Text style={S.copy}>{CONTROL_ROOMS.find(x=>x[0]===room)?.[2]}</Text><Text style={S.meta}>Source response: {result?'Received':busy?'Loading':'Not available'} · Records: {result?rows.length:'—'}</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search returned records" placeholderTextColor="#65748B" style={S.input}/><Action label={busy?'Refreshing…':'Refresh source'} secondary onPress={load} disabled={busy}/>{error?<Text accessibilityRole="alert" style={S.error}>{error}</Text>:null}
+  {visible.map((row,index)=>{const title=row.name||row.title||row.number||row.id||row.code||row.reference||('Record '+(index+1));const status=row.status||row.state||row.health||row.verdict;const priority=row.priority||row.severity||row.risk||row.level;return <Line key={String(row.id||row.workOrderId||row.reference||index)} title={String(title)} subtitle={status?String(status):'Status not supplied'} meta={priority?'Priority / risk: '+String(priority):'Select to inspect server-returned fields'} action={<Action label="Inspect" secondary onPress={()=>setSelected(row)}/>}/>;})}
+  {!busy&&result&&visible.length===0?<Text style={S.sub}>No matching records were returned by this source.</Text>:null}
+  {!busy&&!result&&!error?<Text style={S.sub}>No response has been received yet.</Text>:null}
+  </Card>
+  {selected?<Card title="Selected server record"><Text selectable style={S.copy}>{JSON.stringify(selected,null,2)}</Text><Action label="Close details" secondary onPress={()=>setSelected(null)}/></Card>:null}
+ </ScrollView>;
 }
 
 function ControlPlaneWorkspace(){
@@ -275,7 +315,7 @@ function AgentWorkspace(){
 export default function EnterpriseWorkspace({initialTab='warehouse',standalone=false,onExit}){
  const [tab,setTab]=useState(initialTab);
  const visibleTabs=standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs;
- return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='customerChat'?<CustomerChatWorkspace/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='customerAdmin'?<CustomerAccessWorkspace/>:tab==='verification'?<VerificationWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
+ return <View style={S.root}><View style={S.tabs}>{visibleTabs.map(([v,label])=><Action key={v} label={label} secondary={tab!==v} onPress={()=>setTab(v)}/>)}</View>{tab==='customer'||tab==='store'?<PortalWorkspace mode={tab} standalone={standalone} onExit={onExit}/>:tab==='customerChat'?<CustomerChatWorkspace/>:tab==='contact'?<ContactCenterWorkspace/>:tab==='control'?<ControlPlaneWorkspace/>:tab==='rooms'?<ControlRoomsWorkspace/>:tab==='customerAdmin'?<CustomerAccessWorkspace/>:tab==='verification'?<VerificationWorkspace/>:tab==='executive'?<ExecutiveCommandWorkspace/>:tab==='operations'?<OperationsWorkspace/>:tab==='twin'?<DigitalTwinWorkspace/>:tab==='agent'?<AgentWorkspace/>:tab==='workflow'?<WorkflowSimulationWorkspace/>:<WarehouseWorkspace/>}</View>;
 }
 const S=StyleSheet.create({
  root:{flex:1,backgroundColor:C.bg},wrap:{padding:14,paddingBottom:28},tabs:{flexDirection:'row',flexWrap:'wrap',gap:7,padding:10},card:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line,borderRadius:15,padding:14,marginBottom:10},cardTitle:{fontSize:16,fontWeight:'900',color:C.text},copy:{fontSize:11,lineHeight:17,color:'#A8B8CE',marginTop:7},input:{minHeight:48,borderRadius:11,borderWidth:1,borderColor:C.line,backgroundColor:'#07101E',color:C.text,paddingHorizontal:12,marginTop:10},action:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:C.cyan,marginTop:8},secondary:{backgroundColor:'#101B2E',borderWidth:1,borderColor:C.line},actionText:{fontSize:10,fontWeight:'900',color:'#04101C'},line:{minWidth:48,minHeight:48,flexDirection:'row',alignItems:'center',gap:8,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.line},lineTitle:{fontSize:12,fontWeight:'800',color:C.text},sub:{fontSize:10,color:C.muted,marginTop:4},meta:{fontSize:9,color:C.cyan,marginTop:4},error:{fontSize:10,color:C.red,marginTop:10},row:{flexDirection:'row',gap:8},qty:{flexDirection:'row',alignItems:'center',gap:5},qtyText:{color:C.text,fontWeight:'900',minWidth:16,textAlign:'center'}
