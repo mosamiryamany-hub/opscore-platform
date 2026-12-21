@@ -215,7 +215,7 @@
       // AUTH_MODE_OIDC_REQUIRED means the server is intentionally in local-password
       // mode. Keep the supported password flow visible; do not misreport it as a
       // broken identity provider or hide the only usable sign-in form.
-      if (error.message === 'AUTH_MODE_OIDC_REQUIRED' || error.message === 'KEYCLOAK_NOT_CONFIGURED') {
+      if (error.message === 'AUTH_MODE_OIDC_REQUIRED') {
         oidcPanel.hidden = true;
         $('loginForm').hidden = false;
         $('showInvitationForm').hidden = false;
