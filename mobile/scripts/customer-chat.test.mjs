@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root=path.resolve(import.meta.dirname,'..');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const api=fs.readFileSync(path.join(root,'src/api.js'),'utf8');
 const workspace=fs.readFileSync(path.join(root,'src/components/EnterpriseWorkspace.js'),'utf8');
 
