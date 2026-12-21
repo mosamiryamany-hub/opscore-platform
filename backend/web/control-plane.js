@@ -207,6 +207,8 @@
       if (config.enabled) {
         oidcPanel.hidden = false;
         $('loginForm').hidden = true;
+        $('showInvitationForm').hidden = true;
+        invitationPanel.hidden = true;
         $('loginTitle').textContent = 'Sign in to OpsCore';
       }
     } catch (error) {
@@ -216,6 +218,7 @@
       if (error.message === 'AUTH_MODE_OIDC_REQUIRED' || error.message === 'KEYCLOAK_NOT_CONFIGURED') {
         oidcPanel.hidden = true;
         $('loginForm').hidden = false;
+        $('showInvitationForm').hidden = false;
         $('loginTitle').textContent = 'Sign in to OpsCore';
         return;
       }
@@ -223,6 +226,8 @@
       // fallback when provider/owner-approval configuration is incomplete.
       oidcPanel.hidden = false;
       $('loginForm').hidden = true;
+      $('showInvitationForm').hidden = true;
+      invitationPanel.hidden = true;
       $('loginTitle').textContent = 'Sign-in temporarily unavailable';
       setMessage(oidcMessage, 'Identity configuration could not be verified: ' + error.message, 'error');
     }
