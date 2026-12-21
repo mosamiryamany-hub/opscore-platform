@@ -301,7 +301,7 @@ export const api = {
   marketplaceOrder: id => request('/api/v1/marketplace/orders/' + encodeURIComponent(id)),
   marketplaceCreateOrder: payload => request('/api/v1/marketplace/orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   marketplaceTransitionOrder: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/transition', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
-  marketplaceRecordOrderPick: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/picks', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  marketplaceRecordOrderPick: (id,payload,idempotencyKey=clientEventId()) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/picks', { method:'POST', headers:{'Idempotency-Key':idempotencyKey}, body:JSON.stringify(payload) }),
   marketplaceCompleteOrderPicking: (id,payload={}) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/picking/complete', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   marketplaceCompleteOrderPacking: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/packing/complete', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   supplyWarehouses: () => request('/api/v1/supply/warehouses'),
