@@ -485,6 +485,9 @@ jobs:
       - name: Generate per-page and per-locale visible translation evidence
         working-directory: backend
         run: npm run i18n:coverage
+      - name: Authentication, invitation, session and SQLite HTTP matrix
+        working-directory: backend
+        run: node --test test/auth-session-http-matrix.test.js
       - name: Strict visible translation completeness gate
         working-directory: backend
         run: npm run i18n:coverage:strict
