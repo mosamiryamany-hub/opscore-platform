@@ -90,7 +90,9 @@ const CONTROL_ROOMS=[
  ['incident','Incident & Security Response','Security posture, integrity and incident signals.'],
  ['tenant','Tenant Boundary & Access','Authorization decisions and access evidence.'],
  ['billing','Billing & Reconciliation','Configured billing providers; not payment execution.'],
- ['release','Release & Deployment Assurance','Release verification response for this deployment.']
+ ['release','Release & Deployment Assurance','Release verification response for this deployment.'],
+ ['contact','Contact Center','Open tenant-scoped customer handoffs and queue state.'],
+ ['twin','Digital Twin','Persisted operational snapshots and independent integrity verification.']
 ];
 function ControlRoomsWorkspace(){
  const [room,setRoom]=useState('dispatch'),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
@@ -104,7 +106,7 @@ function ControlRoomsWorkspace(){
  const rows=useMemo(()=>{
   if(!result||typeof result!=='object')return [];
   if(Array.isArray(result))return result;
-  const preferred={dispatch:['appointments','unassigned'],assurance:['workorders','items','rows'],inventory:['stock','inventory','items'],field:['appointments','attention','technicians','events'],incident:['incidents','findings','anomalies','degraded'],tenant:['decisions','items','rows'],billing:['providers','items','rows'],release:['checks','gates','results','items']}[room]||[];
+  const preferred={dispatch:['appointments','unassigned'],assurance:['workorders','items','rows'],inventory:['stock','inventory','items'],field:['appointments','attention','technicians','events'],incident:['incidents','findings','anomalies','degraded'],tenant:['decisions','items','rows'],billing:['providers','items','rows'],release:['checks','gates','results','items'],contact:['items','handoffs','rows'],twin:['snapshots','items','rows']}[room]||[];
   for(const key of preferred)if(Array.isArray(result[key]))return result[key];
   const arrays=Object.entries(result).filter(([,v])=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'));
   return arrays.sort((a,b)=>b[1].length-a[1].length)[0]?.[1]||[result];
@@ -112,7 +114,7 @@ function ControlRoomsWorkspace(){
  const visible=useMemo(()=>rows.filter(row=>!query.trim()||JSON.stringify(row).toLowerCase().includes(query.trim().toLowerCase())),[rows,query]);
  const label=CONTROL_ROOMS.find(x=>x[0]===room)?.[1]||'Control Room';
  return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
-  <Card title="Enterprise Control Rooms"><Text style={S.copy}>Eight independent native workspaces mapped to the web Control Room source contracts. Reads are authenticated and tenant-scoped; this screen does not invent data or perform operational mutations.</Text><View style={S.tabs}>{CONTROL_ROOMS.map(([key,name])=><Action key={key} label={name} secondary={room!==key} onPress={()=>{setRoom(key);setQuery('');setSelected(null);}}/>)}</View></Card>
+  <Card title="Enterprise Control Rooms"><Text style={S.copy}>Ten independent native workspaces mapped to every room card in the web Control Rooms navigation. Reads are authenticated and tenant-scoped; this screen does not invent data or perform operational mutations.</Text><View style={S.tabs}>{CONTROL_ROOMS.map(([key,name])=><Action key={key} label={name} secondary={room!==key} onPress={()=>{setRoom(key);setQuery('');setSelected(null);}}/>)}</View></Card>
   <Card title={label}><Text style={S.copy}>{CONTROL_ROOMS.find(x=>x[0]===room)?.[2]}</Text><Text style={S.meta}>Source response: {result?'Received':busy?'Loading':'Not available'} · Records: {result?rows.length:'—'}</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search returned records" placeholderTextColor="#65748B" style={S.input}/><Action label={busy?'Refreshing…':'Refresh source'} secondary onPress={load} disabled={busy}/>{error?<Text accessibilityRole="alert" style={S.error}>{error}</Text>:null}
   {visible.map((row,index)=>{const title=row.name||row.title||row.number||row.id||row.code||row.reference||('Record '+(index+1));const status=row.status||row.state||row.health||row.verdict;const priority=row.priority||row.severity||row.risk||row.level;return <Line key={String(row.id||row.workOrderId||row.reference||index)} title={String(title)} subtitle={status?String(status):'Status not supplied'} meta={priority?'Priority / risk: '+String(priority):'Select to inspect server-returned fields'} action={<Action label="Inspect" secondary onPress={()=>setSelected(row)}/>}/>;})}
   {!busy&&result&&visible.length===0?<Text style={S.sub}>No matching records were returned by this source.</Text>:null}
