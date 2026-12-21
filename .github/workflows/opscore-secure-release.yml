@@ -14,6 +14,15 @@ on:
       - 'backend/web/i18n/**'
       - 'backend/test/contact_center_i18n.test.js'
       - 'backend/test/security_scopes.test.js'
+      - 'backend/sql/postgres/**'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/scripts/apply-postgres-migrations.js'
+      - 'backend/test/postgres-migration-plan.test.js'
+      - 'backend/test/migration-090-supply-chain-contract.test.js'
+      - 'backend/test/migration-091-ledger-reservations-contract.test.js'
+      - 'backend/RELEASE_FILE_SHA256SUMS.txt'
+      - 'backend/RELEASE_COMPONENT_SHA256SUMS.txt'
+      - 'backend/SALES_PACKAGE_MANIFEST.json'
   workflow_dispatch:
 
 permissions:
