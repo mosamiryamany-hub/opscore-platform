@@ -13,14 +13,20 @@ function semver(v) { return String(v).split('.').map(x => Number(x) || 0); }
 function gte(a, b) { const A=semver(a),B=semver(b); for(let i=0;i<3;i++){ if(A[i]!==B[i]) return A[i]>B[i]; } return true; }
 const pkg = JSON.parse(text('backend/package.json'));
 const mobilePkg = JSON.parse(text('mobile/package.json'));
-const nodeRequired = (pkg.engines?.node || '').match(/>=(\d+)\.(\d+)\.(\d+)/)?.[0] || '22.23.4';
+const nodeRequired = (pkg.engines?.node || '').match(/>=(\d+\.\d+\.\d+)/)?.[1] || '22.23.4';
 const nodeActual = process.versions.node;
 add('node-engine', gte(nodeActual, nodeRequired) ? 'PASS' : 'UNVERIFIED', `required=${nodeRequired}; actual=${nodeActual}`, `Run under Node ${nodeRequired}+ for release certification.`);
 add('backend-lockfile', exists('backend/package-lock.json') ? 'PASS' : 'FAIL', 'Committed backend package-lock.json required for deterministic install.');
 add('mobile-lockfile', exists('mobile/package-lock.json') ? 'PASS' : 'FAIL', 'Committed mobile package-lock.json required for deterministic install.');
 const docker = text('backend/docker/Dockerfile');
-add('docker-node-pin', /FROM node:22\.23\.4-bookworm-slim/.test(docker) ? 'PASS' : 'FAIL', 'Docker image pins the declared Node release.');
-add('docker-non-root', /USER node\b/.test(docker) ? 'PASS' : 'FAIL', 'Container switches to a non-root runtime user.');
+const dockerNodeVersion = docker.match(/^\s*FROM\s+node:(\d+\.\d+\.\d+)[^\s]*\s+AS\s+runtime-base\s*$/im)?.[1] || '';
+const dockerNodeMajor = Number(dockerNodeVersion.split('.')[0] || 0);
+const engineUpperMajor = Number((pkg.engines?.node || '').match(/<\s*(\d+)/)?.[1] || 0);
+const dockerNodeCompatible = Boolean(dockerNodeVersion) && gte(dockerNodeVersion, nodeRequired) && (!engineUpperMajor || dockerNodeMajor < engineUpperMajor);
+add('docker-node-pin', dockerNodeCompatible ? 'PASS' : 'FAIL', `Docker runtime Node=${dockerNodeVersion || 'missing'}; declared engine=${pkg.engines?.node || nodeRequired}.`);
+const dockerUsers = [...docker.matchAll(/^\s*USER\s+(\S+)\s*$/gm)].map(match => match[1]);
+const dockerNonRoot = dockerUsers.length > 0 && dockerUsers.every(user => user === 'node' || (/^\d+(?::\d+)?$/.test(user) && Number(user.split(':')[0]) > 0));
+add('docker-non-root', dockerNonRoot ? 'PASS' : 'FAIL', 'All shipped Docker runtime stages use non-root identities.');
 add('docker-healthcheck', /HEALTHCHECK\b/.test(docker) ? 'PASS' : 'FAIL', 'Container exposes a healthcheck against /api/health.');
 const workflow = text('.github/workflows/opscore-secure-release.yml');
 add('ci-node-pin', /node-version:\s*["']22\.23\.4["']/.test(workflow) ? 'PASS' : 'FAIL', 'CI pins Node 22.23.4.');
