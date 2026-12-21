@@ -329,6 +329,21 @@ export const api = {
   supplyConsumeWorkOrderPart: id => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/consume',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
   supplyReleaseWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/release',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+  // Control Room is an explicit allowlist of the same read-only sources used by control-room.js.
+  controlRoomRead: room => {
+    const paths = {
+      dispatch: '/api/v1/dispatch-board',
+      assurance: '/api/v1/work-orders?limit=100',
+      inventory: '/api/v1/inventory',
+      field: '/api/v1/field/live-snapshot',
+      incident: '/api/v1/security-center',
+      tenant: '/api/v1/security/authorization-decisions?limit=100',
+      billing: '/api/v1/billing/providers',
+      release: '/api/verify/release'
+    };
+    if (!Object.prototype.hasOwnProperty.call(paths, room)) throw new Error('CONTROL_ROOM_NOT_ALLOWED');
+    return request(paths[room]);
+  },
   // Executive Command mirrors the web source register with independent, fail-closed reads.
   executiveCommandSources: async () => {
     const sources = [
