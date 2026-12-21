@@ -10,7 +10,7 @@
   const signIn=doc.createElement('a'); signIn.className='btn btn--sm btn--ghost'; signIn.href='/login'; signIn.textContent='Sign in'; signIn.setAttribute('data-i18n','surfaces.secureSignIn');
   const create=doc.createElement('a'); create.className='btn btn--sm btn--ghost'; create.href='/control-plane.html?intent=create-account'; create.textContent='Create account';
   const select=doc.createElement('select'); select.className='platform-language-select'; select.id='opscorePlatformLanguage'; select.setAttribute('aria-label','Interface language');
-  const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.textContent='Machine Translation';
+  const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.setAttribute('data-i18n-machine-notice','');
   tools.append(signIn,create,select,notice);
   if(header) header.appendChild(tools);
   else if(mount===doc.body){
@@ -25,8 +25,8 @@
     const names=new Map(entries.map(x=>[x.code,x.nativeName]));const frag=doc.createDocumentFragment();
     for(const code of i18n.supported){const o=doc.createElement('option');o.value=code;o.textContent=(names.get(code)||code)+' ('+code+')';frag.appendChild(o);}
     select.replaceChildren(frag);select.value=i18n.locale||'en';
-    select.addEventListener('change',()=>i18n.setLocale(select.value).then(()=>{select.value=i18n.locale;notice.textContent='Machine Translation';}).catch(()=>{select.value=i18n.locale;}));
-    window.addEventListener('opscore:localechange',()=>{select.value=i18n.locale;notice.textContent='Machine Translation';});
-    notice.textContent='Machine Translation';
+    select.addEventListener('change',()=>i18n.setLocale(select.value).then(()=>{select.value=i18n.locale;i18n.applyNotice();}).catch(()=>{select.value=i18n.locale;}));
+    window.addEventListener('opscore:localechange',()=>{select.value=i18n.locale;i18n.applyNotice();});
+    i18n.applyNotice();
   }).catch(()=>{select.disabled=true;notice.textContent='Machine Translation';});
 })();
