@@ -66,7 +66,11 @@ const { chromium } = require('playwright');
       const metrics = await page.evaluate(() => ({
         width: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,
-        bodyScrollWidth: document.body.scrollWidth
+        bodyScrollWidth: document.body.scrollWidth,
+        overflowElements: [...document.querySelectorAll('body *')].map(el => {
+          const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          return { tag: el.tagName.toLowerCase(), id: el.id || '', className: typeof el.className === 'string' ? el.className.slice(0,120) : '', left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, minWidth: cs.minWidth, whiteSpace: cs.whiteSpace, position: cs.position, overflowX: cs.overflowX };
+        }).filter(x => x.width > 0 && (x.right > innerWidth + 1 || x.left < -1 || x.scrollWidth > x.clientWidth + 1)).sort((a,b) => Math.max(b.right-innerWidth, b.scrollWidth-b.clientWidth) - Math.max(a.right-innerWidth, a.scrollWidth-a.clientWidth)).slice(0,12)
       }));
       assert.ok(metrics.scrollWidth <= viewport.width + 1, 'Contact Center document overflow at ' + viewport.name + ': ' + JSON.stringify(metrics));
       assert.ok(metrics.bodyScrollWidth <= viewport.width + 1, 'Contact Center body overflow at ' + viewport.name + ': ' + JSON.stringify(metrics));
