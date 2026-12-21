@@ -83,6 +83,21 @@
         <button class="btn btn--primary" id="loginSubmit" type="submit">Authenticate</button>
       </form>
 
+      <div class="rowline" style="margin-top:12px">
+        <button class="btn btn--sm btn--ghost" id="showInvitationForm" type="button">Create account</button>
+      </div>
+      <section id="invitationPanel" class="card" hidden aria-labelledby="invitationTitle" style="margin-top:12px">
+        <h3 id="invitationTitle">Create account with an invitation</h3>
+        <p class="tiny muted">An organization invitation is required. Public self-registration and owner-account self-enrollment are not available.</p>
+        <form id="invitationForm" autocomplete="off">
+          <div class="field"><label for="invitationToken">Invitation token</label><input id="invitationToken" name="inviteToken" required autocomplete="off"></div>
+          <div class="field"><label for="invitationName">Display name</label><input id="invitationName" name="name" required maxlength="120" autocomplete="name"></div>
+          <div class="field"><label for="invitationPassword">Password</label><input id="invitationPassword" name="password" type="password" required minlength="12" autocomplete="new-password"></div>
+          <div class="field"><label for="invitationPasswordConfirm">Confirm password</label><input id="invitationPasswordConfirm" type="password" required minlength="12" autocomplete="new-password"></div>
+          <div id="invitationMessage" class="empty" role="status" aria-live="polite"></div>
+          <button class="btn btn--primary" id="invitationSubmit" type="submit">Create account</button>
+        </form>
+      </section>
       <hr class="hr">
       <p class="tiny muted">Anonymous requests to control endpoints return 401 by design. Recovery export requires <code>read</code> scope on the tenant.</p>
     </section>
