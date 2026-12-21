@@ -210,14 +210,62 @@
         $('loginTitle').textContent = 'Sign in to OpsCore';
       }
     } catch (error) {
-      if (error.message !== 'KEYCLOAK_NOT_CONFIGURED') {
-        oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
-        $('loginTitle').textContent = 'Sign-in temporarily unavailable';
-        setMessage(oidcMessage, 'Identity configuration could not be verified: ' + error.message, 'error');
+      // AUTH_MODE_OIDC_REQUIRED means the server is intentionally in local-password
+      // mode. Keep the supported password flow visible; do not misreport it as a
+      // broken identity provider or hide the only usable sign-in form.
+      if (error.message === 'AUTH_MODE_OIDC_REQUIRED' || error.message === 'KEYCLOAK_NOT_CONFIGURED') {
+        oidcPanel.hidden = true;
+        $('loginForm').hidden = false;
+        $('loginTitle').textContent = 'Sign in to OpsCore';
+        return;
       }
+      // In OIDC-only mode, fail closed: never expose local-password login as a
+      // fallback when provider/owner-approval configuration is incomplete.
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Sign-in temporarily unavailable';
+      setMessage(oidcMessage, 'Identity configuration could not be verified: ' + error.message, 'error');
     }
   }
+  const invitationPanel = $('invitationPanel');
+  $('showInvitationForm').addEventListener('click', () => {
+    invitationPanel.hidden = !invitationPanel.hidden;
+    if (!invitationPanel.hidden) $('invitationToken').focus();
+  });
+  $('invitationForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submit = $('invitationSubmit');
+    const password = $('invitationPassword').value;
+    if (password.length < 12) {
+      setMessage($('invitationMessage'), 'Use a password with at least 12 characters.', 'error');
+      return;
+    }
+    if (password !== $('invitationPasswordConfirm').value) {
+      setMessage($('invitationMessage'), 'The passwords do not match.', 'error');
+      return;
+    }
+    submit.disabled = true;
+    setMessage($('invitationMessage'), 'Creating your account from the organization invitation…');
+    try {
+      await request('/api/v1/auth/invitations/accept', {
+        method: 'POST',
+        body: JSON.stringify({
+          inviteToken: $('invitationToken').value.trim(),
+          name: $('invitationName').value.trim(),
+          password
+        })
+      });
+      $('invitationForm').reset();
+      invitationPanel.hidden = true;
+      setMessage(loginMessage, 'Account created. Sign in with the invited email and your new password.', 'success');
+      $('loginEmail').focus();
+    } catch (error) {
+      setMessage($('invitationMessage'), 'Account creation failed: ' + error.message, 'error');
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const submit = $('loginSubmit');
