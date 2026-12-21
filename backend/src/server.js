@@ -2297,7 +2297,13 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
     try {
-      if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false }, { 'cache-control': 'no-store' });
+      if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
+      const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim();
+      const ownerEmailValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ownerEmail);
+      const emailReadiness = require('./adapters/notifications').providerStatus().email;
+      if (!ownerEmailValid || !emailReadiness.configured) {
+        return json(res, 200, { enabled: false, reason: 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' }, { 'cache-control': 'no-store' });
+      }
       const { issuer, audience } = oidcIssuerConfig();
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
       const callback = redirectUri ? new URL(redirectUri) : null;
