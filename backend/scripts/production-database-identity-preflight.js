@@ -3,7 +3,6 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client } = require('pg');
 const { normalizePostgresConnectionString } = require('../src/adapters/postgres');
 
 const REQUIRED_AUTH_FUNCTIONS = Object.freeze([
@@ -124,6 +123,9 @@ async function safeRead(client, sql, params = []) {
 }
 
 async function inspectDatabase(env = process.env) {
+  // Keep SQLite/demo startup independent from the optional PostgreSQL driver.
+  // The driver is needed only when this PostgreSQL-only preflight actually runs.
+  const { Client } = require('pg');
   const selectedConnection = selectDatabaseConnection(env);
   const rawUrl = selectedConnection.connectionString;
   const report = {
