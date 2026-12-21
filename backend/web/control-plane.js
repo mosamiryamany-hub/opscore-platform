@@ -147,7 +147,7 @@
   const oidcMessage = $('oidcMessage');
   async function oidcConfig() {
     const response = await request('/api/v1/auth/oidc/config');
-    if (!response.enabled) throw new Error('KEYCLOAK_NOT_CONFIGURED');
+    if (!response.enabled) throw new Error(response.reason || 'KEYCLOAK_NOT_CONFIGURED');
     return response;
   }
   async function startOidcLogin(provider) {
