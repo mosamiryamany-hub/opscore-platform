@@ -294,10 +294,11 @@ test('Dedicated native Operational Workspace mirrors the web room reader and saf
   assert.ok(workspace.includes("['operationalRoom','Operational Workspace']"));
   assert.ok(workspace.includes('function OperationalRoomWorkspace()'));
   assert.ok(workspace.includes('api.controlRoomRead(room)'));
-  assert.ok(!api.includes("/api/v1/audit?resourceId="));
-  assert.ok(workspace.includes('a confirmed tenant-scoped audit read route has not been established'));
+  assert.ok(api.includes('controlRoomAuditRead: resourceId'));
+  assert.ok(api.includes("/api/v1/audit?resourceId="));
+  assert.ok(workspace.includes('api.controlRoomAuditRead(id)'));
   assert.ok(workspace.includes('High / urgent:'));
   assert.ok(workspace.includes('Open / active:'));
-  assert.ok(workspace.includes('Selected operational record'));
+  assert.ok(workspace.includes('Selected record and audit trail'));
   assert.ok(workspace.includes("tab==='operationalRoom'?<OperationalRoomWorkspace/>"));
 });
