@@ -68,3 +68,34 @@ test('Resend adapter sends the owner approval email and reports provider configu
     }
   }
 });
+
+test('owner approval email readiness fails closed when API key or verified sender is missing', () => {
+  const previous = {
+    provider: process.env.OPSC_NOTIFY_EMAIL_PROVIDER,
+    key: process.env.OPSC_NOTIFY_EMAIL_API_KEY,
+    from: process.env.OPSC_NOTIFY_EMAIL_FROM
+  };
+  try {
+    process.env.OPSC_NOTIFY_EMAIL_PROVIDER = 'resend';
+    process.env.OPSC_NOTIFY_EMAIL_API_KEY = 'test-resend-key';
+    delete process.env.OPSC_NOTIFY_EMAIL_FROM;
+    let status = providerStatus();
+    assert.equal(status.email.configured, false);
+    assert.equal(status.email.readiness, 'credentials_missing');
+
+    delete process.env.OPSC_NOTIFY_EMAIL_API_KEY;
+    process.env.OPSC_NOTIFY_EMAIL_FROM = 'OpsCore <auth@example.test>';
+    status = providerStatus();
+    assert.equal(status.email.configured, false);
+    assert.equal(status.email.readiness, 'credentials_missing');
+  } finally {
+    for (const [key, name] of [
+      ['provider', 'OPSC_NOTIFY_EMAIL_PROVIDER'],
+      ['key', 'OPSC_NOTIFY_EMAIL_API_KEY'],
+      ['from', 'OPSC_NOTIFY_EMAIL_FROM']
+    ]) {
+      if (previous[key] === undefined) delete process.env[name];
+      else process.env[name] = previous[key];
+    }
+  }
+});
