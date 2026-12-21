@@ -3671,7 +3671,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
-  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/customer-support/')) {
     const supplyApi = new EnterpriseSupplyChain(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
