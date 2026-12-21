@@ -82,6 +82,10 @@ jobs:
         working-directory: mobile
         run: npm ci --ignore-scripts
 
+      - name: Vendor pinned same-origin map engines for Node regression tests
+        working-directory: backend
+        run: npm run vendor:map-engines
+
       - name: Run backend regression suite
         working-directory: backend
         env:
