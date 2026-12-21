@@ -123,3 +123,30 @@ test('Commerce/WMS migration path preserves Production approval, rollback, and H
   const publishStep = workflow.slice(publishStart, publishEnd);
   assert.ok(publishStep.includes("if: needs.rehearse.outputs.pending == '" + geofencePending + "'"));
 });
+
+
+test('Production migration workflow handles the live state where 117-124 are already applied and only 125 is pending', () => {
+  const pending125 = '125_restore_inventory_immutable_runtime_acl.sql';
+  assert.ok(workflow.includes("'" + pending125 + "'"));
+  assert.ok(workflow.includes('Apply exact pending inventory ACL migration 125'));
+  assert.ok(workflow.includes('Verify prior migrations 117-124 and inventory ACL migration 125'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_125_VERIFIED'));
+  assert.ok(workflow.includes('ROLLBACK_POINT_ID: ${{ needs.rehearse.outputs.snapshot_id }}'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_117_125_LEDGER_COUNT'));
+  assert.ok(workflow.includes('PRODUCTION_APPEND_ONLY_RUNTIME_ACL_FAILED'));
+  assert.ok(workflow.includes('PRODUCTION_RESERVATION_RUNTIME_ACL_FAILED'));
+  assert.ok(workflow.includes('PRODUCTION_INVENTORY_LEDGER_IMMUTABILITY_TRIGGER_MISSING'));
+});
+
+test('Supply-chain migration sources preserve exact Production ledger digests', () => {
+  const crypto = require('node:crypto');
+  const expected = [
+    ['090_supply_chain_customer_marketplace.sql','43f1a8d813f6519864dbceb09134b2ef0ec633ef9a0266a4ad45bd08c88f0344'],
+    ['091_supply_chain_ledger_reservations_serials.sql','4846646b293314822b4ea5c2624d489244b8fd13ecce3509f8a5cc0d9d5b5395']
+  ];
+  for (const [name, digest] of expected) {
+    const file = path.resolve(__dirname, '../sql/postgres', name);
+    const actual = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    assert.equal(actual, digest, 'historical Production digest mismatch for ' + name);
+  }
+});

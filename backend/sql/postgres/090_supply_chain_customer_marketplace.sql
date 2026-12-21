@@ -234,6 +234,7 @@ BEGIN
   EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.%I FROM PUBLIC',t);
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN
    IF t IN ('sc_stock_movements','sc_stock_transfers','sc_customer_order_events') THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON TABLE public.%I FROM opscore_runtime',t);
     EXECUTE format('GRANT SELECT, INSERT ON TABLE public.%I TO opscore_runtime',t);
    ELSE
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO opscore_runtime',t);
