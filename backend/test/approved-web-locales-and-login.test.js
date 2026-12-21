@@ -9,18 +9,21 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const APPROVED = ['en', 'ar', 'pt', 'yue', 'zh', 'zu', 'fr', 'de', 'it', 'hi', 'ru', 'ja'];
 const CUSTOMER_LOCALES = APPROVED.filter(code => code !== 'en');
 
-test('web locale picker is restricted to English plus the eleven approved complete bundles', () => {
+test('website exposes only eleven approved languages while Contact Center keeps all 100', () => {
   const loader = read('web/i18n/i18n-loader.js');
   const manifest = JSON.parse(read('web/i18n/locales/manifest.json'));
-  const supported = loader.match(/const SUPPORTED = \[([^\]]+)\]/);
-  assert.ok(supported, 'supported locale declaration must exist');
+  const supported = loader.match(/const SUPPORTED = \\[([^\\]]+)\\]/);
+  assert.ok(supported, 'Contact Center supported locale declaration must exist');
   const codes = [...supported[1].matchAll(/'([a-z]+)'/g)].map(match => match[1]);
-  assert.deepEqual(codes, APPROVED);
-  assert.equal(manifest.localeCount, APPROVED.length);
-  assert.deepEqual(manifest.locales.map(item => item.code), APPROVED);
-  assert.match(manifest.note, /11 approved visible-text locale bundles/);
-  assert.match(loader, /SUPPORTED\.includes\(item\.code\)/);
-  assert.match(read('web/platform-language.js'), /i18n\.supported/);
+  assert.equal(codes.length, 100);
+  assert.equal(manifest.localeCount, 100);
+  assert.deepEqual(manifest.locales.filter(item => item.webSelectable === true).map(item => item.code).sort(), APPROVED.slice().sort());
+  assert.equal(manifest.locales.filter(item => item.webSelectable !== true).length, 88);
+  assert.match(manifest.note, /Contact Center retains all 100 language catalogs/);
+  const platform = read('web/platform-language.js');
+  assert.match(platform, /entries\\.filter\\(x=>x\\.webSelectable===true\\)/);
+  assert.match(platform, /isContactCenter\\?i18n\\.supported/);
+  assert.match(platform, /notice\\.textContent='ترجمة آلية'/);
 });
 
 test('every approved customer language has exactly 1,193 visible keys and draft provenance', () => {
