@@ -82,6 +82,13 @@ test('Native Control Rooms cover all ten web room cards with authenticated exist
   assert.ok(workspace.includes('Select to inspect server-returned fields'));
 });
 
+test('Native Control Rooms provide status filtering and priority-first operational triage',()=>{
+  assert.ok(workspace.includes('const statuses=useMemo'));
+  assert.ok(workspace.includes('statusFilter'));
+  assert.ok(workspace.includes('High / critical:'));
+  assert.ok(workspace.includes('critical:5,urgent:4,high:3'));
+});
+
 test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode mutation',()=>{
   assert.ok(api.includes('controlPlaneSnapshot'));
   assert.ok(api.includes('controlPlaneSetSafeMode'));
