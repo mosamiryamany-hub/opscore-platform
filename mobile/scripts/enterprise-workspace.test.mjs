@@ -155,6 +155,12 @@ test('Native warehouse cycle counts cover create, physical line capture, indepen
   assert.ok(workspace.includes('Submit for independent approval'));
   assert.ok(workspace.includes('Approve and post variances'));
 });
+test('Cycle count approval is exposed only to an independent owner/admin approver',()=>{
+  assert.ok(workspace.includes("['owner','admin'].includes(String(warehouseIdentity?.role||warehouseIdentity?.user?.role||'').toLowerCase())"));
+  assert.ok(workspace.includes("String(activeCount.created_by)!==String(warehouseIdentity?.user?.id||warehouseIdentity?.id||'')"));
+  assert.ok(workspace.includes('Approval requires an owner/admin who is not the count creator.'));
+  assert.ok(api.includes("'Idempotency-Key':clientEventId()"));
+});
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
   for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
   assert.match(api,/\/api\/v1\/work-orders\/.*\/parts/);
