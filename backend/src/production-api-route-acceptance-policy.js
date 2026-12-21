@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 454;
+const EXPECTED_ROUTE_COUNT = 471;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -203,6 +203,90 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
     statusCodes: [401],
     responseCodes: ['PORTAL_TOKEN_INVALID'],
     bodyAssertion: null
+  }),
+  'GET /api/v1/portal/billing/config': Object.freeze({
+    id: 'portal-billing-config-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/cases': Object.freeze({
+    id: 'portal-cases-list-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/cases/{id}': Object.freeze({
+    id: 'portal-case-read-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/documents': Object.freeze({
+    id: 'portal-documents-list-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/documents/{id}': Object.freeze({
+    id: 'portal-document-read-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/preferences': Object.freeze({
+    id: 'portal-preferences-without-token',
+    body: null,
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'PATCH /api/v1/portal/preferences': Object.freeze({
+    id: 'portal-preferences-patch-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/cases': Object.freeze({
+    id: 'portal-case-create-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN', 'IDEMPOTENCY_KEY_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/cases/{id}/messages': Object.freeze({
+    id: 'portal-case-message-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN', 'IDEMPOTENCY_KEY_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/documents': Object.freeze({
+    id: 'portal-document-create-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN', 'IDEMPOTENCY_KEY_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/orders/{id}/cancellation-request': Object.freeze({
+    id: 'portal-order-cancel-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN', 'IDEMPOTENCY_KEY_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/orders/{id}/payment-intent': Object.freeze({
+    id: 'portal-order-payment-without-token',
+    body: {},
+    statusCodes: [401, 403, 422],
+    responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED', 'FORBIDDEN', 'IDEMPOTENCY_KEY_REQUIRED'],
+    bodyAssertion: null
   })
 });
 
@@ -363,7 +447,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 24) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 36) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;

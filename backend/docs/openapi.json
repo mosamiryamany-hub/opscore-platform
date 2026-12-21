@@ -300,7 +300,7 @@
         },
         "summary": "Source-derived route: GET /api/openapi.json",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:1733"
+        "x-opscore-source": "src/server.js:1834"
       }
     },
     "/api/v1/activity": {
@@ -349,7 +349,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/admin/migration-preflight",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4224"
+        "x-opscore-source": "src/server.js:4542"
       }
     },
     "/api/v1/admin/password-reset": {
@@ -384,7 +384,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/admin/password-reset",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3112"
+        "x-opscore-source": "src/server.js:3376"
       }
     },
     "/api/v1/agent-memory": {
@@ -419,7 +419,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/agent-memory",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3261"
+        "x-opscore-source": "src/server.js:3525"
       },
       "post": {
         "responses": {
@@ -452,7 +452,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/agent-memory",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3260"
+        "x-opscore-source": "src/server.js:3524"
       }
     },
     "/api/v1/ai/status": {
@@ -538,7 +538,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/api-keys",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3036"
+        "x-opscore-source": "src/server.js:3300"
       },
       "post": {
         "responses": {
@@ -571,7 +571,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/api-keys",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3038"
+        "x-opscore-source": "src/server.js:3302"
       }
     },
     "/api/v1/api-keys/{id}": {
@@ -606,7 +606,7 @@
         ],
         "summary": "Source-derived route: DELETE /api/v1/api-keys/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3046"
+        "x-opscore-source": "src/server.js:3310"
       }
     },
     "/api/v1/appointments": {
@@ -702,7 +702,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/approvals",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4198"
+        "x-opscore-source": "src/server.js:4516"
       },
       "post": {
         "responses": {
@@ -735,7 +735,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/approvals",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4190"
+        "x-opscore-source": "src/server.js:4508"
       }
     },
     "/api/v1/approvals/{id}/decide": {
@@ -770,7 +770,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/approvals/{id}/decide",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4200"
+        "x-opscore-source": "src/server.js:4518"
       }
     },
     "/api/v1/assets": {
@@ -805,7 +805,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/assets",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4130"
+        "x-opscore-source": "src/server.js:4448"
       },
       "post": {
         "responses": {
@@ -838,7 +838,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/assets",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4168"
+        "x-opscore-source": "src/server.js:4486"
       }
     },
     "/api/v1/assets/{assetId}/events": {
@@ -956,7 +956,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/assets/{id}/events",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4158"
+        "x-opscore-source": "src/server.js:4476"
       }
     },
     "/api/v1/assets/{id}/intelligence": {
@@ -991,7 +991,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/assets/{id}/intelligence",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4155"
+        "x-opscore-source": "src/server.js:4473"
       }
     },
     "/api/v1/attachments/{id}": {
@@ -1026,7 +1026,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/attachments/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4520"
+        "x-opscore-source": "src/server.js:4838"
       }
     },
     "/api/v1/audit": {
@@ -1123,7 +1123,7 @@
         },
         "summary": "Source-derived route: POST /api/v1/auth/invitations/accept",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2156"
+        "x-opscore-source": "src/server.js:2413"
       }
     },
     "/api/v1/auth/login": {
@@ -1190,7 +1190,7 @@
         },
         "summary": "Source-derived route: POST /api/v1/auth/logout",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2150"
+        "x-opscore-source": "src/server.js:2407"
       }
     },
     "/api/v1/auth/mobile-login": {
@@ -1262,7 +1262,7 @@
         },
         "summary": "Source-derived route: POST /api/v1/auth/password-reset",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2154"
+        "x-opscore-source": "src/server.js:2411"
       }
     },
     "/api/v1/billing/providers": {
@@ -1297,7 +1297,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/billing/providers",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4330"
+        "x-opscore-source": "src/server.js:4648"
       },
       "post": {
         "responses": {
@@ -1330,7 +1330,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/billing/providers",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4331"
+        "x-opscore-source": "src/server.js:4649"
       }
     },
     "/api/v1/billing/reconcile-provider": {
@@ -1365,7 +1365,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/billing/reconcile-provider",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4332"
+        "x-opscore-source": "src/server.js:4650"
       }
     },
     "/api/v1/billing/stripe": {
@@ -1484,7 +1484,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/business-calendars",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3150"
+        "x-opscore-source": "src/server.js:3414"
       },
       "post": {
         "responses": {
@@ -1517,7 +1517,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/business-calendars",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3152"
+        "x-opscore-source": "src/server.js:3416"
       }
     },
     "/api/v1/business-calendars/exceptions": {
@@ -1552,7 +1552,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/business-calendars/exceptions",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3160"
+        "x-opscore-source": "src/server.js:3424"
       }
     },
     "/api/v1/business-due-at": {
@@ -1587,7 +1587,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/business-due-at",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3168"
+        "x-opscore-source": "src/server.js:3432"
       }
     },
     "/api/v1/client-contract": {
@@ -1649,7 +1649,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/commands",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3259"
+        "x-opscore-source": "src/server.js:3523"
       }
     },
     "/api/v1/commands/execute": {
@@ -1684,7 +1684,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/commands/execute",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3258"
+        "x-opscore-source": "src/server.js:3522"
       }
     },
     "/api/v1/completion-policies": {
@@ -1809,7 +1809,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/configs",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2625"
+        "x-opscore-source": "src/server.js:2885"
       },
       "post": {
         "responses": {
@@ -1842,7 +1842,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/configs",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2627"
+        "x-opscore-source": "src/server.js:2887"
       }
     },
     "/api/v1/configs/activate": {
@@ -1877,7 +1877,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/configs/activate",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2637"
+        "x-opscore-source": "src/server.js:2897"
       }
     },
     "/api/v1/contracts": {
@@ -1912,7 +1912,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/contracts",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2797"
+        "x-opscore-source": "src/server.js:3057"
       },
       "post": {
         "responses": {
@@ -1945,7 +1945,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/contracts",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2799"
+        "x-opscore-source": "src/server.js:3059"
       }
     },
     "/api/v1/control-tower": {
@@ -1980,7 +1980,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/control-tower",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2660"
+        "x-opscore-source": "src/server.js:2920"
       }
     },
     "/api/v1/control-tower/actions": {
@@ -2083,7 +2083,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/custom-domains",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3271"
+        "x-opscore-source": "src/server.js:3535"
       },
       "post": {
         "responses": {
@@ -2116,7 +2116,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/custom-domains",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3272"
+        "x-opscore-source": "src/server.js:3536"
       }
     },
     "/api/v1/custom-domains/resolve": {
@@ -2151,7 +2151,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/custom-domains/resolve",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3262"
+        "x-opscore-source": "src/server.js:3526"
       }
     },
     "/api/v1/custom-domains/{id}/activate": {
@@ -2186,7 +2186,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/custom-domains/{id}/activate",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3274"
+        "x-opscore-source": "src/server.js:3538"
       }
     },
     "/api/v1/custom-domains/{id}/verify": {
@@ -2221,7 +2221,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/custom-domains/{id}/verify",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3273"
+        "x-opscore-source": "src/server.js:3537"
       }
     },
     "/api/v1/custom-fields": {
@@ -2256,7 +2256,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/custom-fields",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3092"
+        "x-opscore-source": "src/server.js:3356"
       },
       "post": {
         "responses": {
@@ -2289,7 +2289,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/custom-fields",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3094"
+        "x-opscore-source": "src/server.js:3358"
       }
     },
     "/api/v1/customers": {
@@ -2350,7 +2350,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/customers/{id}/service-line",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4246"
+        "x-opscore-source": "src/server.js:4564"
       },
       "post": {
         "responses": {
@@ -2383,7 +2383,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/customers/{id}/service-line",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4246"
+        "x-opscore-source": "src/server.js:4564"
       }
     },
     "/api/v1/daily-planning-board": {
@@ -2418,7 +2418,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/daily-planning-board",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3190"
+        "x-opscore-source": "src/server.js:3454"
       }
     },
     "/api/v1/decision-engine": {
@@ -2453,7 +2453,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/decision-engine",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2662"
+        "x-opscore-source": "src/server.js:2922"
       }
     },
     "/api/v1/deleted": {
@@ -2488,7 +2488,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/deleted",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3749"
+        "x-opscore-source": "src/server.js:4034"
       }
     },
     "/api/v1/demo/closeout-path": {
@@ -2523,7 +2523,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/demo/closeout-path",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3181"
+        "x-opscore-source": "src/server.js:3445"
       }
     },
     "/api/v1/dispatch-board": {
@@ -2573,7 +2573,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/dispatcher-map",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3186"
+        "x-opscore-source": "src/server.js:3450"
       }
     },
     "/api/v1/dispatcher-map/v2": {
@@ -2608,7 +2608,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/dispatcher-map/v2",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3193"
+        "x-opscore-source": "src/server.js:3457"
       }
     },
     "/api/v1/entitlements": {
@@ -2643,7 +2643,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/entitlements",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3072"
+        "x-opscore-source": "src/server.js:3336"
       },
       "put": {
         "responses": {
@@ -2676,7 +2676,7 @@
         ],
         "summary": "Source-derived route: PUT /api/v1/entitlements",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3074"
+        "x-opscore-source": "src/server.js:3338"
       }
     },
     "/api/v1/escalation-rules": {
@@ -2711,7 +2711,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/escalation-rules",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2978"
+        "x-opscore-source": "src/server.js:3240"
       }
     },
     "/api/v1/escalations": {
@@ -2746,7 +2746,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/escalations",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2963"
+        "x-opscore-source": "src/server.js:3223"
       }
     },
     "/api/v1/escalations/evaluate": {
@@ -2781,7 +2781,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/escalations/evaluate",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2965"
+        "x-opscore-source": "src/server.js:3227"
       }
     },
     "/api/v1/escalations/{id}/{param}": {
@@ -2816,7 +2816,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/escalations/{id}/{param}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2986"
+        "x-opscore-source": "src/server.js:3248"
       }
     },
     "/api/v1/estimates": {
@@ -2851,7 +2851,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/estimates",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2674"
+        "x-opscore-source": "src/server.js:2934"
       },
       "post": {
         "responses": {
@@ -2884,7 +2884,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/estimates",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2676"
+        "x-opscore-source": "src/server.js:2936"
       }
     },
     "/api/v1/estimates/{id}": {
@@ -2919,7 +2919,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/estimates/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2684"
+        "x-opscore-source": "src/server.js:2944"
       }
     },
     "/api/v1/estimates/{id}/convert-to-work-order": {
@@ -2954,7 +2954,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/estimates/{id}/convert-to-work-order",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2696"
+        "x-opscore-source": "src/server.js:2956"
       }
     },
     "/api/v1/estimates/{id}/pdf": {
@@ -2989,7 +2989,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/estimates/{id}/pdf",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2737"
+        "x-opscore-source": "src/server.js:2997"
       }
     },
     "/api/v1/estimates/{id}/status": {
@@ -3024,7 +3024,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/estimates/{id}/status",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2687"
+        "x-opscore-source": "src/server.js:2947"
       }
     },
     "/api/v1/evidence-uploads/{id}/chunks/(\\d+)": {
@@ -3059,7 +3059,7 @@
         ],
         "summary": "Source-derived route: PUT /api/v1/evidence-uploads/{id}/chunks/(\\d+)",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4065"
+        "x-opscore-source": "src/server.js:4383"
       }
     },
     "/api/v1/evidence-uploads/{id}/complete": {
@@ -3094,7 +3094,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/evidence-uploads/{id}/complete",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4078"
+        "x-opscore-source": "src/server.js:4396"
       }
     },
     "/api/v1/export/customers.csv": {
@@ -3190,7 +3190,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/financial-settings",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2672"
+        "x-opscore-source": "src/server.js:2932"
       },
       "put": {
         "responses": {
@@ -3223,7 +3223,7 @@
         ],
         "summary": "Source-derived route: PUT /api/v1/financial-settings",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2780"
+        "x-opscore-source": "src/server.js:3040"
       }
     },
     "/api/v1/geofences": {
@@ -3258,7 +3258,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/geofences",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4296"
+        "x-opscore-source": "src/server.js:4614"
       },
       "post": {
         "responses": {
@@ -3291,7 +3291,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/geofences",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4270"
+        "x-opscore-source": "src/server.js:4588"
       }
     },
     "/api/v1/geofences/evaluate": {
@@ -3326,7 +3326,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/geofences/evaluate",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4321"
+        "x-opscore-source": "src/server.js:4639"
       }
     },
     "/api/v1/geofences/{id}/technicians": {
@@ -3361,7 +3361,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/geofences/{id}/technicians",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4278"
+        "x-opscore-source": "src/server.js:4596"
       }
     },
     "/api/v1/hierarchy": {
@@ -3396,7 +3396,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/hierarchy",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4453"
+        "x-opscore-source": "src/server.js:4771"
       }
     },
     "/api/v1/hierarchy/memberships": {
@@ -3431,7 +3431,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/hierarchy/memberships",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4463"
+        "x-opscore-source": "src/server.js:4781"
       }
     },
     "/api/v1/hierarchy/units": {
@@ -3466,7 +3466,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/hierarchy/units",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4455"
+        "x-opscore-source": "src/server.js:4773"
       }
     },
     "/api/v1/import/customers": {
@@ -3515,7 +3515,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/import/customers.json",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4488"
+        "x-opscore-source": "src/server.js:4806"
       }
     },
     "/api/v1/import/customers/dry-run": {
@@ -3616,7 +3616,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/intelligence/work-orders/{id}/predict",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3204"
+        "x-opscore-source": "src/server.js:3468"
       }
     },
     "/api/v1/intelligence/work-orders/{workOrderId}/predict": {
@@ -3689,7 +3689,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/inventory/ledger",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3556"
+        "x-opscore-source": "src/server.js:3841"
       }
     },
     "/api/v1/inventory/ledger/adjust": {
@@ -3724,7 +3724,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/inventory/ledger/adjust",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3565"
+        "x-opscore-source": "src/server.js:3850"
       }
     },
     "/api/v1/inventory/locations": {
@@ -3803,7 +3803,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/invoices",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2705"
+        "x-opscore-source": "src/server.js:2965"
       },
       "post": {
         "responses": {
@@ -3836,7 +3836,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/invoices",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2707"
+        "x-opscore-source": "src/server.js:2967"
       }
     },
     "/api/v1/invoices/stripe/payment-intent": {
@@ -3871,7 +3871,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/invoices/stripe/payment-intent",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3428"
+        "x-opscore-source": "src/server.js:3694"
       }
     },
     "/api/v1/invoices/{id}": {
@@ -3906,7 +3906,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/invoices/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2715"
+        "x-opscore-source": "src/server.js:2975"
       }
     },
     "/api/v1/invoices/{id}/payments": {
@@ -3941,7 +3941,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/invoices/{id}/payments",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2727"
+        "x-opscore-source": "src/server.js:2987"
       }
     },
     "/api/v1/invoices/{id}/pdf": {
@@ -3976,7 +3976,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/invoices/{id}/pdf",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2751"
+        "x-opscore-source": "src/server.js:3011"
       }
     },
     "/api/v1/invoices/{id}/status": {
@@ -4011,7 +4011,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/invoices/{id}/status",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2718"
+        "x-opscore-source": "src/server.js:2978"
       }
     },
     "/api/v1/locations": {
@@ -4046,7 +4046,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/locations",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4176"
+        "x-opscore-source": "src/server.js:4494"
       },
       "post": {
         "responses": {
@@ -4079,7 +4079,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/locations",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4178"
+        "x-opscore-source": "src/server.js:4496"
       }
     },
     "/api/v1/maintenance-plans": {
@@ -4114,7 +4114,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/maintenance-plans",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2817"
+        "x-opscore-source": "src/server.js:3077"
       },
       "post": {
         "responses": {
@@ -4147,7 +4147,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/maintenance-plans",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2819"
+        "x-opscore-source": "src/server.js:3079"
       }
     },
     "/api/v1/maintenance/evaluate": {
@@ -4182,7 +4182,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/maintenance/evaluate",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2827"
+        "x-opscore-source": "src/server.js:3087"
       }
     },
     "/api/v1/me": {
@@ -4245,7 +4245,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/metrics",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3773"
+        "x-opscore-source": "src/server.js:4058"
       }
     },
     "/api/v1/notification-providers": {
@@ -4280,7 +4280,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/notification-providers",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3275"
+        "x-opscore-source": "src/server.js:3539"
       }
     },
     "/api/v1/notifications": {
@@ -4329,7 +4329,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/notifications/{id}/deliver",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3278"
+        "x-opscore-source": "src/server.js:3542"
       }
     },
     "/api/v1/notifications/{id}/read": {
@@ -4364,7 +4364,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/notifications/{id}/read",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4339"
+        "x-opscore-source": "src/server.js:4657"
       }
     },
     "/api/v1/observability": {
@@ -4399,7 +4399,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/observability",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3775"
+        "x-opscore-source": "src/server.js:4060"
       }
     },
     "/api/v1/observability/performance": {
@@ -4434,7 +4434,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/observability/performance",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2646"
+        "x-opscore-source": "src/server.js:2906"
       }
     },
     "/api/v1/operational-intelligence": {
@@ -4469,7 +4469,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operational-intelligence",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2613"
+        "x-opscore-source": "src/server.js:2873"
       }
     },
     "/api/v1/operational-jobs": {
@@ -4504,7 +4504,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operational-jobs",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4241"
+        "x-opscore-source": "src/server.js:4559"
       },
       "post": {
         "responses": {
@@ -4537,7 +4537,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/operational-jobs",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4242"
+        "x-opscore-source": "src/server.js:4560"
       }
     },
     "/api/v1/operational-jobs/{id}": {
@@ -4572,7 +4572,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operational-jobs/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4243"
+        "x-opscore-source": "src/server.js:4561"
       }
     },
     "/api/v1/operations-health": {
@@ -4607,7 +4607,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operations-health",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3228"
+        "x-opscore-source": "src/server.js:3492"
       }
     },
     "/api/v1/operations/closure-sheets/chunked-preview": {
@@ -4642,7 +4642,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operations/closure-sheets/chunked-preview",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4269"
+        "x-opscore-source": "src/server.js:4587"
       }
     },
     "/api/v1/operations/closure-sheets/compile": {
@@ -4725,7 +4725,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operations/closure-sheets/verify",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4261"
+        "x-opscore-source": "src/server.js:4579"
       }
     },
     "/api/v1/operations/cockpit": {
@@ -4814,7 +4814,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/operations/deadlocks",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4264"
+        "x-opscore-source": "src/server.js:4582"
       }
     },
     "/api/v1/operations/deadlocks/resolve": {
@@ -4849,7 +4849,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/operations/deadlocks/resolve",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4265"
+        "x-opscore-source": "src/server.js:4583"
       }
     },
     "/api/v1/operations/dependencies": {
@@ -4884,7 +4884,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/operations/dependencies",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4263"
+        "x-opscore-source": "src/server.js:4581"
       }
     },
     "/api/v1/operations/doctor": {
@@ -4940,7 +4940,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/outbox",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3777"
+        "x-opscore-source": "src/server.js:4062"
       }
     },
     "/api/v1/outbox/event-catalog": {
@@ -4975,7 +4975,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/outbox/event-catalog",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3255"
+        "x-opscore-source": "src/server.js:3519"
       }
     },
     "/api/v1/outbox/{id}/claim": {
@@ -5010,7 +5010,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/outbox/{id}/claim",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3779"
+        "x-opscore-source": "src/server.js:4064"
       }
     },
     "/api/v1/outbox/{id}/complete": {
@@ -5045,7 +5045,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/outbox/{id}/complete",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3788"
+        "x-opscore-source": "src/server.js:4073"
       }
     },
     "/api/v1/pdf/{documentType}/{documentId}/sign": {
@@ -5139,7 +5139,7 @@
         ],
         "summary": "Calculate technician capacity and booked-hour headroom",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3299"
+        "x-opscore-source": "src/server.js:3563"
       }
     },
     "/api/v1/platform/decisions": {
@@ -5177,7 +5177,7 @@
         ],
         "summary": "Record a deterministic decision with provenance",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3296"
+        "x-opscore-source": "src/server.js:3560"
       }
     },
     "/api/v1/platform/decisions/{id}/replay": {
@@ -5215,7 +5215,7 @@
         ],
         "summary": "Replay a recorded decision and verify its provenance hash",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3297"
+        "x-opscore-source": "src/server.js:3561"
       }
     },
     "/api/v1/platform/recommendations": {
@@ -5253,7 +5253,7 @@
         ],
         "summary": "Governed deterministic operational recommendations",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3295"
+        "x-opscore-source": "src/server.js:3559"
       }
     },
     "/api/v1/platform/scenarios": {
@@ -5291,7 +5291,7 @@
         ],
         "summary": "Run a bounded deterministic operational what-if scenario",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3298"
+        "x-opscore-source": "src/server.js:3562"
       }
     },
     "/api/v1/platform/skills/certifications": {
@@ -5329,7 +5329,7 @@
         ],
         "summary": "List tenant-scoped skill certifications",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3300"
+        "x-opscore-source": "src/server.js:3564"
       },
       "post": {
         "responses": {
@@ -5365,7 +5365,7 @@
         ],
         "summary": "Register a skill certification (admin)",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3301"
+        "x-opscore-source": "src/server.js:3565"
       }
     },
     "/api/v1/platform/skills/match": {
@@ -5403,7 +5403,7 @@
         ],
         "summary": "Match technician skills and certification validity",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3302"
+        "x-opscore-source": "src/server.js:3566"
       }
     },
     "/api/v1/platform/twin": {
@@ -5441,7 +5441,7 @@
         ],
         "summary": "Operational twin snapshot (tenant-scoped, deterministic)",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3294"
+        "x-opscore-source": "src/server.js:3558"
       }
     },
     "/api/v1/pm-templates": {
@@ -5476,7 +5476,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/pm-templates",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3200"
+        "x-opscore-source": "src/server.js:3464"
       }
     },
     "/api/v1/portal/access": {
@@ -5491,12 +5491,7 @@
     },
     "/api/v1/portal/appointments/{id}": {
       "patch": {
-        "summary": "Customer reschedule appointment",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "summary": "Customer reschedule appointment"
       },
       "get": {
         "summary": "Source-derived route: GET /api/v1/portal/appointments/{id}",
@@ -5523,13 +5518,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2306",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2566",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/exchange": {
@@ -5565,12 +5555,7 @@
     },
     "/api/v1/portal/overview": {
       "get": {
-        "summary": "Customer portal overview",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "summary": "Customer portal overview"
       }
     },
     "/api/v1/portal/work-orders/{id}": {
@@ -5590,12 +5575,7 @@
             "description": "Customer-scoped job package"
           }
         },
-        "summary": "Customer-scoped work order view",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "summary": "Customer-scoped work order view"
       }
     },
     "/api/v1/procedure-runs": {
@@ -5630,7 +5610,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/procedure-runs",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3005"
+        "x-opscore-source": "src/server.js:3269"
       }
     },
     "/api/v1/procedure-runs/{id}/steps": {
@@ -5665,7 +5645,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/procedure-runs/{id}/steps",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3013"
+        "x-opscore-source": "src/server.js:3277"
       }
     },
     "/api/v1/procedures": {
@@ -5700,7 +5680,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/procedures",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2995"
+        "x-opscore-source": "src/server.js:3259"
       },
       "post": {
         "responses": {
@@ -5733,7 +5713,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/procedures",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2997"
+        "x-opscore-source": "src/server.js:3261"
       }
     },
     "/api/v1/reconciliation/latest": {
@@ -5768,7 +5748,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/reconciliation/latest",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4333"
+        "x-opscore-source": "src/server.js:4651"
       }
     },
     "/api/v1/reconciliation/run": {
@@ -5803,7 +5783,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/reconciliation/run",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4334"
+        "x-opscore-source": "src/server.js:4652"
       }
     },
     "/api/v1/route-plan": {
@@ -5848,7 +5828,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/routes/osrm",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3423"
+        "x-opscore-source": "src/server.js:3689"
       }
     },
     "/api/v1/safety-acknowledgements": {
@@ -5883,7 +5863,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/safety-acknowledgements",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2850"
+        "x-opscore-source": "src/server.js:3110"
       }
     },
     "/api/v1/safety-checklists": {
@@ -5918,7 +5898,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/safety-checklists",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2840"
+        "x-opscore-source": "src/server.js:3100"
       },
       "post": {
         "responses": {
@@ -5951,7 +5931,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/safety-checklists",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2842"
+        "x-opscore-source": "src/server.js:3102"
       }
     },
     "/api/v1/saved-views": {
@@ -5986,7 +5966,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/saved-views",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3102"
+        "x-opscore-source": "src/server.js:3366"
       },
       "post": {
         "responses": {
@@ -6019,7 +5999,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/saved-views",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3104"
+        "x-opscore-source": "src/server.js:3368"
       }
     },
     "/api/v1/scheduling/conflicts/analyze": {
@@ -6054,7 +6034,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/scheduling/conflicts/analyze",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3413"
+        "x-opscore-source": "src/server.js:3679"
       }
     },
     "/api/v1/scheduling/conflicts/candidates": {
@@ -6089,7 +6069,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/scheduling/conflicts/candidates",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3418"
+        "x-opscore-source": "src/server.js:3684"
       }
     },
     "/api/v1/search": {
@@ -6124,7 +6104,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/search",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3225"
+        "x-opscore-source": "src/server.js:3489"
       }
     },
     "/api/v1/security-center": {
@@ -6159,7 +6139,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/security-center",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2611"
+        "x-opscore-source": "src/server.js:2871"
       }
     },
     "/api/v1/security/gateway-circuit": {
@@ -6194,7 +6174,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/security/gateway-circuit",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4326"
+        "x-opscore-source": "src/server.js:4644"
       }
     },
     "/api/v1/security/privacy-purge": {
@@ -6229,7 +6209,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/privacy-purge",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4327"
+        "x-opscore-source": "src/server.js:4645"
       }
     },
     "/api/v1/security/signature-chain": {
@@ -6264,7 +6244,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/signature-chain",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4328"
+        "x-opscore-source": "src/server.js:4646"
       }
     },
     "/api/v1/security/signature-chain/levels": {
@@ -6299,7 +6279,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/security/signature-chain/levels",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4325"
+        "x-opscore-source": "src/server.js:4643"
       }
     },
     "/api/v1/security/signature-chain/seal": {
@@ -6334,7 +6314,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/signature-chain/seal",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4294"
+        "x-opscore-source": "src/server.js:4612"
       }
     },
     "/api/v1/security/signature-chain/verify": {
@@ -6369,7 +6349,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/signature-chain/verify",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4329"
+        "x-opscore-source": "src/server.js:4647"
       }
     },
     "/api/v1/security/tenant-field/protect": {
@@ -6404,7 +6384,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/tenant-field/protect",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4267"
+        "x-opscore-source": "src/server.js:4585"
       }
     },
     "/api/v1/security/tenant-field/reveal": {
@@ -6439,7 +6419,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/security/tenant-field/reveal",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4268"
+        "x-opscore-source": "src/server.js:4586"
       }
     },
     "/api/v1/service-history/{param}/{id}": {
@@ -6474,7 +6454,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/service-history/{param}/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3022"
+        "x-opscore-source": "src/server.js:3286"
       }
     },
     "/api/v1/service-line-migrations/preflight": {
@@ -6509,7 +6489,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/service-line-migrations/preflight",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4256"
+        "x-opscore-source": "src/server.js:4574"
       }
     },
     "/api/v1/service-line-migrations/{id}": {
@@ -6544,7 +6524,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/service-line-migrations/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4257"
+        "x-opscore-source": "src/server.js:4575"
       },
       "post": {
         "responses": {
@@ -6577,7 +6557,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/service-line-migrations/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4257"
+        "x-opscore-source": "src/server.js:4575"
       }
     },
     "/api/v1/service-line-migrations/{id}/rollback": {
@@ -6612,7 +6592,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/service-line-migrations/{id}/rollback",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4258"
+        "x-opscore-source": "src/server.js:4576"
       }
     },
     "/api/v1/service-lines": {
@@ -6647,7 +6627,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/service-lines",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4244"
+        "x-opscore-source": "src/server.js:4562"
       },
       "post": {
         "responses": {
@@ -6680,7 +6660,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/service-lines",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4245"
+        "x-opscore-source": "src/server.js:4563"
       }
     },
     "/api/v1/sessions": {
@@ -6715,7 +6695,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/sessions",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3025"
+        "x-opscore-source": "src/server.js:3289"
       }
     },
     "/api/v1/sessions/{id}": {
@@ -6750,7 +6730,7 @@
         ],
         "summary": "Source-derived route: DELETE /api/v1/sessions/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3027"
+        "x-opscore-source": "src/server.js:3291"
       }
     },
     "/api/v1/sites": {
@@ -6891,7 +6871,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/system/parity-heartbeat",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4266"
+        "x-opscore-source": "src/server.js:4584"
       }
     },
     "/api/v1/technicians": {
@@ -6962,7 +6942,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/technicians/{id}/geofences",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4288"
+        "x-opscore-source": "src/server.js:4606"
       }
     },
     "/api/v1/time-entries": {
@@ -7060,7 +7040,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/usage",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3082"
+        "x-opscore-source": "src/server.js:3346"
       },
       "post": {
         "responses": {
@@ -7093,7 +7073,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/usage",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3084"
+        "x-opscore-source": "src/server.js:3348"
       }
     },
     "/api/v1/value-intelligence": {
@@ -7128,7 +7108,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/value-intelligence",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2652"
+        "x-opscore-source": "src/server.js:2912"
       }
     },
     "/api/v1/warranties": {
@@ -7163,7 +7143,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/warranties",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2807"
+        "x-opscore-source": "src/server.js:3067"
       },
       "post": {
         "responses": {
@@ -7196,7 +7176,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/warranties",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2809"
+        "x-opscore-source": "src/server.js:3069"
       }
     },
     "/api/v1/webhook-deliveries": {
@@ -7245,7 +7225,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/webhook-deliveries/deliver",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4445"
+        "x-opscore-source": "src/server.js:4763"
       }
     },
     "/api/v1/webhooks": {
@@ -7405,7 +7385,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/work-orders/bulk",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3966"
+        "x-opscore-source": "src/server.js:4284"
       }
     },
     "/api/v1/work-orders/{id}": {
@@ -7493,7 +7473,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4003",
+        "x-opscore-source": "src/server.js:4321",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -7529,7 +7509,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/work-orders/{id}/attachments",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4089"
+        "x-opscore-source": "src/server.js:4407"
       },
       "post": {
         "parameters": [
@@ -7588,7 +7568,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/work-orders/{id}/comments",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4028"
+        "x-opscore-source": "src/server.js:4346"
       },
       "post": {
         "parameters": [
@@ -7732,7 +7712,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/work-orders/{id}/completion.pdf",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2765"
+        "x-opscore-source": "src/server.js:3025"
       }
     },
     "/api/v1/work-orders/{id}/dispatch-candidates": {
@@ -7777,7 +7757,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/work-orders/{id}/dispatch-eligibility",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4209"
+        "x-opscore-source": "src/server.js:4527"
       }
     },
     "/api/v1/work-orders/{id}/evidence-package": {
@@ -7837,7 +7817,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/work-orders/{id}/evidence-uploads",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4046"
+        "x-opscore-source": "src/server.js:4364"
       }
     },
     "/api/v1/work-orders/{id}/financials": {
@@ -7872,7 +7852,7 @@
         ],
         "summary": "Source-derived route: PUT /api/v1/work-orders/{id}/financials",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2788"
+        "x-opscore-source": "src/server.js:3048"
       }
     },
     "/api/v1/work-orders/{id}/first-time-right": {
@@ -7907,7 +7887,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/work-orders/{id}/first-time-right",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4537"
+        "x-opscore-source": "src/server.js:4855"
       },
       "post": {
         "responses": {
@@ -7940,7 +7920,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/work-orders/{id}/first-time-right",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:4537"
+        "x-opscore-source": "src/server.js:4855"
       }
     },
     "/api/v1/work-orders/{id}/handoff": {
@@ -8097,7 +8077,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/work-orders/{id}/transition",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2946"
+        "x-opscore-source": "src/server.js:3206"
       }
     },
     "/api/v1/work-orders/{id}/workflow-transition-preview": {
@@ -8175,7 +8155,7 @@
         ],
         "summary": "Source-derived route: GET /api/v1/workflows",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2924"
+        "x-opscore-source": "src/server.js:3184"
       },
       "post": {
         "responses": {
@@ -8208,7 +8188,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/workflows",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:2938"
+        "x-opscore-source": "src/server.js:3198"
       }
     },
     "/api/v1/workflows/{id}/versions": {
@@ -8271,7 +8251,7 @@
         ],
         "summary": "Source-derived route: DELETE /api/v1/{param}/{id}",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3709"
+        "x-opscore-source": "src/server.js:3994"
       }
     },
     "/api/v1/{param}/{id}/restore": {
@@ -8306,7 +8286,7 @@
         ],
         "summary": "Source-derived route: POST /api/v1/{param}/{id}/restore",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "x-opscore-source": "src/server.js:3729"
+        "x-opscore-source": "src/server.js:4014"
       }
     },
     "/contracts": {
@@ -8729,7 +8709,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3307",
+        "x-opscore-source": "src/server.js:3571",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8764,7 +8744,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3306",
+        "x-opscore-source": "src/server.js:3570",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8799,7 +8779,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3313",
+        "x-opscore-source": "src/server.js:3577",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8834,7 +8814,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3331",
+        "x-opscore-source": "src/server.js:3595",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8869,7 +8849,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3319",
+        "x-opscore-source": "src/server.js:3583",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8904,7 +8884,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3336",
+        "x-opscore-source": "src/server.js:3600",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -8937,7 +8917,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3340",
+        "x-opscore-source": "src/server.js:3604",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -8972,7 +8952,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3305",
+        "x-opscore-source": "src/server.js:3569",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -9005,7 +8985,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3304",
+        "x-opscore-source": "src/server.js:3568",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9040,7 +9020,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3345",
+        "x-opscore-source": "src/server.js:3609",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9075,7 +9055,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3349",
+        "x-opscore-source": "src/server.js:3613",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9110,7 +9090,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3309",
+        "x-opscore-source": "src/server.js:3573",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9145,7 +9125,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3310",
+        "x-opscore-source": "src/server.js:3574",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9180,7 +9160,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3308",
+        "x-opscore-source": "src/server.js:3572",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9215,7 +9195,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3316",
+        "x-opscore-source": "src/server.js:3580",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9250,7 +9230,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3322",
+        "x-opscore-source": "src/server.js:3586",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9285,7 +9265,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3325",
+        "x-opscore-source": "src/server.js:3589",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9320,7 +9300,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2635",
+        "x-opscore-source": "src/server.js:2895",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9355,7 +9335,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3231",
+        "x-opscore-source": "src/server.js:3495",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9390,7 +9370,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3234",
+        "x-opscore-source": "src/server.js:3498",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -9423,7 +9403,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3237",
+        "x-opscore-source": "src/server.js:3501",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9458,7 +9438,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3248",
+        "x-opscore-source": "src/server.js:3512",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9493,7 +9473,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3251",
+        "x-opscore-source": "src/server.js:3515",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9528,7 +9508,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3241",
+        "x-opscore-source": "src/server.js:3505",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -9561,7 +9541,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3244",
+        "x-opscore-source": "src/server.js:3508",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9596,7 +9576,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4320",
+        "x-opscore-source": "src/server.js:4638",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9631,7 +9611,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4311",
+        "x-opscore-source": "src/server.js:4629",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9666,7 +9646,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4303",
+        "x-opscore-source": "src/server.js:4621",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9701,7 +9681,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4471",
+        "x-opscore-source": "src/server.js:4789",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "patch": {
@@ -9734,7 +9714,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4471",
+        "x-opscore-source": "src/server.js:4789",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9769,7 +9749,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2594",
+        "x-opscore-source": "src/server.js:2854",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9804,7 +9784,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2596",
+        "x-opscore-source": "src/server.js:2856",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9839,7 +9819,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2615",
+        "x-opscore-source": "src/server.js:2875",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9874,7 +9854,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2618",
+        "x-opscore-source": "src/server.js:2878",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9909,7 +9889,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4301",
+        "x-opscore-source": "src/server.js:4619",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9944,7 +9924,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4318",
+        "x-opscore-source": "src/server.js:4636",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -9979,7 +9959,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4316",
+        "x-opscore-source": "src/server.js:4634",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10014,7 +9994,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4512",
+        "x-opscore-source": "src/server.js:4830",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10049,7 +10029,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4496",
+        "x-opscore-source": "src/server.js:4814",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10084,7 +10064,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4504",
+        "x-opscore-source": "src/server.js:4822",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10119,7 +10099,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2902",
+        "x-opscore-source": "src/server.js:3162",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10154,7 +10134,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2621",
+        "x-opscore-source": "src/server.js:2881",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10189,7 +10169,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2890",
+        "x-opscore-source": "src/server.js:3150",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10224,7 +10204,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2896",
+        "x-opscore-source": "src/server.js:3156",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10259,7 +10239,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2884",
+        "x-opscore-source": "src/server.js:3144",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10294,7 +10274,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2916",
+        "x-opscore-source": "src/server.js:3176",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10329,7 +10309,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:1855",
+        "x-opscore-source": "src/server.js:1956",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10364,7 +10344,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:1858",
+        "x-opscore-source": "src/server.js:1959",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10399,7 +10379,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:1863",
+        "x-opscore-source": "src/server.js:1964",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10434,7 +10414,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4167",
+        "x-opscore-source": "src/server.js:4485",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10469,7 +10449,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2645",
+        "x-opscore-source": "src/server.js:2905",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10504,7 +10484,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:1852",
+        "x-opscore-source": "src/server.js:1953",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10534,13 +10514,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2194",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2451",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/self-scheduling/{id}/candidates": {
@@ -10569,13 +10544,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2193",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2450",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/self-scheduling/links": {
@@ -10609,7 +10579,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2161",
+        "x-opscore-source": "src/server.js:2418",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10644,7 +10614,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2162",
+        "x-opscore-source": "src/server.js:2419",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10679,7 +10649,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:1722",
+        "x-opscore-source": "src/server.js:1823",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10709,7 +10679,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2095",
+        "x-opscore-source": "src/server.js:2342",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10744,7 +10714,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4312",
+        "x-opscore-source": "src/server.js:4630",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10779,7 +10749,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4314",
+        "x-opscore-source": "src/server.js:4632",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10814,7 +10784,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3390",
+        "x-opscore-source": "src/server.js:3654",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10849,7 +10819,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3831",
+        "x-opscore-source": "src/server.js:4116",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10884,7 +10854,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3839",
+        "x-opscore-source": "src/server.js:4124",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10919,7 +10889,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3848",
+        "x-opscore-source": "src/server.js:4133",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10954,7 +10924,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3827",
+        "x-opscore-source": "src/server.js:4112",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -10989,7 +10959,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3857",
+        "x-opscore-source": "src/server.js:4142",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11024,7 +10994,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4259",
+        "x-opscore-source": "src/server.js:4577",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11059,7 +11029,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3355",
+        "x-opscore-source": "src/server.js:3619",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11591,7 +11561,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3924",
+        "x-opscore-source": "src/server.js:4242",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11626,7 +11596,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2516",
+        "x-opscore-source": "src/server.js:2776",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11661,7 +11631,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2555",
+        "x-opscore-source": "src/server.js:2815",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11696,7 +11666,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2575",
+        "x-opscore-source": "src/server.js:2835",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11731,7 +11701,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2571",
+        "x-opscore-source": "src/server.js:2831",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11766,7 +11736,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2563",
+        "x-opscore-source": "src/server.js:2823",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11801,7 +11771,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2582",
+        "x-opscore-source": "src/server.js:2842",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11836,7 +11806,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2567",
+        "x-opscore-source": "src/server.js:2827",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11871,7 +11841,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2586",
+        "x-opscore-source": "src/server.js:2846",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11906,7 +11876,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2590",
+        "x-opscore-source": "src/server.js:2850",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11941,7 +11911,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3916",
+        "x-opscore-source": "src/server.js:4234",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -11976,7 +11946,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3920",
+        "x-opscore-source": "src/server.js:4238",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12011,7 +11981,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3894",
+        "x-opscore-source": "src/server.js:4212",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12046,7 +12016,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3907",
+        "x-opscore-source": "src/server.js:4225",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12081,7 +12051,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3901",
+        "x-opscore-source": "src/server.js:4219",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12116,7 +12086,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3932",
+        "x-opscore-source": "src/server.js:4250",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12151,7 +12121,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3873",
+        "x-opscore-source": "src/server.js:4191",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -12184,7 +12154,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3865",
+        "x-opscore-source": "src/server.js:4183",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12219,7 +12189,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3883",
+        "x-opscore-source": "src/server.js:4201",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12254,7 +12224,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3291",
+        "x-opscore-source": "src/server.js:3555",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -12287,7 +12257,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3292",
+        "x-opscore-source": "src/server.js:3556",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12322,7 +12292,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3293",
+        "x-opscore-source": "src/server.js:3557",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12357,7 +12327,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3290",
+        "x-opscore-source": "src/server.js:3554",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12387,7 +12357,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1793",
+        "x-opscore-source": "src/server.js:1894",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12417,7 +12387,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1762",
+        "x-opscore-source": "src/server.js:1863",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12447,7 +12417,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1735",
+        "x-opscore-source": "src/server.js:1836",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -12844,7 +12814,7 @@
             "description": "Replay and audit transaction failed"
           }
         },
-        "x-opscore-source": "src/server.js:4403"
+        "x-opscore-source": "src/server.js:4721"
       }
     },
     "/api/v1/webhook-deliveries/health": {
@@ -12873,7 +12843,7 @@
             "description": "Critical delivery health"
           }
         },
-        "x-opscore-source": "src/server.js:4360"
+        "x-opscore-source": "src/server.js:4678"
       }
     },
     "/api/mcp": {
@@ -13060,7 +13030,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4137",
+        "x-opscore-source": "src/server.js:4455",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13090,7 +13060,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2011",
+        "x-opscore-source": "src/server.js:2219",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13120,7 +13090,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2084",
+        "x-opscore-source": "src/server.js:2325",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13150,7 +13120,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1966",
+        "x-opscore-source": "src/server.js:2174",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13185,7 +13155,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2535",
+        "x-opscore-source": "src/server.js:2795",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13220,7 +13190,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2531",
+        "x-opscore-source": "src/server.js:2791",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13255,7 +13225,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2539",
+        "x-opscore-source": "src/server.js:2799",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -13288,7 +13258,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2539",
+        "x-opscore-source": "src/server.js:2799",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13323,7 +13293,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3524",
+        "x-opscore-source": "src/server.js:3809",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13358,7 +13328,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3525",
+        "x-opscore-source": "src/server.js:3810",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -13391,7 +13361,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3542",
+        "x-opscore-source": "src/server.js:3827",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13426,7 +13396,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3526",
+        "x-opscore-source": "src/server.js:3811",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13461,7 +13431,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3540",
+        "x-opscore-source": "src/server.js:3825",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13491,13 +13461,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2256",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2513",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/orders": {
@@ -13526,13 +13491,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2274",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2533",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
         "summary": "Source-derived route: POST /api/v1/portal/orders",
@@ -13559,13 +13519,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2277",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2536",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/orders/{id}": {
@@ -13594,13 +13549,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2298",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2558",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/supply/bins": {
@@ -13634,7 +13584,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3474",
+        "x-opscore-source": "src/server.js:3759",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -13667,7 +13617,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3475",
+        "x-opscore-source": "src/server.js:3760",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13702,7 +13652,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3476",
+        "x-opscore-source": "src/server.js:3761",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -13735,7 +13685,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3477",
+        "x-opscore-source": "src/server.js:3762",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13770,7 +13720,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3516",
+        "x-opscore-source": "src/server.js:3801",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -13803,7 +13753,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3519",
+        "x-opscore-source": "src/server.js:3804",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13838,7 +13788,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3517",
+        "x-opscore-source": "src/server.js:3802",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13873,7 +13823,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3520",
+        "x-opscore-source": "src/server.js:3805",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13908,7 +13858,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3522",
+        "x-opscore-source": "src/server.js:3807",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13943,7 +13893,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3508",
+        "x-opscore-source": "src/server.js:3793",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -13978,7 +13928,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3511",
+        "x-opscore-source": "src/server.js:3796",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14013,7 +13963,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3512",
+        "x-opscore-source": "src/server.js:3797",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14048,7 +13998,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3515",
+        "x-opscore-source": "src/server.js:3800",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14083,7 +14033,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3513",
+        "x-opscore-source": "src/server.js:3798",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -14116,7 +14066,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3514",
+        "x-opscore-source": "src/server.js:3799",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14151,7 +14101,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3472",
+        "x-opscore-source": "src/server.js:3757",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -14184,7 +14134,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3473",
+        "x-opscore-source": "src/server.js:3758",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14219,7 +14169,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3509",
+        "x-opscore-source": "src/server.js:3794",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14254,7 +14204,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3510",
+        "x-opscore-source": "src/server.js:3795",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14289,7 +14239,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3613",
+        "x-opscore-source": "src/server.js:3898",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -14322,7 +14272,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3641",
+        "x-opscore-source": "src/server.js:3926",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14357,7 +14307,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3633",
+        "x-opscore-source": "src/server.js:3918",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14392,7 +14342,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3623",
+        "x-opscore-source": "src/server.js:3908",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14427,7 +14377,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3619",
+        "x-opscore-source": "src/server.js:3904",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -14460,7 +14410,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3663",
+        "x-opscore-source": "src/server.js:3948",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14495,7 +14445,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3666",
+        "x-opscore-source": "src/server.js:3951",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14530,7 +14480,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3647",
+        "x-opscore-source": "src/server.js:3932",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14565,7 +14515,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3655",
+        "x-opscore-source": "src/server.js:3940",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14600,7 +14550,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3616",
+        "x-opscore-source": "src/server.js:3901",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -14633,7 +14583,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3644",
+        "x-opscore-source": "src/server.js:3929",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14668,7 +14618,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3637",
+        "x-opscore-source": "src/server.js:3922",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14703,7 +14653,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3651",
+        "x-opscore-source": "src/server.js:3936",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14738,7 +14688,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3627",
+        "x-opscore-source": "src/server.js:3912",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14773,7 +14723,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3659",
+        "x-opscore-source": "src/server.js:3944",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14803,7 +14753,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1919",
+        "x-opscore-source": "src/server.js:2112",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14833,7 +14783,7 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:1887",
+        "x-opscore-source": "src/server.js:2077",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14865,10 +14815,10 @@
         },
         "security": [
           {
-            "customerSessionCookie": []
+            "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2235",
+        "x-opscore-source": "src/server.js:2492",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14900,10 +14850,10 @@
         },
         "security": [
           {
-            "customerSessionCookie": []
+            "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:2243",
+        "x-opscore-source": "src/server.js:2500",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14938,7 +14888,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3480",
+        "x-opscore-source": "src/server.js:3765",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -14973,7 +14923,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3481",
+        "x-opscore-source": "src/server.js:3766",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15008,7 +14958,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3483",
+        "x-opscore-source": "src/server.js:3768",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15043,7 +14993,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3485",
+        "x-opscore-source": "src/server.js:3770",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15078,7 +15028,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3532",
+        "x-opscore-source": "src/server.js:3817",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15113,7 +15063,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3529",
+        "x-opscore-source": "src/server.js:3814",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15148,7 +15098,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3536",
+        "x-opscore-source": "src/server.js:3821",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15183,7 +15133,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3538",
+        "x-opscore-source": "src/server.js:3823",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15218,7 +15168,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3534",
+        "x-opscore-source": "src/server.js:3819",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15253,7 +15203,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:4112",
+        "x-opscore-source": "src/server.js:4430",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15283,13 +15233,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2229",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2486",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/cases": {
@@ -15318,13 +15263,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2261",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2518",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
         "summary": "Source-derived route: POST /api/v1/portal/cases",
@@ -15351,13 +15291,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2262",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2519",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/cases/{id}": {
@@ -15386,13 +15321,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2271",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2530",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/cases/{id}/messages": {
@@ -15421,13 +15351,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2266",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2524",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/documents": {
@@ -15456,13 +15381,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2223",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2480",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
         "summary": "Source-derived route: POST /api/v1/portal/documents",
@@ -15489,13 +15409,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2224",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2481",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/documents/{id}": {
@@ -15524,13 +15439,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2225",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2482",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/logout": {
@@ -15559,13 +15469,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2167",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2424",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/orders/{id}/cancellation-request": {
@@ -15594,13 +15499,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2285",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2544",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/orders/{id}/payment-intent": {
@@ -15629,13 +15529,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2287",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2546",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/preferences": {
@@ -15664,13 +15559,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2227",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2484",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "patch": {
         "summary": "Source-derived route: PATCH /api/v1/portal/preferences",
@@ -15697,13 +15587,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2228",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2485",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/store/catalog": {
@@ -15732,13 +15617,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2239",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2496",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/portal/store/orders": {
@@ -15767,13 +15647,8 @@
             "description": "Validation failure"
           }
         },
-        "x-opscore-source": "src/server.js:2249",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
-        "security": [
-          {
-            "customerSessionCookie": []
-          }
-        ]
+        "x-opscore-source": "src/server.js:2506",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
     "/api/v1/supply/cycle-counts": {
@@ -15807,7 +15682,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3488",
+        "x-opscore-source": "src/server.js:3773",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       },
       "post": {
@@ -15840,7 +15715,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3491",
+        "x-opscore-source": "src/server.js:3776",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15875,7 +15750,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3489",
+        "x-opscore-source": "src/server.js:3774",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15910,7 +15785,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3505",
+        "x-opscore-source": "src/server.js:3790",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15945,7 +15820,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3492",
+        "x-opscore-source": "src/server.js:3777",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -15980,7 +15855,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3501",
+        "x-opscore-source": "src/server.js:3786",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16015,7 +15890,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3503",
+        "x-opscore-source": "src/server.js:3788",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16050,7 +15925,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3454",
+        "x-opscore-source": "src/server.js:3739",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16085,7 +15960,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3462",
+        "x-opscore-source": "src/server.js:3747",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16120,7 +15995,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3458",
+        "x-opscore-source": "src/server.js:3743",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16155,7 +16030,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3467",
+        "x-opscore-source": "src/server.js:3752",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16190,7 +16065,7 @@
             "bearerAuth": []
           }
         ],
-        "x-opscore-source": "src/server.js:3447",
+        "x-opscore-source": "src/server.js:3732",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     },
@@ -16261,6 +16136,591 @@
           }
         ],
         "x-opscore-source": "src/server.js:undefined",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/agents": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/delivery/agents",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3719",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      },
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/delivery/agents",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3720",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/assignments/{id}": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/delivery/assignments/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3724",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/assignments/{id}/transition": {
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/delivery/assignments/{id}/transition",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3728",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/shipments": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/delivery/shipments",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3723",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/shipments/{id}/assign": {
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/delivery/shipments/{id}/assign",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3726",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/delivery/vehicles": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/delivery/vehicles",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3721",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      },
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/delivery/vehicles",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3722",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/fleet/telemetry/devices": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/fleet/telemetry/devices",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3714",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      },
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/fleet/telemetry/devices",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3715",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/fleet/telemetry/devices/{id}/revoke": {
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/fleet/telemetry/devices/{id}/revoke",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3716",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/fleet/telemetry/events": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/fleet/telemetry/events",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3717",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      },
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/fleet/telemetry/events",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3718",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/technicians/tracking-sessions": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/technicians/tracking-sessions",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:4173",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      },
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/technicians/tracking-sessions",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:4150",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/technicians/tracking-sessions/{id}/points": {
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/technicians/tracking-sessions/{id}/points",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:4165",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/technicians/tracking-sessions/{id}/stop": {
+      "post": {
+        "summary": "Source-derived route: POST /api/v1/technicians/tracking-sessions/{id}/stop",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:4157",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     }

@@ -37,10 +37,17 @@ test('production OSRM rejects cleartext HTTP before host checks or network acces
 });
 
 test('production OSRM accepts HTTPS only for an explicitly allowlisted host',()=>{
-  withEnv({OSRM_ALLOWED_HOSTS:'router.example.test'},()=>{
+  withEnv({OSRM_ALLOWED_HOSTS:'router.example.test',OSRM_PROVIDER_OWNED:'true'},()=>{
     const url=validateOsrmBaseUrl('https://router.example.test',{production:true});
     assert.equal(url.protocol,'https:');
     assert.equal(url.hostname,'router.example.test');
+  });
+});
+
+test('OSRM refuses any endpoint without an explicit owner-operated provider declaration',()=>{
+  withEnv({OSRM_ALLOWED_HOSTS:'router.example.test',OSRM_PROVIDER_OWNED:undefined},()=>{
+    assert.throws(()=>validateOsrmBaseUrl('https://router.example.test',{production:true}),/OSRM_OWNER_OPERATED_PROVIDER_REQUIRED/);
+    assert.throws(()=>validateOsrmBaseUrl('https://router.example.test',{production:false}),/OSRM_OWNER_OPERATED_PROVIDER_REQUIRED/);
   });
 });
 
@@ -51,7 +58,7 @@ test('production OSRM rejects HTTPS hosts that are not on the allowlist',()=>{
 });
 
 test('non-production OSRM retains explicit HTTP compatibility',()=>{
-  withEnv({OSRM_ALLOWED_HOSTS:undefined},()=>{
+  withEnv({OSRM_ALLOWED_HOSTS:undefined,OSRM_PROVIDER_OWNED:'true'},()=>{
     const url=validateOsrmBaseUrl('http://127.0.0.1:5000',{production:false});
     assert.equal(url.protocol,'http:');
   });

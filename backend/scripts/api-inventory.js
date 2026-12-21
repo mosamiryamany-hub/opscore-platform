@@ -28,9 +28,9 @@ function classifyAuth(route) {
       route === '/api/verify/database-security' ||
       route === '/api/verify/deployment') return 'public';
   if (route === '/api/v1/portal/access') return 'required';
-  if (route.startsWith('/api/v1/commerce/store/')) return 'customer-cookie';
-  if (route.startsWith('/api/v1/portal/') && route !== '/api/v1/portal/exchange') return 'customer-cookie';
-  if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/exchange') return 'public/scoped';
+  // Stripe publishable-key metadata is intentionally public; it contains no tenant or secret data.
+  if (route === '/api/v1/portal/billing/config') return 'public';
+  if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/overview' || route.startsWith('/api/v1/portal/')) return 'public/scoped';
   return 'required';
 }
 function normalizeRegex(raw, variableName = '') {

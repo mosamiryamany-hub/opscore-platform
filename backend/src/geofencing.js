@@ -238,6 +238,65 @@ p.getTechnicianTrailGeoJSON=function(ctx,d={}){
   return {schemaVersion:'opscore.tech-trail-geojson.v1',type:'FeatureCollection',features,count:list.count};
 };
 
+function ensureTrackingSessionTable(db){
+ if(db.engine==='postgres'){const r=db.prepare("SELECT pg_catalog.to_regclass('public.technician_tracking_sessions') AS relation").get();if(!r||!r.relation)throw new Error('TECHNICIAN_TRACKING_SESSION_SCHEMA_MISSING');return;}
+ const r=db.prepare("SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='technician_tracking_sessions'").get();
+ if(!r)throw new Error('TECHNICIAN_TRACKING_SESSION_SCHEMA_MISSING');
+}
+p.startTechnicianTrackingSession=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);
+ const purpose=clean(d.purpose),consentVersion=clean(d.consentVersion);if(d.consent!==true||!consentVersion)throw new Error('TRACKING_CONSENT_REQUIRED');if(consentVersion!=='field-location-v1')throw new Error('TRACKING_CONSENT_VERSION_UNSUPPORTED');
+ if(!['dispatch','safety','service_execution'].includes(purpose))throw new Error('TRACKING_PURPOSE_INVALID');
+ if(d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('TECHNICIAN_IDENTITY_MISMATCH');
+ if(!this.db.prepare('SELECT 1 FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,ctx.userId))throw new Error('TECHNICIAN_NOT_FOUND');
+ const minutes=Number(d.durationMinutes??30);if(!Number.isInteger(minutes)||minutes<5||minutes>720)throw new Error('TRACKING_DURATION_INVALID');
+ const t=now(),expiresAt=new Date(Date.parse(t)+minutes*60000).toISOString();
+ this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE organization_id=? AND technician_id=? AND status='active' AND expires_at<=?").run(t,t,ctx.organizationId,ctx.userId,t);
+ const active=this.db.prepare("SELECT id FROM technician_tracking_sessions WHERE organization_id=? AND technician_id=? AND status='active' AND expires_at>? LIMIT 1").get(ctx.organizationId,ctx.userId,t);if(active)throw new Error('TRACKING_SESSION_ALREADY_ACTIVE');
+ const sessionId=id('trk');
+ this.db.prepare("INSERT INTO technician_tracking_sessions(id,organization_id,technician_id,purpose,consent_version,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'active',NULL,NULL,?,?)").run(sessionId,ctx.organizationId,ctx.userId,purpose,consentVersion,t,expiresAt,t,t);
+ const {audit}=require('./audit');audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'technician_tracking_consent_granted',resourceType:'technician_tracking_session',resourceId:sessionId,metadata:{purpose,durationMinutes:minutes,expiresAt}});
+ return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,organizationId:ctx.organizationId,technicianId:ctx.userId,purpose,consentVersion,consentedAt:t,expiresAt,status:'active',trackingMode:'foreground_only'};
+};
+p.stopTechnicianTrackingSession=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);const sessionId=clean(d.sessionId);if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
+ const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=?').get(sessionId,ctx.organizationId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
+ if(row.technician_id!==ctx.userId&&!['owner','admin','manager'].includes(ctx.role))throw new Error('FORBIDDEN');
+ if(row.status!=='active')return {schemaVersion:'opscore.technician-tracking-session.v1',id:row.id,status:row.status,replayed:true};
+ const t=now(),reason=clean(d.reason||'user_stopped').slice(0,80);this.db.prepare("UPDATE technician_tracking_sessions SET status='stopped',stopped_at=?,stop_reason=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,reason,t,sessionId,ctx.organizationId);
+ const {audit}=require('./audit');audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'technician_tracking_session_stopped',resourceType:'technician_tracking_session',resourceId:sessionId,metadata:{reason}});
+ return {schemaVersion:'opscore.technician-tracking-session.v1',id:sessionId,status:'stopped',stoppedAt:t,replayed:false};
+};
+p.recordTechnicianTrackingSessionPoint=function(ctx,d={}){
+ requireRole(ctx.role,'write');ensureTrackingSessionTable(this.db);ensureTrailTable(this.db);
+ const sessionId=clean(d.sessionId),t=now();if(!sessionId)throw new Error('TRACKING_SESSION_ID_REQUIRED');
+ const row=this.db.prepare('SELECT * FROM technician_tracking_sessions WHERE id=? AND organization_id=? AND technician_id=?').get(sessionId,ctx.organizationId,ctx.userId);if(!row)throw new Error('TRACKING_SESSION_NOT_FOUND');
+ if(row.status!=='active')throw new Error('TRACKING_SESSION_NOT_ACTIVE');
+ const nowMs=Date.parse(t);
+ if(Date.parse(row.expires_at)<=nowMs){this.db.prepare("UPDATE technician_tracking_sessions SET status='expired',stopped_at=?,updated_at=? WHERE id=? AND organization_id=? AND status='active'").run(t,t,sessionId,ctx.organizationId);throw new Error('TRACKING_SESSION_EXPIRED');}
+ const latitude=Number(d.latitude),longitude=Number(d.longitude),accuracy=Number(d.accuracyMeters);
+ if(d.latitude==null||d.longitude==null||!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('TRAIL_COORDINATE_INVALID');
+ if(d.accuracyMeters==null||!Number.isFinite(accuracy)||accuracy<0||accuracy>1000)throw new Error('TRACKING_POINT_ACCURACY_INVALID');
+ const recordedAt=clean(d.recordedAt||d.recorded_at||''),recordedMs=Date.parse(recordedAt);
+ if(!recordedAt||!Number.isFinite(recordedMs)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(recordedAt))throw new Error('TRAIL_TIMESTAMP_INVALID');
+ if(recordedMs>nowMs+60000||recordedMs<nowMs-15*60000)throw new Error('TRACKING_POINT_TIMESTAMP_OUT_OF_RANGE');
+ const clientEventId=clean(d.clientEventId||d.client_event_id||'');
+ if(!/^[A-Za-z0-9._:-]{1,200}$/.test(clientEventId))throw new Error('TRACKING_POINT_IDEMPOTENCY_KEY_REQUIRED');
+ const prior=this.db.prepare('SELECT * FROM technician_location_trail WHERE organization_id=? AND client_event_id=?').get(ctx.organizationId,clientEventId);
+ if(prior){
+  const same=prior.technician_id===ctx.userId&&Number(prior.latitude)===latitude&&Number(prior.longitude)===longitude&&Number(prior.accuracy_m)===accuracy&&Date.parse(prior.recorded_at)===recordedMs;
+  if(!same)throw new Error('TRACKING_POINT_IDEMPOTENCY_CONFLICT');
+  return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:prior,idempotentReplay:true,sourceProvenance:'browser_geolocation_unverified'};
+ }
+ const saved=this.recordTechnicianTrailPoint(ctx,{...d,technicianId:ctx.userId,accuracyMeters:accuracy,recordedAt:new Date(recordedMs).toISOString(),source:'device',clientEventId});
+ return {schemaVersion:'opscore.technician-tracking-point.v1',sessionId,purpose:row.purpose,point:saved.point,idempotentReplay:saved.idempotentReplay===true,sourceProvenance:'browser_geolocation_unverified'};
+};
+p.listTechnicianTrackingSessions=function(ctx,d={}){
+ requireRole(ctx.role,'read');ensureTrackingSessionTable(this.db);const privileged=['owner','admin','manager'].includes(ctx.role);const technicianId=privileged?clean(d.technicianId||''):ctx.userId;
+ if(!privileged&&d.technicianId&&clean(d.technicianId)!==ctx.userId)throw new Error('FORBIDDEN');
+ const limit=Math.min(Math.max(Number(d.limit||100)||100,1),500);const sql='SELECT id,organization_id,technician_id,purpose,consent_version,consented_at,expires_at,status,stopped_at,stop_reason,created_at,updated_at FROM technician_tracking_sessions WHERE organization_id=?'+(technicianId?' AND technician_id=?':'')+' ORDER BY created_at DESC LIMIT ?';
+ const rows=this.db.prepare(sql).all(...(technicianId?[ctx.organizationId,technicianId,limit]:[ctx.organizationId,limit]));return {schemaVersion:'opscore.technician-tracking-sessions.v1',organizationId:ctx.organizationId,count:rows.length,sessions:rows};
+};
 /**
  * Load operational geofence polygons for role isolation from:
  * 1) technician_geofences assignments (real table)
