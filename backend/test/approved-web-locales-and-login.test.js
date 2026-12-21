@@ -16,7 +16,7 @@ test('website exposes only eleven approved languages while Contact Center keeps 
   assert.ok(supported, 'Contact Center supported locale declaration must exist');
   const codes = [...supported[1].matchAll(/'([a-z]+)'/g)].map(match => match[1]);
   assert.equal(codes.length, 100);
-  assert.match(loader, /const SITE_SUPPORTED = \\['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja'\\]/);
+  assert.ok(loader.includes("const SITE_SUPPORTED = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja'];"));
   assert.match(loader, /ACTIVE_SUPPORTED = isContactCenterPage \? SUPPORTED : SITE_SUPPORTED/);
   assert.equal(manifest.localeCount, 100);
   assert.deepEqual(manifest.locales.filter(item => item.webSelectable === true).map(item => item.code).sort(), APPROVED.slice().sort());
