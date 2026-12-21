@@ -265,14 +265,16 @@ test('OIDC callback anonymous probe accepts only the generic fail-closed redirec
   assert.equal(policy.evaluateRouteObservation(route, { ...good, statusCode: 303, responseCode: 'OIDC_STATE_COOKIE_MISSING' }, UNKNOWN).ok, false);
 });
 
-test('OIDC config anonymous probe requires an explicit disabled response, not a bare HTTP 200', () => {
+test('OIDC config anonymous probe accepts explicit disabled or safely configured public metadata only', () => {
   const route = inventory.routes.find(row => row.method === 'GET' && row.route === '/api/v1/auth/oidc/config');
   assert.ok(route);
-  const good = passingObservation(route);
-  assert.deepEqual(policy.evaluateRouteObservation(route, good, UNKNOWN), { ok: true, reason: null });
-  assert.equal(policy.evaluateRouteObservation(route, { ...good, oidcConfigDisabled: false }, UNKNOWN).reason,
-    'OIDC_CONFIG_NOT_EXPLICITLY_DISABLED');
-  assert.equal(policy.evaluateRouteObservation(route, { ...good, statusCode: 400 }, UNKNOWN).ok, false);
+  const disabled = { probeContract: 'oidc-config-disabled-or-safe', statusCode: 200, responseCode: null, oidcConfigSafe: true };
+  assert.deepEqual(policy.evaluateRouteObservation(route, disabled, UNKNOWN), { ok: true, reason: null });
+  const configured = { ...disabled, oidcConfigSafe: true };
+  assert.deepEqual(policy.evaluateRouteObservation(route, configured, UNKNOWN), { ok: true, reason: null });
+  assert.equal(policy.evaluateRouteObservation(route, { ...disabled, oidcConfigSafe: false }, UNKNOWN).reason,
+    'OIDC_CONFIG_NOT_SAFE');
+  assert.equal(policy.evaluateRouteObservation(route, { ...disabled, statusCode: 400 }, UNKNOWN).ok, false);
 });
 
 test('full evidence accepts exactly the complete real route inventory and exact flow inventory', () => {
@@ -323,6 +325,24 @@ test('business flow evidence rejects omitted flows, changed route sets, and miss
       : row)
   };
   assert.equal(policy.validateBusinessFlowCoverage(noCrossTenant).valid, false);
+});
+
+test('self-scheduling anonymous probes accept only the route-specific invalid-token boundary', () => {
+  for (const [method, routePath] of [
+    ['POST', '/api/v1/portal/self-scheduling/{id}/book'],
+    ['GET', '/api/v1/portal/self-scheduling/{id}/candidates']
+  ]) {
+    const route = inventory.routes.find(row => row.method === method && row.route === routePath);
+    assert.ok(route);
+    const contract = policy.probeContractForRoute(route);
+    assert.equal(contract.id, 'customer-cookie-self-scheduling-token-required');
+    assert.deepEqual(policy.evaluateRouteObservation(route, {
+      probeContract: contract.id, statusCode: 401, responseCode: 'SELF_SCHEDULE_TOKEN_INVALID'
+    }, UNKNOWN), { ok: true, reason: null });
+    assert.equal(policy.evaluateRouteObservation(route, {
+      probeContract: contract.id, statusCode: 401, responseCode: 'SOME_OTHER_ERROR'
+    }, UNKNOWN).ok, false);
+  }
 });
 
 test('portal logout is explicitly classified as a safe no-token no-op', () => {
