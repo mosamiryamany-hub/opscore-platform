@@ -13,10 +13,13 @@ const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 test('Keycloak config endpoint exposes only public issuer and client metadata', () => {
   assert.match(server, /GET' && url\.pathname === '\/api\/v1\/auth\/oidc\/config'/);
   assert.match(server, /clientId: audience, providers:/);
+  assert.match(server, /OWNER_APPROVAL_EMAIL_NOT_CONFIGURED/);
+  assert.match(server, /providerStatus\(\)\.email/);
+  assert.match(client, /Owner approval email is not configured yet/);
 });
 
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
-  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook'\]\)/);
+  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
   assert.match(server, /kc_idp_hint: provider/);
   assert.match(server, /OIDC_CLIENT_SECRET/);
@@ -32,11 +35,38 @@ test('Callback binds state to an HttpOnly signed cookie and validates nonce serv
   assert.match(server, /__Host-opscore_session=.*HttpOnly; Secure; Path=\/; SameSite=Strict/);
 });
 
-test('Control Plane exposes the five configured Keycloak broker entry points', () => {
-  for (const provider of ['google', 'github', 'microsoft', 'apple', 'facebook']) {
+test('Control Plane exposes the four supported Keycloak broker entry points', () => {
+  for (const provider of ['google', 'github', 'microsoft', 'apple']) {
     assert.match(html, new RegExp('data-oidc-provider="' + provider + '"'));
   }
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
+});
+
+test('Every OIDC session issuance is behind the owner approval consume gate', () => {
+  const loginCalls = [...server.matchAll(/store\.loginOidc\(/g)];
+  assert.equal(loginCalls.length, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
+  for (const match of loginCalls) {
+    const prefix = server.slice(Math.max(0, match.index - 180), match.index);
+    assert.match(prefix, /issueSession:\s*\(\)\s*=>\s*$/, 'session issuance must be passed only as a gated callback');
+  }
+  assert.equal((server.match(/ownerApprovalLogin\.consume\(/g) || []).length, 3);
+  assert.match(server, /ownerApprovalLogin\.createRequest\(/);
+  assert.match(server, /sendEmail\(/);
+  assert.match(server, /delivery\.status !== 'accepted'/);
+  assert.match(server, /APPROVAL_EMAIL_DELIVERY_FAILED/);
+  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'GET'/);
+  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'POST'/);
+  assert.match(server, /ownerApprovalLogin\.decide\(/);
+  assert.match(server, /owner-approval#token=/);
+  assert.ok(!server.includes('owner-approval?token='));
+  assert.match(server, /URLSearchParams\(location\.hash\.slice\(1\)\)/);
+  assert.match(server, /history\.replaceState\(null, '', location\.pathname\)/);
+  assert.match(server, /decision === 'view'/);
+  assert.match(server, /__Host-opscore_oidc_resume=/);
+  assert.ok(server.includes("parseCookies(req)['__Host-opscore_oidc_resume']"));
+  assert.match(client, /owner_approval_required/);
+  assert.match(client, /owner_approval_pending/);
+  assert.match(server, /approvalRequired: true/);
 });
 
 test('Browser performs only same-origin requests and stores no provider tokens', () => {
@@ -75,5 +105,7 @@ test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-sid
   assert.match(server, /oidc\/mobile-exchange/);
   assert.match(server, /code_verifier: codeVerifier/);
   assert.match(server, /verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
+  assert.match(server, /signMobileOidcState\(/);
+  assert.match(server, /verifyMobileOidcState\(/);
   assert.match(server, /token: out\.token/);
 });

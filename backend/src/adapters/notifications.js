@@ -10,7 +10,7 @@
  *
  * Supported channel keys: email | sms | whatsapp
  * Provider keys (env, optional overrides in DB config JSON):
- *   OPSC_NOTIFY_EMAIL_PROVIDER=sendgrid|mailgun|none
+ *   OPSC_NOTIFY_EMAIL_PROVIDER=resend|sendgrid|mailgun|none
  *   OPSC_NOTIFY_EMAIL_API_KEY=...
  *   OPSC_NOTIFY_EMAIL_FROM=...
  *   OPSC_NOTIFY_SMS_PROVIDER=twilio|none
@@ -131,6 +131,26 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
   if (!apiKey || !from) {
     const err = new Error('EMAIL_PROVIDER_CREDENTIALS_MISSING');
     err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
+    throw err;
+  }
+  if (provider === 'resend') {
+    const r = await postJson(
+      'https://api.resend.com/emails',
+      { authorization: `Bearer ${apiKey}` },
+      {
+        from,
+        to: [to],
+        subject: subject || '(no subject)',
+        text: text || '',
+        ...(html ? { html } : {})
+      }
+    );
+    if (r.statusCode >= 200 && r.statusCode < 300) {
+      return { provider: 'resend', status: 'accepted', statusCode: r.statusCode };
+    }
+    const err = new Error(`EMAIL_PROVIDER_REJECTED:${r.statusCode}`);
+    err.code = 'EMAIL_PROVIDER_REJECTED';
+    err.details = { statusCode: r.statusCode, body: r.body.slice(0, 500) };
     throw err;
   }
   if (provider === 'sendgrid') {
@@ -258,7 +278,7 @@ function providerStatus(source = process.env) {
   const emailApiKey = read('OPSC_NOTIFY_EMAIL_API_KEY');
   const emailFrom = read('OPSC_NOTIFY_EMAIL_FROM');
   const mailgunDomain = read('OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN');
-  const emailSupported = ['sendgrid', 'mailgun'].includes(emailProvider);
+  const emailSupported = ['resend', 'sendgrid', 'mailgun'].includes(emailProvider);
   const emailCredentials = Boolean(emailApiKey && emailFrom && (emailProvider !== 'mailgun' || mailgunDomain));
 
   const smsProvider = read('OPSC_NOTIFY_SMS_PROVIDER', 'none').toLowerCase();

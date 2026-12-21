@@ -142,12 +142,12 @@
   }
 
 
-  const oidcProviders = ['google', 'github', 'microsoft', 'apple', 'facebook'];
+  const oidcProviders = ['google', 'github', 'microsoft', 'apple'];
   const oidcPanel = $('oidcLogin');
   const oidcMessage = $('oidcMessage');
   async function oidcConfig() {
     const response = await request('/api/v1/auth/oidc/config');
-    if (!response.enabled) throw new Error('KEYCLOAK_NOT_CONFIGURED');
+    if (!response.enabled) throw new Error(response.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' ? 'Owner approval email is not configured yet.' : (response.reason || 'KEYCLOAK_NOT_CONFIGURED'));
     return response;
   }
   async function startOidcLogin(provider) {
@@ -165,7 +165,20 @@
   }
   async function completeOidcCallback() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('sso_status') === 'access_request_sent') {
+    const approvalStatus = params.get('sso_status');
+    if (approvalStatus === 'owner_approval_required' || approvalStatus === 'owner_approval_pending') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Owner approval required';
+      setMessage(oidcMessage,
+        approvalStatus === 'owner_approval_required'
+          ? 'A sign-in approval request was emailed to the OpsCore owner. No session was created. After approval, sign in again with the same provider.'
+          : 'The owner has not approved this sign-in yet. Wait for the approval decision, then sign in again with the same provider.',
+        'success');
+      return false;
+    }
+    if (approvalStatus === 'access_request_sent') {
       history.replaceState(null, '', window.location.pathname + window.location.hash);
       oidcPanel.hidden = false;
       $('loginForm').hidden = true;
@@ -174,7 +187,15 @@
       return false;
     }
     if (!params.has('sso_error')) return false;
+    const ssoError = params.get('sso_error') || '';
     history.replaceState(null, '', window.location.pathname + window.location.hash);
+    if (ssoError.startsWith('owner_approval_')) {
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Sign-in approval could not be completed';
+      setMessage(oidcMessage, 'This approval is rejected, expired, already used, or does not match the authenticated identity. Start a new sign-in request if access is still required.', 'error');
+      return false;
+    }
     throw new Error('SSO_LOGIN_FAILED');
   }
   document.querySelectorAll('[data-oidc-provider]').forEach((button) => {

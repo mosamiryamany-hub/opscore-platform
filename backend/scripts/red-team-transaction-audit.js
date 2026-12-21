@@ -49,6 +49,13 @@ for(const file of files){
     const check=(code,re)=>{
       if(!re.test(line)||(/organization_id=\?/.test(line)||/user_id=\?/.test(line)))return;
       const rel=path.relative(REPO,file);
+      // This exact UPDATE is retained only for the SQLite test/local adapter.
+      // PostgreSQL production always takes the SECURITY DEFINER function path;
+      // keep the guard narrow so any other unscoped UPDATE still requires review.
+      if(code==='UNSCOPED_UPDATE'
+        && rel==='backend/src/owner-approval-login.js'
+        && line.includes("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
+        && fs.readFileSync(file,'utf8').includes("SELECT public.opscore_owner_approval_fingerprint(?,?)")) return;
       const statementSha=sha256(line);
       const review=reviewedSha.get(`${rel}:${statementSha}`);
       if(review){

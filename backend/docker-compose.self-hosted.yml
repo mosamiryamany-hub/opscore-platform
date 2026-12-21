@@ -170,7 +170,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: backup-tools
-    image: opscore-backup-tools:rclone-1.76.0
+    image: opscore-backup-tools:rclone-1.76.1
     restart: "no"
     environment:
       NODE_ENV: production

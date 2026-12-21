@@ -46,6 +46,8 @@ store.pg = opened.engine === 'postgres' ? db : null;
 store.databaseEngineResolved = opened.engine;
 store.postgresRuntimeWired = opened.postgresRuntimeWired;
 const {authProviderGate, oidcIssuerConfig, verifyOidcIdToken} = require('./security');
+const ownerApprovalLogin = require('./owner-approval-login');
+const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
 const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,assertTenantAlignment}=require('./firewall');
 const {evaluateProductionGate,isReadOnlyProductionVerificationRequest,candidateProbeBoundaryDenialReason,isAuthorizedProductionCandidateProbeRequest,isAuthorizedProductionCandidateUnknownRouteProbeRequest,isAuthorizedProductionCandidateRouteAcceptanceProbeRequest,isAuthorizedProductionCandidateDatabaseIdentityRequest}=require('./production-hold');
 const {createProductionDatabaseIdentityHandler}=require('./production-database-identity-route');
@@ -117,6 +119,51 @@ function mobileOidcRedirectUri() {
   return redirectUri;
 }
 
+function createOwnerApprovalRequest(identity, origin) {
+  return (async () => {
+    const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) throw new Error('OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
+    const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
+    let publicOrigin;
+    try { publicOrigin = new URL(redirectUri).origin; } catch { throw new Error('OWNER_APPROVAL_PUBLIC_ORIGIN_NOT_CONFIGURED'); }
+    if (config.nodeEnv === 'production' && !publicOrigin.startsWith('https://')) throw new Error('OWNER_APPROVAL_PUBLIC_ORIGIN_INVALID');
+    const request = ownerApprovalLogin.createRequest({
+      db: store.db, identity, origin,
+      audit: event => console.info('auth.owner_approval.audit', JSON.stringify(event))
+    });
+    const link = publicOrigin + '/api/v1/auth/owner-approval#token=' + encodeURIComponent(request.ownerToken);
+    try {
+      const delivery = await require('./adapters/notifications').sendEmail({
+        to: ownerEmail,
+        subject: '[OpsCore] Sign-in approval required',
+        text: [
+          'An OpsCore sign-in attempt requires your explicit approval.',
+          'Provider: ' + identity.provider,
+          'Verified email: ' + identity.email,
+          'Client: ' + origin,
+          'Request: ' + request.id,
+          'Expires: ' + request.expiresAt,
+          '',
+          'Review and explicitly approve or reject:',
+          link,
+          '',
+          'No session or new account is created before approval.'
+        ].join('\n')
+      });
+      if (!delivery || delivery.status !== 'accepted') throw new Error('OWNER_APPROVAL_EMAIL_NOT_ACCEPTED');
+    } catch (error) {
+      console.error('auth.owner_approval.email_failed', { code: String(error?.code || error?.message || 'UNKNOWN').slice(0, 100), requestId: request.id });
+      throw new Error('OWNER_APPROVAL_EMAIL_DELIVERY_FAILED');
+    }
+    return Object.freeze({ requestId: request.id, resumeToken: request.resumeToken, expiresAt: request.expiresAt });
+  })();
+}
+function ownerApprovalAudit(event) {
+  console.info('auth.owner_approval.audit', JSON.stringify(event));
+}
+function escapeApprovalHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 function mapTileOrigin() {
   const origin = resolveMapTileOrigin(process.env.OPSCORE_MAP_TILE_ORIGIN || '');
   return origin ? ' ' + origin : '';
@@ -871,6 +918,12 @@ function fail(res, err) {
       'IDEMPOTENCY_KEY_REUSED'
     ],
     IDENTITY_PROVIDER_UNAVAILABLE: [503,'IDENTITY_PROVIDER_UNAVAILABLE'],
+    OIDC_MOBILE_STATE_INVALID: [401,'OIDC_MOBILE_STATE_INVALID'],
+    OIDC_MOBILE_STATE_SIGNATURE_INVALID: [401,'OIDC_MOBILE_STATE_SIGNATURE_INVALID'],
+    OIDC_MOBILE_STATE_BINDING_MISMATCH: [401,'OIDC_MOBILE_STATE_BINDING_MISMATCH'],
+    OIDC_MOBILE_STATE_EXPIRED: [401,'OIDC_MOBILE_STATE_EXPIRED'],
+    OIDC_MOBILE_PKCE_BINDING_MISMATCH: [401,'OIDC_MOBILE_PKCE_BINDING_MISMATCH'],
+    OIDC_SERVER_CONFIGURATION_REQUIRED: [503,'OIDC_SERVER_CONFIGURATION_REQUIRED'],
     OIDC_CONFIGURATION_REQUIRED: [503,'OIDC_CONFIGURATION_REQUIRED'],
     OIDC_ISSUER_INVALID: [503,'OIDC_ISSUER_INVALID'],
     OIDC_ISSUER_TLS_REQUIRED: [503,'OIDC_ISSUER_TLS_REQUIRED'],
@@ -892,6 +945,29 @@ function fail(res, err) {
     OIDC_JWK_INVALID: [401,'OIDC_JWK_INVALID'],
     OIDC_ALGORITHM_FORBIDDEN: [401,'OIDC_ALGORITHM_FORBIDDEN'],
     OIDC_SUBJECT_MISSING: [401,'OIDC_SUBJECT_MISSING'],
+    OWNER_APPROVAL_EMAIL_NOT_CONFIGURED: [503,'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED'],
+    OWNER_APPROVAL_PUBLIC_ORIGIN_NOT_CONFIGURED: [503,'OWNER_APPROVAL_PUBLIC_ORIGIN_NOT_CONFIGURED'],
+    OWNER_APPROVAL_PUBLIC_ORIGIN_INVALID: [503,'OWNER_APPROVAL_PUBLIC_ORIGIN_INVALID'],
+    OWNER_APPROVAL_EMAIL_DELIVERY_FAILED: [503,'OWNER_APPROVAL_EMAIL_DELIVERY_FAILED'],
+    APPROVAL_SCHEMA_MIGRATION_REQUIRED: [503,'APPROVAL_SCHEMA_MIGRATION_REQUIRED'],
+    APPROVAL_PENDING_OWNER_DECISION: [403,'APPROVAL_PENDING_OWNER_DECISION'],
+    APPROVAL_REQUEST_EXPIRED: [410,'APPROVAL_REQUEST_EXPIRED'],
+    APPROVAL_REQUEST_NOT_FOUND: [404,'APPROVAL_REQUEST_NOT_FOUND'],
+    APPROVAL_REJECTED: [403,'APPROVAL_REJECTED'],
+    APPROVAL_TOKEN_ALREADY_USED: [409,'APPROVAL_TOKEN_ALREADY_USED'],
+    APPROVAL_IDENTITY_MISMATCH: [409,'APPROVAL_IDENTITY_MISMATCH'],
+    APPROVAL_DECISION_INVALID: [400,'APPROVAL_DECISION_INVALID'],
+    APPROVAL_AUDIT_WRITE_FAILED: [500,'APPROVAL_AUDIT_WRITE_FAILED'],
+    APPROVAL_RESUME_TOKEN_PERSIST_FAILED: [500,'APPROVAL_RESUME_TOKEN_PERSIST_FAILED'],
+    APPROVAL_SESSION_ISSUE_FAILED: [503,'APPROVAL_SESSION_ISSUE_FAILED'],
+    APPROVAL_SESSION_FACTORY_REQUIRED: [500,'APPROVAL_SESSION_FACTORY_REQUIRED'],
+    APPROVAL_STATE_INVALID: [409,'APPROVAL_STATE_INVALID'],
+    APPROVAL_TOKEN_INVALID: [400,'APPROVAL_TOKEN_INVALID'],
+    APPROVAL_RESUME_TOKEN_INVALID: [400,'APPROVAL_RESUME_TOKEN_INVALID'],
+    APPROVAL_ORIGIN_INVALID: [400,'APPROVAL_ORIGIN_INVALID'],
+    APPROVAL_DB_REQUIRED: [500,'APPROVAL_DB_REQUIRED'],
+    APPROVAL_AUDIT_SINK_REQUIRED: [500,'APPROVAL_AUDIT_SINK_REQUIRED'],
+    APPROVAL_EXPIRED: [410,'APPROVAL_EXPIRED'],
     OIDC_IDENTITY_INVALID: [401,'OIDC_IDENTITY_INVALID'],
     OIDC_LOCAL_LOGIN_FORBIDDEN: [403,'OIDC_LOCAL_LOGIN_FORBIDDEN'],
     AUTH_MODE_OIDC_REQUIRED: [400,'AUTH_MODE_OIDC_REQUIRED'],
@@ -1889,6 +1965,95 @@ function route(req, res) {
     }, req, res, { forceNew: true })).catch(e => fail(res, e));
   }
 
+  if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET') {
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore sign-in approval</title><body><main id="approval"><h1>OpsCore sign-in approval</h1><p>Loading request details…</p></main><script nonce="${nonce}">
+(async function () {
+  const root = document.getElementById('approval');
+  const token = new URLSearchParams(location.hash.slice(1)).get('token') || '';
+  history.replaceState(null, '', location.pathname);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) { root.textContent = 'This approval link is invalid.'; return; }
+  const post = async decision => {
+    const response = await fetch('/api/v1/auth/owner-approval', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ token, decision })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error && payload.error.code || 'APPROVAL_REQUEST_FAILED');
+    return payload;
+  };
+  const line = (label, value) => {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = String(value == null ? '' : value);
+    root.append(dt, dd);
+  };
+  try {
+    const payload = await post('view');
+    const request = payload.request;
+    root.replaceChildren();
+    const title = document.createElement('h1'); title.textContent = 'OpsCore sign-in approval';
+    root.append(title);
+    line('Provider', request.provider);
+    line('Verified email', request.email);
+    line('Client', request.origin);
+    line('Request', request.requestId);
+    line('Expires', request.expiresAt);
+    line('Status', request.status);
+    if (!request.decidable) return;
+    const actions = document.createElement('p');
+    for (const decision of ['approve', 'reject']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = decision === 'approve' ? 'Approve sign-in' : 'Reject sign-in';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        for (const item of actions.querySelectorAll('button')) item.disabled = true;
+        try {
+          const result = await post(decision);
+          root.replaceChildren();
+          const done = document.createElement('h1'); done.textContent = 'Decision recorded';
+          const status = document.createElement('p'); status.textContent = 'Request ' + result.requestId + ': ' + result.status + '. The requester must authenticate again.';
+          root.append(done, status);
+        } catch (error) {
+          const message = document.createElement('p'); message.textContent = error.message;
+          root.append(message);
+        }
+      });
+      actions.append(button, document.createTextNode(' '));
+    }
+    root.append(actions);
+  } catch (error) {
+    root.textContent = 'Approval request unavailable: ' + error.message;
+  }
+})();
+</script></body></html>`;
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    });
+    return res.end(html);
+  }
+  if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'POST') {
+    try { loginRateLimit(req); } catch (error) { return fail(res, error); }
+    return rawBody(req).then(raw => {
+      const fields = new URLSearchParams(raw.toString('utf8'));
+      const token = fields.get('token');
+      const decision = fields.get('decision');
+      if (decision === 'view') {
+        const request = ownerApprovalLogin.viewRequest({ db: store.db, token });
+        return json(res, 200, { request }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      }
+      const result = ownerApprovalLogin.decide({
+        db: store.db, token, decision,
+        decidedBy: 'owner-email-bearer', audit: ownerApprovalAudit
+      });
+      return json(res, 200, result, { 'cache-control': 'no-store', pragma: 'no-cache' });
+    }).catch(error => fail(res, error));
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/mobile-start') {
     try { loginRateLimit(req); } catch (error) { return fail(res, error); }
     return (async () => {
@@ -1913,11 +2078,14 @@ function route(req, res) {
         const tokenEndpoint = new URL(discovery.token_endpoint);
         if (authorizationEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.origin !== new URL(issuer).origin
             || authorizationEndpoint.protocol !== 'https:' || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
+        const signedState = signMobileOidcState({
+          state, nonce, codeChallenge, provider, secret: process.env.OIDC_STATE_SECRET
+        });
         authorizationEndpoint.search = new URLSearchParams({
           client_id: audience, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile email',
-          state, nonce, code_challenge: codeChallenge, code_challenge_method: 'S256', kc_idp_hint: provider
+          state: signedState, nonce, code_challenge: codeChallenge, code_challenge_method: 'S256', kc_idp_hint: provider
         }).toString();
-        return json(res, 200, { authorizationUrl: authorizationEndpoint.toString(), redirectUri, provider }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+        return json(res, 200, { authorizationUrl: authorizationEndpoint.toString(), redirectUri, provider, state: signedState }, { 'cache-control': 'no-store', pragma: 'no-cache' });
       } catch (error) { return fail(res, error); }
     })();
   }
@@ -1930,6 +2098,12 @@ function route(req, res) {
       const nonce = String(b.nonce || '').trim();
       if (!code || code.length > 4096 || !/^[A-Za-z0-9._~-]{43,128}$/.test(codeVerifier)
           || !/^[A-Za-z0-9_-]{43}$/.test(nonce)) throw new Error('OIDC_MOBILE_EXCHANGE_INVALID');
+      const providerHint = String(b.provider || '').toLowerCase();
+      const mobileState = verifyMobileOidcState({
+        signedState: b.state, nonce, codeVerifier, provider: providerHint,
+        secret: process.env.OIDC_STATE_SECRET
+      });
+      const provider = mobileState.provider;
       const redirectUri = mobileOidcRedirectUri();
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -1954,9 +2128,18 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      const identity = await verifyOidcIdToken(tokenPayload.id_token, nonce);
+      const identity = { ...await verifyOidcIdToken(tokenPayload.id_token, nonce), provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out = await store.loginOidc(identity, b.organizationId || null);
+      let out;
+      if (!b.approvalToken) {
+        const approval = await createOwnerApprovalRequest(identity, 'mobile');
+        return json(res, 202, { approvalRequired: true, requestId: approval.requestId, resumeToken: approval.resumeToken, expiresAt: approval.expiresAt }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      }
+      out = ownerApprovalLogin.consume({
+        db: store.db, token: b.approvalToken, identity,
+        issueSession: () => store.loginOidc(identity, b.organizationId || null),
+        audit: ownerApprovalAudit
+      }).session;
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) {
         store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       }
@@ -1973,7 +2156,7 @@ function route(req, res) {
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
-      const providers = new Set(['google', 'github', 'microsoft', 'apple', 'facebook']);
+      const providers = new Set(['google', 'github', 'microsoft', 'apple']);
       if (!providers.has(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const { issuer, audience } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
@@ -2056,12 +2239,25 @@ function route(req, res) {
       });
       const tokenPayload = await tokenResponse.json().catch(() => ({}));
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
-      verifiedIdentity = await verifyOidcIdToken(tokenPayload.id_token, pending.nonce);
+      verifiedIdentity = { ...await verifyOidcIdToken(tokenPayload.id_token, pending.nonce), provider: pending.provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out = await store.loginOidc(verifiedIdentity);
+      const resumeToken = parseCookies(req)['__Host-opscore_oidc_resume'];
+      let out;
+      if (!resumeToken) {
+        const approval = await createOwnerApprovalRequest(verifiedIdentity, 'web');
+        const resumeCookie = '__Host-opscore_oidc_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=900';
+        res.writeHead(303, { location: '/control-plane.html?sso_status=owner_approval_required', 'set-cookie': [clearStateCookie, resumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
+      out = ownerApprovalLogin.consume({
+        db: store.db, token: resumeToken, identity: verifiedIdentity,
+        issueSession: () => store.loginOidc(verifiedIdentity),
+        audit: ownerApprovalAudit
+      }).session;
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
-      res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+      const clearResumeCookie = '__Host-opscore_oidc_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+      res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie, clearResumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
       return res.end();
     } catch (error) {
       const code = String(error?.code || error?.message || '');
@@ -2082,19 +2278,45 @@ function route(req, res) {
           });
         }
       }
+      if (code === 'APPROVAL_PENDING_OWNER_DECISION') {
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_status=owner_approval_pending',
+          'set-cookie': clearStateCookie,
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
+      if (['APPROVAL_REJECTED', 'APPROVAL_REQUEST_EXPIRED', 'APPROVAL_IDENTITY_MISMATCH',
+           'APPROVAL_TOKEN_ALREADY_USED', 'APPROVAL_REQUEST_NOT_FOUND'].includes(code)) {
+        const clearResumeCookie = '__Host-opscore_oidc_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_error=owner_approval_' + encodeURIComponent(code.toLowerCase()),
+          'set-cookie': [clearStateCookie, clearResumeCookie],
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
       return failCallback();
     }
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
     try {
-      if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false }, { 'cache-control': 'no-store' });
+      if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
+      const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim();
+      const ownerEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail);
+      const emailReadiness = require('./adapters/notifications').providerStatus().email;
+      if (!ownerEmailValid || !emailReadiness.configured) {
+        return json(res, 200, { enabled: false, reason: 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' }, { 'cache-control': 'no-store' });
+      }
       const { issuer, audience } = oidcIssuerConfig();
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
       const callback = redirectUri ? new URL(redirectUri) : null;
       if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32 || !callback || callback.pathname !== '/api/v1/auth/oidc/callback' || callback.search || callback.hash || (config.nodeEnv === 'production' && callback.protocol !== 'https:')) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
       let mobileEnabled = false; try { mobileOidcRedirectUri(); mobileEnabled = true; } catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
-      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId: audience, providers: ['google','github','microsoft','apple','facebook'] }, { 'cache-control': 'no-store' });
+      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId: audience, providers: ['google','github','microsoft','apple'] }, { 'cache-control': 'no-store' });
     } catch (error) { return fail(res, error); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange') {
@@ -2102,9 +2324,19 @@ function route(req, res) {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const nonce = String(b.nonce || '').trim();
       if (!nonce) throw new Error('OIDC_NONCE_REQUIRED');
-      const identity=await verifyOidcIdToken(b.idToken,nonce);
+      const provider = String(b.provider || '').toLowerCase();
+      if (!ownerApprovalLogin.PROVIDERS.includes(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
+      const identity={...await verifyOidcIdToken(b.idToken,nonce),provider};
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const out=await store.loginOidc(identity,b.organizationId);
+      if (!b.approvalToken) {
+        const approval = await createOwnerApprovalRequest(identity, 'mobile');
+        return json(res, 202, { approvalRequired: true, requestId: approval.requestId, resumeToken: approval.resumeToken, expiresAt: approval.expiresAt }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      }
+      const out=ownerApprovalLogin.consume({
+        db: store.db, token: b.approvalToken, identity,
+        issueSession: () => store.loginOidc(identity,b.organizationId),
+        audit: ownerApprovalAudit
+      }).session;
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       return json(res,200,{user:out.user,organization:out.organization,role:out.role,expiresAt:out.expiresAt},{'cache-control':'no-store','pragma':'no-cache','set-cookie':`__Host-opscore_session=${ encodeURIComponent(out.token) }; HttpOnly; Path=/; SameSite=Strict; Secure`});
     }).catch(e=>fail(res,e));
