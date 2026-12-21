@@ -9,6 +9,7 @@ const pgMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/097
 
 const reservationMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/091_supply_chain_ledger_reservations_serials.sql'), 'utf8');
 const supplyChainMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/090_supply_chain_customer_marketplace.sql'), 'utf8');
+const forwardAclMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/125_restore_inventory_immutable_runtime_acl.sql'), 'utf8');
 const sqliteMigration = fs.readFileSync(path.join(src, 'legacy-inventory-migration.js'), 'utf8');
 const dbSource = fs.readFileSync(path.join(src, 'db.js'), 'utf8');
 const versionSource = fs.readFileSync(path.join(src, 'schema-version.js'), 'utf8');
@@ -64,11 +65,15 @@ test('only one active mapping per legacy part and sector/location is allowed', (
   assert.match(sqliteMigration, /uq_legacy_location_wms_warehouse_active[\s\S]*?WHERE status='active'/);
 });
 
-test('PostgreSQL runtime has least-privilege WMS ACLs despite broad default grants', () => {
-  assert.match(reservationMigration, /REVOKE DELETE ON TABLE public\.sc_stock_reservations FROM opscore_runtime/i);
-  assert.match(reservationMigration, /REVOKE UPDATE, DELETE ON TABLE public\.sc_item_lots FROM opscore_runtime/i);
-  assert.match(supplyChainMigration, /REVOKE UPDATE, DELETE ON TABLE public\.%I FROM opscore_runtime/i);
-  assert.match(supplyChainMigration, /t IN \('sc_stock_movements','sc_stock_transfers','sc_customer_order_events'\)/);
+test('PostgreSQL runtime has least-privilege WMS ACLs via forward migration 125', () => {
+  assert.ok(forwardAclMigration.includes('REVOKE DELETE ON TABLE public.sc_stock_reservations FROM opscore_runtime'));
+  assert.ok(forwardAclMigration.includes('REVOKE UPDATE, DELETE ON TABLE public.sc_item_lots FROM opscore_runtime'));
+  for (const table of ['sc_stock_movements','sc_stock_transfers','sc_customer_order_events']) {
+    assert.ok(forwardAclMigration.includes('public.' + table), 'forward ACL migration missing ' + table);
+  }
+  assert.ok(forwardAclMigration.includes('GRANT SELECT, INSERT, UPDATE ON TABLE public.sc_stock_reservations TO opscore_runtime'));
+  assert.ok(reservationMigration.includes('CREATE TRIGGER opscore_inventory_ledger_no_mutation'));
+  assert.ok(supplyChainMigration.includes('opscore_tenant_boundary_guard'));
 });
 
 test('SQLite openDb applies schema 39 and exposes the WMS mapping tables', () => {
