@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-21T05:27:23.749Z",
+  "generatedAt": "2026-12-21T05:31:03.517Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -501,7 +501,7 @@
     },
     {
       "path": "docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json",
-      "sha256": "d56747f3ecd43c436590679e8539401d8cce81aaa2ca56bc833598c84cb4ab08",
+      "sha256": "3eb61727d62ae8a8c1c506bdcb9e058be396bd30e1fde5869783d49d9d076054",
       "bytes": 7719
     },
     {
