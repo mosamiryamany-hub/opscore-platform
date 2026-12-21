@@ -113,6 +113,19 @@ test('approved request issues exactly one session, then the token is dead', () =
   assert.equal(counter.n, 1, 'replay issues no second session');
 });
 
+test('owner approval preserves the existing issuer role and never elevates authorization', () => {
+  const { db, audit } = fixture();
+  const { ownerToken, resumeToken } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
+  appr.decide({ db, token: ownerToken, decision: 'approve', decidedBy: 'owner', audit });
+  const issued = appr.consume({
+    db, token: resumeToken, identity: ident(),
+    issueSession: () => ({ token: 'st_' + 'v'.repeat(40), role: 'viewer', permissions: ['read'] }),
+    audit
+  });
+  assert.equal(issued.session.role, 'viewer');
+  assert.deepEqual(issued.session.permissions, ['read']);
+});
+
 test('rejected request can never be consumed', () => {
   const { db, audit } = fixture();
   const counter = { n: 0 };
