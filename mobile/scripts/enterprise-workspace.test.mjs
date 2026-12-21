@@ -9,6 +9,7 @@ const workspace=fs.readFileSync(path.join(root,'src','components','EnterpriseWor
 const app=fs.readFileSync(path.join(root,'App.js'),'utf8');
 const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
 const server=fs.readFileSync(path.resolve(root,'..','backend','src','server.js'),'utf8');
+const supply=fs.readFileSync(path.resolve(root,'..','backend','src','enterprise-supply-chain.js'),'utf8');
 const webRooms=fs.readFileSync(path.resolve(root,'..','backend','web','control-rooms.html'),'utf8');
 
 test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
@@ -160,6 +161,17 @@ test('Cycle count approval is exposed only to an independent owner/admin approve
   assert.ok(workspace.includes("String(activeCount.created_by)!==String(warehouseIdentity?.user?.id||warehouseIdentity?.id||'')"));
   assert.ok(workspace.includes('Approval requires an owner/admin who is not the count creator.'));
   assert.ok(api.includes("'Idempotency-Key':clientEventId()"));
+});
+
+test('Cycle count mobile identity and approval checks match the authoritative server contract',()=>{
+  assert.ok(api.includes("me: () => request('/api/v1/me')"));
+  assert.match(server,/url\.pathname === '\/api\/v1\/me'[\s\S]{0,500}user:\s*\{\s*id:\s*c\.userId/);
+  assert.match(server,/role:\s*c\.role/);
+  assert.match(supply,/approveCycleCount\(ctx,countId,d=\{\}\)\s*\{\s*requireRole\(ctx\.role,'admin'\)/);
+  assert.ok(supply.includes("if(count.created_by===ctx.userId) throw new Error('CYCLE_COUNT_APPROVER_MUST_DIFFER')"));
+  assert.ok(supply.includes("throw new Error('CYCLE_COUNT_STOCK_CHANGED_RECOUNT_REQUIRED')"));
+  assert.ok(workspace.includes("api.supplyCreateCycleCount({warehouseId:cycleWarehouse.trim(),itemId:cycleItem.trim(),note:cycleNote.trim()})"));
+  assert.ok(workspace.includes("{countedQuantity:value,note:countNotes[line.id]||''}"));
 });
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
   for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
