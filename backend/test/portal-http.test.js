@@ -43,6 +43,9 @@ test('customer portal bootstrap works through the real HTTP route and establishe
     x=await req('/api/v1/portal/access',{method:'POST',headers:{cookie:adminCookie},body:JSON.stringify({customerId:customer.id,ttlHours:1})});assert.equal(x.r.status,201);const bootstrapToken=x.data.token;assert.ok(bootstrapToken);
     x=await req('/api/v1/portal/exchange',{method:'POST',body:JSON.stringify({token:bootstrapToken})});assert.equal(x.r.status,200);assert.deepEqual(x.data,{ok:true,expiresAt:x.data.expiresAt});const portalCookie=cookieFrom(x.r.headers.get('set-cookie'));assert.match(portalCookie,/^__opscore_portal=/);assert.match(x.r.headers.get('set-cookie'),/HttpOnly/);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\//);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\/portal/);assert.match(x.r.headers.get('set-cookie'),/__opscore_portal=; Max-Age=0/);assert.match(x.r.headers.get('set-cookie'),/SameSite=Strict/);
     x=await req('/api/v1/portal/overview',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.equal(x.data.customer.id,customer.id);assert.equal(x.data.customer.name,'E2E Customer');assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\//);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\/portal/);
+    // Billing configuration is customer-scoped; unauthenticated callers must not enumerate Stripe configuration.
+    x=await req('/api/v1/portal/billing/config');assert.equal(x.r.status,401);
+    x=await req('/api/v1/portal/billing/config',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.equal(typeof x.data.enabled,'boolean');
     // Canonical Commerce Store API and the backwards-compatible legacy path
     // must share the same tenant-scoped HttpOnly customer session.
     x=await req('/api/v1/commerce/store/catalog');assert.equal(x.r.status,401);
