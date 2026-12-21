@@ -26,7 +26,7 @@ test('website exposes only eleven approved languages while Contact Center keeps 
   assert.match(platform, /notice\.textContent='ترجمة آلية'/);
 });
 
-test('every approved customer language has exactly 1,193 visible keys and draft provenance', () => {
+test('every approved customer language has exactly 1,193 visible keys and machine-translation provenance', () => {
   const map = JSON.parse(read('web/i18n/visible-string-map.json'));
   assert.ok(Object.keys(map.strings).length >= 1193, 'source map must cover at least the approved visible-text key set');
   for (const code of CUSTOMER_LOCALES) {
@@ -34,6 +34,8 @@ test('every approved customer language has exactly 1,193 visible keys and draft 
     assert.equal(bundle.locale, code);
     assert.equal(bundle.sourceCommit, map.sourceCommit);
     assert.equal(bundle.provenance, 'machine_draft');
+    const manifest = JSON.parse(read('web/i18n/locales/manifest.json'));
+    assert.equal(manifest.locales.find(item => item.code === code).webApprovalStatus, 'approved_with_machine_translation_notice');
     assert.equal(bundle.humanReviewStatus, 'not_native_reviewed');
     assert.equal(bundle.totalKeys, 1193);
     assert.equal(Object.keys(bundle.visible).length, 1193);
