@@ -43,6 +43,32 @@ test('item21: RLS + FORCE RLS on every application table', async (t) => {
       }
     }
     assert.deepEqual(violations, [], 'table without RLS reachable by an application role');
+    // Owner-login approvals are control-plane data: runtime roles may invoke only
+    // the reviewed SECURITY DEFINER API, never read or mutate the backing table.
+    const approvalFunctions = [
+      'opscore_owner_approval_create', 'opscore_owner_approval_get',
+      'opscore_owner_approval_expire', 'opscore_owner_approval_decide',
+      'opscore_owner_approval_consume', 'opscore_owner_approval_fingerprint',
+      'opscore_owner_approval_restore', 'opscore_owner_approval_expire_sweep'
+    ];
+    const approvalApi = await c.query(`SELECT p.proname, p.prosecdef,
+        pg_get_userbyid(p.proowner) AS owner_name,
+        COALESCE(p.proconfig, ARRAY[]::text[]) AS config,
+        has_function_privilege('opscore_runtime', p.oid, 'EXECUTE') AS runtime_execute,
+        EXISTS (SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f',p.proowner))) a
+          WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
+      FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='public' AND p.proname = ANY($1)`, [approvalFunctions]);
+    assert.deepEqual(approvalApi.rows.map(r => r.proname).sort(), [...approvalFunctions].sort(),
+      'owner-approval SECURITY DEFINER API is incomplete');
+    for (const fn of approvalApi.rows) {
+      assert.equal(fn.prosecdef, true, `${fn.proname} must be SECURITY DEFINER`);
+      assert.equal(fn.owner_name, 'opscore_auth_definer', `${fn.proname} must use the non-login BYPASSRLS definer`);
+      assert.ok(fn.config.includes('search_path=pg_catalog, public, pg_temp'),
+        `${fn.proname} must pin its search_path`);
+      assert.equal(fn.runtime_execute, true, `${fn.proname} must be executable by opscore_runtime`);
+      assert.equal(fn.public_execute, false, `${fn.proname} must not be executable by PUBLIC`);
+    }
     const ext = await c.query(`SELECT n.nspname||'.'||c.relname fq FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE ${SCOPE} AND ${EXT_OWNED}`);
     const extViolations = [];

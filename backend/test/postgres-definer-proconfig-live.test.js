@@ -32,7 +32,15 @@ const EXPECTED_SEARCH_PATH = {
   'public.opscore_create_password_reset_token(text,text,text,timestamp with time zone)': 'pg_catalog, public, pg_temp',
   'public.opscore_validate_password_reset_token(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_consume_password_reset_token(text,text)': 'pg_catalog, public, pg_temp',
-  'public.opscore_attest_migration_056(text)': 'pg_catalog, public, pg_temp'
+  'public.opscore_attest_migration_056(text)': 'pg_catalog, public, pg_temp' ,
+  'public.opscore_owner_approval_create(text,text,text,text,text,text,text,text,text,text,integer,text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_get(text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_expire(text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_decide(text,text,text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_consume(text,text,text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_fingerprint(text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_restore(text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_owner_approval_expire_sweep(text)': 'pg_catalog, public, pg_temp',
 };
 
 const ALLOWLIST = {
@@ -49,7 +57,15 @@ const ALLOWLIST = {
   'public.opscore_create_password_reset_token(text,text,text,timestamp with time zone)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_validate_password_reset_token(text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_consume_password_reset_token(text,text)': ['opscore_runtime', 'opscore_app'],
-  'public.opscore_attest_migration_056(text)': ['opscore_runtime']
+  'public.opscore_attest_migration_056(text)': ['opscore_runtime'] ,
+  'public.opscore_owner_approval_create(text,text,text,text,text,text,text,text,text,text,integer,text,text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_get(text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_expire(text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_decide(text,text,text,text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_consume(text,text,text,text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_fingerprint(text,text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_restore(text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_owner_approval_expire_sweep(text)': ['opscore_runtime', 'opscore_app'],
 };
 
 test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY DEFINER function', async t => {

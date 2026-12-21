@@ -32,6 +32,7 @@ const DDL_STATEMENTS = [
      subject_hash TEXT NOT NULL,
      issuer_hash TEXT NOT NULL,
      token_hash TEXT NOT NULL UNIQUE,
+     resume_token_hash TEXT,
      status TEXT NOT NULL,
      attempt_count INTEGER NOT NULL DEFAULT 0,
      created_at TEXT NOT NULL,
@@ -42,12 +43,35 @@ const DDL_STATEMENTS = [
      consumed_session_hash TEXT,
      reason TEXT
    )`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)',
   'CREATE INDEX IF NOT EXISTS idx_login_approval_status_exp ON login_approval_requests(status, expires_at)',
   'CREATE INDEX IF NOT EXISTS idx_login_approval_email ON login_approval_requests(email_norm, created_at)'
 ];
 
 function ensureSchema(db) {
-  for (const statement of DDL_STATEMENTS) db.exec(statement);
+  // PostgreSQL production roles deliberately have no direct table privileges.
+  // Migration 117/118 own schema creation and the SECURITY DEFINER API owns access.
+  if (db && db.engine === 'postgres') return true;
+  // Runtime roles are intentionally not granted DDL privileges. A production
+  // migration creates this table/index; tests and local SQLite may bootstrap it.
+  let tableExists = false;
+  try { db.prepare('SELECT 1 FROM login_approval_requests LIMIT 0').all(); tableExists = true; }
+  catch (_) { tableExists = false; }
+  if (!tableExists) {
+    if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') throw new ApprovalError('APPROVAL_SCHEMA_MIGRATION_REQUIRED', 503);
+    for (const statement of DDL_STATEMENTS) db.exec(statement);
+    return true;
+  }
+  try {
+    db.prepare('SELECT resume_token_hash FROM login_approval_requests LIMIT 0').all();
+  } catch (_) {
+    // Only legacy schemas reach this branch. The forward migration is required
+    // in production; this additive fallback is for local/test compatibility.
+    if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') throw new ApprovalError('APPROVAL_SCHEMA_MIGRATION_REQUIRED', 503);
+    db.exec('ALTER TABLE login_approval_requests ADD COLUMN resume_token_hash TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_login_approval_resume_token ON login_approval_requests(resume_token_hash)');
+    db.exec("UPDATE login_approval_requests SET status='expired' WHERE resume_token_hash IS NULL AND status IN ('pending','approved')");
+  }
   return true;
 }
 
@@ -114,16 +138,28 @@ function createRequest(options) {
   ensureSchema(db);
 
   const id = `lar_${crypto.randomBytes(16).toString('hex')}`;
-  const token = newToken();
+  const token = newToken(); // owner-only decision bearer; never returned to the requester
+  const resumeToken = newToken(); // requester-only continuation bearer
   const createdAt = nowIso();
   const expiresAt = nowIso(Date.now() + ttlOf(ttlSeconds) * 1000);
 
-  db.prepare(`INSERT INTO login_approval_requests
-    (id,provider,origin,email,email_norm,subject_hash,issuer_hash,token_hash,status,attempt_count,created_at,expires_at,reason)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
-    id, claims.provider, String(origin), claims.email, claims.emailNorm, claims.subjectHash,
-    claims.issuerHash, sha256(token), 'pending', 0, createdAt, expiresAt, String(reason || '').slice(0, 200)
-  );
+  if (db.engine === 'postgres') {
+    const created = db.prepare('SELECT public.opscore_owner_approval_create(?,?,?,?,?,?,?,?,?,?,?,?,?,?) AS created').get(
+      id, claims.provider, String(origin), claims.email, claims.emailNorm, claims.subjectHash,
+      claims.issuerHash, sha256(token), sha256(resumeToken), 'pending', 0, createdAt, expiresAt,
+      String(reason || '').slice(0, 200)
+    );
+    if (!created || created.created !== true) throw new ApprovalError('APPROVAL_PERSIST_FAILED', 500);
+  } else {
+    db.prepare(`INSERT INTO login_approval_requests
+      (id,provider,origin,email,email_norm,subject_hash,issuer_hash,token_hash,status,attempt_count,created_at,expires_at,reason)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+      id, claims.provider, String(origin), claims.email, claims.emailNorm, claims.subjectHash,
+      claims.issuerHash, sha256(token), 'pending', 0, createdAt, expiresAt, String(reason || '').slice(0, 200)
+    );
+    const resumeWrite = db.prepare('UPDATE login_approval_requests SET resume_token_hash=? WHERE id=? AND resume_token_hash IS NULL').run(sha256(resumeToken), id);
+    if (resumeWrite.changes !== 1) throw new ApprovalError('APPROVAL_RESUME_TOKEN_PERSIST_FAILED', 500);
+  }
 
   emit(sink, {
     action: 'login_approval.requested',
@@ -134,7 +170,7 @@ function createRequest(options) {
     expiresAt
   });
 
-  return Object.freeze({ id, token, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
+  return Object.freeze({ id, ownerToken: token, resumeToken, expiresAt, status: 'pending', provider: claims.provider, origin: String(origin) });
 }
 
 function findByToken(db, token) {
@@ -142,11 +178,27 @@ function findByToken(db, token) {
   const raw = String(token || '');
   if (raw.length < 32 || raw.length > 256) throw new ApprovalError('APPROVAL_TOKEN_INVALID', 400);
   ensureSchema(db);
-  return db.prepare('SELECT * FROM login_approval_requests WHERE token_hash=?').get(sha256(raw));
+  return db.engine === 'postgres'
+    ? db.prepare("SELECT * FROM public.opscore_owner_approval_get(?, 'owner')").get(sha256(raw))
+    : db.prepare('SELECT * FROM login_approval_requests WHERE token_hash=?').get(sha256(raw));
+}
+
+function findByResumeToken(db, token) {
+  if (!db) throw new ApprovalError('APPROVAL_DB_REQUIRED', 500);
+  const raw = String(token || '');
+  if (raw.length < 32 || raw.length > 256) throw new ApprovalError('APPROVAL_RESUME_TOKEN_INVALID', 400);
+  ensureSchema(db);
+  return db.engine === 'postgres'
+    ? db.prepare("SELECT * FROM public.opscore_owner_approval_get(?, 'resume')").get(sha256(raw))
+    : db.prepare('SELECT * FROM login_approval_requests WHERE resume_token_hash=?').get(sha256(raw));
 }
 
 function markExpired(db, row) {
   if (row.status !== 'pending') return row;
+  if (db.engine === 'postgres') {
+    const result = db.prepare('SELECT public.opscore_owner_approval_expire(?,?) AS status').get(row.id, nowIso());
+    return result && result.status ? { ...row, status: result.status } : row;
+  }
   const changed = db.prepare(`UPDATE login_approval_requests SET status='expired'
     WHERE id=? AND status='pending'`).run(row.id).changes;
   if (!changed) return db.prepare('SELECT * FROM login_approval_requests WHERE id=?').get(row.id);
@@ -188,12 +240,18 @@ function decide(options) {
     throw new ApprovalError(`APPROVAL_${String(row.status).toUpperCase()}`, 409);
   }
   const nextStatus = decision === 'approve' ? 'approved' : 'rejected';
-  const changed = db.prepare(`UPDATE login_approval_requests
-    SET status=?, decided_at=?, decided_by=?, reason=?
-    WHERE id=? AND status='pending' AND decided_at IS NULL`).run(
-    nextStatus, nowIso(), String(decidedBy || 'owner').slice(0, 200), String(reason || '').slice(0, 200), row.id
-  ).changes;
-  if (changed !== 1) {
+  const decidedAt = nowIso();
+  const changed = db.engine === 'postgres'
+    ? (db.prepare('SELECT public.opscore_owner_approval_decide(?,?,?,?,?) AS changed').get(
+        sha256(String(token)), nextStatus, decidedAt, String(decidedBy || 'owner').slice(0, 200),
+        String(reason || '').slice(0, 200)
+      ) || {}).changed === true
+    : db.prepare(`UPDATE login_approval_requests
+        SET status=?, decided_at=?, decided_by=?, reason=?
+        WHERE id=? AND status='pending' AND decided_at IS NULL`).run(
+        nextStatus, decidedAt, String(decidedBy || 'owner').slice(0, 200), String(reason || '').slice(0, 200), row.id
+      ).changes === 1;
+  if (!changed) {
     emit(sink, { action: 'login_approval.decision_rejected', requestId: row.id, status: 'race' });
     throw new ApprovalError('APPROVAL_ALREADY_DECIDED', 409);
   }
@@ -218,7 +276,7 @@ function consume(options) {
   const sink = requireAudit(audit);
   if (typeof issueSession !== 'function') throw new ApprovalError('APPROVAL_SESSION_FACTORY_REQUIRED', 500);
   const claims = validateIdentity(identity);
-  let row = findByToken(db, token);
+  let row = findByResumeToken(db, token);
   if (!row) throw new ApprovalError('APPROVAL_REQUEST_NOT_FOUND', 404);
   if (row.status === 'pending' && Date.parse(row.expires_at) <= Date.now()) row = markExpired(db, row);
 
@@ -234,10 +292,15 @@ function consume(options) {
     throw new ApprovalError('APPROVAL_IDENTITY_MISMATCH', 409);
   }
 
-  const changed = db.prepare(`UPDATE login_approval_requests
-    SET status='consumed', consumed_at=?
-    WHERE id=? AND status='approved' AND consumed_at IS NULL`).run(nowIso(), row.id).changes;
-  if (changed !== 1) {
+  const consumedAt = nowIso();
+  const changed = db.engine === 'postgres'
+    ? (db.prepare('SELECT public.opscore_owner_approval_consume(?,?,?,?,?) AS changed').get(
+        row.id, claims.subjectHash, claims.issuerHash, claims.emailNorm, consumedAt
+      ) || {}).changed === true
+    : db.prepare(`UPDATE login_approval_requests
+        SET status='consumed', consumed_at=?
+        WHERE id=? AND status='approved' AND consumed_at IS NULL`).run(consumedAt, row.id).changes === 1;
+  if (!changed) {
     emit(sink, { action: 'login_approval.replay_blocked', requestId: row.id });
     throw new ApprovalError('APPROVAL_TOKEN_ALREADY_USED', 409);
   }
@@ -247,18 +310,22 @@ function consume(options) {
   // Any session row created before a downstream failure is unreachable because
   // its random bearer token is never returned to the caller.
   const restoreApproval = () => {
-    const restored = db.prepare(`UPDATE login_approval_requests
-      SET status='approved', consumed_at=NULL, consumed_session_hash=NULL
-      WHERE id=? AND status='consumed' AND consumed_at IS NOT NULL`).run(row.id).changes;
-    if (restored !== 1) throw new ApprovalError('APPROVAL_RECOVERY_FAILED', 500);
+    const restored = db.engine === 'postgres'
+      ? (db.prepare('SELECT public.opscore_owner_approval_restore(?) AS restored').get(row.id) || {}).restored === true
+      : db.prepare(`UPDATE login_approval_requests
+          SET status='approved', consumed_at=NULL, consumed_session_hash=NULL
+          WHERE id=? AND status='consumed' AND consumed_at IS NOT NULL`).run(row.id).changes === 1;
+    if (!restored) throw new ApprovalError('APPROVAL_RECOVERY_FAILED', 500);
   };
   let session;
   try {
     session = issueSession({ requestId: row.id, provider: claims.provider, email: claims.email });
     if (!session || typeof session.token !== 'string' || !session.token) throw new Error('EMPTY_SESSION');
-    const fingerprintWrite = db.prepare("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
-      .run(sha256(session.token), row.id);
-    if (fingerprintWrite.changes !== 1) throw new Error('APPROVAL_SESSION_FINGERPRINT_WRITE_FAILED');
+    const fingerprintWrite = db.engine === 'postgres'
+      ? (db.prepare('SELECT public.opscore_owner_approval_fingerprint(?,?) AS written').get(row.id, sha256(session.token)) || {}).written === true
+      : db.prepare("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
+          .run(sha256(session.token), row.id).changes === 1;
+    if (!fingerprintWrite) throw new Error('APPROVAL_SESSION_FINGERPRINT_WRITE_FAILED');
   } catch (error) {
     restoreApproval();
     emit(sink, { action: 'login_approval.session_issue_failed', requestId: row.id, code: error && error.message });
@@ -276,8 +343,10 @@ function consume(options) {
 
 function expireSweep(db, at = Date.now()) {
   ensureSchema(db);
-  return db.prepare(`UPDATE login_approval_requests SET status='expired'
-    WHERE status='pending' AND expires_at <= ?`).run(nowIso(at)).changes;
+  return db.engine === 'postgres'
+    ? (db.prepare('SELECT public.opscore_owner_approval_expire_sweep(?) AS expired').get(nowIso(at)) || {}).expired
+    : db.prepare(`UPDATE login_approval_requests SET status='expired'
+        WHERE status='pending' AND expires_at <= ?`).run(nowIso(at)).changes;
 }
 
 /** Resend transport. Injectable fetch so delivery can be tested without live mail. */
@@ -288,7 +357,7 @@ async function sendApprovalEmail(options) {
   } = options || {};
   if (!apiKey || !from) throw new ApprovalError('EMAIL_PROVIDER_NOT_CONFIGURED', 503);
   if (typeof fetchImpl !== 'function') throw new ApprovalError('EMAIL_TRANSPORT_UNAVAILABLE', 503);
-  const link = `${String(baseUrl).replace(/\/$/, '')}/auth/owner-approval?token=${encodeURIComponent(token)}`;
+  const link = `${String(baseUrl).replace(/\/$/, '')}/api/v1/auth/owner-approval#token=${encodeURIComponent(token)}`;
   const body = {
     from,
     to: [to],

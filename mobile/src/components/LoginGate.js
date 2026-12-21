@@ -11,6 +11,7 @@ import { randomBase64Url, sha256Base64Url } from '../local-crypto';
 import { assertOidcTransaction } from '../oidc-transaction';
 
 const OIDC_PENDING_KEY = 'opscore.mobile.oidc.pending.v1';
+const OIDC_APPROVAL_RESUME_KEY = 'opscore.mobile.oidc.approval-resume.v1';
 const T = {
   bg: '#04060F', panel: '#0B1324', panel2: '#111C31', text: '#F0F6FC',
   muted: '#8B949E', cyan: '#4DE2FF', violet: '#9B7BFF', green: '#4DFFA6',
@@ -72,6 +73,10 @@ export default function LoginGate({ onLoggedIn }) {
       const start = await api.oidcMobileStart({
         provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
       });
+      if (typeof start.state !== 'string' || start.state.length < 100 || start.state.length > 2048) {
+        throw new Error('OIDC_MOBILE_SIGNED_STATE_INVALID');
+      }
+      pending.state = start.state;
       oidcPending.current = pending;
       oidcCallbackUrl.current = '';
       await SecureStore.setItemAsync(OIDC_PENDING_KEY, JSON.stringify(pending), {
@@ -107,14 +112,41 @@ export default function LoginGate({ onLoggedIn }) {
         const callbackOrigin = await loadServerBaseUrl();
         assertOidcTransaction(pending, callback.searchParams.get('state'), callbackOrigin);
         setBusy(true); setError('');
+        const approvalRaw = await SecureStore.getItemAsync(OIDC_APPROVAL_RESUME_KEY);
+        let approvalState = null;
+        try { approvalState = approvalRaw ? JSON.parse(approvalRaw) : null; } catch { approvalState = null; }
+        const approvalToken = approvalState && approvalState.provider === pending.provider
+          && typeof approvalState.token === 'string'
+          && Date.parse(approvalState.expiresAt) > Date.now()
+          ? approvalState.token : null;
+        if (approvalState && Date.parse(approvalState.expiresAt) <= Date.now()) {
+          await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
+        }
         const result = await api.oidcMobileExchange({
-          code, codeVerifier: pending.verifier, nonce: pending.nonce,
+          code, codeVerifier: pending.verifier, nonce: pending.nonce, provider: pending.provider, state: pending.state,
+          ...(approvalToken ? { approvalToken } : {}),
           ...(pending.organizationId ? { organizationId: pending.organizationId } : {})
         });
+        if (result?.approvalRequired === true) {
+          if (typeof result.resumeToken !== 'string' || result.resumeToken.length < 43) {
+            throw new Error('OWNER_APPROVAL_RESUME_TOKEN_INVALID');
+          }
+          await SecureStore.setItemAsync(OIDC_APPROVAL_RESUME_KEY, JSON.stringify({
+            token: result.resumeToken, provider: pending.provider, expiresAt: result.expiresAt
+          }), {
+            keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+          });
+          setError('Owner approval email sent. After the owner approves, sign in again with the same provider to finish.');
+          return;
+        }
+        await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
         const saved = await saveAuth(result);
         setOrganizations([]); setOidcSelectionProvider(null);
         await onLoggedIn(saved);
       } catch (e) {
+        if (['APPROVAL_REQUEST_EXPIRED', 'APPROVAL_REJECTED', 'APPROVAL_REQUEST_NOT_FOUND', 'APPROVAL_TOKEN_ALREADY_USED', 'APPROVAL_IDENTITY_MISMATCH'].includes(e?.data?.error?.code)) {
+          await SecureStore.deleteItemAsync(OIDC_APPROVAL_RESUME_KEY).catch(() => {});
+        }
         const choices = e?.data?.error?.details?.organizations || [];
         if (choices.length && pending?.provider) {
           setOrganizations(choices);

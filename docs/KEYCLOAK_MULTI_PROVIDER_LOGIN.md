@@ -11,8 +11,12 @@ Set the following variables in the intended Vercel environment (Preview first; P
 - `OIDC_STATE_SECRET` (independent random secret of at least 32 characters)
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_AUTO_LINK_EMAIL=false` unless a separately reviewed account-linking policy approves verified-email linking.
+- `OPSC_IDENTITY_OWNER_EMAIL` (the owner's approval mailbox; set only in the deployment environment).
+- `OPSC_NOTIFY_EMAIL_PROVIDER=resend|sendgrid|mailgun`, plus `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (and `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun). The sender must be verified by the selected provider.
 
-The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce before creating the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
+The OIDC configuration endpoint advertises sign-in as disabled until the owner mailbox, email provider, API key and sender are present; this is a configuration preflight, not proof of provider connectivity or sender verification. The sender must be verified with the provider, and live delivery must be accepted in Preview before enabling sign-in.
+
+The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce, then requires the owner-mediated approval and a second authentication before issuing the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
 
 ## Keycloak client
 
@@ -36,9 +40,16 @@ Configure Keycloak Identity Providers with these exact aliases because the appli
 | GitHub | `github` |
 | Microsoft | `microsoft` |
 | Apple | `apple` |
-| Facebook | `facebook` |
 
 For every upstream provider, register Keycloak's broker callback URI (normally `https://KEYCLOAK_HOST/realms/REALM_NAME/broker/ALIAS/endpoint`) with that provider. Store upstream provider client IDs and secrets in Keycloak, not in Vercel or this repository. The browser does not call Keycloak token/discovery endpoints directly; no cross-origin browser CORS allowance is required.
+
+## Owner-mediated sign-in approval
+
+Every supported Google, GitHub, Microsoft and Apple OIDC callback/exchange is gated by the same owner-approval state machine. The first verified sign-in creates a pending request and sends an approval link to `OPSC_IDENTITY_OWNER_EMAIL`. The emailed bearer is owner-only; a separate random continuation bearer is returned only to the requesting browser/native app and is stored server-side as a SHA-256 hash. The owner link's GET is read-only; only its explicit POST approve/reject action changes state.
+
+After approval, the requester must authenticate again with the same provider and the same verified OIDC identity. The server atomically consumes the continuation before invoking the existing provisioned-user session issuer. Pending, rejected, expired, mismatched and replayed requests never issue a session. Email delivery failure is fail-closed. Web continuation uses an HttpOnly, Secure, SameSite=Strict host cookie; native continuation is stored in device-only SecureStore and bound to provider and expiry.
+
+Do not enable OIDC until the owner mailbox and email provider are configured and each provider has passed an end-to-end Preview test. Never put owner tokens or provider credentials in source control.
 
 ## Account and tenant safety
 
@@ -63,6 +74,6 @@ For native Google, Apple, Microsoft and GitHub sign-in, configure this additiona
 
 - `OIDC_MOBILE_REDIRECT_URI=opscore://auth/callback`
 
-Register that exact custom-scheme callback URI on the same confidential Keycloak client alongside the web callback. The mobile application already declares the `opscore` scheme. The native flow uses the system browser, Authorization Code + PKCE (S256), cryptographically random state and nonce, and the exact redirect URI above. The app persists only the short-lived PKCE transaction in OS secure storage, verifies returned state, and sends the authorization code, verifier and nonce to the OpsCore server. The server—not the app—exchanges the code using the confidential client secret, verifies the ID token signature/issuer/audience/expiry/nonce, and creates the normal OpsCore session. Keycloak ID/access tokens and the client secret are never returned to the mobile app; only the OpsCore session bearer credential is returned and saved through the existing biometric-protected SecureStore flow.
+Register that exact custom-scheme callback URI on the same confidential Keycloak client alongside the web callback. The mobile application already declares the `opscore` scheme. The native flow uses the system browser, Authorization Code + PKCE (S256), cryptographically random state and nonce, and the exact redirect URI above. The app persists only the short-lived PKCE transaction in OS secure storage, verifies returned state, and sends the authorization code, verifier, nonce, selected provider and server-signed state to the OpsCore server. The signed state binds provider, nonce, PKCE challenge and expiry so a client cannot relabel a Google sign-in as GitHub (or vice versa). The server—not the app—exchanges the code using the confidential client secret and verifies the ID token signature/issuer/audience/expiry/nonce. The owner must approve the first request, then the user reauthenticates with the same provider before the server issues an OpsCore session. Keycloak ID/access tokens and the client secret are never returned to the mobile app; only the OpsCore session bearer credential is returned and saved through the existing biometric-protected SecureStore flow.
 
 The native start endpoint is enabled only when `OIDC_MOBILE_REDIRECT_URI` is exactly `opscore://auth/callback`. Keep `AUTH_MODE=local` until the Preview environment has the mobile redirect configured, the Keycloak redirect is registered, and each provider is tested end-to-end against a pre-provisioned and linked account. Multiple organization memberships require an explicit organization selection; no role or membership is created by provider sign-in.

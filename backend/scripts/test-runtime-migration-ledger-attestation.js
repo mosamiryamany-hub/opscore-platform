@@ -150,8 +150,10 @@ async function main() {
          JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = 'public' AND p.prosecdef`
     )).rows[0];
+    // Migration 118 adds eight owner-approval SECURITY DEFINER entry points
+    // to the eleven pre-existing public functions; every one must pin search_path.
     add('all_public_security_definer_paths_pinned',
-      definerPaths.total === 11 && definerPaths.pinned === 11);
+      definerPaths.total === 19 && definerPaths.pinned === 19);
 
     const otherCaller = (await client.query(
       "SELECT pg_has_role(current_user, 'neondb_owner', 'MEMBER') AS runtime_is_neondb_owner_member"
