@@ -42,6 +42,30 @@ const pins105to116 = [
 
 const geofencePending = '101_geofence_transition_persistence.sql,102_geofence_transition_tenant_guards.sql,103_geofence_transition_policy.sql,104_geofence_transition_tenant_fk_indexes.sql';
 
+const pending117to125 = [
+  '117_consent_bound_technician_tracking_sessions.sql',
+  '118_delivery_operations.sql',
+  '119_fleet_telemetry.sql',
+  '120_geofence_event_retention.sql',
+  '121_privacy_purge_receipt_runtime_grant.sql',
+  '122_delivery_fleet_fk_covering_indexes.sql',
+  '123_owner_approval_login_gate.sql',
+  '124_owner_approval_definer_boundary.sql',
+  '125_restore_inventory_immutable_runtime_acl.sql'
+];
+const pins117to125 = [
+  ['117_consent_bound_technician_tracking_sessions.sql','18a4441f6e6d5ab934c1d52f4b9dd8cbbf9fb0495ddb695bfd7fcf5e638fe398'],
+  ['118_delivery_operations.sql','cd7239074a99b0946daf975fe4c5bd4432c17c60ab9b18b895d6d0cebc954477'],
+  ['119_fleet_telemetry.sql','195d941ef6b77a4909795b25e6bb5401e45cebdf6aab1bbdcd7fe20547ab57bc'],
+  ['120_geofence_event_retention.sql','a0abc80b2b239e1c9db8a667422602e257a1cf95c1ffe1ed9be42f7fbe8c947d'],
+  ['121_privacy_purge_receipt_runtime_grant.sql','4d4a7c02dda3cfff4a587d888536f9726f05385f7f0b003dbff18940e9a4fd4f'],
+  ['122_delivery_fleet_fk_covering_indexes.sql','441dbec2baea0aa440944225387f5e609c6126e9bf15b10fce250b1a1c8c7058'],
+  ['123_owner_approval_login_gate.sql','f06898975ca7c0553b66774b0517b45506bf8f9d3bf5d380f38475e9db37d5b2'],
+  ['124_owner_approval_definer_boundary.sql','0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804'],
+  ['125_restore_inventory_immutable_runtime_acl.sql','8242d709ae106a2713524fb5ae02cab728aa1f9d44618701c041bf322420c86f']
+];
+
+
 test('Production migration workflow pins and applies the exact commerce/WMS 105-116 set', () => {
   assert.ok(workflow.includes("'" + pending105to116.join(',') + "'"));
   assert.ok(workflow.includes('Apply exact pending commerce/WMS migrations 105-116'));
@@ -54,6 +78,23 @@ test('Production migration workflow pins and applies the exact commerce/WMS 105-
   for (const [name, hash] of pins105to116) {
     assert.ok(workflow.includes('"' + name + ':' + hash + '"'), 'missing pinned SHA-256 for ' + name);
   }
+});
+
+
+test('Production migration workflow pins, applies, and verifies the exact 117-125 set', () => {
+  assert.ok(workflow.includes("'" + pending117to125.join(',') + "'"));
+  assert.ok(workflow.includes('Apply exact pending World Room, owner approval and inventory ACL migrations 117-125'));
+  assert.ok(workflow.includes('Verify World Room, owner approval and inventory ACL migrations 117-125'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_117_125_VERIFIED'));
+  for (const [name, hash] of pins117to125) {
+    assert.ok(workflow.includes('"' + name + ':' + hash + '"'), 'missing pinned SHA-256 for ' + name);
+  }
+  for (const table of ['sc_stock_movements','sc_stock_transfers','sc_customer_order_events','sc_item_lots','sc_stock_reservations','sc_inventory_ledger']) {
+    assert.ok(workflow.includes(table), 'missing Production RLS/ACL postcondition for ' + table);
+  }
+  assert.ok(workflow.includes('PRODUCTION_APPEND_ONLY_RUNTIME_ACL_FAILED'));
+  assert.ok(workflow.includes('PRODUCTION_RESERVATION_RUNTIME_ACL_FAILED'));
+  assert.ok(workflow.includes('backend/docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json'));
 });
 
 test('Commerce/WMS migration path preserves Production approval, rollback, and HMAC key boundaries', () => {
