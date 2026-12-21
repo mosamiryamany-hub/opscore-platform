@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {Store} = require('./store');
 const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
+const DeliveryOperations = require('./delivery-operations');
+const FleetTelemetry = require('./fleet-telemetry');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
@@ -478,6 +480,24 @@ function fail(res, err) {
     SELF_SCHEDULE_SLOT_INVALID: [422, 'SELF_SCHEDULE_SLOT_INVALID'],
     INVALID_SELF_SCHEDULE_SLOT: [422, 'INVALID_SELF_SCHEDULE_SLOT'],
     TWIN_SNAPSHOT_NOT_FOUND: [404, 'TWIN_SNAPSHOT_NOT_FOUND'],
+    DELIVERY_ASSIGNMENT_NOT_FOUND: [404, 'DELIVERY_ASSIGNMENT_NOT_FOUND'],
+    SHIPMENT_NOT_FOUND: [404, 'SHIPMENT_NOT_FOUND'],
+    DELIVERY_AGENT_NOT_FOUND: [404, 'DELIVERY_AGENT_NOT_FOUND'],
+    DELIVERY_VEHICLE_NOT_FOUND: [404, 'DELIVERY_VEHICLE_NOT_FOUND'],
+    DELIVERY_ASSIGNMENT_ACTIVE: [409, 'DELIVERY_ASSIGNMENT_ACTIVE'],
+    DELIVERY_IDEMPOTENCY_RECORD_INVALID: [409, 'DELIVERY_IDEMPOTENCY_RECORD_INVALID'],
+    DELIVERY_IDEMPOTENCY_CONFLICT: [409, 'DELIVERY_IDEMPOTENCY_CONFLICT'],
+    INVALID_DELIVERY_TRANSITION: [409, 'INVALID_DELIVERY_TRANSITION'],
+    SHIPMENT_NOT_ASSIGNABLE: [409, 'SHIPMENT_NOT_ASSIGNABLE'],
+    ORDER_NOT_SHIPPED: [409, 'ORDER_NOT_SHIPPED'],
+    DELIVERY_ASSIGNMENT_CONCURRENT_CHANGE: [409, 'DELIVERY_ASSIGNMENT_CONCURRENT_CHANGE'],
+    DELIVERY_AGENT_USER_NOT_IN_TENANT: [403, 'DELIVERY_AGENT_USER_NOT_IN_TENANT'],
+    DELIVERY_AGENT_CODE_INVALID: [422, 'DELIVERY_AGENT_CODE_INVALID'],
+    DELIVERY_AGENT_PHONE_INVALID: [422, 'DELIVERY_AGENT_PHONE_INVALID'],
+    DELIVERY_VEHICLE_CODE_INVALID: [422, 'DELIVERY_VEHICLE_CODE_INVALID'],
+    DELIVERY_VEHICLE_PLATE_INVALID: [422, 'DELIVERY_VEHICLE_PLATE_INVALID'],
+    DELIVERY_VEHICLE_TYPE_INVALID: [422, 'DELIVERY_VEHICLE_TYPE_INVALID'],
+    DELIVERY_VEHICLE_CAPACITY_INVALID: [422, 'DELIVERY_VEHICLE_CAPACITY_INVALID'],
     GEOFENCE_NOT_FOUND: [404, 'GEOFENCE_NOT_FOUND'],
     GEOFENCE_TECHNICIAN_INVALID: [422, 'GEOFENCE_TECHNICIAN_INVALID'],
     METHOD_NOT_ALLOWED: [405, 'METHOD_NOT_ALLOWED'],
@@ -776,6 +796,7 @@ function fail(res, err) {
     INVALID_OSRM_PROFILE: [422, 'INVALID_OSRM_PROFILE'],
     OSRM_BASE_URL_INVALID: [422,'OSRM_BASE_URL_INVALID'],
     OSRM_HOST_NOT_ALLOWLISTED: [403,'OSRM_HOST_NOT_ALLOWLISTED'],
+    OSRM_OWNER_OPERATED_PROVIDER_REQUIRED: [403,'OSRM_OWNER_OPERATED_PROVIDER_REQUIRED'],
     OSRM_HOST_UNRESOLVED: [502,'OSRM_HOST_UNRESOLVED'],
     OSRM_INVALID_JSON: [502,'OSRM_INVALID_JSON'],
     OSRM_RESPONSE_TOO_LARGE: [502,'OSRM_RESPONSE_TOO_LARGE'],
@@ -1663,9 +1684,13 @@ function sendFile(res, file, download) {
   if (path.basename(file) === 'dispatcher-map.html') {
     // The page ships with external map assets disabled; only an explicit deployment
     // opt-in flips the marker the client reads before importing MapLibre.
+    // Worker and vehicle coordinates must never be sent to third-party map asset hosts.
+    // Keep the renderer's external-asset switch disabled; owner-hosted same-origin GIS
+    // and 3D tile gateways remain available independently.
     const html = fs.readFileSync(file, 'utf8')
-      .replace('data-external-assets="disabled"', `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`)
-      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"');
+      .replace('data-external-assets="disabled"', 'data-external-assets="disabled"')
+      .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
+      .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
     res.end(html);
     return;
   }
@@ -3148,20 +3173,22 @@ function route(req, res) {
       return runSignedWorkOrderWrite(req, res, c, write, (record, headers) => idemJson(res, record, 200, headers));
     }).catch(e => fail(res, e));
   }
-  if (req.method === 'GET' && url.pathname === '/api/v1/escalations')
-    return json(res, 200, store.listEscalations(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/escalations') {
+    try { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>store.listEscalations(c)); }
+    catch(e) { return fail(res,e); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/escalations/evaluate') {
     try {
       requireScope(c, 'write');
     } catch (e) {
       return fail(res, e);
     }
-    const k = req.headers['idempotency-key'] || req.headers['x-idempotency-key'];
-    try {
-      return json(res, 200, store.idempotentWrite(c, 'escalations_evaluate', k, {}, () => store.evaluateEscalations(c)).payload);
-    } catch (e) {
-      return fail(res, e);
-    }
+    const k = idempotencyKey(req);
+    if(!k)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'escalations_evaluate',k,{},()=>store.evaluateEscalations(c)),
+      (record,headers)=>json(res,200,record.payload,headers)
+    ).catch(e=>fail(res,e));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/escalation-rules') {
     try {
@@ -3173,12 +3200,14 @@ function route(req, res) {
   }
   const esc = url.pathname.match(/^\/api\/v1\/escalations\/([^/]+)\/(acknowledge|resolve)$/);
   if (esc && req.method === 'POST') {
-    try {
-      requireScope(c, 'write');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return json(res, 200, esc[2] === 'acknowledge' ? store.acknowledgeEscalation(c, esc[1]) : store.resolveEscalation(c, esc[1]));
+    try { requireScope(c,'write'); } catch(e) { return fail(res,e); }
+    const key=idempotencyKey(req);
+    if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    const escalationId=decodeURIComponent(esc[1]),action=esc[2];
+    return runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'escalation_'+action,key,{escalationId},()=>action==='acknowledge'?store.acknowledgeEscalation(c,escalationId):store.resolveEscalation(c,escalationId)),
+      (record,headers)=>json(res,200,record.payload,headers)
+    ).catch(e=>fail(res,e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/procedures')
     return json(res, 200, store.listProcedures(c));
@@ -3372,7 +3401,7 @@ function route(req, res) {
     try { return json(res, 201, store.runDemoCloseoutPath(c)); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map') {
-    try { return json(res, 200, store.dispatcherMap(c)); } catch (e) { return fail(res, e); }
+    try { const reader=()=>store.dispatcherMap(c); return config.nodeEnv==='production'?runSignedWorkOrdersRead(req,res,c,reader):sendWorkOrderRead(req,res,c,reader); } catch (e) { return fail(res, e); }
   }
     
   if (req.method === 'GET' && url.pathname === '/api/v1/daily-planning-board') {
@@ -3383,7 +3412,7 @@ function route(req, res) {
       try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
       return proxy3DTilesRequest(req, res, process.env.OPSCORE_3D_TILES_ORIGIN || '', url.searchParams.get('tile'));
     }
-    try { return json(res, 200, store.dispatcherMapWithSiteDistance(c), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
+    try { const reader=()=>store.dispatcherMapWithSiteDistance(c); return config.nodeEnv==='production'?runSignedWorkOrdersRead(req,res,c,reader,{ 'x-correlation-id': correlationId }):sendWorkOrderRead(req,res,c,reader,{ 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/pm-templates') {
     try { return json(res, 200, store.listPreventiveMaintenanceTemplates(c), { 'x-correlation-id': correlationId }); } catch (e) { return fail(res, e); }
@@ -3597,7 +3626,9 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   }
   const cand = url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/dispatch-candidates$/);
   if (cand && req.method === 'GET')
-    return sendWorkOrderRead(req, res, c, () => store.dispatchCandidates(c, cand[1]));
+    return sendWorkOrderRead(req, res, c, () => url.searchParams.get('plan') === 'true'
+      ? require('./autonomous-field-dispatch').buildFieldDispatchPlan(store, c, decodeURIComponent(cand[1]))
+      : store.dispatchCandidates(c, cand[1]));
   if (req.method === 'POST' && url.pathname === '/api/v1/scheduling/conflicts/analyze') {
     try { const c=requireCtx(req,res); if(!c)return; requireScope(c,'read');
       return body(req).then(b=>json(res,200,schedulingConflictAnalysis(store,c,b))).catch(e=>fail(res,e));
@@ -3627,10 +3658,29 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
-  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/') || url.pathname.startsWith('/api/v1/delivery/') || url.pathname.startsWith('/api/v1/fleet/telemetry/') || url.pathname.startsWith('/api/v1/customer-support/')) {
     const supplyApi = new EnterpriseSupplyChain(store);
+    const deliveryApi = new DeliveryOperations(store);
+    const fleetTelemetry = new FleetTelemetry(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
+      if (req.method==='GET' && url.pathname==='/api/v1/fleet/telemetry/devices') { requireScope(c,'read'); const reader=()=>fleetTelemetry.listDevices(c); return config.nodeEnv==='production'?runSignedWorkOrdersRead(req,res,c,reader):sendWorkOrderRead(req,res,c,reader); }
+      if (req.method==='POST' && url.pathname==='/api/v1/fleet/telemetry/devices') { requireScope(c,'write'); if(!idempotencyKey(req))return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>{const writer=()=>fleetTelemetry.registerDevice(c,b||{}),responder=(result,headers)=>json(res,201,result,headers);return config.nodeEnv==='production'?runSignedWorkOrderWrite(req,res,c,writer,responder):runSignedRouteWrite(req,res,c,writer,responder);}).catch(e=>fail(res,e)); }
+      const fleetDeviceRevoke=url.pathname.match(/^\/api\/v1\/fleet\/telemetry\/devices\/([^/]+)\/revoke$/); if(req.method==='POST'&&fleetDeviceRevoke){requireScope(c,'write');if(!idempotencyKey(req))return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));const writer=()=>fleetTelemetry.revokeDevice(c,decodeURIComponent(fleetDeviceRevoke[1])),responder=(result,headers)=>json(res,200,result,headers);return config.nodeEnv==='production'?runSignedWorkOrderWrite(req,res,c,writer,responder):runSignedRouteWrite(req,res,c,writer,responder);}
+      if (req.method==='GET' && url.pathname==='/api/v1/fleet/telemetry/events') { requireScope(c,'read'); const reader=()=>fleetTelemetry.listEvents(c,{vehicleId:url.searchParams.get('vehicleId'),limit:url.searchParams.get('limit')}); return config.nodeEnv==='production'?runSignedWorkOrdersRead(req,res,c,reader):sendWorkOrderRead(req,res,c,reader); }
+      if (req.method==='POST' && url.pathname==='/api/v1/fleet/telemetry/events') { requireScope(c,'write'); const key=idempotencyKey(req); if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); const deviceToken=String(req.headers['x-opscore-telemetry-token']||''); return body(req).then(b=>{const writer=()=>{fleetTelemetry.assertDeviceCredential(c,deviceToken);const fingerprint=crypto.createHash('sha256').update(deviceToken).digest('hex');return writeOnce('fleet_telemetry_ingest',{...(b||{}),deviceTokenFingerprint:fingerprint},()=>fleetTelemetry.ingest(c,b||{},deviceToken));},responder=(result,headers)=>json(res,201,result,headers);return config.nodeEnv==='production'?runSignedWorkOrderWrite(req,res,c,writer,responder):runSignedRouteWrite(req,res,c,writer,responder);}).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.listAgents(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/delivery/agents') { requireScope(c,'write'); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('delivery_agent_create',b,()=>deliveryApi.createAgent(c,b||{})),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/vehicles') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.listVehicles(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/delivery/vehicles') { requireScope(c,'write'); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('delivery_vehicle_create',b,()=>deliveryApi.createVehicle(c,b||{})),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/delivery/shipments') { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.listShipments(c)); }
+      const deliveryAssignmentDetails=url.pathname.match(/^\/api\/v1\/delivery\/assignments\/([^/]+)$/);
+      if (req.method==='GET' && deliveryAssignmentDetails) { requireScope(c,'read'); return sendWorkOrderRead(req,res,c,()=>deliveryApi.details(c,decodeURIComponent(deliveryAssignmentDetails[1]))); }
+      const deliveryAssign=url.pathname.match(/^\/api\/v1\/delivery\/shipments\/([^/]+)\/assign$/);
+      if (req.method==='POST' && deliveryAssign) { requireScope(c,'write'); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('delivery_shipment_assign',{shipmentId:deliveryAssign[1],...b},()=>deliveryApi.assignShipment(c,decodeURIComponent(deliveryAssign[1]),b||{})),(result,headers)=>json(res,201,result,headers))).catch(e=>fail(res,e)); }
+      const deliveryTransition=url.pathname.match(/^\/api\/v1\/delivery\/assignments\/([^/]+)\/transition$/);
+      if (req.method==='POST' && deliveryTransition) { requireScope(c,'write'); const key=idempotencyKey(req); if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'})); return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>writeOnce('delivery_assignment_transition',{assignmentId:deliveryTransition[1],...b},()=>deliveryApi.transitionAssignment(c,decodeURIComponent(deliveryTransition[1]),b||{},key)),(result,headers)=>json(res,200,result,headers))).catch(e=>fail(res,e)); }
+
       if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
       if (req.method==='GET' && url.pathname==='/api/v1/supply/legacy-parts/reconciliation') {
         requireScope(c,'read');
@@ -4050,6 +4100,39 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }).catch(e => fail(res, e));
   }
 
+  if (req.method === 'POST' && url.pathname === '/api/v1/technicians/tracking-sessions') {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_start',idempotencyKey(req),b,()=>store.startTechnicianTrackingSession(c,b)),
+      (record,headers) => json(res,201,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  const trackingSessionStop = url.pathname.match(/^\/api\/v1\/technicians\/tracking-sessions\/([^/]+)\/stop$/);
+  if (req.method === 'POST' && trackingSessionStop) {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_stop',idempotencyKey(req),{sessionId:trackingSessionStop[1],...b},()=>store.stopTechnicianTrackingSession(c,{...b,sessionId:decodeURIComponent(trackingSessionStop[1])})),
+      (record,headers) => json(res,200,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  const trackingSessionPoint = url.pathname.match(/^\/api\/v1\/technicians\/tracking-sessions\/([^/]+)\/points$/);
+  if (req.method === 'POST' && trackingSessionPoint) {
+    try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
+    return body(req).then(b => runSignedRouteWrite(req,res,c,
+      () => store.idempotentWrite(c,'technician_tracking_session_point',idempotencyKey(req),{sessionId:trackingSessionPoint[1],...b},()=>store.recordTechnicianTrackingSessionPoint(c,{...b,sessionId:decodeURIComponent(trackingSessionPoint[1])})),
+      (record,headers) => json(res,201,record.payload,headers)
+    )).catch(e => fail(res,e));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/technicians/tracking-sessions') {
+    try {
+      requireScope(c,'read');
+      const requestedTechnicianId=url.searchParams.get('technicianId');
+      return sendWorkOrderRead(req,res,c,()=>store.listTechnicianTrackingSessions(c,{
+        technicianId:requestedTechnicianId==='self'?c.userId:(requestedTechnicianId||undefined),
+        limit:url.searchParams.get('limit')||undefined
+      }));
+    } catch(e) { return fail(res,e); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/technicians/trail') {
     try { requireScope(c, 'write'); } catch (e) { return fail(res, e); }
     return body(req).then(b => runSignedRouteWrite(
@@ -4496,7 +4579,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       (record,headers)=>idemJson(res,record,201,headers)
     )).catch(e=>fail(res,e));
   }
-  if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return body(req).then(b=>json(res,200,store.evaluateDynamicGeofence(c,b))).catch(e=>fail(res,e));}
+  if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return body(req).then(b=>sendWorkOrderRead(req,res,c,()=>store.evaluateDynamicGeofence(c,b))).catch(e=>fail(res,e));}
   const fsc=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/signoff-assurance\/challenge$/);
   if(fsc&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>json(res,201,store.issueFieldSignoffChallenge(c,{workOrderId:fsc[1],documentSha256:b.documentSha256}))).catch(e=>fail(res,e));}
   const fscDone=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/signoff-assurance\/complete$/);
@@ -4505,14 +4588,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if(fsig&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>{const mode=String(b.assuranceMode||'none');if(['os_local_biometric_gate','device_pin_gate'].includes(mode)){if(!b.challengeId||!b.challenge)throw new Error('SIGNOFF_CHALLENGE_REQUIRED');return idemJson(res,store.idempotentWrite(c,'field_signoff_assurance_complete',idempotencyKey(req),{...b,workOrderId:fsig[1]},()=>store.consumeFieldSignoffChallenge(c,{...b,workOrderId:fsig[1]})),201);}return idemJson(res,store.idempotentWrite(c,'field_signoff_assurance',idempotencyKey(req),{...b,workOrderId:fsig[1]},()=>store.recordFieldSignoffAssurance(c,{...b,workOrderId:fsig[1]})),201)}).catch(e=>fail(res,e));}
   const fb=url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/field-invoice$/);
   if(fb&&req.method==='POST'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'field_invoice',idempotencyKey(req),{...b,workOrderId:fb[1]},()=>store.createFieldInvoiceFromWork(c,{...b,workOrderId:fb[1]})),201)).catch(e=>fail(res,e));}
-  if(req.method==='GET'&&url.pathname==='/api/v1/field/live-snapshot'){try{requireScope(c,'read');return json(res,200,store.liveFieldOperationsSnapshot(c));}catch(e){return fail(res,e)}}
+  if(req.method==='GET'&&url.pathname==='/api/v1/field/live-snapshot'){try{requireScope(c,'read');return sendWorkOrderRead(req,res,c,()=>store.liveFieldOperationsSnapshot(c));}catch(e){return fail(res,e)}}
   if(req.method==='POST'&&url.pathname==='/api/v1/geofences/evaluate'){
     try{requireScope(c,'read')}catch(e){return fail(res,e)}
     return body(req).then(b=>sendWorkOrderRead(req,res,c,()=>store.evaluateGeofences(c,b))).catch(e=>fail(res,e));
   }
   if(req.method==='GET'&&url.pathname==='/api/v1/security/signature-chain/levels'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return json(res,200,{schemaVersion:'opscore.signature-chain-policy.v1',levels:[{level:1,minimumRole:'member'},{level:2,minimumRole:'manager'},{level:3,minimumRole:'admin'}]});}
   if(req.method==='GET'&&url.pathname==='/api/v1/security/gateway-circuit'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return json(res,200,store.gatewayCircuitSnapshot(c));}
-  if(req.method==='POST'&&url.pathname==='/api/v1/security/privacy-purge'){try{requireScope(c,'admin')}catch(e){return fail(res,e)}return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'privacy_purge',idempotencyKey(req),b,()=>store.runPrivacyPurge(c,b)),200)).catch(e=>fail(res,e));}
+  if(req.method==='POST'&&url.pathname==='/api/v1/security/privacy-purge'){try{requireScope(c,'admin')}catch(e){return fail(res,e)}return body(req).then(b=>runSignedRouteWrite(req,res,c,()=>store.idempotentWrite(c,'privacy_purge',idempotencyKey(req),b,()=>store.runPrivacyPurge(c,b)),(record,headers)=>idemJson(res,record,200,headers))).catch(e=>fail(res,e));}
   if(req.method==='POST'&&url.pathname==='/api/v1/security/signature-chain'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'signature_chain_append',idempotencyKey(req),b,()=>store.appendSignatureChain(c,b)),201)).catch(e=>fail(res,e));}
   if(req.method==='POST'&&url.pathname==='/api/v1/security/signature-chain/verify'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return body(req).then(b=>json(res,200,store.verifySignatureChain(c,b))).catch(e=>fail(res,e));}
   if(req.method==='GET'&&url.pathname==='/api/v1/billing/providers'){try{requireScope(c,'read')}catch(e){return fail(res,e)}return json(res,200,store.listBillingProviders(c));}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="OpsCore World Command Room — unified geospatial operations, field teams, delivery, fleet, assets and geofences.">
+  <title>OpsCore · غرفة التحكم الجغرافي</title>
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/command-fabric-v3.css"><link rel="stylesheet" href="/dispatcher-map.css">
+  <style>
+    :root{color-scheme:dark}body{background:#07111f;color:#e8f1fb}.world-room{max-width:1680px;margin:auto;padding:20px}.world-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #26384c}.world-top .brand{font-weight:800}.world-top small{display:block;color:#8da6bf}.world-nav{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}.world-nav a,.world-link{color:#a8d8ff;text-decoration:none;border:1px solid #29445e;border-radius:10px;padding:8px 12px}.world-hero{padding:30px 0 18px}.world-hero h1{font-size:clamp(28px,4vw,48px);margin:8px 0}.world-hero p{max-width:900px;color:#a8bbcf;line-height:1.8}.world-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.world-kpi,.world-module{background:#0d1b2b;border:1px solid #263d55;border-radius:14px;padding:16px}.world-kpi strong{display:block;font-size:22px;margin:7px 0}.world-kpi span,.world-module p{color:#9fb2c7;font-size:13px;line-height:1.7}.world-section{margin:26px 0}.world-section h2{font-size:22px}.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.world-module h3{margin:6px 0}.world-state{display:inline-block;font-size:11px;border:1px solid #53647a;border-radius:999px;padding:4px 8px;color:#d6e4f2}.world-state.ready{border-color:#287d70;color:#9be7d2}.world-state.pending{border-color:#8a6732;color:#ffd18a}.world-map{width:100%;height:min(76vh,780px);border:1px solid #29445e;border-radius:14px;background:#0a1421}.world-note{border-inline-start:3px solid #d5a44e;padding:10px 14px;background:#111d2c;color:#c4d3e3;line-height:1.8}.world-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.world-footer{padding:24px 0;color:#8298ae;font-size:12px}.skip{position:absolute;top:-100px;right:10px;z-index:10000;background:#fff;color:#07111f;padding:10px 14px;border-radius:6px;font-weight:700}.skip:focus{top:10px}@media(max-width:900px){.world-kpis{grid-template-columns:repeat(2,1fr)}.world-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.world-room{padding:12px}.world-grid,.world-kpis{grid-template-columns:1fr}.world-map{height:68vh}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">تخطي إلى المحتوى الرئيسي</a>
+<div class="world-room">
+<header class="world-top"><div class="brand">OpsCore <small>WORLD COMMAND · غرفة التحكم الجغرافي</small></div><nav class="world-nav" aria-label="التنقل"><a href="#overview">نظرة عامة</a><a href="#map">الخريطة</a><a href="#field">الفرق الميدانية</a><a href="#delivery">التوصيل والأسطول</a><a href="#assets">الأصول والمناطق</a><a href="/control-rooms.html">غرف التحكم</a></nav></header>
+<main id="main">
+<section class="world-hero" id="overview"><div class="eyebrow">WORLD INTELLIGENCE FABRIC · TENANT-SCOPED OPERATIONS</div><h1>غرفة التحكم الجغرافي والعمليات الميدانية</h1><p>مركز مستقل لإدارة كل ما يتحرك أو يقع على الخريطة: الفنيون، فرق الخدمة، مناديب التوصيل، المركبات، الشحنات، المواقع، الأصول، المناطق الجغرافية، المسارات، الأحداث والتنبيهات. تعرض الغرفة بيانات الأنظمة الفعلية فقط؛ ولا تعتبر نقطة حضور محفوظة تتبعًا لحظيًا.</p><div class="world-actions"><a class="world-link" href="#map">فتح الخريطة التشغيلية</a><a class="world-link" href="/dispatcher-map.html">فتح صفحة الخريطة الحالية</a></div></section>
+<section class="world-kpis" aria-label="حالة مصادر البيانات"><article class="world-kpi"><span>تسجيلات حضور الفنيين</span><strong>مصدر موجود</strong><span>آخر check-in محفوظ لكل فني حسب صلاحية المستأجر.</span></article><article class="world-kpi"><span>آثار GPS للفنيين</span><strong>محدود</strong><span>نقاط foreground محفوظة؛ ليست بثًا مستمرًا.</span></article><article class="world-kpi"><span>المسارات</span><strong>مشروط</strong><span>يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.</span></article><article class="world-kpi"><span>تتبع التوصيل والمركبات</span><strong>تكامل مطلوب</strong><span>لا توجد في هذه الصفحة تغذية حية مثبتة للمندوبين أو المركبات.</span></article></section>
+<section class="world-section" id="map"><h2>الخريطة التشغيلية الموحدة</h2><p class="world-note">الخريطة المضمنة تستخدم صفحة Dispatcher الحالية وعقودها المحمية. ظهور طبقة أو غيابها يتبع صلاحيات الجلسة والبيانات المتاحة وإعداد مزود الخرائط. لا تُنشأ مواقع تجريبية أو تحركات مصطنعة.</p><iframe class="world-map" src="/dispatcher-map.html" title="خريطة OpsCore التشغيلية المحمية" loading="lazy" referrerpolicy="same-origin"></iframe></section>
+<section class="world-section" id="field"><h2>إدارة القوى العاملة الميدانية</h2><div class="world-grid">
+<article class="world-module"><span class="world-state ready">عقد موجود جزئيًا</span><h3>الفنيون والحضور</h3><p>آخر تسجيل حضور، أمر العمل المرتبط، حالة الموعد، وإظهار الموقع المسجل وفق صلاحيات المستأجر.</p></article>
+<article class="world-module"><span class="world-state pending">استكمال مطلوب</span><h3>التتبع الحي للفنيين</h3><p>يتطلب تطبيقًا يرسل تحديثات موقع بموافقة واضحة، سياسة تردد وعمر بيانات، وإيقافًا مؤقتًا/إنهاءً للتتبع، مع بث آمن متعدد المستأجرين.</p></article>
+<article class="world-module"><span class="world-state pending">تخطيط استشاري · بانتظار القبول</span><h3>اقتراح توزيع المهام</h3><p>ترتيب المرشحين حسب المهارات والمسافة والحمولة والتوفر. التخطيط لا يغيّر التعيين ولا يرسل إشعارات؛ اعتماد المشرف مطلوب لأي تنفيذ.</p>
+<form id="fieldDispatchPlanForm" style="display:grid;gap:8px"><label for="fieldDispatchWorkOrderId">معرّف أمر العمل</label><input id="fieldDispatchWorkOrderId" required maxlength="128" autocomplete="off" placeholder="أدخل معرّفًا من أوامر العمل"/><button type="submit">حساب المرشحين والتوصية</button></form><p id="fieldDispatchPlanStatus" role="status">لم يتم حساب خطة بعد.</p><div id="fieldDispatchPlanResult" aria-live="polite"></div></article>
+</div></section>
+<section class="world-section" id="delivery"><h2>التوصيل والأسطول والحركة</h2><div class="world-grid">
+<article class="world-module"><span class="world-state ready">إدارة API متاحة جزئيًا</span><h3>مناديب التوصيل</h3><p>إدارة المندوبين المرتبطين بعضوية المؤسسة ودورة إسناد الشحنة وقبولها واستلامها وتسليمها وفشلها وإرجاعها. تتبع GPS للمندوب وإثبات التسليم وتطبيق المندوب لم تُعتمد بعد.</p></article>
+<article class="world-module"><span class="world-state ready">سجل المركبات متاح جزئيًا</span><h3>المركبات والأسطول</h3><p>سجل المركبات وربطها بإسنادات التوصيل متاح عبر API. أجهزة GPS/telematics وهوية الجهاز والرحلات والصيانة وسجل الحركة الحي ما زالت غير موصولة.</p></article>
+<article class="world-module"><span class="world-state ready">دورة الإسناد متاحة جزئيًا</span><h3>إدارة الشحنات والرحلات</h3><p>إسناد الشحنة والقبول والاستلام والتحرك والفشل وإعادة المحاولة والتسليم والإرجاع متاحة. إثبات التسليم ومواقع التوقف والرحلات الحية لم تُستكمل.</p></article>
+<article class="world-module"><span class="world-state pending">مزود OSRM مطلوب</span><h3>التوجيه وETA</h3><p>مسارات طرق فعلية، مصفوفة زمن/مسافة، قيود المركبات، تحسين التوقفات، وبيان واضح بأن ETA ليس حركة مرور مباشرة ما لم يتوفر مزود بذلك.</p></article>
+<article class="world-module"><span class="world-state ready">عقد تقني موجود</span><h3>H3 والتحليل المكاني</h3><p>تجميع مكاني للمواقع المصرح بها، كثافة الطلبات، تغطية المناطق، وتحليل دون كشف إحداثيات حساسة لمزود خارجي.</p></article>
+<article class="world-module"><span class="world-state pending">تشغيل ميداني غير مثبت</span><h3>IoT والأحداث الحية</h3><p>جسر MQTT/TLS وطابور إعادة المحاولة موجودان في المستودع ويرسلان إنذارات مكانية فقط. لا يوجد دليل نشر أو اتصال جهاز فعلي؛ ولا يُدّعى تليماتكس مركبات.</p></article>
+</div></section>
+<section class="world-section" id="delivery-live">
+  <h2>إدارة التوصيل والأسطول — بيانات API الفعلية</h2>
+  <p class="world-note">تُحمّل القوائم من واجهات التوصيل المحمية في جلسة مؤسستك. إنشاء المندوب والمركبة والإسناد وتغيير الحالة عمليات حقيقية مدققة؛ تتطلب صلاحيات الكتابة ومفتاح Idempotency. لا تُعرض مواقع حية إلا بعد تسجيل جهاز تليماتكس موثوق وإرسال أحداثه بمفتاح جهاز صالح؛ بيانات المتصفح وحدها ليست إثباتًا لأصل GPS.</p>
+  <p id="deliveryLiveStatus" role="status" aria-live="polite">جارٍ تحميل بيانات التوصيل…</p>
+  <div class="world-grid">
+    <article class="world-module"><h3>المندوبون</h3><p id="deliveryAgents">لم يتم التحميل بعد.</p></article>
+    <article class="world-module"><h3>المركبات</h3><p id="deliveryVehicles">لم يتم التحميل بعد.</p></article>
+    <article class="world-module"><h3>الشحنات والإسنادات</h3><p id="deliveryShipments">لم يتم التحميل بعد.</p></article>
+  </div>
+  <div class="world-grid" style="margin-top:14px">
+    <article class="world-module"><h3>إضافة مندوب</h3><form id="deliveryAgentForm">
+      <label for="deliveryAgentUser">معرّف مستخدم عضو المؤسسة</label><input id="deliveryAgentUser" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentCode">كود المندوب</label><input id="deliveryAgentCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentName">اسم العرض</label><input id="deliveryAgentName" required maxlength="120" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAgentPhone">الهاتف بصيغة دولية (اختياري)</label><input id="deliveryAgentPhone" maxlength="32" placeholder="+201000000000" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إنشاء المندوب</button>
+    </form></article>
+    <article class="world-module"><h3>إضافة مركبة</h3><form id="deliveryVehicleForm">
+      <label for="deliveryVehicleCode">كود المركبة</label><input id="deliveryVehicleCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryPlate">رقم اللوحة</label><input id="deliveryPlate" required maxlength="32" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryVehicleType">النوع</label><select id="deliveryVehicleType" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="van">Van</option><option value="truck">Truck</option><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="bicycle">Bicycle</option><option value="other">Other</option></select>
+      <label for="deliveryCapacity">الحمولة بالكيلوجرام (اختياري)</label><input id="deliveryCapacity" type="number" min="0.001" max="100000" step="0.001" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إنشاء المركبة</button>
+    </form></article>
+    <article class="world-module"><h3>إسناد شحنة</h3><form id="deliveryAssignForm">
+      <label for="deliveryShipmentId">معرّف الشحنة</label><input id="deliveryShipmentId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAssignAgent">معرّف المندوب</label><input id="deliveryAssignAgent" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryAssignVehicle">معرّف المركبة (اختياري)</label><input id="deliveryAssignVehicle" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">إسناد الشحنة</button>
+    </form></article>
+    <article class="world-module"><h3>تحديث حالة الإسناد</h3><form id="deliveryTransitionForm">
+      <label for="deliveryAssignmentId">معرّف الإسناد</label><input id="deliveryAssignmentId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <label for="deliveryTargetStatus">الحالة المطلوبة</label><select id="deliveryTargetStatus" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="accepted">قبول</option><option value="picked_up">استلام</option><option value="in_transit">في الطريق / إعادة محاولة</option><option value="delivered">تسليم</option><option value="failed">فشل</option><option value="returned">إرجاع</option><option value="cancelled">إلغاء</option></select>
+      <label for="deliveryFailureReason">سبب الفشل (عند الحاجة)</label><input id="deliveryFailureReason" maxlength="500" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button class="world-link" type="submit">تحديث الحالة</button>
+    </form></article>
+  </div>
+  <section class="world-section" id="fleet-telemetry">
+    <h2>أجهزة الأسطول وTelemetry</h2>
+    <p class="world-note">تسجيل جهاز يولّد سرًا عشوائيًا لا يُخزن إلا بصمته ويُعرض مرة واحدة. استقبال الإحداثيات يتطلب اعتماد الجهاز وجلسة مؤسسة موقعة؛ مصدر البيانات يثبت حيازة اعتماد الجهاز المسجل، ولا يثبت عتاد GPS ماديًا أو شهادة Hardware Attestation.</p>
+    <p id="fleetTelemetryStatus" role="status" aria-live="polite">جارٍ تحميل أجهزة التليماتكس…</p>
+    <div class="world-grid">
+      <article class="world-module"><h3>الأجهزة المسجلة</h3><p id="fleetTelemetryDevices">لم يتم التحميل بعد.</p></article>
+      <article class="world-module"><h3>آخر أحداث GPS</h3><p id="fleetTelemetryEvents">لم يتم التحميل بعد.</p></article>
+      <article class="world-module"><h3>إلغاء اعتماد جهاز</h3>
+        <form id="fleetTelemetryRevokeForm">
+          <label for="fleetTelemetryRevokeId">معرّف الجهاز</label><input id="fleetTelemetryRevokeId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <button class="world-link" type="submit">إلغاء الاعتماد فورًا</button>
+        </form>
+      </article>
+      <article class="world-module"><h3>تسجيل جهاز جديد</h3>
+        <form id="fleetTelemetryDeviceForm">
+          <label for="fleetTelemetryVehicle">معرّف المركبة</label><input id="fleetTelemetryVehicle" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <label for="fleetTelemetryDeviceCode">كود الجهاز</label><input id="fleetTelemetryDeviceCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+          <label for="fleetTelemetryDeviceType">نوع الجهاز</label><select id="fleetTelemetryDeviceType" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="gps">GPS</option><option value="obd">OBD</option><option value="can">CAN</option><option value="mobile_gateway">Mobile Gateway</option><option value="other">Other</option></select>
+          <button class="world-link" type="submit">تسجيل الجهاز</button>
+        </form>
+        <p>اعتماد الجهاز — يظهر مرة واحدة فقط:</p><code id="fleetTelemetryToken" style="overflow-wrap:anywhere;display:block">لا يوجد اعتماد جديد.</code>
+      </article>
+    </div>
+  </section>
+</section>
+<section class="world-section" id="route-planning">
+  <h2>التوجيه وحساب ETA من مصدر موثوق</h2>
+  <p class="world-note">تُرسل الإحداثيات إلى OSRM فقط بعد إعلان المالك أن نقطة النهاية مملوكة ومُدارة داخل البنية التحتية عبر OSRM_PROVIDER_OWNED=true، ومع allowlist في Production. لا يُسمح بإرسال الإحداثيات إلى مزود خرائط خارجي غير معتمد. زمن OSRM تقدير مسار فقط وليس Live Traffic.</p>
+  <form id="routePlanForm" class="world-module" style="max-width:900px">
+    <label for="routeProfile">ملف التوجيه</label>
+    <select id="routeProfile" style="display:block;width:100%;margin:6px 0 12px;padding:9px"><option value="driving">قيادة</option><option value="cycling">دراجات</option><option value="walking">مشاة</option></select>
+    <div class="world-grid">
+      <div><label for="routeOriginLat">خط عرض نقطة البداية</label><input id="routeOriginLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeOriginLon">خط طول نقطة البداية</label><input id="routeOriginLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeDestinationLat">خط عرض الوجهة</label><input id="routeDestinationLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+      <div><label for="routeDestinationLon">خط طول الوجهة</label><input id="routeDestinationLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+    </div>
+    <button class="world-link" type="submit">احسب المسار وETA</button>
+    <p id="routePlanStatus" role="status" aria-live="polite">لم يتم طلب مسار بعد.</p>
+    <p id="routePlanResult" class="world-note">لا توجد نتيجة مسار.</p>
+  </form>
+</section>
+<section class="world-section" id="resource-live">
+  <h2>الموارد التشغيلية المرتبطة بالمؤسسة</h2>
+  <p class="world-note">قراءة مباشرة من واجهات الفنيين وأوامر العمل والعملاء والمواقع والأصول والمخازن. كل قائمة مستقلة؛ تعذر الوصول إلى مورد لا يؤدي إلى عرض بيانات تجريبية مكانه.</p>
+  <div class="world-grid">
+    <article class="world-module"><h3>الفنيون والفرق</h3><p id="resourceTechnicians">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>أوامر العمل</h3><p id="resourceWorkOrders">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>العملاء</h3><p id="resourceCustomers">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>الفروع والمواقع</h3><p id="resourceSites">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>الأصول والمعدات</h3><p id="resourceAssets">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>المخازن</h3><p id="resourceWarehouses">جارٍ التحميل…</p></article>
+  </div>
+  <p id="resourceLiveStatus" role="status" aria-live="polite">جارٍ تحميل الموارد…</p>
+</section>
+<section class="world-section" id="geospatial-events">
+  <h2>المناطق الجغرافية والأحداث والتنبيهات</h2>
+  <p class="world-note">المناطق والأحداث أدناه تُقرأ من API المؤسسة. سجل انتقالات Geofence محفوظ ومتحقق من بصمة المحتوى. إقرار التصعيد أو حله متاح عبر صلاحيات API؛ لا يُحوّل حدث Geofence إلى حادثة قابلة للإقرار تلقائيًا دون ربط مصدر موثوق.</p>
+  <div class="world-grid">
+    <article class="world-module"><h3>المناطق الجغرافية</h3><p id="geofenceList">جارٍ التحميل…</p></article>
+    <article class="world-module"><h3>إنشاء منطقة جغرافية</h3>
+      <form id="geofenceCreateForm">
+        <label for="geofenceCreateName">اسم المنطقة</label><input id="geofenceCreateName" maxlength="120" required style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+        <label for="geofenceCreateGeometry">هندسة GeoJSON (Polygon أو MultiPolygon)</label>
+        <textarea id="geofenceCreateGeometry" rows="5" required spellcheck="false" placeholder="أدخل هندسة GeoJSON المعتمدة من بيانات منشأتك فقط" style="display:block;width:100%;margin:6px 0 10px;padding:9px"></textarea>
+        <button class="world-link" type="submit">حفظ المنطقة</button>
+      </form>
+    </article>
+    <article class="world-module"><h3>انتقالات الدخول والخروج</h3>
+      <label for="geofenceQueryId">معرّف المنطقة</label><input id="geofenceQueryId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <button id="geofenceEventsRefresh" class="world-link" type="button">تحميل الأحداث</button><p id="geofenceEvents">لم يتم تحميل الأحداث.</p>
+    </article>
+    <article class="world-module"><h3>التصعيدات التشغيلية</h3><p id="escalationList">جارٍ التحميل…</p>
+      <label for="escalationId">معرّف التصعيد للإقرار أو الحل</label><input id="escalationId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+      <div class="world-actions"><button id="escalationAcknowledge" class="world-link" type="button">إقرار</button><button id="escalationResolve" class="world-link" type="button">حل</button></div><button id="escalationEvaluate" class="world-link" type="button" style="margin-top:10px">تقييم إشارات التصعيد الحالية</button>
+    </article>
+  </div>
+  <p id="geospatialStatus" role="status" aria-live="polite">جارٍ تحميل المناطق والأحداث…</p>
+</section>
+<section class="world-section" id="assets"><h2>المواقع والأصول والمناطق الجغرافية</h2><div class="world-grid">
+<article class="world-module"><span class="world-state ready">واجهات API موصولة</span><h3>المواقع والمنشآت</h3><p>تُعرض المواقع والفروع والمخازن من واجهات المؤسسة المصرح بها؛ وتُخفى الموارد التي لا تسمح بها صلاحية الجلسة.</p></article>
+<article class="world-module"><span class="world-state ready">API وسجل أحداث موصولان</span><h3>Geofences</h3><p>المناطق وانتقالات الدخول/الخروج المحفوظة مع عزل المؤسسة والتحقق من بصمة الحدث؛ ربطها بتنبيهات قابلة للإقرار يحتاج عقدًا تشغيليًا إضافيًا.</p></article>
+<article class="world-module"><span class="world-state pending">تكامل مطلوب</span><h3>الأصول والمعدات</h3><p>ربط سجل الأصل بموقعه وحالته وأحداث الصيانة والاستشعار، مع ملكية واضحة ومصدر موثوق لكل إحداثية.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>الحوادث والتنبيهات</h3><p>انحراف عن المسار، توقف طويل، دخول/خروج منطقة، فقد إشارة، تأخير SLA، وتصعيد وفق قواعد معتمدة.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحليلات والتقارير</h3><p>مؤشرات التغطية، الإنتاجية، زمن الوصول، الالتزام بالمسارات، التسليم من أول مرة، وسجل التدقيق.</p></article>
+<article class="world-module"><span class="world-state pending">بناء مطلوب</span><h3>التحكم الذكي والمحاكاة</h3><p>اقتراحات توزيع ومسارات وسيناريوهات؛ أي إجراء يغير مهمة أو مسارًا أو حالة يحتاج صلاحية وموافقة وتسجيلًا.</p></article>
+</div></section>
+
+<section class="world-section" id="technician-consent">
+  <h2>جلسة مشاركة موقع الفني — بموافقة صريحة</h2>
+  <p class="world-note">لا يبدأ جمع الموقع بمجرد فتح الغرفة. يجب تحديد الغرض والموافقة ثم بدء الجلسة. بعد ذلك لا تُرسل نقطة GPS إلا عند ضغط الفني على «تسجيل موقعي الآن»؛ لا يوجد تتبع خلفي أو إرسال تلقائي أو polling للموقع. يمكن إيقاف الجلسة في أي وقت، وتنتهي تلقائيًا عند انتهاء مدتها.</p>
+  <div class="world-module" style="max-width:760px">
+    <label for="trackingPurpose">الغرض التشغيلي</label>
+    <select id="trackingPurpose" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
+      <option value="dispatch">توزيع ومتابعة المهمة</option><option value="safety">سلامة الفني</option><option value="service_execution">تنفيذ أمر العمل</option>
+    </select>
+    <label for="trackingDuration">مدة الجلسة</label>
+    <select id="trackingDuration" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
+      <option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="120">ساعتان</option><option value="240">4 ساعات</option><option value="480">8 ساعات</option><option value="720">12 ساعة</option>
+    </select>
+    <label style="display:flex;align-items:flex-start;gap:10px;line-height:1.8"><input id="trackingConsent" type="checkbox" style="margin-top:7px;width:18px;height:18px"> أوافق صراحةً على مشاركة موقعي أثناء جلسة العمل لهذا الغرض المحدد، وأفهم أن إرسال كل نقطة يتم يدويًا عند الضغط، وأن بإمكاني إيقاف الجلسة في أي وقت.</label>
+    <div class="world-actions">
+      <button id="trackingStart" type="button" class="world-link" style="background:#123c35;color:#b8f3df;cursor:pointer">بدء جلسة بموافقتي</button>
+      <button id="trackingPoint" type="button" class="world-link" style="cursor:pointer" disabled>تسجيل موقعي الآن</button>
+      <button id="trackingStop" type="button" class="world-link" style="background:#3a2027;color:#ffc4c4;cursor:pointer" disabled>إيقاف الجلسة</button>
+    </div>
+    <p id="trackingSessionState" role="status" aria-live="polite" style="margin-top:14px;color:#b9cadd">لا توجد جلسة مشاركة موقع نشطة في هذه الصفحة.</p>
+  </div>
+</section>
+<section class="world-section"><h2>ضوابط التشغيل والأمان</h2><p class="world-note">كل استعلام أو حدث مكاني يجب أن يحمل tenant context موثوقًا من الجلسة، ويُفرض في الخادم وقاعدة البيانات. لا مشاركة لمواقع العاملين إلا لغرض تشغيلي معلن وبموافقة/سياسة مناسبة. لا إرسال لإحداثيات العملاء أو العاملين إلى مزود الخرائط. سجلات التدقيق، تقليل الاحتفاظ، تشفير النقل، rate limits، وإخفاء الهوية في التحليلات مطلوبة قبل تشغيل التتبع المستمر.</p></section>
+<section class="world-section" id="live-ops"><h2>لوحة المؤشرات التشغيلية من API</h2><p class="world-note">هذه الأرقام تُقرأ من جلسة المستخدم الحالية ومن API المستأجر. لا تعرض الغرفة بيانات تجريبية عند فشل الاتصال أو غياب الصلاحية.</p><div class="world-kpis" aria-live="polite"><article class="world-kpi"><span>حالة الاتصال</span><strong id="liveConnection">جارٍ الاتصال…</strong><span id="liveUpdated">—</span></article><article class="world-kpi"><span>نقاط مواقع الفنيين المحفوظة</span><strong id="liveTechnicians">—</strong><span>من لقطة العمليات الميدانية؛ ليست بث GPS مستمرًا</span></article><article class="world-kpi"><span>أوامر العمل المفتوحة</span><strong id="liveWorkOrders">—</strong><span>من لقطة العمليات الميدانية</span></article><article class="world-kpi"><span>أحداث المخاطر والقيود الجغرافية</span><strong id="liveHazards">—</strong><span>من أحداث السياج الجغرافي النشطة</span></article></div><p class="world-note" id="liveTrackingTruth">حالة التتبع: يتم التحقق من عقد المصدر…</p><p class="world-note" id="liveError" role="status" hidden></p></section>
+</main>
+<script src="/world-control-room.js" defer></script>
+<footer class="world-footer">OpsCore · World Command Control Room · واجهة الغرفة لا تدّعي تفعيل مصادر لم يثبت تشغيلها.</footer>
+</div>
+</body></html>

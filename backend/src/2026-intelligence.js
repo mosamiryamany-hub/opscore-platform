@@ -127,6 +127,9 @@ async function osrmRoute(d = {}, ctx = null) {
       schemaVersion:'opscore.osrm-route.v1',
       provider:'OSRM',
       configured:true,
+      etaSource:'OSRM_ROUTE_DURATION',
+      liveTraffic:{available:false,reason:'OSRM route duration is not live traffic data'},
+      providerTrust:'owner_operated_endpoint_required',
       ...normalizedRoute
     };
   }catch(e){

@@ -166,7 +166,21 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/supply/cycle-counts/{id}/approve',
     'POST /api/v1/supply/cycle-counts/{id}/lines',
     'PATCH /api/v1/supply/cycle-counts/{id}/lines/{id}',
-    'POST /api/v1/supply/cycle-counts/{id}/submit'
+    'POST /api/v1/supply/cycle-counts/{id}/submit',
+    // PR #1180: tenant-scoped courier, shipment assignment and vehicle routes; writes use idempotency and RBAC.
+    'GET /api/v1/delivery/agents',
+    'POST /api/v1/delivery/agents',
+    'GET /api/v1/delivery/assignments/{id}',
+    'POST /api/v1/delivery/assignments/{id}/transition',
+    'GET /api/v1/delivery/shipments',
+    'POST /api/v1/delivery/shipments/{id}/assign',
+    'GET /api/v1/delivery/vehicles',
+    'POST /api/v1/delivery/vehicles',
+    // PR #1180: consent-bound foreground tracking session routes; writes use signed tenant context and idempotency.
+    'GET /api/v1/technicians/tracking-sessions',
+    'POST /api/v1/technicians/tracking-sessions',
+    'POST /api/v1/technicians/tracking-sessions/{id}/points',
+    'POST /api/v1/technicians/tracking-sessions/{id}/stop'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

@@ -110,6 +110,7 @@ function validateOsrmBaseUrl(raw, {production=false}={}){
   const hosts=String(process.env.OSRM_ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
   const host=u.hostname.toLowerCase();
   if(productionRuntime && (!hosts.length || !hosts.includes(host))) throw new Error('OSRM_HOST_NOT_ALLOWLISTED');
+  if(String(process.env.OSRM_PROVIDER_OWNED||'').trim().toLowerCase()!=='true') throw new Error('OSRM_OWNER_OPERATED_PROVIDER_REQUIRED');
   if(host==='localhost' || host==='127.0.0.1' || host==='::1') return u;
   if(net.isIP(host)) return u;
   return u;

@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { openDb } = require('../src/db');
 const { Store } = require('../src/store');
+const { hashPassword } = require('../src/security');
 const { providerStatus } = require('../src/adapters/notifications');
 
 function fixture() {
@@ -162,6 +163,66 @@ test('REQ-04: member role cannot read dispatcherMap', () => {
     s.acceptInvitation(inv.inviteToken, { password: 'Member-strong-pass-2026', name: 'Member' });
     const member = s.login('member@example.com', 'Member-strong-pass-2026');
     assert.throws(() => s.dispatcherMap(member), /FORBIDDEN/);
+  } finally {
+    close(f);
+  }
+});
+
+
+test('REQ-04: live field snapshot never claims continuous technician, courier, or fleet tracking without producers', () => {
+  const f = fixture(), s = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    s.bootstrap({ orgName: 'Map Org', email: 'owner@example.com', password: 'Strong-pass-2026' });
+    const owner = s.login('owner@example.com', 'Strong-pass-2026');
+    const snapshot = s.liveFieldOperationsSnapshot(owner);
+    assert.equal(snapshot.schemaVersion, 'opscore.live-field-operations.v1');
+    assert.equal(snapshot.source.continuousTracking, false);
+    assert.equal(snapshot.source.deliveryTracking, false);
+    assert.equal(snapshot.source.fleetTelemetry, false);
+    assert.equal(snapshot.source.positions, 'latest_appointment_checkin');
+    assert.equal(snapshot.source.trail, 'foreground_technician_trail');
+  } finally {
+    close(f);
+  }
+});
+
+test('REQ-04: technician GPS trails remain isolated between two tenants in the same database', () => {
+  const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    const bootA = store.bootstrap({ orgName: 'Trail Tenant A', email: 'owner-a@example.com', password: 'Strong-pass-2026' });
+    const ownerA = store.login('owner-a@example.com', 'Strong-pass-2026');
+    const organizationB = 'org_trail_b_' + crypto.randomUUID().replace(/-/g, '');
+    const userB = 'usr_trail_b_' + crypto.randomUUID().replace(/-/g, '');
+    const createdAt = new Date().toISOString();
+    f.db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(organizationB, 'Trail Tenant B', createdAt);
+    f.db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(userB, 'owner-b@example.com', hashPassword('Strong-pass-2026'), 'active', createdAt);
+    f.db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(userB, organizationB, 'owner', createdAt);
+    const ownerB = store.login('owner-b@example.com', 'Strong-pass-2026');
+    assert.notEqual(ownerA.organizationId, ownerB.organizationId);
+    assert.equal(ownerA.organizationId, bootA.orgId);
+
+    const recordedAt = '2026-12-20T10:00:00.000Z';
+    const written = store.recordTechnicianTrailPoint(ownerA, {
+      technicianId: ownerA.userId,
+      latitude: 29.9792,
+      longitude: 31.1342,
+      accuracyMeters: 8,
+      recordedAt,
+      source: 'device',
+      clientEventId: 'tenant-a-trail-event-001'
+    });
+
+    assert.equal(written.schemaVersion, 'opscore.tech-trail-point.v1');
+    assert.equal(store.listTechnicianTrail(ownerA).count, 1);
+    assert.equal(store.listTechnicianTrail(ownerB, { technicianId: ownerA.userId }).count, 0);
+    assert.deepEqual(store.getTechnicianTrailGeoJSON(ownerB, { technicianId: ownerA.userId }).features, []);
+    assert.throws(() => store.recordTechnicianTrailPoint(ownerB, {
+      technicianId: ownerA.userId,
+      latitude: 29.9792,
+      longitude: 31.1342,
+      recordedAt,
+      source: 'device'
+    }), /TECHNICIAN_IDENTITY_MISMATCH/);
   } finally {
     close(f);
   }

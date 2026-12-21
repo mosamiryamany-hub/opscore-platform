@@ -22,7 +22,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0, h3Features: { type: 'FeatureCollection', features: [] } };
+const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], fleetPoints: [], showFleetTelemetry: true, spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0, h3Features: { type: 'FeatureCollection', features: [] } };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -67,7 +67,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
           .filter(([, id]) => Boolean(state.map.getLayer(id)))
           .map(([name, id]) => [name, visibility(id)])
       );
-      return { checkins: visibility('technician-checkins'), spatial, geofences: visibility('tenant-geofences-fill') };
+      return { checkins: visibility('technician-checkins'), fleetTelemetry: visibility('fleet-telemetry-points'), spatial, geofences: visibility('tenant-geofences-fill') };
     },
     projectedPointAt(longitude, latitude) {
       if (!state.map) return null;
@@ -135,7 +135,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
         layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
-        trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))), geofenceLayer: Boolean(state.map?.getLayer('tenant-geofences-fill')), geofenceFeatureCount: state.geofences.features.length,
+        trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))), geofenceLayer: Boolean(state.map?.getLayer('tenant-geofences-fill')), geofenceFeatureCount: state.geofences.features.length, fleetTelemetryLayer: Boolean(state.map?.getLayer('fleet-telemetry-points')), fleetTelemetryFeatureCount: state.fleetPoints.length,
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
       };
@@ -198,6 +198,26 @@ function pointFeature(point) {
   };
 }
 
+function fleetPointFeature(point){
+  return {type:'Feature',geometry:{type:'Point',coordinates:[Number(point.longitude),Number(point.latitude)]},properties:{
+    vehicleId:safe(point.vehicleId),vehicleCode:safe(point.vehicleCode),observedAt:safe(point.observedAt),
+    receivedAt:safe(point.receivedAt),accuracyMeters:Number(point.accuracyMeters),
+    speedKph:point.speedKph==null?null:Number(point.speedKph),headingDeg:point.headingDeg==null?null:Number(point.headingDeg),
+    sourceProvenance:safe(point.sourceProvenance)
+  }};
+}
+function createFleetPopup(feature){
+  const root=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('p');
+  title.textContent=feature.properties?.vehicleCode||feature.properties?.vehicleId||'Fleet vehicle';
+  meta.textContent=[formatDate(feature.properties?.observedAt),'±'+safe(feature.properties?.accuracyMeters)+' m',feature.properties?.speedKph==null?'':safe(feature.properties.speedKph)+' km/h',feature.properties?.sourceProvenance].filter(Boolean).join(' · ');
+  root.append(title,meta);return root;
+}
+function renderFleetList(points){
+  const list=$('fleetPointList'),count=$('fleetPointCount'),badge=$('fleetTelemetryCount');if(!list)return;
+  list.replaceChildren();if(count)count.textContent=String(points.length);if(badge)badge.textContent=points.length+' fresh vehicle points';
+  if(!points.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No fresh registered-device vehicle positions are available in the 15-minute window.';list.append(empty);return;}
+  for(const point of points){const row=document.createElement('article');row.className='point-row';const info=document.createElement('div'),name=document.createElement('div'),meta=document.createElement('div');name.className='point-name';name.textContent=point.vehicleCode||point.vehicleId||'Vehicle';meta.className='point-meta';meta.textContent=[formatDate(point.observedAt),'±'+point.accuracyMeters+' m',point.speedKph==null?'':point.speedKph+' km/h','registered device'].filter(Boolean).join(' · ');info.append(name,meta);const button=document.createElement('button');button.className='point-open';button.type='button';button.textContent='Locate';button.addEventListener('click',()=>{if(state.map)state.map.flyTo({center:[Number(point.longitude),Number(point.latitude)],zoom:14,essential:true});});row.append(info,button);list.append(row);}
+}
 function populateRouteSelectors(points) {
   for (const id of ['routeOrigin', 'routeDestination']) {
     const select = $(id);
@@ -407,20 +427,11 @@ function renderList(points) {
 // deployment explicitly opts in. Everything below runs only when the server has
 // marked the container as enabled, so the default page makes no external request
 // at all - not for the library, its stylesheet, tiles, glyphs or sprites.
-function externalMapAssetsEnabled() {
-  const container = $('dispatcherMap');
-  return Boolean(container && container.dataset.externalAssets === 'enabled');
-}
+function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}]};}
 
 async function ensureMap() {
   if (state.map) return;
   const container = $('dispatcherMap');
-  if (!externalMapAssetsEnabled()) {
-    const provider = $('mapProvider');
-    if (provider) provider.textContent = 'External map assets disabled by policy';
-    message('External map tiles are disabled for this deployment. Recorded check-ins are listed beside the map and no map provider receives a request.', 'warn');
-    return;
-  }
   if (!maplibregl) {
     if (!document.querySelector('link[data-maplibre-stylesheet]')) {
       const link = document.createElement('link');
@@ -432,13 +443,13 @@ async function ensureMap() {
     maplibregl = await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs');
   }
   const attribution = $('mapAttribution');
-  if (attribution) attribution.hidden = false;
+  if (attribution) attribution.hidden = true;
   const provider = $('mapProvider');
-  if (provider) provider.textContent = 'MapLibre · OpenFreeMap';
+  if (provider) provider.textContent = 'OpsCore local GIS · no external provider';
 
   state.map = new maplibregl.Map({
     container,
-    style: container.dataset.styleUrl,
+    style: localMapStyle(),
     center: [0, 0],
     zoom: 1.2,
     attributionControl: true,
@@ -465,6 +476,15 @@ async function ensureMap() {
         'circle-stroke-color': '#07111f',
         'circle-stroke-width': 2,
         'circle-opacity': 0.92
+      }
+    });
+    state.map.addSource('fleet-telemetry', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    state.map.addLayer({
+      id: 'fleet-telemetry-points', type: 'circle', source: 'fleet-telemetry',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 6, 12, 10, 16, 13],
+        'circle-color': '#f6b94b', 'circle-stroke-color': '#07111f',
+        'circle-stroke-width': 2, 'circle-opacity': 0.96
       }
     });
     state.map.addSource('dispatcher-road-route', { type: 'geojson', data: state.routeFeature });
@@ -567,6 +587,12 @@ async function ensureMap() {
     state.trailSourceReady = true;
     const trailToggle = $('showTechnicianTrails');
     if (trailToggle) trailToggle.disabled = false;
+    state.map.on('click', 'fleet-telemetry-points', event => {
+      const feature=event.features?.[0];if(!feature)return;
+      new maplibregl.Popup({closeButton:true,closeOnClick:true}).setLngLat(feature.geometry.coordinates).setDOMContent(createFleetPopup(feature)).addTo(state.map);
+    });
+    state.map.on('mouseenter','fleet-telemetry-points',()=>{state.map.getCanvas().style.cursor='pointer';});
+    state.map.on('mouseleave','fleet-telemetry-points',()=>{state.map.getCanvas().style.cursor='';});
     state.map.on('click', 'technician-checkins', event => {
       const feature = event.features?.[0];
       if (!feature) return;
@@ -591,6 +617,7 @@ function applyLayerVisibility() {
   if (!state.map) return;
   const groups = [
     { ids: ['technician-checkins'], visible: state.showCheckins },
+    { ids: ['fleet-telemetry-points'], visible: state.showFleetTelemetry },
     { ids: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'], visible: state.showSpatialFeatures },
     { ids: ['tenant-operational-clusters', 'tenant-operational-cluster-count', 'tenant-operational-points'], visible: state.showOperationalLayer },
     { ids: ['tenant-geofences-fill', 'tenant-geofences-outline'], visible: state.showGeofences }
@@ -608,9 +635,11 @@ function updateMapPoints() {
   if (!state.sourceReady || !state.map) return;
   const source = state.map.getSource('technician-checkins');
   source.setData({ type: 'FeatureCollection', features: state.points.map(pointFeature) });
-  if (state.points.length) {
+  state.map.getSource('fleet-telemetry')?.setData({type:'FeatureCollection',features:state.fleetPoints.map(fleetPointFeature)});
+  const allPoints=[...state.points,...state.fleetPoints];
+  if (allPoints.length) {
     const bounds = new maplibregl.LngLatBounds();
-    state.points.forEach(point => bounds.extend([Number(point.longitude), Number(point.latitude)]));
+    allPoints.forEach(point => bounds.extend([Number(point.longitude), Number(point.latitude)]));
     state.map.fitBounds(bounds, { padding: 72, maxZoom: 13, duration: 500 });
   }
 }
@@ -794,11 +823,13 @@ async function refresh() {
     $('authState').textContent = 'Authenticated session';
     const data = await request('/api/v1/dispatcher-map/v2');
     state.points = (Array.isArray(data.points) ? data.points : []).filter(validPoint);
+    state.fleetPoints = (Array.isArray(data.fleetPoints) ? data.fleetPoints : []).filter(validPoint);
+    renderFleetList(state.fleetPoints);
     state.routeSequence++;
     state.routeFeature = { type: 'FeatureCollection', features: [] };
     state.map?.getSource('dispatcher-road-route')?.setData(state.routeFeature);
     renderList(state.points);
-    $('dataState').textContent = state.points.length + ' recorded positions';
+    $('dataState').textContent = state.points.length + ' technician check-ins · ' + state.fleetPoints.length + ' fresh fleet positions';
     try {
       await ensureMap();
       updateMapPoints();
@@ -810,7 +841,9 @@ async function refresh() {
     }
   } catch (error) {
     state.points = [];
+    state.fleetPoints = [];
     renderList([]);
+    renderFleetList([]);
     $('authState').textContent = error.status === 401 ? 'Sign-in required' : error.status === 403 ? 'Role not authorized' : 'Access unavailable';
     $('dataState').textContent = 'No data';
     message(error.status === 401
@@ -823,6 +856,7 @@ async function refresh() {
   }
 }
 
+$('showFleetTelemetry')?.addEventListener('change',event=>{state.showFleetTelemetry=Boolean(event.currentTarget.checked);applyLayerVisibility();});
 $('showCheckins')?.addEventListener('change', event => {
   state.showCheckins = Boolean(event.currentTarget.checked);
   applyLayerVisibility();

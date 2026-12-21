@@ -126,6 +126,12 @@ function isTenantDataRoute(route) {
     !PUBLIC_SESSION_CONTROL_ROUTES.has(key);
 }
 
+test('public Stripe billing configuration is excluded from tenant-data authorization probes', () => {
+  const route = { method: 'GET', route: '/api/v1/portal/billing/config', auth: 'public' };
+  assert.equal(isTenantDataRoute(route), false,
+    'billing config exposes only the publishable key and provider-enabled flag');
+});
+
 test('idempotent customer portal logout is excluded from tenant-data probes only', () => {
   assert.equal(isTenantDataRoute({
     method: 'POST',
@@ -369,10 +375,18 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     for (const r of tenantRoutes) {
       const target = ID_PLACEHOLDER.test(r.route) ? buildProbePath(r) : r.route;
       try {
+        const headers = BODY_METHODS.has(r.method)
+          ? {
+              'content-type': 'application/json',
+              // Reach the route's authentication boundary instead of failing early
+              // on the mandatory idempotency contract for portal writes.
+              'idempotency-key': `matrix-unauth-${stamp}-${unauthenticated.length}`
+            }
+          : {};
         const resp = await fetch(base + target, {
           method: r.method,
-          headers: BODY_METHODS.has(r.method) ? { 'content-type': 'application/json' } : {},
-          body: BODY_METHODS.has(r.method) ? '{}' : undefined,
+          headers,
+          body: BODY_METHODS.has(r.method) ? buildProbeBody(r) : undefined,
           signal: AbortSignal.timeout(20000)
         });
         const denied = isIsolationDenial(resp.status);
