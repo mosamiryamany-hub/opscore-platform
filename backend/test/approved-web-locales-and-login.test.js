@@ -1,0 +1,76 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const APPROVED = ['en', 'ar', 'pt', 'yue', 'zh', 'zu', 'fr', 'de', 'it', 'hi', 'ru', 'ja'];
+const CUSTOMER_LOCALES = APPROVED.filter(code => code !== 'en');
+
+test('web locale picker is restricted to English plus the eleven approved complete bundles', () => {
+  const loader = read('web/i18n/i18n-loader.js');
+  const manifest = JSON.parse(read('web/i18n/locales/manifest.json'));
+  const supported = loader.match(/const SUPPORTED = \[([^\]]+)\]/);
+  assert.ok(supported, 'supported locale declaration must exist');
+  const codes = [...supported[1].matchAll(/'([a-z]+)'/g)].map(match => match[1]);
+  assert.deepEqual(codes, APPROVED);
+  assert.equal(manifest.localeCount, APPROVED.length);
+  assert.deepEqual(manifest.locales.map(item => item.code), APPROVED);
+  assert.match(manifest.note, /11 approved visible-text locale bundles/);
+  assert.match(loader, /SUPPORTED\.includes\(item\.code\)/);
+  assert.match(read('web/platform-language.js'), /i18n\.supported/);
+});
+
+test('every approved customer language has exactly 1,193 visible keys and draft provenance', () => {
+  const map = JSON.parse(read('web/i18n/visible-string-map.json'));
+  assert.equal(Object.keys(map.strings).length, 1193);
+  for (const code of CUSTOMER_LOCALES) {
+    const bundle = JSON.parse(read('web/i18n/visible-translations/' + code + '.json'));
+    assert.equal(bundle.locale, code);
+    assert.equal(bundle.sourceCommit, map.sourceCommit);
+    assert.equal(bundle.provenance, 'machine_draft');
+    assert.equal(bundle.humanReviewStatus, 'not_native_reviewed');
+    assert.equal(bundle.totalKeys, 1193);
+    assert.equal(Object.keys(bundle.visible).length, 1193);
+    assert.ok(Object.values(bundle.visible).every(value => typeof value === 'string' && value.trim()));
+  }
+});
+
+test('non-approved legacy locale catalogs cannot be selected by the web loader', () => {
+  const loader = read('web/i18n/i18n-loader.js');
+  for (const code of ['fa', 'tr', 'ku', 'am', 'nl', 'ko', 'ur', 'pl', 'sv']) {
+    assert.doesNotMatch(loader, new RegExp("'" + code + "'"));
+  }
+});
+
+test('local-password mode restores web login and invitation controls', () => {
+  const client = read('web/control-plane.js');
+  const branch = client.slice(client.indexOf('async function initializeOidc()'), client.indexOf("const invitationPanel"));
+  assert.match(branch, /AUTH_MODE_OIDC_REQUIRED/);
+  assert.match(branch, /oidcPanel\.hidden = true/);
+  assert.match(branch, /\$\('loginForm'\)\.hidden = false/);
+  assert.match(branch, /\$\('showInvitationForm'\)\.hidden = false/);
+});
+
+test('OIDC configuration failures stay fail-closed and do not expose local enrollment', () => {
+  const client = read('web/control-plane.js');
+  const branch = client.slice(client.indexOf('async function initializeOidc()'), client.indexOf("const invitationPanel"));
+  assert.match(branch, /oidcPanel\.hidden = false/);
+  assert.match(branch, /\$\('loginForm'\)\.hidden = true/);
+  assert.match(branch, /\$\('showInvitationForm'\)\.hidden = true/);
+  assert.match(branch, /invitationPanel\.hidden = true/);
+});
+
+test('web login uses same-origin session cookies and invitation-only enrollment', () => {
+  const client = read('web/control-plane.js');
+  const html = read('web/control-plane.html');
+  assert.match(client, /credentials: 'same-origin'/);
+  assert.match(client, /request\('\/api\/v1\/auth\/login'/);
+  assert.match(client, /request\('\/api\/v1\/auth\/invitations\/accept'/);
+  assert.match(client, /request\('\/api\/v1\/me'/);
+  assert.doesNotMatch(client, /request\('\/api\/v1\/auth\/signup'/);
+  assert.match(html, /id="invitationPanel"[^>]*hidden/);
+  assert.match(html, /An organization invitation is required/);
+});
