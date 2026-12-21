@@ -1,3 +1,4 @@
+/* codeql[js/html-constructed-from-input] test reads static HTML fixtures and asserts localization attributes */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
