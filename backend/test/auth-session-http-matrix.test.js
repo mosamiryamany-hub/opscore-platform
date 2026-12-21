@@ -66,12 +66,15 @@ test('HTTP auth contract: cookie/no-cookie /me, invalid login, invitations, OIDC
   fixtureDb.close();
 
   const child = spawn(process.execPath, ['src/server.js'], { cwd: backend, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let oidcChild = null;
   let serverOutput = '';
   child.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
   child.stderr.on('data', chunk => { serverOutput += chunk.toString(); });
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
     await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(5000)]);
+    if (oidcChild && oidcChild.exitCode === null && oidcChild.signalCode === null) oidcChild.kill('SIGTERM');
+    if (oidcChild) await Promise.race([new Promise(resolve => oidcChild.once('exit', resolve)), sleep(5000)]);
     fs.rmSync(dir, { recursive: true, force: true });
     if (previousSqlitePath === undefined) delete process.env.SQLITE_PATH; else process.env.SQLITE_PATH = previousSqlitePath;
     if (previousDatabaseEngine === undefined) delete process.env.DATABASE_ENGINE; else process.env.DATABASE_ENGINE = previousDatabaseEngine;
@@ -191,10 +194,47 @@ test('HTTP auth contract: cookie/no-cookie /me, invalid login, invitations, OIDC
   const memberProfile = await memberMe.json();
   assert.equal(memberProfile.organization.id, ownerProfile.organization.id);
   assert.equal(memberProfile.role, 'member');
-  assert.equal(memberProfile.organization.id, ownerProfile.organization.id);
 
   const logout = await request('/api/v1/auth/logout', { method: 'POST', headers: { cookie } });
   assert.equal(logout.status, 200);
   const afterLogout = await request('/api/v1/me', { headers: { cookie } });
   assert.equal(afterLogout.status, 401, 'revoked cookie must not authenticate');
+
+  child.kill('SIGTERM');
+  await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(5000)]);
+  const oidcPort = await freePort();
+  const oidcOrigin = 'http://127.0.0.1:' + oidcPort;
+  const oidcEnv = { ...env, PORT: String(oidcPort), PUBLIC_ORIGIN: oidcOrigin, AUTH_MODE: 'oidc', OIDC_ISSUER: 'https://issuer.example', OIDC_AUDIENCE: 'opscore-test' };
+  delete oidcEnv.OPSC_IDENTITY_OWNER_EMAIL;
+  delete oidcEnv.OIDC_CLIENT_SECRET;
+  delete oidcEnv.OIDC_STATE_SECRET;
+  delete oidcEnv.OIDC_REDIRECT_URI;
+  oidcChild = spawn(process.execPath, ['src/server.js'], { cwd: backend, env: oidcEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  let oidcOutput = '';
+  oidcChild.stdout.on('data', chunk => { oidcOutput += chunk.toString(); });
+  oidcChild.stderr.on('data', chunk => { oidcOutput += chunk.toString(); });
+  let oidcReady = false;
+  for (let i = 0; i < 60; i++) {
+    if (oidcChild.exitCode !== null) break;
+    try {
+      const response = await fetch(oidcOrigin + '/api/health', { signal: AbortSignal.timeout(5000) });
+      if (response.ok) { oidcReady = true; break; }
+    } catch { /* OIDC-mode server is still starting */ }
+    await sleep(100);
+  }
+  assert.equal(oidcReady, true, 'OIDC-mode server did not become ready: ' + oidcOutput.slice(-3000));
+  const gatedConfig = await fetch(oidcOrigin + '/api/v1/auth/oidc/config');
+  assert.equal(gatedConfig.status, 200);
+  const gatedConfigBody = await gatedConfig.json();
+  assert.equal(gatedConfigBody.enabled, false);
+  assert.equal(gatedConfigBody.reason, 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
+  const gatedStart = await fetch(oidcOrigin + '/api/v1/auth/oidc/start?provider=google');
+  assert.notEqual(gatedStart.status, 200, 'OIDC start must fail closed until provider and owner approval are configured');
+  const forgedApproval = await fetch(oidcOrigin + '/api/v1/auth/owner-approval', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: oidcOrigin, referer: oidcOrigin + '/' },
+    body: 'token=forged-approval-token&decision=approve',
+    signal: AbortSignal.timeout(5000)
+  });
+  assert.notEqual(forgedApproval.status, 200, 'forged owner approval must never be accepted');
 });
