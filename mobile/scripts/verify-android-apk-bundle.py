@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
+import subprocess
 import zipfile
 
 BUNDLE_PATH = "assets/index.android.bundle"
@@ -54,12 +56,44 @@ def inspect_apk(apk_path):
         raise ValueError("APK_NOT_A_VALID_ZIP") from error
 
 
+def inspect_apk_identity(apk_path, aapt_path, expected_package, expected_version, expected_version_code):
+    """Read identity from the APK manifest, never infer it from app config alone."""
+    if not aapt_path:
+        raise ValueError("ANDROID_AAPT_REQUIRED_FOR_PACKAGE_IDENTITY")
+    completed = subprocess.run(
+        [str(aapt_path), "dump", "badging", str(apk_path)],
+        check=False, capture_output=True, text=True, timeout=30,
+    )
+    if completed.returncode != 0:
+        raise ValueError("ANDROID_AAPT_BADGING_FAILED")
+    match = re.search(
+        r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'",
+        completed.stdout, re.MULTILINE,
+    )
+    if not match:
+        raise ValueError("ANDROID_APK_MANIFEST_IDENTITY_NOT_FOUND")
+    package_name, version_code, version_name = match.groups()
+    if package_name != expected_package:
+        raise ValueError("ANDROID_APK_PACKAGE_IDENTITY_MISMATCH")
+    if version_name != expected_version:
+        raise ValueError("ANDROID_APK_VERSION_NAME_MISMATCH")
+    if version_code != str(expected_version_code):
+        raise ValueError("ANDROID_APK_VERSION_CODE_MISMATCH")
+    return {
+        "manifestPackageName": package_name,
+        "manifestVersionName": version_name,
+        "manifestVersionCode": int(version_code),
+        "manifestIdentityVerification": "PASS",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apk", required=True)
     parser.add_argument("--app-json", required=True)
     parser.add_argument("--package-json", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--aapt", required=True, help="Android SDK build-tools aapt executable")
     args = parser.parse_args()
     result = inspect_apk(args.apk)
     app = json.loads(pathlib.Path(args.app_json).read_text())
@@ -67,6 +101,10 @@ def main():
     expo = app["expo"]
     if package["version"] != expo["version"]:
         raise ValueError("MOBILE_PACKAGE_APP_VERSION_MISMATCH")
+    result.update(inspect_apk_identity(
+        args.apk, args.aapt, expo["android"]["package"],
+        package["version"], expo["android"]["versionCode"],
+    ))
     result.update({
         "schemaVersion": "opscore.android.embedded-js-bundle.v1",
         "packageName": expo["android"]["package"],
