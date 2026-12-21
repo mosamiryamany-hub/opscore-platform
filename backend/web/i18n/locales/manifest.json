@@ -5,7 +5,7 @@
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "Internal catalog archive: 100 locale catalogs remain available for engineering validation, but only English plus 11 approved complete visible-text bundles are selectable in the customer-facing web interface (ar, pt, yue, zh, zu, fr, de, it, hi, ru, ja). All other locale catalogs are draft-only, not selectable, and not production-approved. Machine-generated translations remain pending native-speaker review.",
+  "note": "Contact Center retains all 100 language catalogs unchanged. For the rest of the OpsCore website, English plus the eleven completed languages (ar, pt, yue, zh, zu, fr, de, it, hi, ru, ja) are approved for site-wide visible text with an explicit two-word machine-translation notice. All other languages remain draft-only outside Contact Center and are not officially approved.",
   "locales": [
     {
       "code": "af",
@@ -13,7 +13,8 @@
       "nativeName": "Afrikaans",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "am",
@@ -21,7 +22,8 @@
       "nativeName": "አማርኛ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ar",
@@ -29,7 +31,8 @@
       "nativeName": "العربية",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "as",
@@ -37,7 +40,8 @@
       "nativeName": "অসমীয়া",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ay",
@@ -45,7 +49,8 @@
       "nativeName": "Aymar aru",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "az",
@@ -53,7 +58,8 @@
       "nativeName": "Azərbaycan dili",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "be",
@@ -61,7 +67,8 @@
       "nativeName": "Беларуская",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ber",
@@ -69,7 +76,8 @@
       "nativeName": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "bg",
@@ -77,7 +85,8 @@
       "nativeName": "Български",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "bm",
@@ -85,7 +94,8 @@
       "nativeName": "Bamanankan",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "bn",
@@ -93,7 +103,8 @@
       "nativeName": "বাংলা",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "bs",
@@ -101,7 +112,8 @@
       "nativeName": "Bosanski",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "cs",
@@ -109,7 +121,8 @@
       "nativeName": "Čeština",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "da",
@@ -117,7 +130,8 @@
       "nativeName": "Dansk",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "de",
@@ -125,7 +139,8 @@
       "nativeName": "Deutsch",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "dv",
@@ -133,7 +148,8 @@
       "nativeName": "ދިވެހި",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "el",
@@ -141,7 +157,8 @@
       "nativeName": "Ελληνικά",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "en",
@@ -149,7 +166,8 @@
       "nativeName": "English",
       "dir": "ltr",
       "status": "source",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "source"
     },
     {
       "code": "et",
@@ -157,7 +175,8 @@
       "nativeName": "Eesti",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "fa",
@@ -165,7 +184,8 @@
       "nativeName": "فارسی",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ff",
@@ -173,7 +193,8 @@
       "nativeName": "Fulfulde",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "fi",
@@ -181,7 +202,8 @@
       "nativeName": "Suomi",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "fj",
@@ -189,7 +211,8 @@
       "nativeName": "Na Vosa Vakaviti",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "fr",
@@ -197,7 +220,8 @@
       "nativeName": "Français",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "gn",
@@ -205,7 +229,8 @@
       "nativeName": "Avañeʼẽ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "gu",
@@ -213,7 +238,8 @@
       "nativeName": "ગુજરાતી",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ha",
@@ -221,7 +247,8 @@
       "nativeName": "Hausa",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "hi",
@@ -229,7 +256,8 @@
       "nativeName": "हिन्दी",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "hr",
@@ -237,7 +265,8 @@
       "nativeName": "Hrvatski",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "hu",
@@ -245,7 +274,8 @@
       "nativeName": "Magyar",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "id",
@@ -253,7 +283,8 @@
       "nativeName": "Bahasa Indonesia",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ig",
@@ -261,7 +292,8 @@
       "nativeName": "Igbo",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "is",
@@ -269,7 +301,8 @@
       "nativeName": "Íslenska",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "it",
@@ -277,7 +310,8 @@
       "nativeName": "Italiano",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ja",
@@ -285,7 +319,8 @@
       "nativeName": "日本語",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ka",
@@ -293,7 +328,8 @@
       "nativeName": "ქართული",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "kk",
@@ -301,7 +337,8 @@
       "nativeName": "Қазақ тілі",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "km",
@@ -309,7 +346,8 @@
       "nativeName": "ខ្មែរ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "kn",
@@ -317,7 +355,8 @@
       "nativeName": "ಕನ್ನಡ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ko",
@@ -325,7 +364,8 @@
       "nativeName": "한국어",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ks",
@@ -333,7 +373,8 @@
       "nativeName": "کٲشُر",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ktu",
@@ -341,7 +382,8 @@
       "nativeName": "Kituba",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ku",
@@ -349,7 +391,8 @@
       "nativeName": "Kurdî (Kurmancî)",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ln",
@@ -357,7 +400,8 @@
       "nativeName": "Lingála",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "lo",
@@ -365,7 +409,8 @@
       "nativeName": "ລາວ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "lt",
@@ -373,7 +418,8 @@
       "nativeName": "Lietuvių",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "lv",
@@ -381,7 +427,8 @@
       "nativeName": "Latviešu",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "mg",
@@ -389,7 +436,8 @@
       "nativeName": "Malagasy",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "mi",
@@ -397,7 +445,8 @@
       "nativeName": "Te Reo Māori",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "mk",
@@ -405,7 +454,8 @@
       "nativeName": "Македонски",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "mn",
@@ -413,7 +463,8 @@
       "nativeName": "Монгол",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "mr",
@@ -421,7 +472,8 @@
       "nativeName": "मराठी",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ne",
@@ -429,7 +481,8 @@
       "nativeName": "नेपाली",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "nl",
@@ -437,7 +490,8 @@
       "nativeName": "Nederlands",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "no",
@@ -445,7 +499,8 @@
       "nativeName": "Norsk",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "nr",
@@ -453,7 +508,8 @@
       "nativeName": "isiNdebele",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ny",
@@ -461,7 +517,8 @@
       "nativeName": "Chichewa",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "om",
@@ -469,7 +526,8 @@
       "nativeName": "Afaan Oromoo",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "or",
@@ -477,7 +535,8 @@
       "nativeName": "ଓଡ଼ିଆ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "pa",
@@ -485,7 +544,8 @@
       "nativeName": "ਪੰਜਾਬੀ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "pl",
@@ -493,7 +553,8 @@
       "nativeName": "Polski",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ps",
@@ -501,7 +562,8 @@
       "nativeName": "پښتو",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "pt",
@@ -509,7 +571,8 @@
       "nativeName": "Português",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "qu",
@@ -517,7 +580,8 @@
       "nativeName": "Runasimi",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "rn",
@@ -525,7 +589,8 @@
       "nativeName": "Ikirundi",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ro",
@@ -533,7 +598,8 @@
       "nativeName": "Română",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ru",
@@ -541,7 +607,8 @@
       "nativeName": "Русский",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "rw",
@@ -549,7 +616,8 @@
       "nativeName": "Ikinyarwanda",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sat",
@@ -557,7 +625,8 @@
       "nativeName": "ᱥᱟᱱᱛᱟᱲᱤ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sg",
@@ -565,7 +634,8 @@
       "nativeName": "Sängö",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "si",
@@ -573,7 +643,8 @@
       "nativeName": "සිංහල",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sk",
@@ -581,7 +652,8 @@
       "nativeName": "Slovenčina",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sm",
@@ -589,7 +661,8 @@
       "nativeName": "Gagana Sāmoa",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sn",
@@ -597,7 +670,8 @@
       "nativeName": "chiShona",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "so",
@@ -605,7 +679,8 @@
       "nativeName": "Soomaali",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sq",
@@ -613,7 +688,8 @@
       "nativeName": "Shqip",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ss",
@@ -621,7 +697,8 @@
       "nativeName": "siSwati",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "st",
@@ -629,7 +706,8 @@
       "nativeName": "Sesotho",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "sv",
@@ -637,7 +715,8 @@
       "nativeName": "Svenska",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ta",
@@ -645,7 +724,8 @@
       "nativeName": "தமிழ்",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tg",
@@ -653,7 +733,8 @@
       "nativeName": "Тоҷикӣ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "th",
@@ -661,7 +742,8 @@
       "nativeName": "ไทย",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ti",
@@ -669,7 +751,8 @@
       "nativeName": "ትግርኛ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tig",
@@ -677,7 +760,8 @@
       "nativeName": "ትግረ",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tk",
@@ -685,7 +769,8 @@
       "nativeName": "Türkmençe",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tl",
@@ -693,7 +778,8 @@
       "nativeName": "Filipino",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tn",
@@ -701,7 +787,8 @@
       "nativeName": "Setswana",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "to",
@@ -709,7 +796,8 @@
       "nativeName": "Lea Faka-Tonga",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "tr",
@@ -717,7 +805,8 @@
       "nativeName": "Türkçe",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ts",
@@ -725,7 +814,8 @@
       "nativeName": "Xitsonga",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "uk",
@@ -733,7 +823,8 @@
       "nativeName": "Українська",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ur",
@@ -741,7 +832,8 @@
       "nativeName": "اردو",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "ve",
@@ -749,7 +841,8 @@
       "nativeName": "Tshivenda",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "vi",
@@ -757,7 +850,8 @@
       "nativeName": "Tiếng Việt",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "wo",
@@ -765,7 +859,8 @@
       "nativeName": "Wolof",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "xh",
@@ -773,7 +868,8 @@
       "nativeName": "isiXhosa",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "yo",
@@ -781,7 +877,8 @@
       "nativeName": "Yorùbá",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false
+      "webSelectable": false,
+      "webApprovalStatus": "draft_not_approved"
     },
     {
       "code": "yue",
@@ -789,7 +886,8 @@
       "nativeName": "粵語",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "zh",
@@ -797,7 +895,8 @@
       "nativeName": "简体中文",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "zu",
@@ -805,7 +904,8 @@
       "nativeName": "isiZulu",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": true
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     }
   ],
   "approvalRequired": true
