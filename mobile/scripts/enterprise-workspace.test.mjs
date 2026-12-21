@@ -297,6 +297,7 @@ test('Dedicated native Operational Workspace mirrors the web room reader and saf
   assert.ok(api.includes('controlRoomAuditRead: resourceId'));
   assert.ok(api.includes("/api/v1/audit?resourceId="));
   assert.ok(workspace.includes('api.controlRoomAuditRead(id)'));
+  assert.ok(workspace.includes("row?.id||row?.workOrderId||row?.work_order_id||row?.conversationId||''"));
   assert.ok(workspace.includes('High / urgent:'));
   assert.ok(workspace.includes('Open / active:'));
   assert.ok(workspace.includes('Selected record and audit trail'));
