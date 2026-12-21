@@ -94,3 +94,22 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - Added source-contract regression assertions. No deployment, database, release or security setting was changed.
 
 **Combined status:** PARTIAL / SOURCE IMPLEMENTED — CI is queued for the latest head. No device runtime, signed artifact, store, accessibility or physical-device acceptance is claimed.
+
+## Native Customer Chat increment — 21 December 2026
+
+**Source baseline:** `main` `c3363c3b0da2332805bac1217c095dd7785bdf65`  
+**Implementation PR:** #1194, branch `mobile/unified-ios-android-release-main-c3363c3`  
+**Latest branch head at documentation update:** `6a144226046a8968d4521f4c1658c0dd8a17203d`
+
+- Added a separate native **Customer Chat** workspace; it is not merged into the employee Contact Center queue, Store or Customer Portal.
+- Uses the existing server-owned Contact Center status and language registry, conversation creation, message send and human-handoff APIs.
+- Requires explicit consent before creating a conversation and requires the server to confirm enabled, encrypted and text-assistant-ready service configuration.
+- Uses idempotency keys for conversation creation, message submission and handoff requests.
+- Displays the actual server transcript; it does not invent assistant replies or customer records.
+- A handoff request is explicitly labelled as a queue request, never as proof that a human agent is connected.
+- Corrected language registry parsing to consume the API's `languages` collection and omit duplicate language aliases.
+- Raised the shared native row touch geometry to a 48-point minimum to satisfy the source-declared accessibility gate.
+
+**Acceptance:** Team 3 native source acceptance run `50766877552` reports the native permissions/accessibility/offline source job **success** on implementation commit `3187c80b3828d1baaf46211d51144123c560cbe2`. Section 7 contract run `50766877778` is also tracked separately. The complete mobile source suite and standalone APK build remain in progress at this writing.
+
+**Truth boundary:** Customer Chat is **PARTIAL / SOURCE IMPLEMENTED**, not device-certified. No physical Android/iPhone chat session, screen-reader session, live provider-quality test, signed commercial package or store acceptance is claimed by this increment.
