@@ -488,6 +488,16 @@ jobs:
       - name: Strict visible translation completeness gate
         working-directory: backend
         run: npm run i18n:coverage:strict
+      - name: Upload per-page and per-locale translation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-i18n-coverage-${{ github.sha }}
+          path: |
+            docs/baseline/i18n/I18N_COVERAGE_REGISTER.json
+            docs/baseline/i18n/I18N_COVERAGE_REGISTER.md
+          if-no-files-found: warn
+          retention-days: 30
       - name: Backend release regression suite
         working-directory: backend
         env:

@@ -224,7 +224,11 @@ const visibleCoverageByPage = (extractedManifest.pages || []).map((page) => {
   };
 });
 
-const report = { generatedAt: new Date().toISOString(), totals, pages: rows, locales: localeRows, visibleCoverage: { sourceCommit: extractedManifest.sourceCommit || null, totals: extractedManifest.totals || {}, pages: visibleCoverageByPage, pageLocaleEntries: pageLocaleCoverage.length } };
+const visibleCoverageByLocale = localeRows.map((locale) => {
+  const translated = pageLocaleCoverage.filter((entry) => entry.locales[locale.code]?.translated).length;
+  return { locale: locale.code, translated, total: pageLocaleCoverage.length, percent: pageLocaleCoverage.length ? +(translated / pageLocaleCoverage.length * 100).toFixed(1) : 100, bundlePresent: Boolean(visibleBundles[locale.code]) };
+});
+const report = { generatedAt: new Date().toISOString(), totals, pages: rows, locales: localeRows, visibleCoverage: { sourceCommit: extractedManifest.sourceCommit || null, totals: extractedManifest.totals || {}, pages: visibleCoverageByPage, locales: visibleCoverageByLocale, pageLocaleEntries: pageLocaleCoverage.length } };
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.json'), JSON.stringify(report, null, 2) + '\n');
 
@@ -239,9 +243,10 @@ md.push('', '## Per page', '', '| Page | Wired | Keyed | Hardcoded | Missing in 
 for (const r of rows.sort((a, b) => b.hardcodedStrings - a.hardcodedStrings)) {
   md.push(`| ${r.page} | ${r.wired ? 'yes' : 'NO'} | ${r.keyedStrings} | ${r.hardcodedStrings} | ${r.keysMissingFromEn} | ${r.rtlAware ? 'yes' : 'no'} |`);
 }
-md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice | Provenance | Human review |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
+md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice | Provenance | Human review | Visible strings |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const l of localeRows) {
-  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys.length} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} | ${l.provenance} | ${l.nativeReviewStatus} |`);
+  const visible = visibleCoverageByLocale.find(item => item.locale === l.code);
+  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys.length} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} | ${l.provenance} | ${l.nativeReviewStatus} | ${visible?.translated || 0}/${visible?.total || 0} (${visible?.percent || 0}%) |`);
 }
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.md'), md.join('\n') + '\n');
 
