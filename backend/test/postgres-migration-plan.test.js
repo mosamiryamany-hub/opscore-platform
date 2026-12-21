@@ -4,6 +4,18 @@ const {parseMigrationFilename,compareMigrationFilenames,findNumericPrefixCollisi
 const H42='8b1dd407326d51aa1a01c9ebe09bd083b31e324203a7a48b00b141115c0f62d9',OLD42='cb62032f4764956822ea25cd412c29f8b9528a15f92ea03fa1b5e97417508d84',H44='01e18ca761e6ca97c3ac259f1a67df95a7523ba5ca57b090d0d25ffa836ef338';
 const H53='238863ead435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed',OLD53='238863ebd435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed';
 test('031b migration suffix is parsed and ordered correctly',()=>{assert.deepEqual(parseMigrationFilename('031b_sessions_organization_id.sql'),{filename:'031b_sessions_organization_id.sql',number:31,suffix:'b'});assert.deepEqual(['032_identity_plane_rls.sql','031b_sessions_organization_id.sql','031_digital_twin_chain_hardening.sql'].sort(compareMigrationFilenames),['031_digital_twin_chain_hardening.sql','031b_sessions_organization_id.sql','032_identity_plane_rls.sql']);});
+test('090/091 source bytes remain identical to the immutable Production/Preview ledger',()=>{
+ const dir=path.join(__dirname,'..','sql','postgres');
+ const expected=[
+  ['090_supply_chain_customer_marketplace.sql','e5f302abf51f36c982dfe3c9dcd58c8ddc32d47a7957fbb14d10fdfd2db31130'],
+  ['091_supply_chain_ledger_reservations_serials.sql','c7b67eb42a645ca41357450982fa1c2a4847d8ee129fe66c4ad1100977eead9c']
+ ];
+ for(const [filename,sha] of expected){
+  const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,filename))).digest('hex');
+  assert.equal(actual,sha,filename+' must remain byte-identical to the applied migration');
+ }
+});
+
 test('044 rename is skipped only when 040 ledger checksum matches',()=>{const p=buildMigrationPlan([{filename:'044_system_tables_rls.sql',sha256:H44}],[{filename:'040_system_tables_rls.sql',sha256:H44}]);assert.equal(p.blockers.length,0);assert.equal(p.pending.length,0);assert.equal(p.skipped[0].reason,'legacy-rename-same-checksum');});
 test('owner approval migrations 123/124 accept only exact historical 117/118 ledger aliases',()=>{const files=[{filename:'123_owner_approval_login_gate.sql',sha256:'f06898975ca7c0553b66774b0517b45506bf8f9d3bf5d380f38475e9db37d5b2'},{filename:'124_owner_approval_definer_boundary.sql',sha256:'0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804'}];const ledger=[{filename:'117_owner_approval_login_gate.sql',sha256:files[0].sha256},{filename:'118_owner_approval_definer_boundary.sql',sha256:files[1].sha256}];const p=buildMigrationPlan(files,ledger);assert.equal(p.blockers.length,0);assert.equal(p.pending.length,0);assert.deepEqual(p.skipped.map(x=>x.ledgerFilename),['117_owner_approval_login_gate.sql','118_owner_approval_definer_boundary.sql']);assert.ok(p.skipped.every(x=>x.reason==='legacy-rename-same-checksum'));const mismatch=buildMigrationPlan([{...files[0],sha256:'a'.repeat(64)}],ledger.slice(0,1));assert.equal(mismatch.blockers[0].code,'MIGRATION_RENAME_CHECKSUM_MISMATCH');});
 test('042 checksum drift remains blocked until catalog-equivalence verification',()=>{const m={filename:'042_control_plane_tables.sql',sha256:H42},l=[{filename:'042_control_plane_tables.sql',sha256:OLD42}];assert.equal(buildMigrationPlan([m],l).blockers[0].code,'MIGRATION_CHECKSUM_MISMATCH');const p=buildMigrationPlan([m],l,['042_control_plane_tables.sql']);assert.equal(p.blockers.length,0);assert.equal(p.pending.length,0);assert.equal(p.skipped[0].reason,'legacy-checksum-drift-catalog-equivalence-verified');});
