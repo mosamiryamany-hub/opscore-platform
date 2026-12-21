@@ -680,14 +680,14 @@
     {
       "method": "GET",
       "route": "/api/v1/commerce/store/catalog",
-      "auth": "required",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2492
     },
     {
       "method": "POST",
       "route": "/api/v1/commerce/store/orders",
-      "auth": "required",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2500
     },
@@ -2103,7 +2103,7 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/appointments/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2566,
       "patternVariable": "portalAppt"
@@ -2111,7 +2111,7 @@
     {
       "method": "PATCH",
       "route": "/api/v1/portal/appointments/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2566,
       "patternVariable": "portalAppt"
@@ -2126,21 +2126,21 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/cases",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2518
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/cases",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2519
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/cases/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2530,
       "patternVariable": "portalCaseDetails"
@@ -2148,7 +2148,7 @@
     {
       "method": "POST",
       "route": "/api/v1/portal/cases/{id}/messages",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2524,
       "patternVariable": "portalCaseMessage"
@@ -2156,28 +2156,28 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/catalog",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2513
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/documents",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2480
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/documents",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2481
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/documents/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2482,
       "patternVariable": "portalDocument"
@@ -2192,28 +2192,28 @@
     {
       "method": "POST",
       "route": "/api/v1/portal/logout",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2424
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/orders",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2533
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/orders",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2536
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/orders/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2558,
       "patternVariable": "portalOrder"
@@ -2221,7 +2221,7 @@
     {
       "method": "POST",
       "route": "/api/v1/portal/orders/{id}/cancellation-request",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2544,
       "patternVariable": "portalOrderCancel"
@@ -2229,7 +2229,7 @@
     {
       "method": "POST",
       "route": "/api/v1/portal/orders/{id}/payment-intent",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2546,
       "patternVariable": "portalOrderPayment"
@@ -2237,28 +2237,28 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/overview",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2462
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/preferences",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2484
     },
     {
       "method": "PATCH",
       "route": "/api/v1/portal/preferences",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2485
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/self-scheduling/{id}/book",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2451,
       "patternVariable": "psb"
@@ -2266,7 +2266,7 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/self-scheduling/{id}/candidates",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2450,
       "patternVariable": "psc"
@@ -2274,21 +2274,21 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/store/catalog",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2496
     },
     {
       "method": "POST",
       "route": "/api/v1/portal/store/orders",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2506
     },
     {
       "method": "GET",
       "route": "/api/v1/portal/work-orders/{id}",
-      "auth": "public/scoped",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2563,
       "patternVariable": "portalWo"
