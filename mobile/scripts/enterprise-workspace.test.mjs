@@ -197,7 +197,7 @@ test('Native WMS order fulfillment maps reservation picks and exact package line
   assert.ok(workspace.includes('packages:packageDrafts'));
   assert.ok(workspace.includes('packageDrafts.length>=50'));
   assert.ok(workspace.includes('A package cannot allocate more than the remaining quantity for an order line.'));
-  assert.ok(workspace.includes('orderLineId:line.id,quantity:Number(line.quantity)'));
+  assert.ok(workspace.includes('const lines=physical.map(line=>({orderLineId:line.id,quantity:Number(packageQuantities[line.id]||0)}))'));
 });
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
   for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
@@ -271,7 +271,7 @@ test('Customer portal cancellation request uses customer session, idempotency an
 });
 test('Customer-scoped portal order details expose server-owned invoice and notification records',()=>{
   assert.ok(api.includes("portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true })"));
-  assert.ok(server.includes('/api/v1/portal/orders/'));
+  assert.ok(server.includes('const portalOrder = url.pathname.match('));\n  assert.ok(server.includes('supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))'));
   assert.ok(supply.includes('portalOrderDetails(raw,orderId)'));
   assert.ok(supply.includes('details.invoice=invoice||null'));
   assert.ok(supply.includes('details.notifications='));
