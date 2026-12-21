@@ -418,7 +418,7 @@ jobs:
             const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
             await c.connect();
             const manifest=JSON.parse(fs.readFileSync('SALES_PACKAGE_MANIFEST.json','utf8'));
-            const manifestMigrations=(manifest.files||[]).filter(x=>/^sql\\/postgres\\/(088|089|09[0-9]|1[01][0-9]|12[0-5])_/.test(x.path));
+            const manifestMigrations=(manifest.files||[]).filter(x=>/^sql\/postgres\/(088|089|09[0-9]|1[01][0-9]|12[0-5])_/.test(x.path));
             if(manifestMigrations.length!==38)throw new Error('PRODUCTION_MIGRATION_088_125_MANIFEST_COUNT '+manifestMigrations.length);
             for(const entry of manifestMigrations){
               const name=entry.path.split('/').pop();
