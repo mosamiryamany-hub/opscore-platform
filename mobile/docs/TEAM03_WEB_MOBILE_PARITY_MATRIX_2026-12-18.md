@@ -1,6 +1,6 @@
 # Team 03 — Web ⇄ Mobile feature parity matrix (Android / iOS)
 
-**Date:** 2026-12-18
+**Date:** 2026-12-21 (source refresh; device evidence remains outstanding)
 **Main SHA measured for this matrix:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
 **Status of this document:** WORKING MATRIX — NOT A CLOSURE CERTIFICATE
 **Rule applied:** a row is CLOSED only with device-level evidence on the approved release SHA.
@@ -24,14 +24,14 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 |---|---|---|---|---|---|
 | 1 | `index.html` | Command dashboard + enterprise navigation | same shared RN source | PARTIAL | Home IA, every web surface link, role-dependent content tested on device |
 | 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
-| 3 | `control-rooms.html` | Operations read-only workspace | same | PARTIAL | All nine room cards mapped individually + role boundaries |
+| 3 | `control-rooms.html` | Eight independent authenticated read-only Control Rooms | same | PARTIAL | Reconcile web's full room inventory (including any ninth room), verify role boundaries and device behavior |
 | 4 | `control-room.html` | — no mapped native surface | — | **OPEN** | Route purpose, every control, authorization boundary, audit event |
 | 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
 | 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
 | 7 | `decision-simulation-room.html` | Rollback-only scenario selector + result digest | same | PARTIAL | Server enablement, per-scenario PostgreSQL proof, before/after evidence |
 | 8 | `offline.html` | Sync Center related, not page parity | same | PARTIAL | Offline policy, conflict resolution, retry/dead-letter, recovery control-by-control |
 | 9 | `digital-twin-room.html` | Digital Twin snapshots + integrity | same | PARTIAL | Data freshness, scenario modelling, compare/replay, geospatial layers |
-| 10 | `contact-center.html` | — not equivalent to customer chat | — | **OPEN** | Chat start, messages, language/consent, AI response, human handoff |
+| 10 | `contact-center.html` | Separate native Customer Chat workspace | same | PARTIAL | Physical-device chat lifecycle, provider response quality/state, accessibility and failure-path acceptance |
 | 11 | `contact-center-room.html` | Handoff queue, claim, transcript, reply/resolve, supervisor roster, CRM link, reassign | same | PARTIAL | Audit drill-down, consent/language, AI lifecycle, provider state, failure paths |
 | 12 | `supply-chain.html` | WMS stock/warehouse/PO screens (PR #1115 adds stock adjustment, transfer, PO approval, goods receipt) | same | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, offline + barcode |
 | 13 | `store.html` | Customer-scoped catalogue, cart, order submission (PR #1115: separate customer HttpOnly cookie session) | same | PARTIAL | Categories/promotions, payment, cancel/refund, shipment events, webhooks |
@@ -44,7 +44,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 20 | `pricing.html` | — none | — | **OPEN** | Plans, currency/tax disclosure, subscriptions, provider acceptance |
 | 21 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | — no legal/help parity | — | **OPEN** | Approved content, versioning, locale review, consent, links |
 
-Counts after the 18 December native Executive Command, Customer Access Administration and Release & Trust increments: **OPEN = 4 rows** (4, 10, 20, 21; row 21 covers five pages), **PARTIAL = 17 rows**, **CLOSED = 0**.
+Counts at the 21 December source refresh: **OPEN = 3 rows** (4, 20, 21; row 21 covers five pages), **PARTIAL = 18 rows**, **CLOSED = 0**. Customer Chat has source implementation on the current PR branch but remains PARTIAL until device/provider acceptance.
 Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`). The four newly mapped surfaces are source-level increments only; they remain PARTIAL until role-boundary, runtime and physical-device evidence is recorded.
 
 ## 2. Module-by-module parity (mandate item 7)
@@ -57,7 +57,7 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 | GIS / Digital Twin | `dispatcher-map.html`, `digital-twin-room.html` | MapLibre screen, twin snapshots | shared source | PARTIAL | live freshness, layers, compare/replay; location permission on device |
 | Contact Center | `contact-center.html`, `contact-center-room.html` | handoff queue + supervisor tools | shared source | PARTIAL | customer chat lifecycle, provider state |
 | Workflow Studio | `workflow-command-room.html` | registry + version history (read-only) | shared source | PARTIAL | authoring, execution, role-denial |
-| AI / Autopilot | AI surfaces | no dedicated native surface | none | **OPEN** | native entry point, offline/degraded behaviour, guardrail tests |
+| AI / Autopilot | AI surfaces | Governed AI Operations proposal workspace | same shared React Native source | PARTIAL | Offline/degraded behavior, device acceptance, proposal authorization and guarded execution evidence |
 | Multi-Tenant / Multi-Site | tenant scoping on web | scope isolation unit tests on main | shared | PARTIAL | two devices + two tenants observed end-to-end (ledger item 118) |
 
 ## 3. What this matrix does NOT claim
@@ -113,3 +113,17 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 **Acceptance:** Team 3 native source acceptance run `50766877552` reports the native permissions/accessibility/offline source job **success** on implementation commit `3187c80b3828d1baaf46211d51144123c560cbe2`. Section 7 contract run `50766877778` is also tracked separately. The complete mobile source suite and standalone APK build remain in progress at this writing.
 
 **Truth boundary:** Customer Chat is **PARTIAL / SOURCE IMPLEMENTED**, not device-certified. No physical Android/iPhone chat session, screen-reader session, live provider-quality test, signed commercial package or store acceptance is claimed by this increment.
+
+
+## Native Control Rooms and AI / Autopilot source refresh — 21 December 2026
+
+**Implementation PR:** #1194 — branch `mobile/unified-ios-android-release-main-c3363c3`  
+**Current reviewed branch head:** `dba000b45c6bea0e2fe514ae066fb86f49c3a7fb`  
+**Base main:** `c3363c3b0da2332805bac1217c095dd7785bdf65`
+
+- Added a native Control Rooms tab with eight independently selectable, authenticated, read-only room views. The API client enforces an explicit allowlist of eight existing server routes; unsupported room identifiers fail closed. The source matrix must still reconcile the web page's stated nine-card inventory before this surface can be called complete.
+- Added/confirmed a dedicated Governed AI Operations workspace. It reads pending proposals, submits a prompt to the existing AI agent endpoint, and requires a separate human approval/rejection action. The UI explicitly states that approval alone does not execute a proposed mutation.
+- Contract coverage was added for the eight room routes. Latest PR-head source acceptance, Section 7 contract tests, reproducible JS bundles, CodeQL and keyless PR signature acceptance are successful.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** No physical Android/iPhone run, provider acceptance, end-to-end two-tenant device proof, signed commercial package or store acceptance is claimed.
+
+**Build truth at this refresh:** Android standalone preview APK build and unsigned iOS archive are still running; no artifacts are published yet. Android commercial release and iOS signed IPA jobs are skipped in the current PR workflow. These are release blockers, not passes.
