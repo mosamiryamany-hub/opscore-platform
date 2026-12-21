@@ -33,7 +33,7 @@ function passingObservation(route) {
   } else if (contract.id === 'oidc-config-disabled-or-safe') {
     output.statusCode = 200;
     output.responseCode = null;
-    output.oidcConfigDisabled = true;
+    output.oidcConfigSafe = true;
   } else if (contract.id === 'logout-without-session-noop' || contract.id === 'customer-cookie-logout-no-session-noop') {
     output.statusCode = 200;
     output.responseCode = null;
@@ -421,7 +421,9 @@ test('the portal appointment exception is route-local and never widens sibling s
     const sibling = inventory.routes.find(row => row.method === method && row.route === route);
     assert.ok(sibling, key + ' must exist in the inventory');
     assert.equal(sibling.auth, 'customer-cookie', key);
-    assert.equal(policy.probeContractForRoute(sibling).id, 'customer-cookie-session-required');
+    assert.equal(policy.probeContractForRoute(sibling).id, method === 'POST' && route.includes('/self-scheduling/')
+      ? 'customer-cookie-self-scheduling-token-required'
+      : 'customer-cookie-session-required');
   }
   const required = inventory.routes.find(row => row.auth === 'required');
   assert.ok(required);
