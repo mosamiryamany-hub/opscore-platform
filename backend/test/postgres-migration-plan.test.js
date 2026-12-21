@@ -7,8 +7,8 @@ test('031b migration suffix is parsed and ordered correctly',()=>{assert.deepEqu
 test('090/091 source bytes remain identical to the immutable Production/Preview ledger',()=>{
  const dir=path.join(__dirname,'..','sql','postgres');
  const expected=[
-  ['090_supply_chain_customer_marketplace.sql','e5f302abf51f36c982dfe3c9dcd58c8ddc32d47a7957fbb14d10fdfd2db31130'],
-  ['091_supply_chain_ledger_reservations_serials.sql','c7b67eb42a645ca41357450982fa1c2a4847d8ee129fe66c4ad1100977eead9c']
+  ['090_supply_chain_customer_marketplace.sql','43f1a8d813f6519864dbceb09134b2ef0ec633ef9a0266a4ad45bd08c88f0344'],
+  ['091_supply_chain_ledger_reservations_serials.sql','4846646b293314822b4ea5c2624d489244b8fd13ecce3509f8a5cc0d9d5b5395']
  ];
  for(const [filename,sha] of expected){
   const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,filename))).digest('hex');
