@@ -31,10 +31,9 @@ test('PostgreSQL 090 provisions every supply-chain table under forced tenant RLS
 });
 
 test('PostgreSQL runtime grants are append-only for ledger, transfer and order timeline evidence',()=>{
-  const block=postgres.slice(postgres.indexOf('DO $rls$'),postgres.indexOf('END $rls$;'));
-  for(const table of appendOnly) assert.match(block,new RegExp(table));
-  assert.match(block,/GRANT SELECT, INSERT ON TABLE public\.%I TO opscore_runtime/);
-  assert.match(block,/GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public\.%I TO opscore_runtime/);
+  for(const table of appendOnly) assert.match(postgres125,new RegExp('public\\\\.'+table));
+  assert.match(postgres125,/REVOKE UPDATE, DELETE ON TABLE[\\s\\S]*sc_stock_movements[\\s\\S]*sc_stock_transfers[\\s\\S]*sc_customer_order_events[\\s\\S]*FROM opscore_runtime/);
+  assert.match(postgres125,/GRANT SELECT, INSERT ON TABLE[\\s\\S]*sc_stock_movements[\\s\\S]*sc_stock_transfers[\\s\\S]*sc_customer_order_events[\\s\\S]*TO opscore_runtime/);
 });
 
 test('SQLite 090 creates the same tenant supply tables and append-only evidence triggers',()=>{
