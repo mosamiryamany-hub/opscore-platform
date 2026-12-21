@@ -461,6 +461,18 @@ async function main(){
        AND pg_has_role(r.rolname,elevated.oid,'MEMBER')) AS elevated_membership_count
     FROM pg_roles r WHERE r.rolname='opscore_runtime'`)).rows[0];
   if(!runtimePreflight||!runtimePreflight.rolcanlogin||runtimePreflight.rolsuper||runtimePreflight.rolbypassrls||runtimePreflight.rolcreaterole||runtimePreflight.rolcreatedb||Number(runtimePreflight.elevated_membership_count)!==0)throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
+ // 063 executes CREATE SCHEMA opscore_security AUTHORIZATION opscore_auth_definer and
+ // 082 alters that role's default privileges. PostgreSQL then requires the applying
+ // role to hold a SET-capable, INHERIT membership in opscore_auth_definer; without it
+ // the failure surfaces only as a raw "must be able to SET ROLE" error at 063 and
+ // cascades into 064-086. Fail closed before any DDL with an actionable code.
+ const definerSetupPending=(await client.query("SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='opscore_auth_definer') AS present")).rows[0].present===true;
+ if(definerSetupPending){
+  const definerMembership=(await client.query("SELECT pg_has_role(current_user,'opscore_auth_definer','MEMBER') AS is_member,pg_has_role(current_user,'opscore_auth_definer','SET') AS can_set,pg_has_role(current_user,'opscore_auth_definer','USAGE') AS inherits_privileges")).rows[0];
+  if(!definerMembership||definerMembership.is_member!==true||definerMembership.can_set!==true||definerMembership.inherits_privileges!==true){
+   throw new Error('MIGRATION_APPLY_ROLE_NEEDS_DEFINER_MEMBERSHIP:'+info.role+':GRANT opscore_auth_definer TO '+info.role+' WITH INHERIT TRUE, SET TRUE');
+  }
+ }
   const neonIdentity=await verifyNeonEndpointIdentity(url);
   // Historical migrations 046/049/057 intentionally use the canonical
   // neondb_owner identity. In self-hosted Compose, authenticate as the

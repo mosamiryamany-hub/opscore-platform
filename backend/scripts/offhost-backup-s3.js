@@ -8,7 +8,7 @@ const net = require('node:net');
 const { spawn } = require('node:child_process');
 
 const REMOTE_NAME = 'opscore';
-const MIN_RCLONE = [1, 76, 0];
+const MIN_RCLONE = [1, 76, 1];
 const DAY_MS = 86400000;
 const MAX_RETENTION_DAYS = 3650;
 const LOCK_CLOCK_TOLERANCE_MS = 120000;

@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-17T10:31:38.090Z",
+  "generatedAt": "2026-12-20T17:41:39.152Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -181,7 +181,7 @@
     },
     {
       "path": "docker-compose.self-hosted.yml",
-      "sha256": "a3437dc07b6a3018e4d21091a32041011b7c1bd8b0892b24b442d946d0937ed9",
+      "sha256": "4241b59ca22bd6e4c2f7f3026b1a9d67a870f3edf49d297faca4c7b56013625c",
       "bytes": 10526
     },
     {
@@ -191,8 +191,8 @@
     },
     {
       "path": "docker/Dockerfile",
-      "sha256": "839a70d630648873cf01ec88e0d34fa83d7cc7ba5f33b50d4b8687ba208fbb68",
-      "bytes": 3419
+      "sha256": "2e43b5aa1bbd8d4cc6cde8f9c6dc852f2d1e46ff6ced10e924b368d16bd8a5df",
+      "bytes": 4293
     },
     {
       "path": "docker/postgres-init/10-opscore-roles.sh",
@@ -746,8 +746,8 @@
     },
     {
       "path": "scripts/install-rclone.sh",
-      "sha256": "c3cf285236b5f024a5e0eca35a5a4ee8ce069ab6c7400e7d322c994ce5b19019",
-      "bytes": 1747
+      "sha256": "9c2ea810c5faa9efbee6d723052599fb9b51e8d45de9719f51926dba4511e7e8",
+      "bytes": 1849
     },
     {
       "path": "scripts/installation-verification.js",
@@ -831,7 +831,7 @@
     },
     {
       "path": "scripts/offhost-backup-s3.js",
-      "sha256": "e8f57347d61321390526f705568d8581947cac88e8fbbe6a0283dd0645ad7e84",
+      "sha256": "ee00e4bb3f95d913b1b967067ae6c427c5fa6694e6f64f694ee346db32f9552b",
       "bytes": 29978
     },
     {
@@ -3046,7 +3046,7 @@
     },
     {
       "path": "test/offhost_backup_integrity_negative.test.js",
-      "sha256": "664985b60628f437f5307f97ac5af7bd3eb071912ce9ef94b5a341bc5c04a720",
+      "sha256": "70545b62e58a049418f2116f5d89ba1902e2f9a22bf6fbc9bb7996321f18b114",
       "bytes": 9152
     },
     {
@@ -3056,12 +3056,12 @@
     },
     {
       "path": "test/offhost_backup_s3.test.js",
-      "sha256": "08f4a68998e587d07008f94098bc4037227dc3def7d7fd50397fcd52e3a94590",
-      "bytes": 19481
+      "sha256": "169444e71adf6f4d54d34446ed08ec16395441adc1889a4890c9fb71f5c40901",
+      "bytes": 19536
     },
     {
       "path": "test/offhost_download_sha256_production.test.js",
-      "sha256": "09ddd3197bdbbeb6ce9a265c05b0cf3c01b9b05890b4d6b34ed26546371dafd2",
+      "sha256": "b9147df8562a7dba3148c5a08e67e4c0d8da19ed36acba83e20b5b05f3bf08d1",
       "bytes": 8180
     },
     {

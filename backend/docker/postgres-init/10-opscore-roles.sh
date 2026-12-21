@@ -71,4 +71,19 @@ GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
 -- resets to session_user (opscore_migrator), so retain only the schema DDL needed
 -- to finish those migration files. The runtime role receives none of these grants.
 GRANT CREATE, USAGE ON SCHEMA public TO opscore_migrator;
+-- Migration 063 creates opscore_security AUTHORIZATION opscore_auth_definer and 082
+-- revokes PUBLIC EXECUTE with ALTER DEFAULT PRIVILEGES FOR ROLE opscore_auth_definer.
+-- Both need the applying owner to be a member of that role: SET option for
+-- CREATE SCHEMA ... AUTHORIZATION, INHERIT for objects created in the definer-owned
+-- schema. Without it 063 fails with a raw "must be able to SET ROLE" error and
+-- 064-086 cascade. Pin the membership here so a fresh self-hosted stack never
+-- depends on the role having been created by the same CREATEROLE login.
+DO $definer$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_auth_definer') THEN
+    CREATE ROLE opscore_auth_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS;
+  END IF;
+END
+$definer$;
+GRANT opscore_auth_definer TO neondb_owner WITH INHERIT TRUE, SET TRUE;
 SQL
