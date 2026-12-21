@@ -121,7 +121,8 @@ const flat = (obj, prefix = '') => {
   }
   return out;
 };
-const enFlat = flat(catalogs.en || {});
+const catalogFlats = Object.fromEntries(Object.entries(catalogs).map(([code, catalog]) => [code, flat(catalog || {})]));
+const enFlat = catalogFlats.en || {};
 const enKeys = Object.keys(enFlat);
 
 const rows = [];
@@ -150,7 +151,7 @@ for (const file of pageFiles()) {
 const localeRows = locales.map((f) => {
   const code = f.replace(/\.json$/, '');
   const cat = catalogs[code];
-  const f2 = flat(cat || {});
+  const f2 = catalogFlats[code] || {};
   const keys = Object.keys(f2);
   const nonEmpty = keys.filter((k) => typeof f2[k] === 'string' && f2[k].trim() !== '').length;
   const identicalToEn = keys.filter((k) => f2[k] === enFlat[k]).length;
@@ -187,7 +188,7 @@ const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
     key: entry.key,
     sourceText: entry.sourceText,
     locales: Object.fromEntries(localeRows.map((locale) => {
-      const catalog = flat(catalogs[locale.code] || {});
+      const catalog = catalogFlats[locale.code] || {};
       const translated = catalog[entry.key];
       return [locale.code, {
         translated: locale.provenance === 'source' || (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText),
@@ -225,7 +226,7 @@ for (const r of rows.sort((a, b) => b.hardcodedStrings - a.hardcodedStrings)) {
 }
 md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice | Provenance | Human review |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const l of localeRows) {
-  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} |`);
+  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys.length} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} | ${l.provenance} | ${l.nativeReviewStatus} |`);
 }
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.md'), md.join('\n') + '\n');
 
