@@ -35,7 +35,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 11 | `contact-center-room.html` | Handoff queue, claim, transcript, reply/resolve, supervisor roster, CRM link, reassign | same | PARTIAL | Audit drill-down, consent/language, AI lifecycle, provider state, failure paths |
 | 12 | `supply-chain.html` | WMS stock/warehouse/PO screens; native stock adjustment, transfer, PO approval, goods receipt, cycle counts, reservation-based order picking and exact-line package completion | same | PARTIAL | Returns, multiple-package UX, receiving edge cases, offline + physical-device barcode and pick/pack acceptance |
 | 13 | `store.html` | Customer-scoped catalogue, cart, order submission (PR #1115: separate customer HttpOnly cookie session) | same | PARTIAL | Categories/promotions, payment, cancel/refund, shipment events, webhooks |
-| 14 | `portal.html` | Customer sign-in, overview, work orders, appointments, order history, reschedule | same | PARTIAL | Cases, conversations, evidence, documents/invoices, returns, notification prefs |
+| 14 | `portal.html` | Customer sign-in, overview, work orders, appointments, order history, reschedule, order detail with issued invoice/notifications, governed cancellation request | same | PARTIAL | Cases, conversations, evidence, documents/downloads, returns, notification preferences, native payment-sheet acceptance |
 | 15 | `customer-admin.html` | Customer Access Administration workspace | same | PARTIAL | Physical-device flow, invite lifecycle/audit and role-boundary acceptance |
 | 16 | `dispatcher-map.html` | MapLibre native map (related surface) | same | PARTIAL | Dispatcher layers, assignments, geofences, route contracts, offline maps |
 | 17 | `verify/release.html` | Native Release & Trust read-only proof view | same | PARTIAL | Signed release identity, SBOM/provenance, evidence navigation and device acceptance |
@@ -136,3 +136,10 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - Added a one-package packing flow that maps every physical order line to its exact ordered quantity and submits the package to the existing `/packing/complete` endpoint. The server remains authoritative for reservation limits, pick completeness, package quantities, tenant scope and write authorization.
 - Added contract tests for the API routes, backend handlers, reservation-overpick rejection and exact package-line mapping.
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No physical Android/iPhone fulfillment session, live warehouse transaction or release artifact is claimed by this source increment. Returns and multi-package editing remain open.
+
+
+### Customer portal order lifecycle increment — 21 December 2026
+
+- Added customer-scoped order detail rendering for order lines, issued invoice totals/lines, and server-returned order notifications using the existing HttpOnly portal session.
+- Added an idempotent customer cancellation-request action. The app explicitly tells the customer that the request does not cancel the order immediately; the backend enforces eligibility, prevents duplicate open requests, blocks cancellation after picking, and requires refund reconciliation when payment has been received.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No live payment-sheet, refund, document download, or physical-device acceptance is claimed.
