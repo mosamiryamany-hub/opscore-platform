@@ -34,7 +34,7 @@ function bundleFor(code, input, provider) {
     sourceCommit: manifest.sourceCommit,
     provenance: code === 'en' ? 'source' : 'machine_draft',
     provider: code === 'en' ? 'source' : provider,
-    nativeReviewStatus: code === 'en' ? 'source_language' : 'not_native_reviewed',
+    humanReviewStatus: code === 'en' ? 'source_language' : 'not_native_reviewed',
     generatedAt: new Date().toISOString(),
     totalKeys: Object.keys(visible).length,
     visible
