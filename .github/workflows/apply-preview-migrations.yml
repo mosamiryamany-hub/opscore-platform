@@ -407,7 +407,7 @@ jobs:
           PY
 
       - name: Apply migrations on Preview only
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         id: preview_apply
         continue-on-error: true
         env:
@@ -448,7 +448,7 @@ jobs:
           PY
 
       - name: Verify exact Preview migration hashes for 057, 065, and 070
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         id: preview_ledger_verify
         continue-on-error: true
         run: |
@@ -468,7 +468,7 @@ jobs:
           echo "PREVIEW_MIGRATION_HASHES_057_065_070=PASS"
 
       - name: Require Preview migration application and ledger verification
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -480,7 +480,7 @@ jobs:
           echo "PREVIEW_MIGRATION_APPLY=PASS"
 
       - name: Prepare ephemeral HMAC key for isolated Preview HTTP acceptance
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         id: preview_hmac_prepare
         working-directory: backend
         run: |
@@ -553,7 +553,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"
 
       - name: Run PostgreSQL HTTP commercial acceptance against isolated Neon
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         id: preview_http
         continue-on-error: true
         working-directory: backend
@@ -605,7 +605,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"
 
       - name: Finalize Preview acceptance gate
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -626,7 +626,7 @@ jobs:
           echo "PREVIEW_ACCEPTANCE=PASS"
 
       - name: Upload isolated Neon Preview HTTP acceptance evidence
-        if: always() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main')
+        if: always() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opscore-preview-acceptance-${{ github.run_id }}-${{ github.sha }}
