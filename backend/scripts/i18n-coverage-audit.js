@@ -259,6 +259,12 @@ if (strict) {
   const problems = [];
   const expectedLocales = (localeManifest.locales || []).map((locale) => locale.code);
   const expectedLocaleSet = new Set(expectedLocales);
+  const approvedWebLocales = (localeManifest.locales || []).filter((locale) => locale.webSelectable === true).map((locale) => locale.code);
+  const approvedWebLocaleSet = new Set(approvedWebLocales);
+  const expectedApprovedWebLocales = ['ar','de','en','fr','hi','it','ja','pt','ru','yue','zh','zu'];
+  if (approvedWebLocales.slice().sort().join('|') !== expectedApprovedWebLocales.join('|')) {
+    problems.push('APPROVED_WEB_LOCALE_SCOPE_INVALID');
+  }
   const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
   const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
   const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
@@ -295,6 +301,7 @@ if (strict) {
   }
   for (const locale of localeRows) {
     if (!expectedLocaleSet.has(locale.code)) problems.push(`UNDECLARED_LOCALE_FILE:${locale.code}`);
+    if (!approvedWebLocaleSet.has(locale.code)) continue;
     if (!locale.parsed) problems.push(`LOCALE_PARSE_FAILED:${locale.code}`);
     if (locale.provenance === 'unknown') problems.push(`LOCALE_PROVENANCE_UNKNOWN:${locale.code}`);
 
@@ -351,8 +358,9 @@ if (strict) {
     }
   }
   for (const page of visibleCoverageByPage) {
-    for (const [code, coverage] of Object.entries(page.locales)) {
-      if (coverage.percent !== 100) problems.push(`VISIBLE_TRANSLATION_INCOMPLETE:${page.page}:${code}:${coverage.translated}/${coverage.total}`);
+    for (const code of approvedWebLocales) {
+      const coverage = page.locales[code];
+      if (!coverage || coverage.percent !== 100) problems.push(`VISIBLE_TRANSLATION_INCOMPLETE:${page.page}:${code}:${coverage ? coverage.translated + '/' + coverage.total : 'missing'}`);
     }
   }
   if (problems.length) {
@@ -360,5 +368,5 @@ if (strict) {
     console.error(`I18N_STRICT_FAILED=${problems.length}`);
     process.exit(1);
   }
-  console.log(`I18N_STRICT_PASSED pages=${rows.length} locales=${localeRows.length} uniqueStrings=${expectedKeys.size}`);
+  console.log(`I18N_STRICT_PASSED pages=${rows.length} websiteLocales=${approvedWebLocales.length} contactCenterLocales=${localeRows.length} uniqueStrings=${expectedKeys.size}`);
 }
