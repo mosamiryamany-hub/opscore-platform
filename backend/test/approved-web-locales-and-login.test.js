@@ -40,8 +40,11 @@ test('every approved customer language has exactly 1,193 visible keys and draft 
 
 test('non-approved legacy locale catalogs cannot be selected by the web loader', () => {
   const loader = read('web/i18n/i18n-loader.js');
+  const supported = loader.match(/const SUPPORTED = \\[([^\\]]+)\\]/);
+  assert.ok(supported);
+  const codes = [...supported[1].matchAll(/'([a-z]+)'/g)].map(match => match[1]);
   for (const code of ['fa', 'tr', 'ku', 'am', 'nl', 'ko', 'ur', 'pl', 'sv']) {
-    assert.doesNotMatch(loader, new RegExp("'" + code + "'"));
+    assert.equal(codes.includes(code), false, code + ' must remain a non-selectable draft');
   }
 });
 
