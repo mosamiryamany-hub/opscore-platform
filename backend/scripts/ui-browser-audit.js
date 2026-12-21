@@ -29,7 +29,56 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       const page = await browser.newPage({ viewport: viewports[0] });
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
+      let mockedAuthMode = 'local';
+      if (file === 'control-plane.html') {
+        await page.route('**/api/v1/auth/oidc/config', route => route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(mockedAuthMode === 'local'
+            ? { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }
+            : { enabled: false, reason: 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' })
+        }));
+        await page.route('**/api/v1/me', route => route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'UNAUTHENTICATED' } })
+        }));
+      }
       const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'networkidle', timeout: 30000 });
+      if (file === 'control-plane.html') {
+        await page.waitForFunction(() => {
+          const form = document.getElementById('loginForm');
+          const invite = document.getElementById('showInvitationForm');
+          const oidc = document.getElementById('oidcLogin');
+          return form && invite && oidc && !form.hidden && !invite.hidden && oidc.hidden;
+        }, null, { timeout: 5000 }).catch(() => {});
+        const localAuthUi = await page.evaluate(() => ({
+          loginVisible: !document.getElementById('loginForm')?.hidden,
+          invitationVisible: !document.getElementById('showInvitationForm')?.hidden,
+          oidcHidden: document.getElementById('oidcLogin')?.hidden
+        }));
+        if (!localAuthUi.loginVisible || !localAuthUi.invitationVisible || !localAuthUi.oidcHidden) {
+          report.failures.push({ file, kind: 'local-auth-login-ui', result: localAuthUi });
+        }
+        mockedAuthMode = 'oidc';
+        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        await page.waitForFunction(() => {
+          const form = document.getElementById('loginForm');
+          const invite = document.getElementById('showInvitationForm');
+          const oidc = document.getElementById('oidcLogin');
+          return form && invite && oidc && form.hidden && invite.hidden && !oidc.hidden;
+        }, null, { timeout: 5000 }).catch(() => {});
+        const oidcFailClosedUi = await page.evaluate(() => ({
+          loginHidden: document.getElementById('loginForm')?.hidden,
+          invitationHidden: document.getElementById('showInvitationForm')?.hidden,
+          oidcVisible: !document.getElementById('oidcLogin')?.hidden,
+          ownerApprovalMessage: document.getElementById('oidcMessage')?.textContent || ''
+        }));
+        if (!oidcFailClosedUi.loginHidden || !oidcFailClosedUi.invitationHidden || !oidcFailClosedUi.oidcVisible) {
+          report.failures.push({ file, kind: 'oidc-only-fail-closed-login-ui', result: oidcFailClosedUi });
+        }
+        report.pages.push({ file, viewport: 'auth-mode-ui', localAuthUi, oidcFailClosedUi });
+      }
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
       const structure = await page.evaluate(() => ({
         mainCount: document.querySelectorAll('#main').length,
