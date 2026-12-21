@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-21T04:55:28.125Z",
+  "generatedAt": "2026-12-21T05:04:24.978Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -291,8 +291,8 @@
     },
     {
       "path": "docs/TRANSACTION_SCOPE_REVIEW.json",
-      "sha256": "13d6f1e0e10c99888126cbfb875b287a0872876ba10b2ea75b2c1ae6c22b19c0",
-      "bytes": 11289
+      "sha256": "977f4357cf8d26e10c332d737112e1a60bbde00d8f9c72a1f8f51532cdcff868",
+      "bytes": 11492
     },
     {
       "path": "docs/contact-center/I18N_COMPLETION_REGISTER.json",
@@ -1066,8 +1066,8 @@
     },
     {
       "path": "scripts/red-team-transaction-audit.js",
-      "sha256": "0a9792579a66873a08bcfd97a290daac3b5b75121476c03e7ee7c81c63613a9a",
-      "bytes": 9260
+      "sha256": "cf0d4fbe6f4e55ba925989944bf2a6c4bb440212277b5261b6db8c260b8dfd48",
+      "bytes": 9826
     },
     {
       "path": "scripts/release-hardening-gate.js",
@@ -1231,8 +1231,8 @@
     },
     {
       "path": "scripts/test-runtime-migration-ledger-attestation.js",
-      "sha256": "1b495998091c1f7fa67e820e5ae3b55ca52bd4bbfa6d8d5c37965f290a60c2bf",
-      "bytes": 7383
+      "sha256": "f95a737a89c13b0881d80add55c248e93785a2291aa3e86186306380a2f79fa1",
+      "bytes": 7544
     },
     {
       "path": "scripts/twin-browser-acceptance.js",
@@ -1895,6 +1895,16 @@
       "bytes": 615
     },
     {
+      "path": "sql/postgres/117_owner_approval_login_gate.sql",
+      "sha256": "f06898975ca7c0553b66774b0517b45506bf8f9d3bf5d380f38475e9db37d5b2",
+      "bytes": 2254
+    },
+    {
+      "path": "sql/postgres/118_owner_approval_definer_boundary.sql",
+      "sha256": "0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804",
+      "bytes": 7276
+    },
+    {
       "path": "sql/sqlite/090_supply_chain_customer_marketplace.sql",
       "sha256": "99769522397c659c242404d7fc931ca0d0efdd77670e3f44f4bfb6e936185847",
       "bytes": 14358
@@ -2016,8 +2026,8 @@
     },
     {
       "path": "src/adapters/notifications.js",
-      "sha256": "0a69d4a57f200ff577274fb76f3ef54964ff0f0ffab7ddddfd8a4729487dc881",
-      "bytes": 11906
+      "sha256": "dc4ffb64ce78099d825d086292bc8ccb66ca0d11a4967860fda8a9a2b050ac72",
+      "bytes": 12576
     },
     {
       "path": "src/adapters/postgres.js",
@@ -2315,6 +2325,11 @@
       "bytes": 13075
     },
     {
+      "path": "src/mobile-oidc-state.js",
+      "sha256": "0de1c32a2ca37a2060855306f8aed78bcf65124885e5bae9dde4c74d12fa908c",
+      "bytes": 3349
+    },
+    {
       "path": "src/observability.js",
       "sha256": "b180aa2d95a36a2c64941d8a888a1c6e57b7578e28e56fb93757b89b1acf65c1",
       "bytes": 11663
@@ -2351,8 +2366,8 @@
     },
     {
       "path": "src/owner-approval-login.js",
-      "sha256": "45db80b72552195918a2aaa2803e421be732e47e757d2e858ffd592ee8e76ead",
-      "bytes": 14404
+      "sha256": "a877cec1338ca12aeadc4be7024cb6638c6d5535bb45d8538e7d20a1edf00d24",
+      "bytes": 18994
     },
     {
       "path": "src/pdf-signing.js",
@@ -2506,8 +2521,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "0691658a5dd4ca33d394d77a0f601e8d2ee1d49d9e13c1b11ea11a124553830e",
-      "bytes": 271134
+      "sha256": "698cff9918c0181cd4fc95f9811a5183e405b0f987503f2954e7a9b395221d25",
+      "bytes": 284252
     },
     {
       "path": "src/signature-chain.js",
@@ -3231,8 +3246,8 @@
     },
     {
       "path": "test/keycloak-login-contract.test.js",
-      "sha256": "d24cc55510db930b7754df81705b8ed08aa2bdc3dcafc3ac7d57ecf2cd429a70",
-      "bytes": 4251
+      "sha256": "16adea2945334fb700b80eebd1b4c88a4e99e728a1093ddea0b06c63fdab95e8",
+      "bytes": 6188
     },
     {
       "path": "test/known-secret-redactor.test.js",
@@ -3373,6 +3388,11 @@
       "path": "test/mobile-notifications-isolation.test.js",
       "sha256": "d88410e787b83b30656a80a03277d981d099d510030aca482d175058293c6ef4",
       "bytes": 2831
+    },
+    {
+      "path": "test/mobile-oidc-state.test.js",
+      "sha256": "7b91f4d42442e0bb567b78cd82acdb905d7468bfe8bff7643d15522318307547",
+      "bytes": 3042
     },
     {
       "path": "test/mobile-verification-gate.test.js",
@@ -3546,8 +3566,8 @@
     },
     {
       "path": "test/owner-approval-login.test.js",
-      "sha256": "784e30fb3441cbaaf8e045a40e68dbe4848c389d4a4dc57260d61abae891bfe1",
-      "bytes": 12813
+      "sha256": "1927c90c0c6c7e33c4a6bad349a99c101adee5e9ff8087e3bf1b1863a29c5e19",
+      "bytes": 16003
     },
     {
       "path": "test/password-hash-algorithm.test.js",
@@ -3621,8 +3641,8 @@
     },
     {
       "path": "test/postgres-definer-proconfig-live.test.js",
-      "sha256": "d0bb01c68f63e5bac7801e8b1c5a2dd21aac5d8c92ce424734b1327298a8a7d7",
-      "bytes": 12329
+      "sha256": "cd90275d041284358aa6e288508ecd5bf8e1fa009c0095121fb318c404611513",
+      "bytes": 13903
     },
     {
       "path": "test/postgres-env-ca-file.test.js",
@@ -3951,8 +3971,8 @@
     },
     {
       "path": "test/release-proof.test.js",
-      "sha256": "248f08fe5748aa466133f12a0551ff1b279f0131784d19a9d0dc4fab38e622ef",
-      "bytes": 65607
+      "sha256": "c94203a7d29efc66af4b7eb9257827cbd054c1ab97cae4c4d0f25a0ebf2d74d8",
+      "bytes": 65667
     },
     {
       "path": "test/release_candidate_contract.test.js",
@@ -3993,6 +4013,11 @@
       "path": "test/request-vercel-trusted-oidc.test.js",
       "sha256": "c2c122466321e23f259aec87c8638748bcb0b0568fa5bc2e08f84a5fd86b1b7f",
       "bytes": 5517
+    },
+    {
+      "path": "test/resend-notification-adapter.test.js",
+      "sha256": "19678f5da942a01a9f02c95f6a462e158672dcd90a5ca5e808b1fce2f4d2cfc1",
+      "bytes": 3762
     },
     {
       "path": "test/resource_limits.test.js",
@@ -4041,8 +4066,8 @@
     },
     {
       "path": "test/section2-item21-rls-catalog-live.test.js",
-      "sha256": "db9c77421cca5e7d196de4a8157ca9245d7d58d5255a8510c6dd1670fd9b8689",
-      "bytes": 3865
+      "sha256": "6107fd0e8db4d3a1bb6ae700a9e5c557a723fb94e3a0e67777cd55d114311c93",
+      "bytes": 5676
     },
     {
       "path": "test/section2-item22-role-privileges-live.test.js",
@@ -4361,8 +4386,8 @@
     },
     {
       "path": "test/surface-i18n-parity.test.js",
-      "sha256": "2cb735e16ac3ac0791de961baaf1a5c49ba8de13e2cf23648545522098af02e6",
-      "bytes": 7235
+      "sha256": "d4ff8deabb97b2d52c8df253cb821bb2b33a7a6ff9530a9457fe98b4b8badf3e",
+      "bytes": 7348
     },
     {
       "path": "test/surface-state-wiring.test.js",
@@ -4696,13 +4721,13 @@
     },
     {
       "path": "web/control-plane.html",
-      "sha256": "4a89dcd61bc10dd9f4f20084e65573c739b873537b1d829dfc9f6572b6f80b02",
-      "bytes": 10155
+      "sha256": "269b23fe7d05f945c4efd5659633c720f872393c4b44cbe18eefe108fc0d5c28",
+      "bytes": 9991
     },
     {
       "path": "web/control-plane.js",
-      "sha256": "7bfafb972f636c240a3ff8478a2aa1d43da12d13ead194b75886b15c85791578",
-      "bytes": 13306
+      "sha256": "322d5c72480c9a10601746bfdb799bd25041e264d958c4c3d72c5374b25b7943",
+      "bytes": 14675
     },
     {
       "path": "web/control-room.css",
