@@ -356,6 +356,11 @@
       setMessage(oidcMessage, 'Sign-in was not completed: ' + error.message, 'error');
     }
     await initializeOidc();
+    const requestedIntent = new URLSearchParams(window.location.search).get('intent');
+    if (requestedIntent === 'create-account' && !$('showInvitationForm').hidden && !$('loginForm').hidden) {
+      invitationPanel.hidden = false;
+      $('invitationToken').focus();
+    }
     establishSession();
   })();
 })();
