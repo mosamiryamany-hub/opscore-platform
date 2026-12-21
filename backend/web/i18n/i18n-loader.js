@@ -138,25 +138,45 @@
   function setText(element, key, params, fallback) {
     element.textContent = t(key, params, fallback);
   }
-  function apply() {
-    document.querySelectorAll('[data-i18n]').forEach(element => {
+  function apply(root = document) {
+    const collect = selector => {
+      const nodes = [];
+      if (root && root.nodeType === 1 && root.matches(selector)) nodes.push(root);
+      if (root && typeof root.querySelectorAll === 'function') nodes.push(...root.querySelectorAll(selector));
+      return nodes;
+    };
+    collect('[data-i18n]').forEach(element => {
       setText(element, element.getAttribute('data-i18n'), null, element.getAttribute('data-i18n-fallback'));
     });
-    document.querySelectorAll('[data-i18n-dynamic-key]').forEach(element => {
+    collect('[data-i18n-dynamic-key]').forEach(element => {
       let params = {};
       try { params = JSON.parse(element.getAttribute('data-i18n-params') || '{}'); } catch { params = {}; }
       setText(element, element.getAttribute('data-i18n-dynamic-key'), params, element.getAttribute('data-i18n-fallback'));
     });
     for (const [selector, attribute] of [['[data-i18n-placeholder]','placeholder'],['[data-i18n-aria-label]','aria-label'],['[data-i18n-title]','title']]) {
-      document.querySelectorAll(selector).forEach(element => {
+      collect(selector).forEach(element => {
         const attr = attribute === 'placeholder' ? 'data-i18n-placeholder' : attribute === 'aria-label' ? 'data-i18n-aria-label' : 'data-i18n-title';
         const translated = t(element.getAttribute(attr));
         if (translated && translated !== element.getAttribute(attr)) element.setAttribute(attribute, translated);
       });
     }
-    document.documentElement.lang = locale;
-    document.documentElement.dir = RTL.has(locale) ? 'rtl' : 'ltr';
-    applyNotice();
+    if (root === document) {
+      document.documentElement.lang = locale;
+      document.documentElement.dir = RTL.has(locale) ? 'rtl' : 'ltr';
+      applyNotice();
+    }
+  }
+  // Re-translate explicitly marked controls created after initial page load.
+  // Text nodes are ignored, so applying textContent does not create an observer loop.
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    const dynamicObserver = new MutationObserver(records => {
+      for (const record of records) {
+        for (const added of record.addedNodes) {
+          if (added.nodeType === 1) apply(added);
+        }
+      }
+    });
+    dynamicObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
   function detect() {
     let forced = null;
