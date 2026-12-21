@@ -19,13 +19,13 @@ add('node-engine', gte(nodeActual, nodeRequired) ? 'PASS' : 'UNVERIFIED', `requi
 add('backend-lockfile', exists('backend/package-lock.json') ? 'PASS' : 'FAIL', 'Committed backend package-lock.json required for deterministic install.');
 add('mobile-lockfile', exists('mobile/package-lock.json') ? 'PASS' : 'FAIL', 'Committed mobile package-lock.json required for deterministic install.');
 const docker = text('backend/docker/Dockerfile');
-const dockerNodeVersion = docker.match(/^\\s*FROM\\s+node:(\\d+\\.\\d+\\.\\d+)[^\\s]*\\s+AS\\s+runtime-base\\s*$/im)?.[1] || '';
+const dockerNodeVersion = docker.match(/^\s*FROM\s+node:(\d+\.\d+\.\d+)[^\s]*\s+AS\s+runtime-base\s*$/im)?.[1] || '';
 const dockerNodeMajor = Number(dockerNodeVersion.split('.')[0] || 0);
-const engineUpperMajor = Number((pkg.engines?.node || '').match(/<\\s*(\\d+)/)?.[1] || 0);
+const engineUpperMajor = Number((pkg.engines?.node || '').match(/<\s*(\d+)/)?.[1] || 0);
 const dockerNodeCompatible = Boolean(dockerNodeVersion) && gte(dockerNodeVersion, nodeRequired) && (!engineUpperMajor || dockerNodeMajor < engineUpperMajor);
 add('docker-node-pin', dockerNodeCompatible ? 'PASS' : 'FAIL', `Docker runtime Node=${dockerNodeVersion || 'missing'}; declared engine=${pkg.engines?.node || nodeRequired}.`);
-const dockerUsers = [...docker.matchAll(/^\\s*USER\\s+(\\S+)\\s*$/gm)].map(match => match[1]);
-const dockerNonRoot = dockerUsers.length > 0 && dockerUsers.every(user => user === 'node' || (/^\\d+(?::\\d+)?$/.test(user) && Number(user.split(':')[0]) > 0));
+const dockerUsers = [...docker.matchAll(/^\s*USER\s+(\S+)\s*$/gm)].map(match => match[1]);
+const dockerNonRoot = dockerUsers.length > 0 && dockerUsers.every(user => user === 'node' || (/^\d+(?::\d+)?$/.test(user) && Number(user.split(':')[0]) > 0));
 add('docker-non-root', dockerNonRoot ? 'PASS' : 'FAIL', 'All shipped Docker runtime stages use non-root identities.');
 add('docker-healthcheck', /HEALTHCHECK\b/.test(docker) ? 'PASS' : 'FAIL', 'Container exposes a healthcheck against /api/health.');
 const workflow = text('.github/workflows/opscore-secure-release.yml');
