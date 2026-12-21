@@ -9,6 +9,7 @@ const workspace=fs.readFileSync(path.join(root,'src','components','EnterpriseWor
 const app=fs.readFileSync(path.join(root,'App.js'),'utf8');
 const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
 const server=fs.readFileSync(path.resolve(root,'..','backend','src','server.js'),'utf8');
+const webRooms=fs.readFileSync(path.resolve(root,'..','backend','web','control-rooms.html'),'utf8');
 
 test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
   for(const id of ["['store','Commerce Store']","['warehouse','Warehouse']","['customer','Customer Portal']"]) assert.ok(workspace.includes(id), 'missing workspace '+id);
@@ -69,6 +70,8 @@ test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassign
 });
 
 test('Native Control Rooms cover all ten web room cards with authenticated existing API contracts',()=>{
+  const webKeys=[...webRooms.matchAll(/data-room=[\"']([^\"']+)[\"']/g)].map(match=>match[1]);
+  assert.deepEqual(webKeys,['dispatch','assurance','inventory','field','incident','tenant','billing','release','contact','twin'],'native Control Rooms must match the live web navigation exactly');
   assert.ok(api.includes('controlRoomRead'));
   for(const endpoint of ['/api/v1/dispatch-board','/api/v1/work-orders?limit=100','/api/v1/inventory','/api/v1/field/live-snapshot','/api/v1/security-center','/api/v1/security/authorization-decisions?limit=100','/api/v1/billing/providers','/api/verify/release','contactCenterHandoffs(\'open\')','platformTwinSnapshots(20)','platformTwinIntegrity()']) assert.ok(api.includes(endpoint),'missing Control Room source '+endpoint);
   assert.ok(api.includes('CONTROL_ROOM_NOT_ALLOWED'));
