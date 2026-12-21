@@ -119,16 +119,27 @@ jobs:
         working-directory: mobile
         run: |
           set -euo pipefail
+          mkdir -p ../team3-artifacts/reproducible
+          run_export() {
+            local platform="$1" pass="$2"
+            local output="$RUNNER_TEMP/export-$platform-$pass"
+            local log="$RUNNER_TEMP/export-$platform-$pass.log"
+            if ! npx --no-install expo export --platform "$platform" --no-bytecode --clear --output-dir "$output" > "$log" 2>&1; then
+              cp "$log" "../team3-artifacts/reproducible/export-$platform-$pass.log"
+              cat "$log"
+              return 1
+            fi
+            cp "$log" "../team3-artifacts/reproducible/export-$platform-$pass.log"
+          }
           for platform in android ios web; do
-            npx --no-install expo export --platform "$platform" --no-bytecode --clear --output-dir "$RUNNER_TEMP/export-$platform-a" > "$RUNNER_TEMP/export-$platform-a.log" 2>&1
-            npx --no-install expo export --platform "$platform" --no-bytecode --clear --output-dir "$RUNNER_TEMP/export-$platform-b" > "$RUNNER_TEMP/export-$platform-b.log" 2>&1
+            run_export "$platform" a
+            run_export "$platform" b
             node scripts/reproducible-bundle.mjs compare \
               --a "$RUNNER_TEMP/export-$platform-a" \
               --b "$RUNNER_TEMP/export-$platform-b" \
               --label "$platform-no-bytecode" \
               --require-identical \
               --out "../team3-artifacts/reproducible/bundle-$platform.json"
-            cp "$RUNNER_TEMP/export-$platform-a.log" "../team3-artifacts/reproducible/export-$platform.log"
           done
       - name: Record the Hermes bytecode determinism boundary without claiming a pass
         working-directory: mobile
