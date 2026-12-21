@@ -6,7 +6,10 @@ const CAT=require(path.join(B,'src','contact-center-languages.js'));
 const CATALOGUE=CAT.CATALOGUE;
 const flat=(o,p='',out={})=>{for(const[k,v]of Object.entries(o)){const q=p?p+'.'+k:k;v&&typeof v==='object'&&!Array.isArray(v)?flat(v,q,out):out[q]=v}return out};
 const rd=f=>JSON.parse(fs.readFileSync(path.join(L,f),'utf8'));
-const en=flat(rd('en.json')), keys=Object.keys(en).sort(), dataKeys=keys.filter(k=>k!=='nativeName');
+const enRaw=flat(rd('en.json'));
+// Shared surface labels have a separate en/ar parity gate and are not part of the contact-center pack.
+const en=Object.fromEntries(Object.entries(enRaw).filter(([k])=>!k.startsWith('surfaces.')));
+const keys=Object.keys(en).sort(), dataKeys=keys.filter(k=>k!=='nativeName');
 const man=rd('manifest.json');
 const expectedLocaleCount=man.localeCount;
 const fail=[],warn=[];
@@ -46,7 +49,7 @@ else ok.push(`RTL: ${rtlExpected}`);
 // 3. per-locale structural parity
 const register=JSON.parse(fs.readFileSync(path.join(B,'docs','contact-center','I18N_COMPLETION_REGISTER.json'),'utf8'));
 for(const code of files){
-  const f=flat(rd(code+'.json'));
+  const f=Object.fromEntries(Object.entries(flat(rd(code+'.json'))).filter(([k])=>!k.startsWith('surfaces.')));
   const k=Object.keys(f).sort();
   if(k.join('\n')!==keys.join('\n')){ fail.push(`${code}: key set mismatch (missing ${keys.filter(x=>!(x in f)).length}, extra ${k.filter(x=>!(x in en)).length})`); continue; }
   for(const key of keys){

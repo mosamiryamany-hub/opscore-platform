@@ -10,10 +10,15 @@ const portal = fs.readFileSync(path.join(root, 'web/portal.html'), 'utf8');
 const store = fs.readFileSync(path.join(root, 'web/store.html'), 'utf8');
 
 test('Stripe invoice payments are permitted only on the two customer-facing surfaces that load Stripe.js', () => {
-  for (const [name, html] of [['store', store], ['portal', portal]]) {
-    assert.match(html, /https:\/\/js\.stripe\.com\/v3\//, name + ' must load Stripe.js');
-  }
-  assert.ok(portal.indexOf('src="https://js.stripe.com/v3/" defer') < portal.indexOf('src="/portal.js" defer'), 'Stripe.js must execute before the portal payment controller');
+  // Portal owns card capture (Stripe Elements). Store CSP still allows Stripe so
+  // a future store checkout can mount Elements without a CSP change, but store
+  // does not load Stripe.js until it implements client payment.
+  assert.match(portal, /https:\/\/js\.stripe\.com\/v3\//, 'portal must load Stripe.js');
+  assert.ok(
+    portal.indexOf('src="https://js.stripe.com/v3/" defer') < portal.indexOf('src="/portal.js" defer'),
+    'Stripe.js must execute before the portal payment controller'
+  );
+  assert.doesNotMatch(store, /https:\/\/js\.stripe\.com\/v3\//, 'store must not load Stripe.js until it implements card capture');
   assert.match(server, /\['store\.html',\s*'portal\.html'\]\.includes\(path\.basename\(file\)\)/);
   const csp = server.match(/headers\['content-security-policy'\]\s*=\s*"(default-src[^"]*https:\/\/hooks\.stripe\.com)"/);
   assert.ok(csp, 'Stripe CSP must be explicitly scoped to the customer payment surfaces');
