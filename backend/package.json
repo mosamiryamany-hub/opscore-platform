@@ -54,6 +54,8 @@
     "db:postgres-live-rls": "node scripts/postgres-live-rls-gate.js",
     "twin:seal-verify": "node scripts/verify-digital-twin-seal.js",
     "contact-center:i18n": "node scripts/validate-i18n.js",
+    "i18n:coverage": "node scripts/i18n-coverage-audit.js",
+    "i18n:coverage:strict": "node scripts/i18n-coverage-audit.js --strict",
     "commercial:closure": "node scripts/commercial-closure-gate.js",
     "db:postgres-identity-rls": "node scripts/postgres-identity-rls-gate.js",
     "contact-center:i18n:forensic": "node scripts/forensic-i18n-audit.js",

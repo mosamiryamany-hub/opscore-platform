@@ -482,6 +482,12 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Generate per-page and per-locale visible translation evidence
+        working-directory: backend
+        run: npm run i18n:coverage
+      - name: Strict visible translation completeness gate
+        working-directory: backend
+        run: npm run i18n:coverage:strict
       - name: Backend release regression suite
         working-directory: backend
         env:
