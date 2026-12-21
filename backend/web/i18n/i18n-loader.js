@@ -5,6 +5,14 @@
 'use strict';
 (() => {
   const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','ber','zh','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to'];
+  const SITE_SUPPORTED = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja'];
+  const isContactCenterPage = (() => {
+    try {
+      const pathname = typeof location.pathname === 'string' ? location.pathname : new URL(location.href).pathname;
+      return /(?:^|\\/)contact-center(?:\\.html)?$/i.test(pathname);
+    } catch { return false; }
+  })();
+  const ACTIVE_SUPPORTED = isContactCenterPage ? SUPPORTED : SITE_SUPPORTED;
   const RTL = new Set(['ar','fa','ur','ks','dv','ps']);
   // Localized provenance notice. Machine translation must never look hand-approved.
   const MACHINE_NOTICE = {
@@ -197,7 +205,7 @@
       else if (normalized.startsWith('fil') || normalized === 'tl' || normalized.startsWith('tl-')) code = 'tl';
       else if (normalized.startsWith('nn') || normalized === 'no' || normalized.startsWith('no-') || normalized.startsWith('nb')) code = 'no';
       else code = SUPPORTED.find(item => item.toLowerCase() === normalized.split('-')[0]) || null;
-      if (code && SUPPORTED.includes(code)) return code;
+      if (code && ACTIVE_SUPPORTED.includes(code)) return code;
     }
     return 'en';
   }
@@ -257,7 +265,7 @@
     const picker = document.getElementById('interfaceLanguageSelect');
     if (!picker) return;
     const fragment = document.createDocumentFragment();
-    for (const code of SUPPORTED) {
+    for (const code of ACTIVE_SUPPORTED) {
       const option = document.createElement('option');
       option.value = code;
       const name = nativeNames && nativeNames.get(code);
@@ -273,7 +281,7 @@
   }
   async function init(requested, options = {}) {
     const generation = ++requestGeneration;
-    const candidate = typeof requested === 'string' && SUPPORTED.includes(requested) ? requested : detect();
+    const candidate = typeof requested === 'string' && ACTIVE_SUPPORTED.includes(requested) ? requested : detect();
     const [nativeNames, visibleMap] = await Promise.all([loadManifest(), loadVisibleTextMap()]);
     visibleTextMap = visibleMap?.strings || {};
     let selectedLocale = candidate;
@@ -311,7 +319,7 @@
     return locale;
   }
   async function setLocale(requested) {
-    const canonical = typeof requested === 'string' ? SUPPORTED.find(item => item.toLowerCase() === requested.trim().toLowerCase()) : undefined;
+    const canonical = typeof requested === 'string' ? ACTIVE_SUPPORTED.find(item => item.toLowerCase() === requested.trim().toLowerCase()) : undefined;
     if (!canonical) return locale;
     try { localStorage.setItem('opscore.locale', canonical); } catch { /* selection still applies for this page */ }
     return init(canonical, { emit: true });
@@ -323,7 +331,7 @@
       element.textContent = machineNotice(locale);
     });
   }
-  const api = { get locale() { return locale; }, machineNotice, applyNotice, t, apply, reapply: apply, init, setLocale, supported: SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };
+  const api = { get locale() { return locale; }, machineNotice, applyNotice, t, apply, reapply: apply, init, setLocale, supported: ACTIVE_SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };
   window.OpsCoreI18n = api;
   const initialReady = init();
 })();
