@@ -46,6 +46,15 @@ test('HTTP auth contract: cookie/no-cookie /me, invalid login, invitations, OIDC
   assert.equal(seed.status, 0, seed.stderr || seed.stdout);
   assert.match(seed.stdout, /Demo seed created successfully/);
 
+  const previousSqlitePath = process.env.SQLITE_PATH;
+  const previousDatabaseEngine = process.env.DATABASE_ENGINE;
+  const previousOpscDatabaseUrl = process.env.OPSC_DATABASE_URL;
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_ENGINE = 'sqlite';
+  process.env.SQLITE_PATH = sqlitePath;
+  delete process.env.OPSC_DATABASE_URL;
+  delete process.env.DATABASE_URL;
+
   const fixtureDb = openDb();
   const tenantB = { organizationId: id('org'), userId: id('usr'), createdAt: now() };
   fixtureDb.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)')
@@ -64,6 +73,10 @@ test('HTTP auth contract: cookie/no-cookie /me, invalid login, invitations, OIDC
     if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
     await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(5000)]);
     fs.rmSync(dir, { recursive: true, force: true });
+    if (previousSqlitePath === undefined) delete process.env.SQLITE_PATH; else process.env.SQLITE_PATH = previousSqlitePath;
+    if (previousDatabaseEngine === undefined) delete process.env.DATABASE_ENGINE; else process.env.DATABASE_ENGINE = previousDatabaseEngine;
+    if (previousOpscDatabaseUrl === undefined) delete process.env.OPSC_DATABASE_URL; else process.env.OPSC_DATABASE_URL = previousOpscDatabaseUrl;
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previousDatabaseUrl;
   });
 
   const request = async (route, options = {}) => fetch(origin + route, {
