@@ -95,7 +95,7 @@ const CONTROL_ROOMS=[
  ['twin','Digital Twin','Persisted operational snapshots and independent integrity verification.']
 ];
 function ControlRoomsWorkspace(){
- const [room,setRoom]=useState('dispatch'),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
+ const [room,setRoom]=useState('dispatch'),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[statusFilter,setStatusFilter]=useState(''),[selected,setSelected]=useState(null);
  const load=useCallback(async()=>{
   setBusy(true);setError('');setSelected(null);
   try{setResult(await api.controlRoomRead(room));}
@@ -111,11 +111,21 @@ function ControlRoomsWorkspace(){
   const arrays=Object.entries(result).filter(([,v])=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'));
   return arrays.sort((a,b)=>b[1].length-a[1].length)[0]?.[1]||[result];
  },[result,room]);
- const visible=useMemo(()=>rows.filter(row=>!query.trim()||JSON.stringify(row).toLowerCase().includes(query.trim().toLowerCase())),[rows,query]);
+ const statuses=useMemo(()=>[...new Set(rows.map(row=>String(row.status||row.state||row.health||row.verdict||'').toLowerCase()).filter(Boolean))].sort(),[rows]);
+ const visible=useMemo(()=>rows.filter(row=>{
+  const status=String(row.status||row.state||row.health||row.verdict||'').toLowerCase();
+  return (!statusFilter||status===statusFilter)&&(!query.trim()||JSON.stringify(row).toLowerCase().includes(query.trim().toLowerCase()));
+ }).sort((a,b)=>{
+  const rank={critical:5,urgent:4,high:3,warning:2,medium:1,normal:0,low:-1};
+  const pa=rank[String(a.priority||a.severity||a.risk||a.level||'').toLowerCase()]??0;
+  const pb=rank[String(b.priority||b.severity||b.risk||b.level||'').toLowerCase()]??0;
+  return pb-pa;
+ }),[rows,query,statusFilter]);
+ const urgentCount=rows.filter(row=>['critical','urgent','high'].includes(String(row.priority||row.severity||row.risk||row.level||'').toLowerCase())).length;
  const label=CONTROL_ROOMS.find(x=>x[0]===room)?.[1]||'Control Room';
  return <ScrollView style={S.root} contentContainerStyle={S.wrap} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor={C.cyan}/>}>
-  <Card title="Enterprise Control Rooms"><Text style={S.copy}>Ten independent native workspaces mapped to every room card in the web Control Rooms navigation. Reads are authenticated and tenant-scoped; this screen does not invent data or perform operational mutations.</Text><View style={S.tabs}>{CONTROL_ROOMS.map(([key,name])=><Action key={key} label={name} secondary={room!==key} onPress={()=>{setRoom(key);setQuery('');setSelected(null);}}/>)}</View></Card>
-  <Card title={label}><Text style={S.copy}>{CONTROL_ROOMS.find(x=>x[0]===room)?.[2]}</Text><Text style={S.meta}>Source response: {result?'Received':busy?'Loading':'Not available'} · Records: {result?rows.length:'—'}</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search returned records" placeholderTextColor="#65748B" style={S.input}/><Action label={busy?'Refreshing…':'Refresh source'} secondary onPress={load} disabled={busy}/>{error?<Text accessibilityRole="alert" style={S.error}>{error}</Text>:null}
+  <Card title="Enterprise Control Rooms"><Text style={S.copy}>Ten independent native workspaces mapped to every room card in the web Control Rooms navigation. Reads are authenticated and tenant-scoped; this screen does not invent data or perform operational mutations.</Text><View style={S.tabs}>{CONTROL_ROOMS.map(([key,name])=><Action key={key} label={name} secondary={room!==key} onPress={()=>{setRoom(key);setQuery('');setStatusFilter('');setSelected(null);}}/>)}</View></Card>
+  <Card title={label}><Text style={S.copy}>{CONTROL_ROOMS.find(x=>x[0]===room)?.[2]}</Text><Text style={S.meta}>Source response: {result?'Received':busy?'Loading':'Not available'} · Records: {result?rows.length:'—'} · High / critical: {result?urgentCount:'—'}</Text><View style={S.tabs}><Action label="All statuses" secondary={Boolean(statusFilter)} onPress={()=>setStatusFilter('')}/>{statuses.map(status=><Action key={status} label={status} secondary={statusFilter!==status} onPress={()=>setStatusFilter(status)}/>)}</View><TextInput value={query} onChangeText={setQuery} placeholder="Search returned records" placeholderTextColor="#65748B" style={S.input}/><Action label={busy?'Refreshing…':'Refresh source'} secondary onPress={load} disabled={busy}/>{error?<Text accessibilityRole="alert" style={S.error}>{error}</Text>:null}
   {room==='twin'&&result?.integrity?<Text style={S.copy}>Integrity verification: {JSON.stringify(result.integrity)}</Text>:null}
   {visible.map((row,index)=>{const title=row.name||row.title||row.number||row.id||row.code||row.reference||('Record '+(index+1));const status=row.status||row.state||row.health||row.verdict;const priority=row.priority||row.severity||row.risk||row.level;return <Line key={String(row.id||row.workOrderId||row.reference||index)} title={String(title)} subtitle={status?String(status):'Status not supplied'} meta={priority?'Priority / risk: '+String(priority):'Select to inspect server-returned fields'} action={<Action label="Inspect" secondary onPress={()=>setSelected(row)}/>}/>;})}
   {!busy&&result&&visible.length===0?<Text style={S.sub}>No matching records were returned by this source.</Text>:null}
