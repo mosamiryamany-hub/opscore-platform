@@ -345,6 +345,10 @@ if (strict) {
   for (const r of rows) {
     if (!r.wired) problems.push(`UNWIRED_PAGE:${r.page}`);
     if (r.keysMissingFromEn > 0) problems.push(`KEY_NOT_IN_EN:${r.page}:${r.sampleMissing.join(',')}`);
+    const html = fs.readFileSync(path.join(WEB, r.page), 'utf8');
+    for (const sourceText of visibleStrings(html)) {
+      if (!visibleStringMap?.strings?.[sourceText]) problems.push(`VISIBLE_TEXT_NOT_IN_MANIFEST:${r.page}:${sourceText.slice(0, 100)}`);
+    }
   }
   for (const page of visibleCoverageByPage) {
     for (const [code, coverage] of Object.entries(page.locales)) {
