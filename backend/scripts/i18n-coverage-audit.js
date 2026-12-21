@@ -273,7 +273,7 @@ if (strict) {
       problems.push('VISIBLE_STRING_MAP_PAYLOAD_INVALID');
     } else {
       for (const entry of extractedManifest.strings || []) {
-        const source = String(entry.sourceText || '').replace(/\\s+/g, ' ').trim();
+        const source = String(entry.sourceText || '').replace(/\s+/g, ' ').trim();
         if (visibleStringMap.strings[source] !== entry.key) problems.push(`VISIBLE_STRING_MAP_ENTRY_MISSING_OR_MISMATCH:${entry.key}`);
       }
       for (const [source, key] of Object.entries(visibleStringMap.strings)) {
