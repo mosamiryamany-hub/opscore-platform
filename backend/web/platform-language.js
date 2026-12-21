@@ -1,8 +1,8 @@
 /* OpsCore platform-wide language and account controls. */
 'use strict';
 (() => {
-  const doc=document, header=doc.querySelector('header');
-  const mount=header || doc.querySelector('main') || doc.body;
+  const doc=document, header=doc.querySelector('header'), main=doc.querySelector('main');
+  const mount=header || main || doc.body;
   if(!mount || mount.dataset.opscoreGlobalTools==='ready') return;
   mount.dataset.opscoreGlobalTools='ready';
   const tools=doc.createElement('div'); tools.className='platform-language-tools';
@@ -12,7 +12,12 @@
   const select=doc.createElement('select'); select.className='platform-language-select'; select.id='opscorePlatformLanguage'; select.setAttribute('aria-label','Interface language');
   const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.textContent='Machine Translation';
   tools.append(signIn,create,select,notice);
-  if(header) header.appendChild(tools); else mount.insertBefore(tools,mount.firstChild);
+  if(header) header.appendChild(tools);
+  else if(mount===doc.body){
+    const skip=doc.querySelector('a.skip');
+    if(skip && skip.parentElement===doc.body) skip.insertAdjacentElement('afterend',tools);
+    else doc.body.insertBefore(tools,doc.body.firstChild);
+  } else mount.insertBefore(tools,mount.firstChild);
   function loadLoader(){if(window.OpsCoreI18n)return Promise.resolve(window.OpsCoreI18n);return new Promise((resolve,reject)=>{const s=doc.createElement('script');s.src='/i18n/i18n-loader.js';s.onload=()=>window.OpsCoreI18n?resolve(window.OpsCoreI18n):reject(new Error('I18N_LOADER_UNAVAILABLE'));s.onerror=()=>reject(new Error('I18N_LOADER_UNAVAILABLE'));doc.head.appendChild(s);});}
   loadLoader().then(async i18n=>{
     await i18n.ready;let entries=[];
