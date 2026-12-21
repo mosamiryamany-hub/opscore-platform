@@ -2299,7 +2299,7 @@ function route(req, res) {
     try {
       if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
       const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim();
-      const ownerEmailValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ownerEmail);
+      const ownerEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail);
       const emailReadiness = require('./adapters/notifications').providerStatus().email;
       if (!ownerEmailValid || !emailReadiness.configured) {
         return json(res, 200, { enabled: false, reason: 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' }, { 'cache-control': 'no-store' });
