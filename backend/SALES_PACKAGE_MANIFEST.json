@@ -1940,6 +1940,11 @@
       "bytes": 2254
     },
     {
+      "path": "sql/postgres/125_restore_inventory_immutable_runtime_acl.sql",
+      "sha256": "8242d709ae106a2713524fb5ae02cab728aa1f9d44618701c041bf322420c86f",
+      "bytes": 901
+    },
+    {
       "path": "sql/postgres/124_owner_approval_definer_boundary.sql",
       "sha256": "0308b4b956f777bc4c8c8e56c7eb4a5bbfe68f06fb776d5f321f251b1473a804",
       "bytes": 7276
