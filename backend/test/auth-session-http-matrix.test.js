@@ -7,7 +7,7 @@ const path = require('node:path');
 const net = require('node:net');
 const { spawnSync, spawn } = require('node:child_process');
 const { openDb } = require('../src/db');
-const { id, now, hashPassword } = require('../src/security');
+const { id, now, hashPassword, hashToken } = require('../src/security');
 
 const backend = path.resolve(__dirname, '..');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -194,6 +194,16 @@ test('HTTP auth contract: cookie/no-cookie /me, invalid login, invitations, OIDC
   const memberProfile = await memberMe.json();
   assert.equal(memberProfile.organization.id, ownerProfile.organization.id);
   assert.equal(memberProfile.role, 'member');
+
+  const expiryLogin = await request('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email: 'admin@demo.opscore.invalid', password: 'Demo-Admin-Strong-2026' }) });
+  assert.equal(expiryLogin.status, 200);
+  const expiryCookie = (expiryLogin.headers.get('set-cookie') || '').split(';')[0];
+  const expiryToken = expiryCookie.slice(expiryCookie.indexOf('=') + 1);
+  const sessionDb = openDb();
+  sessionDb.prepare('UPDATE sessions SET expires_at=? WHERE token_hash=?').run(new Date(Date.now() - 60000).toISOString(), hashToken(expiryToken));
+  sessionDb.close();
+  const expiredSession = await request('/api/v1/me', { headers: { cookie: expiryCookie } });
+  assert.equal(expiredSession.status, 401, 'expired session must not authenticate');
 
   const logout = await request('/api/v1/auth/logout', { method: 'POST', headers: { cookie } });
   assert.equal(logout.status, 200);
