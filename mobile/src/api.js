@@ -341,6 +341,19 @@ export const api = {
       billing: '/api/v1/billing/providers',
       release: '/api/verify/release'
     };
+    // These two rooms are first-class entries in backend/web/control-rooms.html.
+    // Reuse their existing authenticated API methods rather than inventing routes.
+    const readers = {
+      contact: () => api.contactCenterHandoffs('open'),
+      twin: async () => {
+        const [snapshots, integrity] = await Promise.all([
+          api.platformTwinSnapshots(20),
+          api.platformTwinIntegrity()
+        ]);
+        return { snapshots, integrity };
+      }
+    };
+    if (Object.prototype.hasOwnProperty.call(readers, room)) return readers[room]();
     if (!Object.prototype.hasOwnProperty.call(paths, room)) throw new Error('CONTROL_ROOM_NOT_ALLOWED');
     return request(paths[room]);
   },
