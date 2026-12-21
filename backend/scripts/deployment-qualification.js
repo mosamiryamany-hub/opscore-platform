@@ -21,8 +21,17 @@ add('oidc-fail-closed', 'PASS', 'OIDC verifier is implemented; missing issuer/au
 let dockerAvailable=false;
 try { cp.execFileSync('docker',['--version'],{stdio:'ignore'}); dockerAvailable=true; } catch {}
 add('docker-cli', dockerAvailable ? 'PASS' : 'UNVERIFIED', dockerAvailable ? 'Docker CLI available' : 'Docker CLI unavailable in current execution environment');
-add('docker-node-pin', /FROM node:22\.23\.4-bookworm-slim/.test(fs.readFileSync(path.join(root,'docker','Dockerfile'),'utf8')) ? 'PASS' : 'FAIL', 'Docker image pins Node 22.23.4');
-add('docker-non-root', /USER node\b/.test(fs.readFileSync(path.join(root,'docker','Dockerfile'),'utf8')) ? 'PASS' : 'FAIL', 'Docker runtime uses non-root user');
+const dockerfile = fs.readFileSync(path.join(root,'docker','Dockerfile'),'utf8');
+const dockerNodeVersion = dockerfile.match(/^\\s*FROM\\s+node:(\\d+\\.\\d+\\.\\d+)[^\\s]*\\s+AS\\s+runtime-base\\s*$/im)?.[1] || '';
+const nodeEngine = pkg.engines?.node || '>=22.23.4 <23';
+const nodeMinimum = nodeEngine.match(/>=\\s*(\\d+\\.\\d+\\.\\d+)/)?.[1] || '22.23.4';
+const nodeUpperMajor = Number(nodeEngine.match(/<\\s*(\\d+)/)?.[1] || 0);
+const dockerNodeMajor = Number(dockerNodeVersion.split('.')[0] || 0);
+const dockerNodeCompatible = Boolean(dockerNodeVersion) && nodeGte(dockerNodeVersion,nodeMinimum) && (!nodeUpperMajor || dockerNodeMajor < nodeUpperMajor);
+add('docker-node-pin', dockerNodeCompatible ? 'PASS' : 'FAIL', `Docker runtime Node=${dockerNodeVersion || 'missing'}; declared engine=${nodeEngine}`);
+const dockerUsers = [...dockerfile.matchAll(/^\\s*USER\\s+(\\S+)\\s*$/gm)].map(x=>x[1]);
+const dockerNonRoot = dockerUsers.length > 0 && dockerUsers.every(user => user === 'node' || (/^\\d+(?::\\d+)?$/.test(user) && Number(user.split(':')[0]) > 0));
+add('docker-non-root', dockerNonRoot ? 'PASS' : 'FAIL', 'Docker runtime uses non-root identities');
 add('docker-healthcheck', /HEALTHCHECK\b/.test(fs.readFileSync(path.join(root,'docker','Dockerfile'),'utf8')) ? 'PASS' : 'FAIL', 'Docker image has application healthcheck');
 add('postgres-client', (()=>{try{cp.execFileSync('psql',['--version'],{stdio:'ignore'});return 'PASS'}catch{return 'UNVERIFIED'}})(), 'Live psql tooling required for target-environment PostgreSQL qualification');
 add('postgres-live', process.env.DATABASE_URL ? 'UNVERIFIED' : 'UNVERIFIED', 'No live PostgreSQL target was supplied to this execution');
