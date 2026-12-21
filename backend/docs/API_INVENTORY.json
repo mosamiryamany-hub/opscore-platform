@@ -2105,7 +2105,7 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/billing/config",
-      "auth": "public/scoped",
+      "auth": "public",
       "scope": null,
       "sourceLine": 2218
     },

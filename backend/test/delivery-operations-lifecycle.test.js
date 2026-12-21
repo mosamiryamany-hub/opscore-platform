@@ -69,9 +69,10 @@ test('delivery lifecycle: failed shipment can be returned and tenant/courier rea
     const returned=f.api.transitionAssignment(f.courier,assignment.assignment.id,{targetStatus:'returned'},'returned-b');
     assert.equal(returned.assignment.status,'returned');
     assert.equal(f.db.prepare('SELECT shipment_status FROM sc_shipments WHERE id=?').get('shipment-b').shipment_status,'exception');
-    assert.throws(()=>f.api.details(f.outsider,assignment.assignment.id),/DELIVERY_ASSIGNMENT_NOT_FOUND/);
+    assert.throws(()=>f.api.details(f.outsider,assignment.assignment.id),error=>error.code==='DELIVERY_ASSIGNMENT_NOT_FOUND'&&error.status===404);
     assert.deepEqual(f.api.listShipments(f.outsider),[]);
-    assert.throws(()=>f.api.details({...f.courier,userId:'another-courier'},assignment.assignment.id),/DELIVERY_ASSIGNMENT_NOT_FOUND/);
+    assert.throws(()=>f.api.details({...f.courier,userId:'another-courier'},assignment.assignment.id),error=>error.code==='DELIVERY_ASSIGNMENT_NOT_FOUND'&&error.status===404);
+    assert.throws(()=>f.api.details(f.owner,'missing-assignment'),error=>error.code==='DELIVERY_ASSIGNMENT_NOT_FOUND'&&error.status===404);
     assert.throws(()=>f.api.createAgent(f.courier,{userId:'courier-a',agentCode:'NOPE',displayName:'Not allowed'}),/FORBIDDEN/);
     assert.throws(()=>f.db.prepare('UPDATE sc_delivery_events SET event_type=? WHERE assignment_id=?').run('changed',assignment.assignment.id),/SC_DELIVERY_EVENT_IMMUTABLE/);
     assert.throws(()=>f.db.prepare('DELETE FROM sc_delivery_events WHERE assignment_id=?').run(assignment.assignment.id),/SC_DELIVERY_EVENT_IMMUTABLE/);

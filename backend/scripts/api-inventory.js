@@ -28,6 +28,8 @@ function classifyAuth(route) {
       route === '/api/verify/database-security' ||
       route === '/api/verify/deployment') return 'public';
   if (route === '/api/v1/portal/access') return 'required';
+  // Stripe publishable-key metadata is intentionally public; it contains no tenant or secret data.
+  if (route === '/api/v1/portal/billing/config') return 'public';
   if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/overview' || route.startsWith('/api/v1/portal/')) return 'public/scoped';
   return 'required';
 }
