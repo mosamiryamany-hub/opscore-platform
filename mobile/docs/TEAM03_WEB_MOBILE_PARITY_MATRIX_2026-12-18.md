@@ -26,7 +26,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 1 | `index.html` | Command dashboard + enterprise navigation | same shared RN source | PARTIAL | Home IA, every web surface link, role-dependent content tested on device |
 | 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
 | 3 | `control-rooms.html` | Ten independent authenticated Control Rooms | same | PARTIAL | Verify all ten web room cards, contact handoff queue, Digital Twin snapshot/integrity, role boundaries and device behavior |
-| 4 | `control-room.html` | Dedicated Operational Workspace: eight authenticated operational rooms, search/status filters, priority triage, KPI counts, read-only record inspection | same shared RN source | PARTIAL | Verify exact room-to-web control mapping, role/tenant boundaries, API payload shapes and physical-device behavior; audit trail remains unimplemented until its exact tenant-scoped read route is confirmed |
+| 4 | `control-room.html` | Dedicated Operational Workspace: eight authenticated operational rooms, search/status filters, priority triage, KPI counts, read-only record inspection | same shared RN source | PARTIAL | Verify exact room-to-web control mapping, role/tenant boundaries, API payload shapes and physical-device behavior; audit timeline now reads the confirmed tenant-scoped `GET /api/v1/audit?resourceId=` route also used by `backend/web/control-room.js`; tenant and role acceptance remains required |
 | 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
 | 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
 | 7 | `decision-simulation-room.html` | Rollback-only scenario selector + result digest | same | PARTIAL | Server enablement, per-scenario PostgreSQL proof, before/after evidence |
@@ -149,12 +149,12 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 ## Native Operational Workspace and Android artifact identity hardening — 21 December 2026
 
 **Implementation PR:** #1194 — branch `mobile/unified-ios-android-release-main-c3363c3`  
-**Current branch head:** `ed15c08a1688363dd03674492794e0b7d6656dea`  
+**Current branch head at last source update:** `1c9451eea769567c023ab7b6c6ff936b53587188`  
 **Base main:** `c3363c3b0da2332805bac1217c095dd7785bdf65`
 
 - Added a dedicated native Operational Workspace corresponding to `control-room.html`, with eight independently selected existing API-backed rooms, search, status filters, priority sorting, and explicit counts derived only from returned records.
-- Record inspection is read-only. A speculative audit endpoint was deliberately removed after route confirmation could not be established; the UI now states that audit events are not available rather than fabricating an audit trail.
+- Record inspection is read-only. The audit timeline uses the confirmed `GET /api/v1/audit?resourceId=` endpoint already used by `backend/web/control-room.js`; the server handler passes the authenticated tenant context into `store.auditLog`.
 - Hardened the standalone Android APK verifier to read package name, version name and version code from the built APK manifest using Android `aapt`, and compare those values with the expected app configuration. Mismatched or stale package identity fails closed.
 - Added verifier tests for correct identity, wrong package and wrong version code.
-- Latest PR-head CI is queued/running at this matrix update. No claim is made that the new verifier has passed in CI yet.
+- Latest PR-head CI is queued/running at this matrix update. No claim is made that the new verifier or audit timeline has passed CI/device acceptance yet.
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No physical-device runtime, audit acceptance, signed Android commercial artifact, iOS IPA or store acceptance is claimed.
