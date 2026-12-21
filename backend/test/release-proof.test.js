@@ -792,7 +792,7 @@ test('functionalApiRouteAcceptance flips to PASS_CONTRACT_SCOPE only with commit
         responseCode: contract.kind === 'public' ? null : (contract.responseCodes[0] || null),
         bodyAssertion: contract.id === 'logout-without-session-noop' || contract.id === 'customer-cookie-logout-no-session-noop',
         ...(contract.id === 'oidc-callback-without-state' ? { oidcCallbackFailClosed: true } : {}),
-        ...(contract.id === 'oidc-config-disabled-or-safe' ? { oidcConfigDisabled: true } : {})
+        ...(contract.id === 'oidc-config-disabled-or-safe' ? { oidcConfigSafe: true } : {})
       };
       const verdict = apiRouteAcceptancePolicy.evaluateRouteObservation(
         route, observation, { statusCode: 404, responseCode: 'NOT_FOUND' }
