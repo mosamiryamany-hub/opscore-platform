@@ -400,8 +400,10 @@ jobs:
         working-directory: backend
         env:
           MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          ROLLBACK_POINT_ID: ${{ needs.rehearse.outputs.snapshot_id }}
         run: |
           set -euo pipefail
+          test -n "${ROLLBACK_POINT_ID:-}"
           node <<'EOF'
           const fs=require('fs'); const crypto=require('crypto'); const {Client}=require('pg');
           (async()=>{
@@ -690,7 +692,7 @@ jobs:
                 throw new Error('PRODUCTION_APPEND_ONLY_RUNTIME_ACL_FAILED '+x.table_name);
               }
             }
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v6',generatedAt:new Date().toISOString(),migrations088to125:allRows,migrations117to125:rows,runtimeInventoryAcl:acl,verified:true};
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v6',generatedAt:new Date().toISOString(),rollbackPointId:process.env.ROLLBACK_POINT_ID,migrations088to125:allRows,migrations117to125:rows,runtimeInventoryAcl:acl,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
             console.log('PRODUCTION_MIGRATION_117_125_VERIFIED',rows.length,'migrations',acl.length,'RLS/ACL tables');
