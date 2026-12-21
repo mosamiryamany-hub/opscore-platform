@@ -12,7 +12,7 @@ const CUSTOMER_LOCALES = APPROVED.filter(code => code !== 'en');
 test('website exposes only eleven approved languages while Contact Center keeps all 100', () => {
   const loader = read('web/i18n/i18n-loader.js');
   const manifest = JSON.parse(read('web/i18n/locales/manifest.json'));
-  const supported = loader.match(/const SUPPORTED = \\[([^\\]]+)\\]/);
+  const supported = loader.match(/const SUPPORTED = \[([^\]]+)\]/);
   assert.ok(supported, 'Contact Center supported locale declaration must exist');
   const codes = [...supported[1].matchAll(/'([a-z]+)'/g)].map(match => match[1]);
   assert.equal(codes.length, 100);
@@ -21,9 +21,9 @@ test('website exposes only eleven approved languages while Contact Center keeps 
   assert.equal(manifest.locales.filter(item => item.webSelectable !== true).length, 88);
   assert.match(manifest.note, /Contact Center retains all 100 language catalogs/);
   const platform = read('web/platform-language.js');
-  assert.match(platform, /entries\\.filter\\(x=>x\\.webSelectable===true\\)/);
-  assert.match(platform, /isContactCenter\\?i18n\\.supported/);
-  assert.match(platform, /notice\\.textContent='ترجمة آلية'/);
+  assert.match(platform, /entries\.filter\(x=>x\.webSelectable===true\)/);
+  assert.match(platform, /isContactCenter\?i18n\.supported/);
+  assert.match(platform, /notice\.textContent='ترجمة آلية'/);
 });
 
 test('every approved customer language has exactly 1,193 visible keys and draft provenance', () => {
