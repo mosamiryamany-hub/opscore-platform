@@ -177,7 +177,8 @@ const localeRows = locales.map((f) => {
     identicalToEnglish: identicalToEn,
     provenance: localeMetadata.get(code)?.status || 'unknown',
     nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
-    machineNotice: machineNoticeCodes.has(code),
+    machineNotice: machineNoticeCodes.has(code) && Boolean(machineNoticeEntries.get(code)?.trim()),
+    machineNoticeStatus: !visibleBundles[code] ? 'bundle_missing' : !machineNoticeEntries.get(code)?.trim() ? 'notice_missing' : visibleBundles[code].provenance === 'machine_draft' ? 'machine_draft_notice_present' : 'source_language_notice_present',
     visibleBundleParsed: Boolean(visibleBundles[code]),
     visibleBundleKeys: Object.keys(visibleFlats[code] || {}).length
   };
@@ -192,8 +193,9 @@ const totals = {
   locales: localeRows.length,
   localesParsed: localeRows.filter((l) => l.parsed).length,
   englishCatalogKeys: enKeys.length,
-  machineNoticeLocales: localeRows.filter((l) => machineNoticeCodes.has(l.code) && machineNoticeEntries.get(l.code)?.trim()).length,
-  localesMissingMachineNotice: localeRows.filter((l) => !machineNoticeCodes.has(l.code) || !machineNoticeEntries.get(l.code)?.trim()).length,
+  machineNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'machine_draft' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
+  sourceNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'source' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
+  localesMissingMachineNotice: localeRows.filter((l) => !visibleBundles[l.code] || !machineNoticeEntries.get(l.code)?.trim()).length,
   sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
   machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
 };
