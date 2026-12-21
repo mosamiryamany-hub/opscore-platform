@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 402;
+const EXPECTED_ROUTE_COUNT = 454;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -307,6 +307,19 @@ function probeContractForRoute(route) {
     if (!contract) throw new Error('API_ROUTE_ACCEPTANCE_SCOPED_ROUTE_NOT_CLASSIFIED:' + key);
     return Object.freeze({ ...contract, kind: 'scoped' });
   }
+  if (auth === 'customer-cookie') {
+    if (key === 'POST /api/v1/portal/logout') {
+      return Object.freeze({ id: 'customer-cookie-logout-no-session-noop', body: null, kind: 'customer-cookie', statusCodes: [200], responseCodes: [], bodyAssertion: null });
+    }
+    return Object.freeze({
+      id: 'customer-cookie-session-required',
+      body: null,
+      kind: 'customer-cookie',
+      statusCodes: [401],
+      responseCodes: ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED'],
+      bodyAssertion: null
+    });
+  }
   if (auth === 'required') {
     const special = SPECIAL_REQUIRED_ROUTE_PROBES[key];
     return special
@@ -383,7 +396,7 @@ function evaluateRouteObservation(route, observation, unknownRouteProbe) {
     return { ok: false, reason: 'PUBLIC_JSON_ROUTE_NOT_AVAILABLE' };
   }
 
-  if (contract.id === 'logout-without-session-noop') {
+  if (contract.id === 'logout-without-session-noop' || contract.id === 'customer-cookie-logout-no-session-noop') {
     return statusCode === 200 && actual.bodyAssertion === true
       ? { ok: true, reason: null }
       : { ok: false, reason: 'LOGOUT_WITHOUT_SESSION_NOT_CONFIRMED_NOOP' };
