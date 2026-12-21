@@ -284,6 +284,7 @@ export const api = {
   },
   portalOrders: () => request('/api/v1/portal/orders', { portalSession: true }),
   portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalRequestOrderCancellation: (id,reason) => request('/api/v1/portal/orders/'+encodeURIComponent(id)+'/cancellation-request',{method:'POST',portalSession:true,headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   portalCreateOrder: payload => request('/api/v1/portal/orders', {
     method: 'POST', portalSession: true,
     headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
