@@ -6,6 +6,8 @@ const path = require('node:path');
 
 const src = path.resolve(__dirname, '../src');
 const pgMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/097_wms_legacy_parts_mappings.sql'), 'utf8');
+
+const reservationMigration = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/091_supply_chain_ledger_reservations_serials.sql'), 'utf8');
 const sqliteMigration = fs.readFileSync(path.join(src, 'legacy-inventory-migration.js'), 'utf8');
 const dbSource = fs.readFileSync(path.join(src, 'db.js'), 'utf8');
 const versionSource = fs.readFileSync(path.join(src, 'schema-version.js'), 'utf8');
@@ -59,6 +61,11 @@ test('only one active mapping per legacy part and sector/location is allowed', (
   assert.match(pgMigration, /uq_legacy_location_wms_warehouse_active[\s\S]*?WHERE status='active'/);
   assert.match(sqliteMigration, /uq_legacy_part_wms_item_active[\s\S]*?WHERE status='active'/);
   assert.match(sqliteMigration, /uq_legacy_location_wms_warehouse_active[\s\S]*?WHERE status='active'/);
+});
+
+test('PostgreSQL runtime cannot DELETE reservations or UPDATE/DELETE item lots despite broad default grants', () => {
+  assert.match(reservationMigration, /REVOKE DELETE ON TABLE public\\.sc_stock_reservations FROM opscore_runtime/i);
+  assert.match(reservationMigration, /REVOKE UPDATE, DELETE ON TABLE public\\.sc_item_lots FROM opscore_runtime/i);
 });
 
 test('SQLite openDb applies schema 39 and exposes the WMS mapping tables', () => {
