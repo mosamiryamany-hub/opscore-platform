@@ -255,6 +255,16 @@ test('Customer Access Administration is owner/admin-only and issues one-time sco
 });
 
 
+test('Customer portal cancellation request uses customer session, idempotency and server review gates',()=>{
+  assert.ok(api.includes('portalRequestOrderCancellation'));
+  assert.ok(api.includes('/cancellation-request'));
+  assert.ok(server.includes('createPortalCancellationRequest'));
+  assert.ok(supply.includes('createPortalCancellationRequest(raw,orderId,d={},idempotencyKey)'));
+  assert.ok(supply.includes('CANCELLATION_REQUEST_ALREADY_OPEN'));
+  assert.ok(supply.includes('REFUND_REQUIRED_BEFORE_CANCELLATION'));
+  assert.ok(workspace.includes('Request order cancellation'));
+  assert.ok(workspace.includes('The order remains active until an authorized decision is made.'));
+});
 test('Customer-scoped portal order details expose server-owned invoice and notification records',()=>{
   assert.ok(api.includes("portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true })"));
   assert.ok(server.includes('/api/v1/portal/orders/'));
