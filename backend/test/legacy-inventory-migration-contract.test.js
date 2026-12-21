@@ -65,10 +65,10 @@ test('only one active mapping per legacy part and sector/location is allowed', (
 });
 
 test('PostgreSQL runtime has least-privilege WMS ACLs despite broad default grants', () => {
-  assert.match(reservationMigration, /REVOKE DELETE ON TABLE public\\.sc_stock_reservations FROM opscore_runtime/i);
-  assert.match(reservationMigration, /REVOKE UPDATE, DELETE ON TABLE public\\.sc_item_lots FROM opscore_runtime/i);
-  assert.match(supplyChainMigration, /REVOKE UPDATE, DELETE ON TABLE public\\.%I FROM opscore_runtime/i);
-  assert.match(supplyChainMigration, /t IN \\('sc_stock_movements','sc_stock_transfers','sc_customer_order_events'\\)/);
+  assert.match(reservationMigration, /REVOKE DELETE ON TABLE public\.sc_stock_reservations FROM opscore_runtime/i);
+  assert.match(reservationMigration, /REVOKE UPDATE, DELETE ON TABLE public\.sc_item_lots FROM opscore_runtime/i);
+  assert.match(supplyChainMigration, /REVOKE UPDATE, DELETE ON TABLE public\.%I FROM opscore_runtime/i);
+  assert.match(supplyChainMigration, /t IN \('sc_stock_movements','sc_stock_transfers','sc_customer_order_events'\)/);
 });
 
 test('SQLite openDb applies schema 39 and exposes the WMS mapping tables', () => {
