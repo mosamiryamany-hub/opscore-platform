@@ -615,7 +615,7 @@ jobs:
             if(trigger!==1)throw new Error('PRODUCTION_CYCLE_COUNT_LOT_TRIGGER_MISSING');
             const evidence={schemaVersion:'opscore.production-migration-evidence.v5',generatedAt:new Date().toISOString(),migrations105to116:rows,commerceWmsCatalog:catalog,systemActorColumns:columns,guardConstraints:guards,cycleCountLotTrigger:true,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
-            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_105_116_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
             console.log('PRODUCTION_MIGRATION_105_116_VERIFIED',rows.length,'migrations',catalog.length,'RLS tables');
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
