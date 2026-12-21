@@ -392,6 +392,17 @@ function probeContractForRoute(route) {
     return Object.freeze({ ...contract, kind: 'scoped' });
   }
   if (auth === 'customer-cookie') {
+    if (key === 'POST /api/v1/portal/self-scheduling/{id}/book'
+        || key === 'GET /api/v1/portal/self-scheduling/{id}/candidates') {
+      return Object.freeze({
+        id: 'customer-cookie-self-scheduling-token-required',
+        body: null,
+        kind: 'customer-cookie',
+        statusCodes: [401],
+        responseCodes: ['SELF_SCHEDULE_TOKEN_INVALID', 'PORTAL_TOKEN_INVALID'],
+        bodyAssertion: null
+      });
+    }
     if (key === 'POST /api/v1/portal/logout') {
       return Object.freeze({ id: 'customer-cookie-logout-no-session-noop', body: null, kind: 'customer-cookie', statusCodes: [200], responseCodes: [], bodyAssertion: null });
     }
@@ -493,9 +504,9 @@ function evaluateRouteObservation(route, observation, unknownRouteProbe) {
   }
 
   if (contract.id === 'oidc-config-disabled-or-safe') {
-    return statusCode === 200 && actual.oidcConfigDisabled === true
+    return statusCode === 200 && actual.oidcConfigSafe === true
       ? { ok: true, reason: null }
-      : { ok: false, reason: 'OIDC_CONFIG_NOT_EXPLICITLY_DISABLED' };
+      : { ok: false, reason: 'OIDC_CONFIG_NOT_SAFE' };
   }
 
   const expectedStatus = contract.statusCodes || [];
