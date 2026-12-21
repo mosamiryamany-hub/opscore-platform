@@ -176,6 +176,9 @@ test('Cycle count mobile identity and approval checks match the authoritative se
 test('Native WMS order fulfillment maps reservation picks and exact package lines to server-owned marketplace contracts',()=>{
   for(const name of ['marketplaceOrders','marketplaceOrder','marketplaceRecordOrderPick','marketplaceCompleteOrderPicking','marketplaceCompleteOrderPacking']) assert.ok(api.includes(name),'missing '+name);
   assert.ok(api.includes("'/picks'"));
+  assert.ok(api.includes('idempotencyKey=clientEventId()'));
+  assert.ok(workspace.includes('pickKeys[reservation.id]'));
+  assert.ok(workspace.includes('setPickKeys(x=>({...x,[reservation.id]:operationKey}))'));
   assert.ok(api.includes("'/picking/complete'"));
   assert.ok(api.includes("'/packing/complete'"));
   assert.ok(server.includes("marketplacePicks"));
