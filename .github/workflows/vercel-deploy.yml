@@ -41,6 +41,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Detect mobile source changes
+        id: source_scope
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then base="origin/main"; fi
+          if git diff --name-only "$base" "${GITHUB_SHA}" | grep -q '^mobile/'; then
+            echo "mobile_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mobile_changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
           node-version: '22.23.4'
@@ -98,16 +110,19 @@ jobs:
           CI_PIPELINE_ID: ${{ github.run_id }}
         run: node --test test/api-route-acceptance.test.js
       - name: Mobile audit gate unit tests
+        if: steps.source_scope.outputs.mobile_changed == 'true'
         working-directory: mobile
         run: node --test scripts/audit-gate.test.js
       - name: Mobile dependency audit (full tree and production tree)
+        if: steps.source_scope.outputs.mobile_changed == 'true'
         working-directory: mobile
         run: node scripts/audit-gate.js
       - name: Mobile sync/auth offline safety verification
+        if: steps.source_scope.outputs.mobile_changed == 'true'
         working-directory: mobile
         run: npm run verify
       - name: Upload exact-commit mobile audit evidence
-        if: always()
+        if: always() && steps.source_scope.outputs.mobile_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-dependency-audit-${{ github.run_id }}-${{ github.sha }}
