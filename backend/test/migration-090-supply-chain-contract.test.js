@@ -8,6 +8,7 @@ const { openDb } = require('../src/db');
 
 const root=path.resolve(__dirname,'..');
 const postgres=fs.readFileSync(path.join(root,'sql/postgres/090_supply_chain_customer_marketplace.sql'),'utf8');
+const postgres125=fs.readFileSync(path.join(root,'sql/postgres/125_restore_inventory_immutable_runtime_acl.sql'),'utf8');
 const appendOnly=['sc_stock_movements','sc_stock_transfers','sc_customer_order_events'];
 const tenantTables=[
  'sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_transfers',
