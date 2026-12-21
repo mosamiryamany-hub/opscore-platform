@@ -68,6 +68,16 @@ test('Contact Center exposes tenant-scoped CRM, supervisor activity and reassign
   assert.ok(workspace.includes("['owner','admin','manager'].includes(me.role)"));
 });
 
+test('Native Control Rooms map all eight web workspaces to a fixed authenticated endpoint allowlist',()=>{
+  assert.ok(api.includes('controlRoomRead'));
+  for(const endpoint of ['/api/v1/dispatch-board','/api/v1/work-orders?limit=100','/api/v1/inventory','/api/v1/field/live-snapshot','/api/v1/security-center','/api/v1/security/authorization-decisions?limit=100','/api/v1/billing/providers','/api/verify/release']) assert.ok(api.includes(endpoint),'missing Control Room source '+endpoint);
+  assert.ok(api.includes('CONTROL_ROOM_NOT_ALLOWED'));
+  assert.ok(workspace.includes("['rooms','Control Rooms']"));
+  assert.ok(workspace.includes('function ControlRoomsWorkspace()'));
+  assert.ok(workspace.includes('Eight independent native workspaces'));
+  assert.ok(workspace.includes('Select to inspect server-returned fields'));
+});
+
 test('Control Plane uses authenticated snapshot and owner/admin-only Safe Mode mutation',()=>{
   assert.ok(api.includes('controlPlaneSnapshot'));
   assert.ok(api.includes('controlPlaneSetSafeMode'));
