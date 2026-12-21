@@ -173,6 +173,25 @@ test('Cycle count mobile identity and approval checks match the authoritative se
   assert.ok(workspace.includes("api.supplyCreateCycleCount({warehouseId:cycleWarehouse.trim(),itemId:cycleItem.trim(),note:cycleNote.trim()})"));
   assert.ok(workspace.includes("{countedQuantity:value,note:countNotes[line.id]||''}"));
 });
+test('Native WMS order fulfillment maps reservation picks and exact package lines to server-owned marketplace contracts',()=>{
+  for(const name of ['marketplaceOrders','marketplaceOrder','marketplaceRecordOrderPick','marketplaceCompleteOrderPicking','marketplaceCompleteOrderPacking']) assert.ok(api.includes(name),'missing '+name);
+  assert.ok(api.includes("'/picks'"));
+  assert.ok(api.includes("'/picking/complete'"));
+  assert.ok(api.includes("'/packing/complete'"));
+  assert.ok(server.includes("marketplacePicks"));
+  assert.ok(server.includes("marketplacePicking"));
+  assert.ok(server.includes("marketplacePacking"));
+  assert.ok(supply.includes('recordOrderPick(ctx,orderId,d={},idempotencyKey)'));
+  assert.ok(supply.includes('PICK_QUANTITY_EXCEEDS_RESERVATION'));
+  assert.ok(supply.includes('completeOrderPicking(ctx,orderId,d={})'));
+  assert.ok(supply.includes('completeOrderPacking(ctx,orderId,d={})'));
+  assert.ok(supply.includes('PACKING_QUANTITY_INCOMPLETE'));
+  assert.ok(workspace.includes("['fulfillment','Order fulfillment']"));
+  assert.ok(workspace.includes('Record reserved pick'));
+  assert.ok(workspace.includes('Complete picking'));
+  assert.ok(workspace.includes('Complete single-package packing'));
+  assert.ok(workspace.includes('orderLineId:line.id,quantity:Number(line.quantity)'));
+});
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
   for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
   assert.match(api,/\/api\/v1\/work-orders\/.*\/parts/);
