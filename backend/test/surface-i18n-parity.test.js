@@ -7,6 +7,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const SURFACES = ['supply-chain.html', 'order-fulfillment.html', 'store.html', 'portal.html'];
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+function stripMarkup(value) {
+  return String(value || '').replace(new RegExp('<[^>]*>', 'g'), ' ').replace(/\s+/g, ' ').trim();
+}
+
 const en = JSON.parse(read('web/i18n/locales/en.json'));
 const ar = JSON.parse(read('web/i18n/locales/ar.json'));
 
@@ -48,11 +53,11 @@ test('all four independent surfaces localize every static heading, action and le
   const missing = [];
   for (const file of SURFACES) {
     const html = read('web/' + file);
-    for (const match of html.matchAll(/<(h1|h2|h3|button|legend)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+    for (const match of html.matchAll(new RegExp('<(h1|h2|h3|button|legend)\\b([^>]*)>([\\s\\S]*?)</\\1>', 'g'))) {
       const attrs = match[2];
       const inner = match[3];
       if (!/data-i18n=/.test(attrs) && !/data-i18n=/.test(inner)) {
-        const text = inner.replace(/<[^>]*>/g, '').trim();
+        const text = stripMarkup(inner);
         if (text) missing.push(file + ': ' + match[1] + ' ' + text.slice(0, 80));
       }
     }
@@ -64,9 +69,9 @@ test('all visible form labels across the four surfaces use translated label span
   const missing = [];
   for (const file of SURFACES) {
     const html = read('web/' + file);
-    for (const match of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)) {
+    for (const match of html.matchAll(new RegExp('<label\\b([^>]*)>([\\s\\S]*?)</label>', 'g'))) {
       if (!/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) {
-        const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        const text = stripMarkup(match[2]);
         if (text) missing.push(file + ': ' + text.slice(0, 80));
       }
     }
@@ -108,11 +113,11 @@ test('all static explanatory paragraphs and navigation links are localized', () 
   for (const file of SURFACES) {
     const html = read('web/' + file);
     for (const match of html.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)) {
-      const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const text = stripMarkup(match[2]);
       if (text && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) missing.push(file + ': paragraph ' + text.slice(0, 80));
     }
     for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
-      const text = match[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const text = stripMarkup(match[2]);
       if (text && !/data-i18n=/.test(match[1]) && !/data-i18n=/.test(match[2])) missing.push(file + ': link ' + text.slice(0, 80));
     }
   }
