@@ -192,7 +192,11 @@ test('Native WMS order fulfillment maps reservation picks and exact package line
   assert.ok(workspace.includes("['fulfillment','Order fulfillment']"));
   assert.ok(workspace.includes('Record reserved pick'));
   assert.ok(workspace.includes('Complete picking'));
-  assert.ok(workspace.includes('Complete single-package packing'));
+  assert.ok(workspace.includes('Add package to packing manifest'));
+  assert.ok(workspace.includes('Complete multi-package packing'));
+  assert.ok(workspace.includes('packages:packageDrafts'));
+  assert.ok(workspace.includes('packageDrafts.length>=50'));
+  assert.ok(workspace.includes('A package cannot allocate more than the remaining quantity for an order line.'));
   assert.ok(workspace.includes('orderLineId:line.id,quantity:Number(line.quantity)'));
 });
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
