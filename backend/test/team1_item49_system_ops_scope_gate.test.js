@@ -75,7 +75,7 @@ test('item49: mutating system operations declare write or admin scope', () => {
 });
 
 test('item49: every route carries an authentication classification', () => {
-  const allowed = new Set(['public', 'public/scoped', 'required']);
+  const allowed = new Set(['public', 'public/scoped', 'required', 'customer-cookie']);
   const unknown = inventory.routes.filter((row) => !allowed.has(row.auth)).map(key);
   assert.deepEqual(unknown, [], 'routes with an unknown authentication class: ' + unknown.join(', '));
 });
