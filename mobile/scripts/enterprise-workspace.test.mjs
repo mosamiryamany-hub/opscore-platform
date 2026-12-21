@@ -255,6 +255,17 @@ test('Customer Access Administration is owner/admin-only and issues one-time sco
 });
 
 
+test('Customer-scoped portal order details expose server-owned invoice and notification records',()=>{
+  assert.ok(api.includes("portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true })"));
+  assert.ok(server.includes('/api/v1/portal/orders/'));
+  assert.ok(supply.includes('portalOrderDetails(raw,orderId)'));
+  assert.ok(supply.includes('details.invoice=invoice||null'));
+  assert.ok(supply.includes('details.notifications='));
+  assert.ok(workspace.includes('selectedOrder?.order'));
+  assert.ok(workspace.includes('selectedOrder.invoice'));
+  assert.ok(workspace.includes('selectedOrder.notifications'));
+  assert.ok(workspace.includes('Customer-scoped order detail returned by the portal session.'));
+});
 test('Native Release & Trust workspace reads release, deployment, database-security and health proofs without certifying them',()=>{
   for(const name of ['verifyReleaseProof','verifyDeploymentProof','verifyDatabaseSecurityProof','runtimeHealthProof']) assert.ok(api.includes(name),'missing '+name);
   for(const endpoint of ['/api/verify/release','/api/verify/deployment','/api/verify/database-security','/api/health']) assert.ok(api.includes(endpoint),'missing verification endpoint '+endpoint);
