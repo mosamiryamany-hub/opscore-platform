@@ -21,21 +21,21 @@ function compareVersion(a, b) {
 }
 
 test('Docker runtime Node image satisfies the declared backend engine range', () => {
-  const match = docker.match(/^\\s*FROM\\s+node:(\\d+\\.\\d+\\.\\d+)[^\\s]*\\s+AS\\s+runtime-base\\s*$/im);
+  const match = docker.match(/^\s*FROM\s+node:(\d+\.\d+\.\d+)[^\s]*\s+AS\s+runtime-base\s*$/im);
   assert.ok(match, 'runtime-base must use an explicitly pinned Node image');
   const version = match[1];
-  const minimum = pkg.engines.node.match(/>=\\s*(\\d+\\.\\d+\\.\\d+)/)?.[1];
-  const upperMajor = Number(pkg.engines.node.match(/<\\s*(\\d+)/)?.[1] || 0);
+  const minimum = pkg.engines.node.match(/>=\s*(\d+\.\d+\.\d+)/)?.[1];
+  const upperMajor = Number(pkg.engines.node.match(/<\s*(\d+)/)?.[1] || 0);
   assert.ok(minimum, 'backend engine must declare a minimum Node version');
   assert.ok(compareVersion(version, minimum) >= 0, 'Docker Node image must meet the package minimum');
   assert.ok(!upperMajor || Number(version.split('.')[0]) < upperMajor, 'Docker Node image must remain below the declared upper major');
 });
 
 test('all shipped Docker runtime stages explicitly use non-root identities', () => {
-  const users = [...docker.matchAll(/^\\s*USER\\s+(\\S+)\\s*$/gm)].map(match => match[1]);
+  const users = [...docker.matchAll(/^\s*USER\s+(\S+)\s*$/gm)].map(match => match[1]);
   assert.ok(users.length >= 2, 'app and backup-tools runtime stages must declare USER');
   for (const user of users) {
-    assert.ok(user === 'node' || (/^\\d+(?::\\d+)?$/.test(user) && Number(user.split(':')[0]) > 0), 'runtime identity must not be root');
+    assert.ok(user === 'node' || (/^\d+(?::\d+)?$/.test(user) && Number(user.split(':')[0]) > 0), 'runtime identity must not be root');
   }
 });
 
