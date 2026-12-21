@@ -26,11 +26,19 @@ esac
 
 command -v git >/dev/null 2>&1 || { echo "RCLONE_INSTALL_GIT_REQUIRED" >&2; exit 2; }
 command -v go >/dev/null 2>&1 || { echo "RCLONE_INSTALL_GO_REQUIRED" >&2; exit 2; }
-export GOTOOLCHAIN=local
-GO_ACTUAL="$(go version)"
+# Pin and auto-fetch the exact Go toolchain required for reproducible rclone builds.
+export GOTOOLCHAIN="go${GO_VERSION}"
+export GOTOOLCHAIN_AUTO=1
 GOOS_ACTUAL="$(go env GOOS)"
 GOARCH_ACTUAL="$(go env GOARCH)"
-if [[ "$GO_ACTUAL" != "go version go${GO_VERSION} linux/${EXPECTED_GOARCH}" || "$GOOS_ACTUAL" != "linux" || "$GOARCH_ACTUAL" != "$EXPECTED_GOARCH" ]]; then
+if [[ "$GOOS_ACTUAL" != "linux" || "$GOARCH_ACTUAL" != "$EXPECTED_GOARCH" ]]; then
+  echo "RCLONE_INSTALL_GO_ARCH_MISMATCH expected=linux/${EXPECTED_GOARCH} actual=${GOOS_ACTUAL}/${GOARCH_ACTUAL}" >&2
+  exit 1
+fi
+# Force the toolchain selection before version assertion.
+go version >/dev/null
+GO_ACTUAL="$(go version)"
+if [[ "$GO_ACTUAL" != "go version go${GO_VERSION} linux/${EXPECTED_GOARCH}" ]]; then
   echo "RCLONE_INSTALL_GO_TOOLCHAIN_MISMATCH expected=go${GO_VERSION}-linux/${EXPECTED_GOARCH} actual=$GO_ACTUAL" >&2
   exit 1
 fi
