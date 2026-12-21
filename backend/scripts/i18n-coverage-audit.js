@@ -287,7 +287,7 @@ if (strict) {
     if (bundle.provenance !== expectedProvenance) problems.push(`VISIBLE_BUNDLE_PROVENANCE_MISMATCH:${locale.code}:${bundle.provenance}:${expectedProvenance}`);
     if (typeof bundle.generatedAt !== 'string' || !Number.isFinite(Date.parse(bundle.generatedAt))) problems.push(`VISIBLE_BUNDLE_GENERATED_AT_INVALID:${locale.code}`);
     if (typeof bundle.provider !== 'string' || !bundle.provider.trim()) problems.push(`VISIBLE_BUNDLE_PROVIDER_MISSING:${locale.code}`);
-    if (bundle.nativeReviewStatus !== (locale.code === localeManifest.baseLocale ? 'source_language' : 'not_native_reviewed')) {
+    if (bundle.humanReviewStatus !== (locale.code === localeManifest.baseLocale ? 'source_language' : 'not_native_reviewed')) {
       problems.push(`VISIBLE_BUNDLE_REVIEW_STATUS_INVALID:${locale.code}`);
     }
     if (!bundle.visible || typeof bundle.visible !== 'object' || Array.isArray(bundle.visible)) {
