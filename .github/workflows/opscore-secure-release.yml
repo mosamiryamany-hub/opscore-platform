@@ -23,6 +23,8 @@ on:
       - 'backend/RELEASE_FILE_SHA256SUMS.txt'
       - 'backend/RELEASE_COMPONENT_SHA256SUMS.txt'
       - 'backend/SALES_PACKAGE_MANIFEST.json'
+      - '.github/workflows/production-migration.yml'
+      - 'backend/test/production-migration-workflow-contract.test.js'
   workflow_dispatch:
 
 permissions:
