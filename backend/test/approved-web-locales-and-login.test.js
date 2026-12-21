@@ -60,6 +60,7 @@ test('local-password mode restores web login and invitation controls', () => {
   const client = read('web/control-plane.js');
   const branch = client.slice(client.indexOf('async function initializeOidc()'), client.indexOf("const invitationPanel"));
   assert.match(branch, /AUTH_MODE_OIDC_REQUIRED/);
+  assert.doesNotMatch(branch, /KEYCLOAK_NOT_CONFIGURED/);
   assert.match(branch, /oidcPanel\.hidden = true/);
   assert.match(branch, /\$\('loginForm'\)\.hidden = false/);
   assert.match(branch, /\$\('showInvitationForm'\)\.hidden = false/);
