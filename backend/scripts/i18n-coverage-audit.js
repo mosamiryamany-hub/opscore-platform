@@ -19,6 +19,13 @@ const WEB = path.join(REPO, 'backend', 'web');
 const LOCALES = path.join(WEB, 'i18n', 'locales');
 const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
+const localeManifestPath = path.join(LOCALES, 'manifest.json');
+const localeManifest = JSON.parse(fs.readFileSync(localeManifestPath, 'utf8'));
+const localeMetadata = new Map((localeManifest.locales || []).map((locale) => [locale.code, locale]));
+const extractedManifestPath = path.join(OUT_DIR, 'EXTRACTED_STRING_MANIFEST.json');
+const extractedManifest = fs.existsSync(extractedManifestPath)
+  ? JSON.parse(fs.readFileSync(extractedManifestPath, 'utf8'))
+  : { pages: [], strings: [], totals: { pageCount: 0, uniqueStrings: 0 } };
 
 function pageFiles() {
   const out = [];
@@ -154,7 +161,9 @@ const localeRows = locales.map((f) => {
     coverageOfEnglish: enKeys.length ? +(keys.length / enKeys.length * 100).toFixed(1) : 0,
     nonEmpty,
     identicalToEnglish: identicalToEn,
-    machineNotice: ['machineTranslation', 'machineNotice', 'meta.machineTranslation'].some((k) => k in f2)
+    provenance: localeMetadata.get(code)?.status || 'unknown',
+    nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
+    machineNotice: localeMetadata.get(code)?.status === 'machine_draft'
   };
 });
 
@@ -167,10 +176,39 @@ const totals = {
   locales: localeRows.length,
   localesParsed: localeRows.filter((l) => l.parsed).length,
   englishCatalogKeys: enKeys.length,
-  machineNoticeLocales: localeRows.filter((l) => l.machineNotice).length
+  machineNoticeLocales: localeRows.filter((l) => l.machineNotice).length,
+  sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
+  machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
 };
 
-const report = { generatedAt: new Date().toISOString(), totals, pages: rows, locales: localeRows };
+const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
+  (entry.pages || []).map((page) => ({
+    page,
+    key: entry.key,
+    sourceText: entry.sourceText,
+    locales: Object.fromEntries(localeRows.map((locale) => {
+      const catalog = flat(catalogs[locale.code] || {});
+      const translated = catalog[entry.key];
+      return [locale.code, {
+        translated: typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText,
+        status: locale.provenance === 'source' ? 'source' : (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText ? 'machine_draft' : 'missing')
+      }];
+    }))
+  }))
+);
+const visibleCoverageByPage = (extractedManifest.pages || []).map((page) => {
+  const entries = pageLocaleCoverage.filter((entry) => entry.page === page.page);
+  return {
+    page: page.page,
+    uniqueVisibleStrings: entries.length,
+    locales: Object.fromEntries(localeRows.map((locale) => {
+      const translated = entries.filter((entry) => entry.locales[locale.code]?.translated).length;
+      return [locale.code, { translated, total: entries.length, percent: entries.length ? +(translated / entries.length * 100).toFixed(1) : 100 }];
+    }))
+  };
+});
+
+const report = { generatedAt: new Date().toISOString(), totals, pages: rows, locales: localeRows, visibleCoverage: { sourceCommit: extractedManifest.sourceCommit || null, totals: extractedManifest.totals || {}, pages: visibleCoverageByPage, pageLocaleEntries: pageLocaleCoverage.length } };
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.json'), JSON.stringify(report, null, 2) + '\n');
 
@@ -199,5 +237,11 @@ if (strict) {
     if (r.keysMissingFromEn > 0) problems.push(`KEY_NOT_IN_EN:${r.page}:${r.sampleMissing.join(',')}`);
   }
   for (const l of localeRows) if (!l.parsed) problems.push(`LOCALE_PARSE_FAILED:${l.code}`);
+  for (const page of visibleCoverageByPage) {
+    for (const [code, coverage] of Object.entries(page.locales)) {
+      if (coverage.percent !== 100) problems.push(`VISIBLE_TRANSLATION_INCOMPLETE:${page.page}:${code}:${coverage.translated}/${coverage.total}`);
+    }
+  }
+  if (localeRows.some((l) => l.provenance === 'unknown')) problems.push('LOCALE_PROVENANCE_UNKNOWN');
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 }
