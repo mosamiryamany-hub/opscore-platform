@@ -223,6 +223,19 @@ export const api = {
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
   dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
   contactCenterStatus: () => request('/api/v1/contact-center/status'),
+  contactCenterLanguages: () => request('/api/v1/contact-center/languages'),
+  contactCenterCreateConversation: ({ channel = 'web_chat', languageCode, consentAccepted }) => request('/api/v1/contact-center/conversations', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ channel, languageCode, consentAccepted: consentAccepted === true })
+  }),
+  contactCenterSendMessage: (id, content, clientMessageId = 'mobile:' + clientEventId()) => request('/api/v1/contact-center/conversations/' + encodeURIComponent(id) + '/messages', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ content, clientMessageId })
+  }),
+  contactCenterRequestHuman: id => request('/api/v1/contact-center/conversations/' + encodeURIComponent(id) + '/handoff', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ detail: 'Customer requested a human representative.', priority: 'high' })
+  }),
   contactCenterHandoffs: (status='open') => request('/api/v1/contact-center/handoffs?status='+encodeURIComponent(status)+'&limit=50'),
   contactCenterConversation: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)),
   contactCenterClaimHandoff: id => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/claim',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
