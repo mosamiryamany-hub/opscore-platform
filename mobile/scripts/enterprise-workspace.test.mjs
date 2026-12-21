@@ -271,7 +271,8 @@ test('Customer portal cancellation request uses customer session, idempotency an
 });
 test('Customer-scoped portal order details expose server-owned invoice and notification records',()=>{
   assert.ok(api.includes("portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true })"));
-  assert.ok(server.includes('const portalOrder = url.pathname.match('));\n  assert.ok(server.includes('supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))'));
+  assert.ok(server.includes('const portalOrder = url.pathname.match('));
+  assert.ok(server.includes('supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))'));
   assert.ok(supply.includes('portalOrderDetails(raw,orderId)'));
   assert.ok(supply.includes('details.invoice=invoice||null'));
   assert.ok(supply.includes('details.notifications='));
