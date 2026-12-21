@@ -9,7 +9,7 @@
   const isContactCenterPage = (() => {
     try {
       const pathname = typeof location.pathname === 'string' ? location.pathname : new URL(location.href).pathname;
-      return /(?:^|\\/)contact-center(?:\\.html)?$/i.test(pathname);
+      return pathname.endsWith('/contact-center.html') || pathname.endsWith('/contact-center');
     } catch { return false; }
   })();
   const ACTIVE_SUPPORTED = isContactCenterPage ? SUPPORTED : SITE_SUPPORTED;
