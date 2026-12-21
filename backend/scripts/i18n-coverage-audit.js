@@ -254,17 +254,84 @@ fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.md'), md.join('\n') 
 console.log(JSON.stringify(totals));
 if (strict) {
   const problems = [];
+  const expectedLocales = (localeManifest.locales || []).map((locale) => locale.code);
+  const expectedLocaleSet = new Set(expectedLocales);
+  const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
+  const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
+  const placeholderTokens = (value) => [...String(value).matchAll(/\\{[a-zA-Z][a-zA-Z0-9_]*\\}|\\[[A-Z][A-Z0-9_:-]{1,80}\\]/g)].map((match) => match[0]).sort();
+
+  if (expectedLocales.length !== localeManifest.localeCount || expectedLocaleSet.size !== expectedLocales.length) {
+    problems.push(`LOCALE_MANIFEST_INVALID:declared=${localeManifest.localeCount}:actual=${expectedLocales.length}:unique=${expectedLocaleSet.size}`);
+  }
+  if (localeRows.length !== expectedLocales.length) {
+    problems.push(`LOCALE_FILE_COUNT_MISMATCH:expected=${expectedLocales.length}:actual=${localeRows.length}`);
+  }
+  for (const code of expectedLocales) {
+    if (!localeRows.some((locale) => locale.code === code)) problems.push(`LOCALE_CATALOG_MISSING:${code}`);
+    if (!machineNoticeEntries.get(code)?.trim()) problems.push(`MACHINE_NOTICE_MISSING_OR_EMPTY:${code}`);
+  }
+  for (const locale of localeRows) {
+    if (!expectedLocaleSet.has(locale.code)) problems.push(`UNDECLARED_LOCALE_FILE:${locale.code}`);
+    if (!locale.parsed) problems.push(`LOCALE_PARSE_FAILED:${locale.code}`);
+    if (locale.provenance === 'unknown') problems.push(`LOCALE_PROVENANCE_UNKNOWN:${locale.code}`);
+
+    const bundle = visibleBundles[locale.code];
+    if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
+      problems.push(`VISIBLE_BUNDLE_MISSING_OR_INVALID:${locale.code}`);
+      continue;
+    }
+    if (bundle.schemaVersion !== 'opscore.visible-translations.v1') problems.push(`VISIBLE_BUNDLE_SCHEMA_INVALID:${locale.code}`);
+    if (bundle.locale !== locale.code) problems.push(`VISIBLE_BUNDLE_LOCALE_MISMATCH:${locale.code}:${bundle.locale}`);
+    if (bundle.sourceCommit !== extractedManifest.sourceCommit) problems.push(`VISIBLE_BUNDLE_SOURCE_COMMIT_MISMATCH:${locale.code}`);
+    const expectedProvenance = localeMetadata.get(locale.code)?.status || 'unknown';
+    if (bundle.provenance !== expectedProvenance) problems.push(`VISIBLE_BUNDLE_PROVENANCE_MISMATCH:${locale.code}:${bundle.provenance}:${expectedProvenance}`);
+    if (typeof bundle.generatedAt !== 'string' || !Number.isFinite(Date.parse(bundle.generatedAt))) problems.push(`VISIBLE_BUNDLE_GENERATED_AT_INVALID:${locale.code}`);
+    if (typeof bundle.provider !== 'string' || !bundle.provider.trim()) problems.push(`VISIBLE_BUNDLE_PROVIDER_MISSING:${locale.code}`);
+    if (bundle.nativeReviewStatus !== (locale.code === localeManifest.baseLocale ? 'source_language' : 'not_native_reviewed')) {
+      problems.push(`VISIBLE_BUNDLE_REVIEW_STATUS_INVALID:${locale.code}`);
+    }
+    if (!bundle.visible || typeof bundle.visible !== 'object' || Array.isArray(bundle.visible)) {
+      problems.push(`VISIBLE_BUNDLE_PAYLOAD_INVALID:${locale.code}`);
+      continue;
+    }
+    const actualKeys = Object.keys(bundle.visible);
+    const missingKeys = [...expectedShortKeys].filter((key) => typeof bundle.visible[key] !== 'string' || !bundle.visible[key].trim());
+    const extraKeys = actualKeys.filter((key) => !expectedShortKeys.has(key));
+    if (missingKeys.length) problems.push(`VISIBLE_BUNDLE_KEYS_MISSING:${locale.code}:${missingKeys.length}`);
+    if (extraKeys.length) problems.push(`VISIBLE_BUNDLE_KEYS_EXTRA:${locale.code}:${extraKeys.length}`);
+    if (bundle.totalKeys !== actualKeys.length || bundle.totalKeys !== expectedShortKeys.size) {
+      problems.push(`VISIBLE_BUNDLE_KEY_COUNT_INVALID:${locale.code}:declared=${bundle.totalKeys}:actual=${actualKeys.length}:expected=${expectedShortKeys.size}`);
+    }
+    for (const entry of extractedManifest.strings || []) {
+      const shortKey = entry.key.slice('visible.'.length);
+      const value = bundle.visible[shortKey];
+      if (typeof value !== 'string' || !value.trim()) continue;
+      if (placeholderTokens(entry.sourceText).join('|') !== placeholderTokens(value).join('|')) {
+        problems.push(`VISIBLE_BUNDLE_PLACEHOLDER_MISMATCH:${locale.code}:${entry.key}`);
+      }
+    }
+  }
+
+  if (rows.length !== (extractedManifest.pages || []).length) {
+    problems.push(`EXTRACTED_PAGE_COUNT_MISMATCH:manifest=${(extractedManifest.pages || []).length}:actual=${rows.length}`);
+  }
+  const actualPages = new Set(rows.map((row) => row.page));
+  for (const page of extractedManifest.pages || []) {
+    if (!actualPages.has(page.page)) problems.push(`EXTRACTED_PAGE_MISSING:${page.page}`);
+  }
   for (const r of rows) {
     if (!r.wired) problems.push(`UNWIRED_PAGE:${r.page}`);
     if (r.keysMissingFromEn > 0) problems.push(`KEY_NOT_IN_EN:${r.page}:${r.sampleMissing.join(',')}`);
   }
-  for (const l of localeRows) if (!l.parsed) problems.push(`LOCALE_PARSE_FAILED:${l.code}`);
   for (const page of visibleCoverageByPage) {
     for (const [code, coverage] of Object.entries(page.locales)) {
       if (coverage.percent !== 100) problems.push(`VISIBLE_TRANSLATION_INCOMPLETE:${page.page}:${code}:${coverage.translated}/${coverage.total}`);
     }
   }
-  if (localeRows.some((l) => l.provenance === 'unknown')) problems.push('LOCALE_PROVENANCE_UNKNOWN');
-  for (const locale of localeRows) if (!machineNoticeCodes.has(locale.code)) problems.push(`MACHINE_NOTICE_MISSING:${locale.code}`);
-  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  if (problems.length) {
+    console.error(problems.join('\\n'));
+    console.error(`I18N_STRICT_FAILED=${problems.length}`);
+    process.exit(1);
+  }
+  console.log(`I18N_STRICT_PASSED pages=${rows.length} locales=${localeRows.length} uniqueStrings=${expectedKeys.size}`);
 }
