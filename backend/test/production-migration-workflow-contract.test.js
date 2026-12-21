@@ -86,6 +86,11 @@ test('Production migration workflow pins, applies, and verifies the exact 117-12
   assert.ok(workflow.includes('Apply exact pending World Room, owner approval and inventory ACL migrations 117-125'));
   assert.ok(workflow.includes('Verify World Room, owner approval and inventory ACL migrations 117-125'));
   assert.ok(workflow.includes('PRODUCTION_MIGRATION_117_125_VERIFIED'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_088_125_MANIFEST_COUNT'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_088_125_LEDGER_COUNT'));
+  assert.ok(workflow.includes('PRODUCTION_MIGRATION_088_125_LEDGER_MISMATCH'));
+  assert.ok(workflow.includes('migrations088to125:allRows'));
+
   for (const [name, hash] of pins117to125) {
     assert.ok(workflow.includes('"' + name + ':' + hash + '"'), 'missing pinned SHA-256 for ' + name);
   }
