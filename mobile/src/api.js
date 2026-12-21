@@ -307,6 +307,13 @@ export const api = {
     const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
     return request('/api/v1/supply/items' + (q.toString() ? '?' + q : ''));
   },
+  supplyCycleCounts: () => request('/api/v1/supply/cycle-counts'),
+  supplyCycleCount: id => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)),
+  supplyCreateCycleCount: payload => request('/api/v1/supply/cycle-counts',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplyAddCycleCountLine: (id,payload) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/lines',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplyRecordCycleCountLine: (id,lineId,payload) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/lines/'+encodeURIComponent(lineId),{method:'PATCH',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplySubmitCycleCount: id => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/submit',{method:'POST',headers:{'Idempotency-Key':clientEventId()}}),
+  supplyApproveCycleCount: (id,reason) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/approve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   supplyStock: () => request('/api/v1/supply/stock'),
   supplyStockLedger: filters => {
     const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
