@@ -35,10 +35,50 @@ function pageFiles() {
   return out.sort();
 }
 
+const HIDDEN_TAGS = Object.freeze(['script', 'style']);
+
+// Strip comments and script/style regions with an explicit index scanner.
+// Regex-based HTML filtering is incomplete sanitization and is rejected by
+// CodeQL (js/incomplete-multi-character-sanitization, js/bad-tag-filter).
+function stripNonVisibleRegions(html) {
+  const lower = html.toLowerCase();
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    if (html.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? html.length : end + 3;
+      out += ' ';
+      continue;
+    }
+    const lt = html.indexOf('<', i);
+    if (lt === -1) {
+      out += html.slice(i);
+      break;
+    }
+    out += html.slice(i, lt);
+    let skipped = false;
+    for (const tag of HIDDEN_TAGS) {
+      const open = '<' + tag;
+      if (!lower.startsWith(open, lt)) continue;
+      const boundary = html.charAt(lt + open.length);
+      if (boundary !== '' && boundary !== '>' && boundary !== '/' && !/\s/.test(boundary)) continue;
+      const closeAt = lower.indexOf('</' + tag, lt);
+      const end = closeAt === -1 ? html.length : lower.indexOf('>', closeAt);
+      i = end === -1 ? html.length : end + 1;
+      out += ' ';
+      skipped = true;
+      break;
+    }
+    if (skipped) continue;
+    out += html[lt];
+    i = lt + 1;
+  }
+  return out;
+}
+
 function visibleStrings(html) {
-  const body = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const body = stripNonVisibleRegions(html);
   const out = [];
   const re = />([^<>]{2,200})</g;
   let m;
