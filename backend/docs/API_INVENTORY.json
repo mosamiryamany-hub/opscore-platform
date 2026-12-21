@@ -2119,7 +2119,7 @@
     {
       "method": "GET",
       "route": "/api/v1/portal/billing/config",
-      "auth": "public",
+      "auth": "customer-cookie",
       "scope": null,
       "sourceLine": 2486
     },
