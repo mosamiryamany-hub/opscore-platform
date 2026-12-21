@@ -289,3 +289,16 @@ test('Native Release & Trust workspace reads release, deployment, database-secur
   assert.ok(workspace.includes('UNVERIFIED'));
   assert.ok(workspace.includes('Read-only proof responses are not a release certification'));
 });
+
+\ntest('Dedicated native Operational Workspace mirrors the web room reader and audit trail',()=>{
+  assert.ok(workspace.includes("['operationalRoom','Operational Workspace']"));
+  assert.ok(workspace.includes('function OperationalRoomWorkspace()'));
+  assert.ok(workspace.includes('api.controlRoomRead(room)'));
+  assert.ok(workspace.includes('api.controlRoomAuditRead(id)'));
+  assert.ok(api.includes('controlRoomAuditRead: resourceId'));
+  assert.ok(api.includes("/api/v1/audit?resourceId="));
+  assert.ok(workspace.includes('High / urgent:'));
+  assert.ok(workspace.includes('Open / active:'));
+  assert.ok(workspace.includes('Selected record and audit trail'));
+  assert.ok(workspace.includes("tab==='operationalRoom'?<OperationalRoomWorkspace/>"));
+});
