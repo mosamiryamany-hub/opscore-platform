@@ -24,7 +24,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 |---|---|---|---|---|---|
 | 1 | `index.html` | Command dashboard + enterprise navigation | same shared RN source | PARTIAL | Home IA, every web surface link, role-dependent content tested on device |
 | 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
-| 3 | `control-rooms.html` | Eight independent authenticated read-only Control Rooms | same | PARTIAL | Reconcile web's full room inventory (including any ninth room), verify role boundaries and device behavior |
+| 3 | `control-rooms.html` | Ten independent authenticated Control Rooms | same | PARTIAL | Verify all ten web room cards, contact handoff queue, Digital Twin snapshot/integrity, role boundaries and device behavior |
 | 4 | `control-room.html` | — no mapped native surface | — | **OPEN** | Route purpose, every control, authorization boundary, audit event |
 | 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
 | 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
@@ -121,7 +121,7 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 **Current reviewed branch head:** `dba000b45c6bea0e2fe514ae066fb86f49c3a7fb`  
 **Base main:** `c3363c3b0da2332805bac1217c095dd7785bdf65`
 
-- Added a native Control Rooms tab with eight independently selectable, authenticated, read-only room views. The API client enforces an explicit allowlist of eight existing server routes; unsupported room identifiers fail closed. The source matrix must still reconcile the web page's stated nine-card inventory before this surface can be called complete.
+- Added a native Control Rooms tab with ten independently selectable authenticated room views. The API client enforces an fixed allowlist of eight existing routes plus two readers reusing existing Contact Center and Digital Twin API methods; unsupported room identifiers fail closed. The native room selector now maps all ten cards on the web Control Rooms page; physical-device and role-boundary acceptance remain open.
 - Added/confirmed a dedicated Governed AI Operations workspace. It reads pending proposals, submits a prompt to the existing AI agent endpoint, and requires a separate human approval/rejection action. The UI explicitly states that approval alone does not execute a proposed mutation.
 - Contract coverage was added for the eight room routes. Latest PR-head source acceptance, Section 7 contract tests, reproducible JS bundles, CodeQL and keyless PR signature acceptance are successful.
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** No physical Android/iPhone run, provider acceptance, end-to-end two-tenant device proof, signed commercial package or store acceptance is claimed.
