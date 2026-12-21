@@ -2226,7 +2226,7 @@ function route(req, res) {
   if(req.method==='GET'&&portalDocument){try{return sendAttachment(res,supply.portalDocument(portalToken,decodeURIComponent(portalDocument[1])));}catch(e){return fail(res,e);}}
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/preferences'){try{return json(res,200,supply.portalPreferences(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
   if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences'){return body(req).then(b=>json(res,200,supply.updatePortalPreferences(portalToken,b||{}))).catch(e=>fail(res,e));}
-  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){try{supply.portalPreferences(portalToken);const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
   // The Store surface has a dedicated API namespace while reusing the
   // same tenant-scoped customer identity and authoritative commerce service.
   // Canonical commerce namespace. The former portal/store paths remain as
