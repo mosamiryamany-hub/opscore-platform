@@ -5085,7 +5085,8 @@ class Store {
       organizationId: k.organization_id,
       customerId: k.customer_id,
       customerName: k.customer_name,
-      portalTokenId: k.id
+      portalTokenId: k.id,
+      expiresAt: k.expires_at
     };
   }
   portalOverview(raw) {

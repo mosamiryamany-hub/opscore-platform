@@ -138,12 +138,15 @@ round('01_INVENTORY_AND_JSON_INTEGRITY', 'Active locale files parse without dupl
 round('02_KEY_AND_PLACEHOLDER_PARITY', 'All locale keys, values, and placeholders are structurally complete', () => {
   assert(parsedLocales.en, 'ENGLISH_BASE_LOCALE_MISSING');
   baseFlat = flatten(parsedLocales.en);
+  // Shared surface labels have their own en/ar parity gate and are not part of the contact-center pack.
+  for (const key of Object.keys(baseFlat)) if (key.startsWith('surfaces.')) delete baseFlat[key];
   assert(Object.keys(baseFlat).length === manifest.keyCount, 'ENGLISH_KEY_COUNT=' + Object.keys(baseFlat).length);
   const mismatches = [];
   let emptyCount = 0;
   let placeholderMismatches = 0;
   for (const [code, data] of Object.entries(parsedLocales)) {
     const flat = flatten(data);
+    for (const key of Object.keys(flat)) if (key.startsWith('surfaces.')) delete flat[key];
     const got = Object.keys(flat).sort();
     const expected = Object.keys(baseFlat).sort();
     if (!setEqual(got, expected)) mismatches.push({ code, missing: expected.filter(k => !got.includes(k)), extra: got.filter(k => !expected.includes(k)) });

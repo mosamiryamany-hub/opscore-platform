@@ -312,20 +312,20 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.match(portalCookie,/^__opscore_portal=/);
     assert.match(x.response.headers.get('set-cookie'),/HttpOnly/);
 
-    x=await call('/api/v1/portal/catalog',{cookie:portalCookie});
+    x=await call('/api/v1/portal/store/catalog',{cookie:portalCookie});
     assert.equal(x.response.status,200);
-    assert.equal(x.data.length,1,'Portal catalogue must be limited to sectors explicitly mapped to customer-owned sites');
+    assert.equal(x.data.length,1,'Store catalogue must be limited to sectors explicitly mapped to customer-owned sites');
     assert.equal(x.data[0].id,item.id);
-    assert.equal(x.data[0].available_quantity,20,'Portal availability must exclude warehouses outside the customer site-sector mapping');
+    assert.equal(x.data[0].available_quantity,20,'Store availability must exclude warehouses outside the customer site-sector mapping');
     assert.equal(Object.hasOwn(x.data[0],'best_supplier_price'),false);
     assert.equal(Object.hasOwn(x.data[0],'attributes_json'),false);
-    x=await call('/api/v1/portal/catalog?sector=retail_distribution',{cookie:portalCookie});
+    x=await call('/api/v1/portal/store/catalog?sector=retail_distribution',{cookie:portalCookie});
     assert.equal(x.response.status,200);
-    assert.equal(x.data.length,0,'Portal query parameters cannot expand the customer sector scope');
-    x=await call('/api/v1/portal/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:retailItem.id,quantity:1}],notes:'Cross-sector order must be denied'}});
-    assert.equal(x.response.status,403,'Portal must not order an item outside the customer sector scope');
+    assert.equal(x.data.length,0,'Store query parameters cannot expand the customer sector scope');
+    x=await call('/api/v1/portal/store/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:retailItem.id,quantity:1}],notes:'Cross-sector order must be denied'}});
+    assert.equal(x.response.status,403,'Store must not order an item outside the customer sector scope');
 
-    x=await call('/api/v1/portal/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:3}],notes:'Deliver to receiving desk'}});
+    x=await call('/api/v1/portal/store/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:3}],notes:'Deliver to receiving desk'}});
     assert.equal(x.response.status,201);
     const order=x.data;
     assert.equal(order.total,300,'retail price is charged, supplier acquisition price is never exposed');

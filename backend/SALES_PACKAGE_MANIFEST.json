@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-21T05:31:03.517Z",
+  "generatedAt": "2026-12-21T06:26:07.578Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -221,8 +221,8 @@
     },
     {
       "path": "docs/API_INVENTORY.json",
-      "sha256": "32198349c8c63c9487381688a92620ea9a8363ab82d972c5c64dac469004a4dc",
-      "bytes": 80221
+      "sha256": "54725c69d3fe593779493243576ef1e7f8f3aa8c3d0de288f628daa660771cf0",
+      "bytes": 80917
     },
     {
       "path": "docs/API_SECURITY_CONTRACT_GATE_RESULT.json",
@@ -311,8 +311,8 @@
     },
     {
       "path": "docs/openapi.json",
-      "sha256": "f270ad0e6d1d0a8ea26912cbe705d0554f0f87e782a4ea2e0dc566e2cabde352",
-      "bytes": 467387
+      "sha256": "26e6aaea21bbd7c57bcbe66b6f20e017e6e8033d84b6c4a8889b8483ec2ac962",
+      "bytes": 473860
     },
     {
       "path": "docs/ops/SQLITE_BACKUP_RESTORE_SAFETY.md",
@@ -501,7 +501,7 @@
     },
     {
       "path": "docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json",
-      "sha256": "3eb61727d62ae8a8c1c506bdcb9e058be396bd30e1fde5869783d49d9d076054",
+      "sha256": "bd5c425034541813533bad9d917c4157f00b7ee0a96a1d5bbdcef1c66319f0cf",
       "bytes": 7719
     },
     {
@@ -641,8 +641,8 @@
     },
     {
       "path": "scripts/api-inventory.js",
-      "sha256": "e582388a91383d1d03913cb85cf44e13054a2466dd7812126a684fd4bddbbb93",
-      "bytes": 4931
+      "sha256": "dac18cf9ed2717ddfab554273304ec6ba87509f7a85a21a0b45ea6036f87129c",
+      "bytes": 5237
     },
     {
       "path": "scripts/api-security-contract-gate.js",
@@ -661,8 +661,8 @@
     },
     {
       "path": "scripts/audit-languages-forensic.js",
-      "sha256": "ad0b460a9b7b9bba4917d8de7e3d5ed4aa0c981c6c7630ea5581e897bfe4a492",
-      "bytes": 9846
+      "sha256": "a70462204d90a192e92f7f690800712e0f7617bd8b8d7f0f59ecfca3d7b91abb",
+      "bytes": 10131
     },
     {
       "path": "scripts/audit-security-definer.js",
@@ -811,8 +811,8 @@
     },
     {
       "path": "scripts/forensic-i18n-audit.js",
-      "sha256": "634ccf0880b25b6bd0c951f4f37444f5eaea582604a49834461f6d2ee7472e47",
-      "bytes": 12376
+      "sha256": "7babe349caeae6849e39d61dc9b1bd291e0280831fd7fb8245181f6cdd8d4c65",
+      "bytes": 12671
     },
     {
       "path": "scripts/full-migration-ledger-gate.js",
@@ -1221,8 +1221,8 @@
     },
     {
       "path": "scripts/sync-openapi-inventory.js",
-      "sha256": "a81d26e8cd6605e23e90cfa49122f2001a37b8ac0d4262ebaca27ea268495937",
-      "bytes": 2535
+      "sha256": "ee059d76adb5d57d6cde6373adb43bb3233d793ac197becb3d2f7eae479d3677",
+      "bytes": 3203
     },
     {
       "path": "scripts/system-operations-inventory.js",
@@ -1261,13 +1261,13 @@
     },
     {
       "path": "scripts/ui-browser-audit.js",
-      "sha256": "f00acc86f180a556aabaf4cb40b1d10a20680300ab449724307702119937477b",
-      "bytes": 6273
+      "sha256": "f4a3f5cd297ee583a37fbcdf959f3ec8b931c065a4b52278aba0d45e04e5e821",
+      "bytes": 11254
     },
     {
       "path": "scripts/validate-i18n.js",
-      "sha256": "4276010a93ed1688efc1490201389890a4479671aaa5d6327788f39990c1afaf",
-      "bytes": 9287
+      "sha256": "993c6284c583a5af1c82eca3f22fdab5d7f5e158cddf03ae943cb76f083d7faa",
+      "bytes": 9645
     },
     {
       "path": "scripts/validate-postgres-acceptance-target.js",
@@ -1771,13 +1771,13 @@
     },
     {
       "path": "sql/postgres/090_supply_chain_customer_marketplace.sql",
-      "sha256": "e5f302abf51f36c982dfe3c9dcd58c8ddc32d47a7957fbb14d10fdfd2db31130",
-      "bytes": 21932
+      "sha256": "43f1a8d813f6519864dbceb09134b2ef0ec633ef9a0266a4ad45bd08c88f0344",
+      "bytes": 22019
     },
     {
       "path": "sql/postgres/091_supply_chain_ledger_reservations_serials.sql",
-      "sha256": "c7b67eb42a645ca41357450982fa1c2a4847d8ee129fe66c4ad1100977eead9c",
-      "bytes": 8178
+      "sha256": "4846646b293314822b4ea5c2624d489244b8fd13ecce3509f8a5cc0d9d5b5395",
+      "bytes": 8329
     },
     {
       "path": "sql/postgres/092_supply_chain_force_rls_all.sql",
@@ -2506,8 +2506,8 @@
     },
     {
       "path": "src/production-api-route-acceptance-policy.js",
-      "sha256": "7cb0732a16d1c88be075bfea60be2f64ff395828f3bca315a017fe08ab371c4e",
-      "bytes": 24539
+      "sha256": "9be3cb929b9577e6be2852a95e81f41fefc3a4277228c5d4b9666d36a8046e5a",
+      "bytes": 25116
     },
     {
       "path": "src/production-database-identity-route.js",
@@ -2591,8 +2591,8 @@
     },
     {
       "path": "src/server.js",
-      "sha256": "c5059a382aa304385bfb719c98d6d9135c3d72f6ed77f7ee51a316d376e54599",
-      "bytes": 290584
+      "sha256": "62dadda2a4e98ede7d8bca476326596a81b61a6a9c1c8b2b39429a119062d321",
+      "bytes": 295320
     },
     {
       "path": "src/signature-chain.js",
@@ -2621,8 +2621,8 @@
     },
     {
       "path": "src/store.js",
-      "sha256": "7622ea128d9bec55acc3d39f6bcffc129792f0f9d573bd347852336686ffe617",
-      "bytes": 369366
+      "sha256": "2962068b4cd7f74721afcf32a5ecfdef2e83b28d509925a676ba8a7603df5224",
+      "bytes": 369397
     },
     {
       "path": "src/stripe-billing.js",
@@ -2731,8 +2731,8 @@
     },
     {
       "path": "test/api_inventory_contract.test.js",
-      "sha256": "56cc0ad46296658ec3d93b2a30bb64f2956d24a2e89af3710ed0be771497ddce",
-      "bytes": 4093
+      "sha256": "21005327f05f8c4f58f35657e6074e21c8f5935ee297d493f93f30ea3c05c274",
+      "bytes": 4208
     },
     {
       "path": "test/apply-postgres-migrations-target.test.js",
@@ -2881,8 +2881,8 @@
     },
     {
       "path": "test/commerce-order-inbox-worker-postgres-acceptance.test.js",
-      "sha256": "c081aa40e259058ff26c61270e15ffc72b8a9e740896b6f53c35769638da629f",
-      "bytes": 26404
+      "sha256": "7f5f6899f3edf170f5cae7f18f91734662676f12eb5d267d81bee6458d44fe7f",
+      "bytes": 28861
     },
     {
       "path": "test/commerce-order-inbox-worker-runtime.test.js",
@@ -2931,8 +2931,8 @@
     },
     {
       "path": "test/contact_center_i18n_completion.test.js",
-      "sha256": "7b351aebc433d221c848458845b6a3dbd7a737b24cca113f18567fb596656c38",
-      "bytes": 10750
+      "sha256": "e3c142f0bb7d228acdd4acda29ce973ce5b524a8056b97fbd72c4b1d1bef7f84",
+      "bytes": 10949
     },
     {
       "path": "test/control-plane-migration.test.js",
@@ -2991,8 +2991,8 @@
     },
     {
       "path": "test/delivery-operations-contract.test.js",
-      "sha256": "b5c182f5a1e0ab21072b39e5c1b5ece3d7e9e021add80b9ba404955d5160580c",
-      "bytes": 2546
+      "sha256": "02c75b2a5e613aa82a614e074a701252bb35d976f7f2d163acc8cac60cd37647",
+      "bytes": 2732
     },
     {
       "path": "test/delivery-operations-lifecycle.test.js",
@@ -3275,6 +3275,11 @@
       "bytes": 2911
     },
     {
+      "path": "test/inventory-write-ownership.test.js",
+      "sha256": "7cb65b3946d55ed14e8b8c642bc7abc2849e553515be5d344ba2b7f63c0d8230",
+      "bytes": 3932
+    },
+    {
       "path": "test/iot-mqtt-bridge-contract.test.js",
       "sha256": "f56b142d59b48f68facca8b284fdaf9885e6c0c930f0aa16a3d79dbd515334af",
       "bytes": 4136
@@ -3351,8 +3356,8 @@
     },
     {
       "path": "test/legacy-inventory-migration-contract.test.js",
-      "sha256": "6cfeef85795fc5489d61e694441d73e3c0f2bbff375e14a81977b77b42024407",
-      "bytes": 4451
+      "sha256": "5587ab765569e04fea8ab6bc47bef2154de9d476d12f2b5cd41d7d3e48aff369",
+      "bytes": 5292
     },
     {
       "path": "test/legacy-inventory-reconciliation.test.js",
@@ -3701,8 +3706,13 @@
     },
     {
       "path": "test/portal-http.test.js",
-      "sha256": "40c3da17a596d214e26f6927ad00cd4bb919e516d7e317c803328b5618cca147",
-      "bytes": 7629
+      "sha256": "f1630be25727e720e08ba27387a7e32a11fe2613aa41af5c08fc47f5aeb9a76b",
+      "bytes": 10078
+    },
+    {
+      "path": "test/portal-stripe-csp.test.js",
+      "sha256": "141c0f9754eec846c49153be88fb0c582907f42a3159bd2aedb8b12020433126",
+      "bytes": 1787
     },
     {
       "path": "test/postgres-acceptance-cleanup-safety.test.js",
@@ -3891,8 +3901,8 @@
     },
     {
       "path": "test/production-api-route-acceptance-policy.test.js",
-      "sha256": "37229619381cb8986a1ef59e7d178560dcf244f45fcae0a405976d17d59c867a",
-      "bytes": 18410
+      "sha256": "a95f5cccc7ad802bad58b33ac6cdbc2aba39258e7338d4295f5ad2641ba085d3",
+      "bytes": 19135
     },
     {
       "path": "test/production-candidate-environment.test.js",
@@ -4066,8 +4076,8 @@
     },
     {
       "path": "test/release-proof.test.js",
-      "sha256": "248f08fe5748aa466133f12a0551ff1b279f0131784d19a9d0dc4fab38e622ef",
-      "bytes": 65607
+      "sha256": "c94203a7d29efc66af4b7eb9257827cbd054c1ab97cae4c4d0f25a0ebf2d74d8",
+      "bytes": 65667
     },
     {
       "path": "test/release_candidate_contract.test.js",
@@ -4471,8 +4481,28 @@
     },
     {
       "path": "test/supply-chain-http.test.js",
-      "sha256": "6592c525e1a05afec1e5acc9888d0cf9033c350e5ba2e51d696fa2ae30f956ba",
-      "bytes": 51465
+      "sha256": "8b1d0489fd18f69c67b9715080ef8f697b59df86d5ad9db36fc0ffe4ded2ee7d",
+      "bytes": 51485
+    },
+    {
+      "path": "test/surface-accessibility-contract.test.js",
+      "sha256": "e1505f29b9ac8a1ba5213a3d0aa800c2f9b7903832b1a98689a1c276f95b2d7f",
+      "bytes": 4559
+    },
+    {
+      "path": "test/surface-i18n-parity.test.js",
+      "sha256": "c81c8bb8c83a269c6dcd599bb974e9d612f9050662c553aa0de885d5939e5502",
+      "bytes": 7380
+    },
+    {
+      "path": "test/surface-state-wiring.test.js",
+      "sha256": "e55dc68c69792852c4e415f0b1127c3fc7e2cb9f0d63f8fcd8e6979eddac0410",
+      "bytes": 5221
+    },
+    {
+      "path": "test/surface-states.test.js",
+      "sha256": "32b2328548b6a00de584da4f459464a6c7dfd5dbf2b649a869a3b62564aa8e07",
+      "bytes": 3285
     },
     {
       "path": "test/team01-pg18-evidence-consistency.test.js",
@@ -4531,8 +4561,8 @@
     },
     {
       "path": "test/team1_item49_system_ops_scope_gate.test.js",
-      "sha256": "26f792d2bfee6ef2096b1da93b8f7248f9214f01bf34d0bd4ecf84f8c641a3c9",
-      "bytes": 10642
+      "sha256": "117287ffdfcfa246b0271833c0b70bbbf4e2ce6d9d1faf283c88f2e2d6f70e68",
+      "bytes": 10661
     },
     {
       "path": "test/team1_item54_empty_database_dump_realpg.test.js",
@@ -4595,9 +4625,14 @@
       "bytes": 2592
     },
     {
+      "path": "test/three-surface-integration-contract.test.js",
+      "sha256": "e013098eb1a7965a8ee554b2210aa5478a331b0bfa709e4a8386cf5b37200e5c",
+      "bytes": 3215
+    },
+    {
       "path": "test/three-surface-separation.test.js",
-      "sha256": "ce396ac3b120824eda9f1773c7b739da9408b2abb676a28b254e57387901edd1",
-      "bytes": 4003
+      "sha256": "6d2d8c1a0007c40e4d8dcde6b0004da9bb041a6f31b56edc38027e40cf51017d",
+      "bytes": 6780
     },
     {
       "path": "test/ui-browser-accessibility-policy.test.js",
@@ -4718,6 +4753,11 @@
       "path": "test/webhook-signature-timestamp-contract.test.js",
       "sha256": "b311ee68d8ff47eb5bfd01f6602b2898c85b9ff0424b46a80592a5f777ccb302",
       "bytes": 2445
+    },
+    {
+      "path": "test/wms-fulfillment-desk-contract.test.js",
+      "sha256": "e4923acde9d42d78f334e17d201aeb22c93822820a0e770e531ea5a482bea441",
+      "bytes": 3386
     },
     {
       "path": "test/world-control-room-dashboard-contract.test.js",
@@ -4966,8 +5006,8 @@
     },
     {
       "path": "web/i18n/locales/ar.json",
-      "sha256": "86af8f5a4043aae017b45164f13a724731d596b0c35e145d2410b468029115c2",
-      "bytes": 8415
+      "sha256": "4a9d5044473167bcba2f3ae1e6be0b9a2d946ba4ed9b433c968392369831eab3",
+      "bytes": 35004
     },
     {
       "path": "web/i18n/locales/as.json",
@@ -5041,8 +5081,8 @@
     },
     {
       "path": "web/i18n/locales/en.json",
-      "sha256": "df44902c76f08c959e82cb4ea9f0769861b155a5f9977a537653f23fc62000d4",
-      "bytes": 6205
+      "sha256": "d441bb5c1a5bab76f7d1c9243d0b63dab421a62e9876f6db9d72bef2ec277d4f",
+      "bytes": 27016
     },
     {
       "path": "web/i18n/locales/et.json",
@@ -5496,13 +5536,13 @@
     },
     {
       "path": "web/order-fulfillment.html",
-      "sha256": "38eda2aa812b9156ea4672b90c3ce364f6fa7ed7f07ffdc89d5e992a0528562d",
-      "bytes": 4638
+      "sha256": "171c333e265d80cfae27c420fad0d7f8ef569971b73b4d8564581f81c9c99cc0",
+      "bytes": 7502
     },
     {
       "path": "web/order-fulfillment.js",
-      "sha256": "7e3c1175b6bd8920ef8236c71cbaf3bae90bb9079210ee41a2145e1aa1366f8b",
-      "bytes": 9804
+      "sha256": "7b9049629f7b391aa7053e7492d3b18206327eb6ec439c0c3bac89324381bc35",
+      "bytes": 12861
     },
     {
       "path": "web/portal-commerce.css",
@@ -5511,13 +5551,13 @@
     },
     {
       "path": "web/portal.html",
-      "sha256": "b8b6dfae77a5318b1ff3b23c4aea33cdcc150d80f2799d2d3be1225501e486b6",
-      "bytes": 6607
+      "sha256": "47cbd39d1dd183c86c378ec05cffc9546f0919808698ffce64094ecd216c1b0d",
+      "bytes": 11520
     },
     {
       "path": "web/portal.js",
-      "sha256": "4e4ad37ca695812024d2ff1a40fdeccf29900ce15e78fdae9b7491e91be7ac05",
-      "bytes": 10437
+      "sha256": "31fb2696da0eae5775c6122af80a70a6abcdef4da2797a01d3c4410551917b2c",
+      "bytes": 24543
     },
     {
       "path": "web/preflight.js",
@@ -5551,13 +5591,13 @@
     },
     {
       "path": "web/store.html",
-      "sha256": "563ed091efdb6ee57d46aa5d53622e79104f764f786a1f315c9fd1a9ee520657",
-      "bytes": 4057
+      "sha256": "3c7a729a00b6e6816cd75229821f8146a6f0ab807b4fd8f1d1fc9728909b18fe",
+      "bytes": 5623
     },
     {
       "path": "web/store.js",
-      "sha256": "1a3f50f908fb0450bd75a5ed8d4948b528b0fa3c4490db7a48b0a326add4e88e",
-      "bytes": 16767
+      "sha256": "d50fa6ef354e38058eae56fa42e77d1299518208a2b0383c5e26aa7f0b451591",
+      "bytes": 9673
     },
     {
       "path": "web/styles.css",
@@ -5566,18 +5606,23 @@
     },
     {
       "path": "web/supply-chain.css",
-      "sha256": "fe0492ca01041c6c5c097bf559d3aff03976aaea52f0e30898adf1e30f9fe6f3",
-      "bytes": 5286
+      "sha256": "010d300a1426d14e3d42728b68e995f0811fe1795326ca43b92e950896c4d89b",
+      "bytes": 5444
     },
     {
       "path": "web/supply-chain.html",
-      "sha256": "a7e025d251addcfe312ed416f54a2a3f587065f0b71463a62d9ee59ed0132fad",
-      "bytes": 12936
+      "sha256": "df8576a3a28e966a90868dfc4af6ae3f499e162d2f8f5127f57df30e23613116",
+      "bytes": 24916
     },
     {
       "path": "web/supply-chain.js",
-      "sha256": "b057e3a4312a5077e025738ae51513ef220dfaeb773d1e8fb7c773a5d13fdd63",
-      "bytes": 16295
+      "sha256": "056f383825fd876088726b84e8731e8d4a1a144285c40e5b028e7c6f62af6c40",
+      "bytes": 20363
+    },
+    {
+      "path": "web/surface-state.js",
+      "sha256": "c793f6bfc29b1a2613ede8383db0386519d0fb2f38748fdcbfca5e5d0f0d6dec",
+      "bytes": 2872
     },
     {
       "path": "web/sw.js",

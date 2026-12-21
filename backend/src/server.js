@@ -1654,7 +1654,9 @@ function sendFile(res, file, download) {
     'permissions-policy': 'camera=(),microphone=(),geolocation=(self)',
     'content-security-policy': 'default-src \'self\'; base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; form-action \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\'' + mapTileOrigin()
   };
-  if (path.basename(file) === 'store.html') {
+  if (['store.html', 'portal.html'].includes(path.basename(file))) {
+    // Stripe.js is used by the Customer Portal invoice-payment flow; keep the
+    // same narrowly scoped provider origins on both customer-facing surfaces.
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com";
   }
   if (path.basename(file) === 'contact-center.html') {
@@ -2415,14 +2417,17 @@ function route(req, res) {
     }))).catch(e => fail(res, e));
   if (req.method === 'POST' && url.pathname === '/api/v1/self-scheduling/links') { const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'admin');return body(req).then(b=>idemJson(res,store.idempotentWrite(c,'self_schedule_link_create',idempotencyKey(req),b,()=>store.createSelfScheduleLink(c,b)),201)).catch(e=>fail(res,e));}catch(e){return fail(res,e);} }
   const ssl=url.pathname.match(/^\/api\/v1\/self-scheduling\/links\/([^/]+)\/revoke$/); if(ssl&&req.method==='POST'){const c=requireCtx(req,res);if(!c)return;try{requireScope(c,'admin');return idemJson(res,store.idempotentWrite(c,'self_schedule_link_revoke',idempotencyKey(req),{linkId:ssl[1]},()=>store.revokeSelfScheduleLink(c,ssl[1])),200);}catch(e){return fail(res,e);}}
-  // Customer portal uses a scoped bearer portal token, not an internal session.
+  // Customer-facing Store and Portal APIs share one scoped customer session; bearer access remains supported for trusted clients.
   const portalBearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const portalCookies = parseCookies(req);
   const portalToken = portalBearer || portalCookies.__opscore_portal || null;
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/logout') {
     const revoked = portalToken ? store.revokePortalAccess(portalToken) : false;
     return json(res, 200, { ok: true, revoked }, {
-      'set-cookie': '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure',
+      'set-cookie': [
+        '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure',
+        '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure'
+      ],
       'cache-control': 'no-store'
     });
   }
@@ -2434,7 +2439,10 @@ function route(req, res) {
         ok: true,
         expiresAt: out.expiresAt
       }, {
-        'set-cookie': `__opscore_portal=${ encodeURIComponent(out.token) }; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
+        'set-cookie': [
+          `__opscore_portal=${ encodeURIComponent(out.token) }; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
+          '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure'
+        ],
         'cache-control': 'no-store'
       });
     }).catch(e => fail(res, e));
@@ -2453,19 +2461,55 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/overview') {
     try {
-      return json(res, 200, store.portalOverview(portalToken));
+      const session = store.portalContext(portalToken);
+      if (!session) throw new Error('PORTAL_TOKEN_INVALID');
+      const maxAge = Math.max(0, Math.floor((new Date(session.expiresAt).getTime() - Date.now()) / 1000));
+      const overview = store.portalOverview(portalToken);
+      return json(res, 200, overview, {
+        'set-cookie': [
+          `__opscore_portal=${ encodeURIComponent(portalToken) }; HttpOnly; Path=/api/v1/; SameSite=Strict; Secure; Max-Age=${ maxAge }`,
+          '__opscore_portal=; Max-Age=0; HttpOnly; Path=/api/v1/portal; SameSite=Strict; Secure'
+        ],
+        'cache-control': 'no-store'
+      });
     } catch (e) {
       return fail(res, e);
     }
   }
   const supply = new EnterpriseSupplyChain(store);
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/documents'){try{return json(res,200,supply.listPortalDocuments(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
-  if(req.method==='POST'&&url.pathname==='/api/v1/portal/documents'){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req,8000000).then(b=>json(res,201,supply.storePortalDocument(portalToken,b||{},key))).catch(e=>fail(res,e));}
+  if(req.method==='POST'&&url.pathname==='/api/v1/portal/documents'){try{supply.assertPortalSession(portalToken);}catch(e){return fail(res,e);}const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req,8000000).then(b=>json(res,201,supply.storePortalDocument(portalToken,b||{},key))).catch(e=>fail(res,e));}
   const portalDocument=url.pathname.match(/^\/api\/v1\/portal\/documents\/([^/]+)$/);
   if(req.method==='GET'&&portalDocument){try{return sendAttachment(res,supply.portalDocument(portalToken,decodeURIComponent(portalDocument[1])));}catch(e){return fail(res,e);}}
   if(req.method==='GET'&&url.pathname==='/api/v1/portal/preferences'){try{return json(res,200,supply.portalPreferences(portalToken),{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
   if(req.method==='PATCH'&&url.pathname==='/api/v1/portal/preferences'){return body(req).then(b=>json(res,200,supply.updatePortalPreferences(portalToken,b||{}))).catch(e=>fail(res,e));}
-  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}
+  if(req.method==='GET'&&url.pathname==='/api/v1/portal/billing/config'){try{supply.assertPortalSession(portalToken);const publishableKey=String(process.env.STRIPE_PUBLISHABLE_KEY||'').trim();return json(res,200,{enabled:Boolean(publishableKey&&stripePaymentProviderConfigured()),publishableKey:publishableKey||null},{'cache-control':'no-store'});}catch(e){return fail(res,e);}}
+  // The Store surface has a dedicated API namespace while reusing the
+  // same tenant-scoped customer identity and authoritative commerce service.
+  // Canonical commerce namespace. The former portal/store paths remain as
+  // backwards-compatible aliases; both resolve to the same tenant-scoped
+  // commerce service and never grant warehouse write access to the Store.
+  if (req.method === 'GET' && url.pathname === '/api/v1/commerce/store/catalog') {
+    try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+    catch (e) { return fail(res,e); }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/store/catalog') {
+    try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+    catch (e) { return fail(res,e); }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/commerce/store/orders') {
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
+    const key=idempotencyKey(req);
+    if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b||{},key))).catch(e => fail(res,e));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/store/orders') {
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
+    const key=idempotencyKey(req);
+    if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b||{},key))).catch(e => fail(res,e));
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
     try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
     catch (e) { return fail(res,e); }
@@ -2473,11 +2517,13 @@ function route(req, res) {
 
   if (req.method === 'GET' && url.pathname === '/api/v1/portal/cases') { try { return json(res,200,supply.listPortalCases(portalToken)); } catch(e) { return fail(res,e); } }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/cases') {
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
     const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
     return body(req).then(b=>json(res,201,supply.createPortalCase(portalToken,b,key))).catch(e=>fail(res,e));
   }
   const portalCaseMessage=url.pathname.match(/^\/api\/v1\/portal\/cases\/([^/]+)\/messages$/);
   if (req.method === 'POST' && portalCaseMessage) {
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
     const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
     return body(req).then(b=>json(res,200,supply.addPortalCaseMessage(portalToken,decodeURIComponent(portalCaseMessage[1]),b,key))).catch(e=>fail(res,e));
   }
@@ -2496,9 +2542,10 @@ function route(req, res) {
   }
 
   const portalOrderCancel=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/cancellation-request$/);
-  if(req.method==='POST'&&portalOrderCancel){const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,201,supply.createPortalCancellationRequest(portalToken,decodeURIComponent(portalOrderCancel[1]),b||{},key))).catch(e=>fail(res,e));}
+  if(req.method==='POST'&&portalOrderCancel){try{supply.assertPortalSession(portalToken);}catch(e){return fail(res,e);}const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));return body(req).then(b=>json(res,201,supply.createPortalCancellationRequest(portalToken,decodeURIComponent(portalOrderCancel[1]),b||{},key))).catch(e=>fail(res,e));}
   const portalOrderPayment=url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)\/payment-intent$/);
   if(req.method==='POST'&&portalOrderPayment){
+    try { supply.assertPortalSession(portalToken); } catch (e) { return fail(res,e); }
     const key=idempotencyKey(req);if(!key)return fail(res,Object.assign(new Error('IDEMPOTENCY_KEY_REQUIRED'),{status:400,code:'IDEMPOTENCY_KEY_REQUIRED'}));
     try{
       const details=supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrderPayment[1]));

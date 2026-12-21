@@ -44,6 +44,36 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         visible: Boolean(document.activeElement && document.activeElement.getClientRects().length)
       }));
       if (!firstFocus.isSkip || !firstFocus.visible) report.failures.push({ file, kind: 'keyboard-skip-link', firstFocus });
+      if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
+        const sharedStateAvailable = await page.evaluate(() => Boolean(window.OpscSurfaceState && typeof window.OpscSurfaceState.setState === 'function'));
+        if (!sharedStateAvailable) report.failures.push({ file, kind: 'shared-surface-state-runtime-missing' });
+      }
+      if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
+        await page.evaluate(() => {
+          document.getElementById('loginPanel').hidden = true;
+          document.getElementById('appPanel').hidden = false;
+        });
+      }
+      if (file === 'supply-chain.html') {
+        await page.locator('#inventory-tab').focus();
+        await page.keyboard.press('ArrowRight');
+        const rightArrow = await page.evaluate(() => ({
+          focused: document.activeElement?.id,
+          selected: document.activeElement?.getAttribute('aria-selected'),
+          panelHidden: document.getElementById('tab-warehouses')?.hidden,
+          previousPanelHidden: document.getElementById('tab-inventory')?.hidden
+        }));
+        if (rightArrow.focused !== 'warehouses-tab' || rightArrow.selected !== 'true' || rightArrow.panelHidden || !rightArrow.previousPanelHidden) {
+          report.failures.push({ file, kind: 'warehouse-tab-arrow-right', result: rightArrow });
+        }
+        await page.keyboard.press('End');
+        const endKey = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+        if (endKey.focused !== 'cycle-counts-tab' || endKey.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-end', result: endKey });
+        await page.keyboard.press('Home');
+        const homeKey = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+        if (homeKey.focused !== 'inventory-tab' || homeKey.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-home', result: homeKey });
+        report.pages.push({ file, viewport: 'keyboard-tabs', rightArrow, endKey, homeKey });
+      }
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         const layout = await page.evaluate(() => ({
@@ -57,6 +87,44 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         report.pages.push({ file, viewport: viewport.name, ...layout, overflow });
       }
       await page.setViewportSize({ width: 1440, height: 900 });
+      if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
+        await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
+        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
+          await page.evaluate(() => {
+            document.getElementById('loginPanel').hidden = true;
+            document.getElementById('appPanel').hidden = false;
+          });
+        }
+        const rtlSurface = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
+          heroText: document.querySelector('h1')?.textContent.trim() || ''
+        }));
+        const expectedHero = {
+          'store.html': 'المنتجات والتوريد والطلبات.',
+          'portal.html': 'الخدمات والدعم ومتابعة التسليم.',
+          'order-fulfillment.html': 'مكتب تنفيذ الطلبات',
+          'supply-chain.html': 'عمليات المستودعات'
+        }[file];
+        report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
+        if (rtlSurface.lang !== 'ar' || rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.heroText !== expectedHero || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
+          report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
+        }
+        if (file === 'supply-chain.html') {
+          await page.locator('#inventory-tab').focus();
+          await page.keyboard.press('ArrowLeft');
+          const rtlArrowLeft = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', result: rtlArrowLeft });
+          await page.keyboard.press('ArrowRight');
+          const rtlArrowRight = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
+          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
+          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlArrowLeft, rtlArrowRight });
+        }
+      }
       if (file === 'contact-center.html') {
         await page.evaluate(async () => {
           if (window.OpsCoreI18n && typeof window.OpsCoreI18n.setLocale === 'function') await window.OpsCoreI18n.setLocale('ar');

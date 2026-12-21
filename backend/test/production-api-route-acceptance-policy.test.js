@@ -34,7 +34,7 @@ function passingObservation(route) {
     output.statusCode = 200;
     output.responseCode = null;
     output.oidcConfigDisabled = true;
-  } else if (contract.id === 'logout-without-session-noop') {
+  } else if (contract.id === 'logout-without-session-noop' || contract.id === 'customer-cookie-logout-no-session-noop') {
     output.statusCode = 200;
     output.responseCode = null;
     output.bodyAssertion = true;
@@ -328,21 +328,24 @@ test('business flow evidence rejects omitted flows, changed route sets, and miss
 test('portal logout is explicitly classified as a safe no-token no-op', () => {
   const route = inventory.routes.find(row => row.method === 'POST' && row.route === '/api/v1/portal/logout');
   assert.ok(route);
+  assert.equal(route.auth, 'customer-cookie');
   const contract = policy.probeContractForRoute(route);
-  assert.equal(contract.id, 'portal-logout-without-token-noop');
+  assert.equal(contract.id, 'customer-cookie-logout-no-session-noop');
   assert.deepEqual(contract.statusCodes, [200]);
   assert.deepEqual(policy.evaluateRouteObservation(route, {
     probeContract: contract.id,
     statusCode: 200,
-    responseCode: null
+    responseCode: null,
+    bodyAssertion: true
   }, UNKNOWN), { ok: true, reason: null });
 });
 
 test('portal appointment read accepts the authentication boundary denial only for itself', () => {
   const read = inventory.routes.find(row => row.method === 'GET' && row.route === '/api/v1/portal/appointments/{id}');
   assert.ok(read);
+  assert.equal(read.auth, 'customer-cookie');
   const contract = policy.probeContractForRoute(read);
-  assert.equal(contract.id, 'portal-appointment-read-without-token');
+  assert.equal(contract.id, 'customer-cookie-session-required');
   assert.deepEqual(contract.statusCodes, [401]);
   assert.deepEqual(contract.responseCodes.slice().sort(), ['PORTAL_TOKEN_INVALID', 'UNAUTHENTICATED']);
   assert.deepEqual(
@@ -375,23 +378,30 @@ test('portal appointment read accepts the authentication boundary denial only fo
 });
 
 test('the portal appointment exception is route-local and never widens sibling scoped contracts', () => {
+  // Customer-cookie portal routes share the session-required contract and may
+  // return UNAUTHENTICATED. True public/scoped portal routes must not inherit that.
+  // Only portal exchange remains public/scoped; other portal routes are customer-cookie.
+  const exchange = inventory.routes.find(row => row.method === 'POST' && row.route === '/api/v1/portal/exchange');
+  assert.ok(exchange);
+  assert.equal(exchange.auth, 'public/scoped');
+  const scoped = policy.probeContractForRoute(exchange);
+  assert.equal(scoped.responseCodes.includes('UNAUTHENTICATED'), false, 'exchange must not accept UNAUTHENTICATED');
+  assert.equal(
+    policy.evaluateRouteObservation(exchange, {
+      probeContract: scoped.id, statusCode: 401, responseCode: 'UNAUTHENTICATED'
+    }, UNKNOWN).ok,
+    false,
+    'exchange must stay outside the customer-cookie session denial'
+  );
   for (const key of [
     'PATCH /api/v1/portal/appointments/{id}',
-    'POST /api/v1/portal/exchange',
     'POST /api/v1/portal/self-scheduling/{id}/book'
   ]) {
     const [method, route] = key.split(' ');
     const sibling = inventory.routes.find(row => row.method === method && row.route === route);
     assert.ok(sibling, key + ' must exist in the inventory');
-    const scoped = policy.probeContractForRoute(sibling);
-    assert.equal(scoped.responseCodes.includes('UNAUTHENTICATED'), false, key + ' must not accept UNAUTHENTICATED');
-    assert.equal(
-      policy.evaluateRouteObservation(sibling, {
-        probeContract: scoped.id, statusCode: 401, responseCode: 'UNAUTHENTICATED'
-      }, UNKNOWN).ok,
-      false,
-      key + ' must stay outside the portal appointment exception'
-    );
+    assert.equal(sibling.auth, 'customer-cookie', key);
+    assert.equal(policy.probeContractForRoute(sibling).id, 'customer-cookie-session-required');
   }
   const required = inventory.routes.find(row => row.auth === 'required');
   assert.ok(required);

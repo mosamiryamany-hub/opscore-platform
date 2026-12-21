@@ -54,6 +54,9 @@ try {
 
   const source = readJson(path.join(localesDir, 'en.json'));
   const sourceFlat = flatten(source);
+  // Shared OpsCore surface labels are validated separately by surface-i18n-parity.test.js;
+  // they are not part of the Contact Center's 89-key translation pack.
+  for (const key of Object.keys(sourceFlat)) if (key.startsWith('surfaces.')) delete sourceFlat[key];
   const sourceKeys = Object.keys(sourceFlat).sort();
   if (sourceFlat.nativeName !== 'English') fail('en.json nativeName must be English');
   const manifest = readJson(path.join(localesDir, 'manifest.json'));
@@ -78,6 +81,7 @@ try {
     let flat;
     try { flat = flatten(readJson(path.join(localesDir, filename))); }
     catch (error) { fail(error.message); continue; }
+    for (const key of Object.keys(flat)) if (key.startsWith('surfaces.')) delete flat[key];
     const currentKeys = Object.keys(flat).sort();
     if (currentKeys.join('\n') !== sourceKeys.join('\n')) {
       const missing = sourceKeys.filter(key => !Object.hasOwn(flat, key));

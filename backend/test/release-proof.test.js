@@ -790,7 +790,7 @@ test('functionalApiRouteAcceptance flips to PASS_CONTRACT_SCOPE only with commit
         contentType: 'application/json; charset=utf-8',
         statusCode: contract.kind === 'public' ? 200 : contract.statusCodes[0],
         responseCode: contract.kind === 'public' ? null : (contract.responseCodes[0] || null),
-        bodyAssertion: contract.id === 'logout-without-session-noop',
+        bodyAssertion: contract.id === 'logout-without-session-noop' || contract.id === 'customer-cookie-logout-no-session-noop',
         ...(contract.id === 'oidc-callback-without-state' ? { oidcCallbackFailClosed: true } : {}),
         ...(contract.id === 'oidc-config-disabled-or-safe' ? { oidcConfigDisabled: true } : {})
       };

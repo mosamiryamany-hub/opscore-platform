@@ -41,8 +41,31 @@ test('customer portal bootstrap works through the real HTTP route and establishe
     x=await req('/api/v1/auth/login',{method:'POST',body:JSON.stringify({email:'owner@example.com',password:'Strong-pass-2026'})});assert.equal(x.r.status,200);const adminCookie=cookieFrom(x.r.headers.get('set-cookie'));assert.match(adminCookie,/^__Host-opscore_session=/);
     x=await req('/api/v1/customers',{method:'POST',headers:{cookie:adminCookie},body:JSON.stringify({name:'E2E Customer'})});assert.equal(x.r.status,201);const customer=x.data;
     x=await req('/api/v1/portal/access',{method:'POST',headers:{cookie:adminCookie},body:JSON.stringify({customerId:customer.id,ttlHours:1})});assert.equal(x.r.status,201);const bootstrapToken=x.data.token;assert.ok(bootstrapToken);
-    x=await req('/api/v1/portal/exchange',{method:'POST',body:JSON.stringify({token:bootstrapToken})});assert.equal(x.r.status,200);assert.deepEqual(x.data,{ok:true,expiresAt:x.data.expiresAt});const portalCookie=cookieFrom(x.r.headers.get('set-cookie'));assert.match(portalCookie,/^__opscore_portal=/);assert.match(x.r.headers.get('set-cookie'),/HttpOnly/);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\/portal/);assert.match(x.r.headers.get('set-cookie'),/SameSite=Strict/);
-    x=await req('/api/v1/portal/overview',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.equal(x.data.customer.id,customer.id);assert.equal(x.data.customer.name,'E2E Customer');
+    x=await req('/api/v1/portal/exchange',{method:'POST',body:JSON.stringify({token:bootstrapToken})});assert.equal(x.r.status,200);assert.deepEqual(x.data,{ok:true,expiresAt:x.data.expiresAt});const portalCookie=cookieFrom(x.r.headers.get('set-cookie'));assert.match(portalCookie,/^__opscore_portal=/);assert.match(x.r.headers.get('set-cookie'),/HttpOnly/);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\//);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\/portal/);assert.match(x.r.headers.get('set-cookie'),/__opscore_portal=; Max-Age=0/);assert.match(x.r.headers.get('set-cookie'),/SameSite=Strict/);
+    // Every customer-cookie write must authenticate before idempotency/body validation.
+    for (const [route, body] of [
+      ['/api/v1/portal/cases', {}],
+      ['/api/v1/portal/cases/00000000-0000-4000-8000-000000000000/messages', {}],
+      ['/api/v1/portal/documents', {}],
+      ['/api/v1/portal/orders/00000000-0000-4000-8000-000000000000/cancellation-request', {}],
+      ['/api/v1/portal/orders/00000000-0000-4000-8000-000000000000/payment-intent', {}]
+    ]) {
+      const unauthenticated = await req(route, { method: 'POST', headers: { 'idempotency-key': 'portal-auth-boundary-test' }, body: JSON.stringify(body) });
+      assert.equal(unauthenticated.r.status, 401, route + ' must reject before request validation');
+      assert.equal(unauthenticated.data.error.code, 'PORTAL_TOKEN_INVALID');
+    }
+    x=await req('/api/v1/portal/overview',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.equal(x.data.customer.id,customer.id);assert.equal(x.data.customer.name,'E2E Customer');assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\//);assert.match(x.r.headers.get('set-cookie'),/Path=\/api\/v1\/portal/);
+    // Billing configuration is customer-scoped; unauthenticated callers must not enumerate Stripe configuration.
+    x=await req('/api/v1/portal/billing/config');assert.equal(x.r.status,401);
+    x=await req('/api/v1/portal/billing/config',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.equal(typeof x.data.enabled,'boolean');
+    // Canonical Commerce Store API and the backwards-compatible legacy path
+    // must share the same tenant-scoped HttpOnly customer session.
+    x=await req('/api/v1/commerce/store/catalog');assert.equal(x.r.status,401);
+    x=await req('/api/v1/commerce/store/catalog',{headers:{cookie:portalCookie}});assert.equal(x.r.status,200);assert.ok(Array.isArray(x.data));
+    const legacyCatalog=await req('/api/v1/portal/store/catalog',{headers:{cookie:portalCookie}});assert.equal(legacyCatalog.r.status,200);assert.deepEqual(legacyCatalog.data,x.data);
+    x=await req('/api/v1/commerce/store/orders',{method:'POST',headers:{cookie:portalCookie},body:JSON.stringify({currency:'USD',lines:[]})});assert.equal(x.r.status,400);assert.equal(x.data.error.code,'IDEMPOTENCY_KEY_REQUIRED');
+    x=await req('/api/v1/portal/store/orders',{method:'POST',headers:{cookie:portalCookie},body:JSON.stringify({currency:'USD',lines:[]})});assert.equal(x.r.status,400);assert.equal(x.data.error.code,'IDEMPOTENCY_KEY_REQUIRED');
+
     const nativeAccess=await req('/api/v1/portal/access',{method:'POST',headers:{cookie:adminCookie},body:JSON.stringify({customerId:customer.id,ttlHours:1})});assert.equal(nativeAccess.r.status,201);
     const nativeExchange=await req('/api/v1/portal/exchange',{method:'POST',headers:{'x-opscore-native-client':'1'},body:JSON.stringify({token:nativeAccess.data.token})});assert.equal(nativeExchange.r.status,200);assert.equal(nativeExchange.data.ok,true);assert.equal(Object.hasOwn(nativeExchange.data,'accessToken'),false);assert.match(nativeExchange.r.headers.get('set-cookie'),/HttpOnly/);
     const nativePortalCookie=cookieFrom(nativeExchange.r.headers.get('set-cookie'));

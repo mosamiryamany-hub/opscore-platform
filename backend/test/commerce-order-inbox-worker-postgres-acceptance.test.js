@@ -196,12 +196,25 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         quantityDelta: 10,
         reason: 'PostgreSQL inbox acceptance opening stock'
       });
-      const order = supply.createOrder(ctx, {
-        customerId,
-        orderNumber: 'SO-' + tenant.suffix + '-' + crypto.randomUUID().slice(0, 8),
+      // Exercise the customer-facing Store contract on the real PostgreSQL
+      // database: issue and exchange a one-time customer invitation, read the
+      // published catalogue, and create the order through the portal-scoped
+      // commerce service with an idempotency key.
+      const portalAccess = store.createPortalAccess(ctx, { customerId, ttlHours: 1 });
+      const portalSession = store.exchangePortalAccess(portalAccess.token);
+      assert.ok(portalSession.token, 'customer invitation must exchange to a scoped session');
+      const catalog = supplyFlow.portalCatalog(portalSession.token);
+      assert.ok(catalog.some(row => row.id === item.id), 'Store catalogue must expose the published tenant item');
+      const portalIdempotencyKey = 'pg-inbox-' + tenant.suffix + '-' + crypto.randomUUID();
+      const orderRequest = {
         currency: 'USD',
         lines: [{ itemId: item.id, quantity: 2 }]
-      });
+      };
+      const order = supplyFlow.createPortalOrder(portalSession.token, orderRequest, portalIdempotencyKey);
+      const repeatedOrder = supplyFlow.createPortalOrder(portalSession.token, orderRequest, portalIdempotencyKey);
+      assert.equal(repeatedOrder.id, order.id, 'Store retry with the same idempotency key must not create a duplicate order');
+      const portalOrders = supplyFlow.portalOrders(portalSession.token);
+      assert.ok(portalOrders.some(row => row.id === order.id), 'Customer Portal must list the Store-created order');
       const reservations = supply.reserveOrder(ctx, order.id);
       assert.equal(reservations.length, 1, 'WMS must reserve stock for the submitted commerce order');
       const outbox = db.prepare(
@@ -222,7 +235,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
         reservationId: reservations[0].id,
         outboxId: outbox.id,
         eventId: outbox.event_key,
-        correlationId: envelope.correlationId
+        correlationId: envelope.correlationId,
+        portalSessionToken: portalSession.token
       };
     });
   }
@@ -244,7 +258,9 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       const acknowledgements = db.prepare(
         "SELECT COUNT(*) AS n FROM sc_customer_order_events WHERE organization_id=? AND order_id=? AND event_type='order_acknowledged'"
       ).get(tenant.organizationId, tenant.orderId);
-      return { order, outbox, inbox, balance, reservation, ledger, acknowledgements: Number(acknowledgements.n) };
+      const portalOrders = supplyFlow.portalOrders(tenant.portalSessionToken);
+      const portalDetails = supplyFlow.portalOrderDetails(tenant.portalSessionToken, tenant.orderId);
+      return { order, outbox, inbox, balance, reservation, ledger, acknowledgements: Number(acknowledgements.n), portalOrders, portalDetails };
     });
   }
 
@@ -268,6 +284,16 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     const aAfter = readTenant(a);
     const bAfter = readTenant(b);
     assert.equal(aAfter.order.status, 'accepted');
+    assert.ok(aAfter.portalOrders.some(row => row.id === a.orderId && row.status === 'accepted'),
+      'Customer Portal order history must show the Store order accepted after WMS inbox processing');
+    assert.equal(aAfter.portalDetails.order.status, 'accepted',
+      'Customer Portal detail must resolve the same canonical order state');
+    assert.equal(bAfter.portalOrders.find(row => row.id === b.orderId)?.status, 'submitted',
+      'Tenant B portal history must remain independent before its worker runs');
+    assert.equal(aAfter.portalOrders.some(row => row.id === b.orderId), false,
+      'Tenant A Customer Portal must never expose Tenant B orders');
+    assert.equal(bAfter.portalOrders.some(row => row.id === a.orderId), false,
+      'Tenant B Customer Portal must never expose Tenant A orders');
     assert.equal(aAfter.outbox.status, 'delivered');
     assert.ok(aAfter.outbox.delivered_at);
     assert.equal(aAfter.inbox.status, 'processed');
@@ -303,6 +329,8 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
     assert.equal(second.report[0].outcomes.submitted[0].outcome, 'processed');
     const bFinal = readTenant(b);
     assert.equal(bFinal.order.status, 'accepted');
+    assert.equal(bFinal.portalDetails.order.status, 'accepted',
+      'Tenant B Customer Portal must see its own Store order transition independently');
     assert.equal(bFinal.outbox.status, 'delivered');
     assert.equal(bFinal.inbox.status, 'processed');
     assert.equal(bFinal.acknowledgements, 1);
