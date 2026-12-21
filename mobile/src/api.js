@@ -223,6 +223,19 @@ export const api = {
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
   dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
   contactCenterStatus: () => request('/api/v1/contact-center/status'),
+  contactCenterLanguages: () => request('/api/v1/contact-center/languages'),
+  contactCenterCreateConversation: ({ channel = 'web_chat', languageCode, consentAccepted }) => request('/api/v1/contact-center/conversations', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ channel, languageCode, consentAccepted: consentAccepted === true })
+  }),
+  contactCenterSendMessage: (id, content, clientMessageId = 'mobile:' + clientEventId()) => request('/api/v1/contact-center/conversations/' + encodeURIComponent(id) + '/messages', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ content, clientMessageId })
+  }),
+  contactCenterRequestHuman: id => request('/api/v1/contact-center/conversations/' + encodeURIComponent(id) + '/handoff', {
+    method: 'POST', headers: { 'Idempotency-Key': clientEventId() },
+    body: JSON.stringify({ detail: 'Customer requested a human representative.', priority: 'high' })
+  }),
   contactCenterHandoffs: (status='open') => request('/api/v1/contact-center/handoffs?status='+encodeURIComponent(status)+'&limit=50'),
   contactCenterConversation: id => request('/api/v1/contact-center/conversations/'+encodeURIComponent(id)),
   contactCenterClaimHandoff: id => request('/api/v1/contact-center/handoffs/'+encodeURIComponent(id)+'/claim',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
@@ -271,6 +284,7 @@ export const api = {
   },
   portalOrders: () => request('/api/v1/portal/orders', { portalSession: true }),
   portalOrder: id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalSession: true }),
+  portalRequestOrderCancellation: (id,reason) => request('/api/v1/portal/orders/'+encodeURIComponent(id)+'/cancellation-request',{method:'POST',portalSession:true,headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   portalCreateOrder: payload => request('/api/v1/portal/orders', {
     method: 'POST', portalSession: true,
     headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
@@ -288,12 +302,22 @@ export const api = {
   marketplaceOrder: id => request('/api/v1/marketplace/orders/' + encodeURIComponent(id)),
   marketplaceCreateOrder: payload => request('/api/v1/marketplace/orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   marketplaceTransitionOrder: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/transition', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  marketplaceRecordOrderPick: (id,payload,idempotencyKey=clientEventId()) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/picks', { method:'POST', headers:{'Idempotency-Key':idempotencyKey}, body:JSON.stringify(payload) }),
+  marketplaceCompleteOrderPicking: (id,payload={}) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/picking/complete', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  marketplaceCompleteOrderPacking: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/packing/complete', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
   supplyWarehouses: () => request('/api/v1/supply/warehouses'),
   supplyBins: warehouseId => request('/api/v1/supply/bins' + (warehouseId ? '?warehouseId=' + encodeURIComponent(warehouseId) : '')),
   supplyItems: filters => {
     const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
     return request('/api/v1/supply/items' + (q.toString() ? '?' + q : ''));
   },
+  supplyCycleCounts: () => request('/api/v1/supply/cycle-counts'),
+  supplyCycleCount: id => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)),
+  supplyCreateCycleCount: payload => request('/api/v1/supply/cycle-counts',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplyAddCycleCountLine: (id,payload) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/lines',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplyRecordCycleCountLine: (id,lineId,payload) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/lines/'+encodeURIComponent(lineId),{method:'PATCH',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify(payload)}),
+  supplySubmitCycleCount: id => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/submit',{method:'POST',headers:{'Idempotency-Key':clientEventId()}}),
+  supplyApproveCycleCount: (id,reason) => request('/api/v1/supply/cycle-counts/'+encodeURIComponent(id)+'/approve',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   supplyStock: () => request('/api/v1/supply/stock'),
   supplyStockLedger: filters => {
     const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
@@ -316,6 +340,40 @@ export const api = {
   supplyConsumeWorkOrderPart: id => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/consume',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:'{}'}),
   supplyReleaseWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/release',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
   supplyReturnWorkOrderPart: (id,reason) => request('/api/v1/work-order-parts/'+encodeURIComponent(id)+'/return',{method:'POST',headers:{'Idempotency-Key':clientEventId()},body:JSON.stringify({reason})}),
+  // Control Room is an explicit allowlist of the same read-only sources used by control-room.js.
+  controlRoomRead: room => {
+    const paths = {
+      dispatch: '/api/v1/dispatch-board',
+      assurance: '/api/v1/work-orders?limit=100',
+      inventory: '/api/v1/inventory',
+      field: '/api/v1/field/live-snapshot',
+      incident: '/api/v1/security-center',
+      tenant: '/api/v1/security/authorization-decisions?limit=100',
+      billing: '/api/v1/billing/providers',
+      release: '/api/verify/release'
+    };
+    // These two rooms are first-class entries in backend/web/control-rooms.html.
+    // Reuse their existing authenticated API methods rather than inventing routes.
+    const readers = {
+      contact: () => api.contactCenterHandoffs('open'),
+      twin: async () => {
+        const [snapshots, integrity] = await Promise.all([
+          api.platformTwinSnapshots(20),
+          api.platformTwinIntegrity()
+        ]);
+        return { snapshots, integrity };
+      }
+    };
+    if (Object.prototype.hasOwnProperty.call(readers, room)) return readers[room]();
+    if (!Object.prototype.hasOwnProperty.call(paths, room)) throw new Error('CONTROL_ROOM_NOT_ALLOWED');
+    return request(paths[room]);
+  },
+  // Mirrors control-room.js loadAudit() and the tenant-context API handler.
+  controlRoomAuditRead: resourceId => {
+    const id = String(resourceId || '').trim();
+    if (!id || id.length > 256) throw new Error('CONTROL_ROOM_AUDIT_RESOURCE_ID_INVALID');
+    return request('/api/v1/audit?resourceId=' + encodeURIComponent(id));
+  },
   // Executive Command mirrors the web source register with independent, fail-closed reads.
   executiveCommandSources: async () => {
     const sources = [

@@ -2,6 +2,7 @@ import importlib.util
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 SCRIPT = pathlib.Path(__file__).with_name("verify-android-apk-bundle.py")
@@ -18,6 +19,34 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
             archive.writestr(MODULE.BUNDLE_PATH, payload)
         self.addCleanup(pathlib.Path(temporary.name).unlink, missing_ok=True)
         return temporary.name
+
+    def test_apk_manifest_identity_must_match_expected_package_and_version(self):
+        output = "package: name='com.opscore.mobile' versionCode='10017' versionName='0.1.17' platformBuildVersionName='16'\\n"
+        completed = type("Completed", (), {"returncode": 0, "stdout": output})()
+        with patch.object(MODULE.subprocess, "run", return_value=completed):
+            result = MODULE.inspect_apk_identity(
+                "app.apk", "aapt", "com.opscore.mobile", "0.1.17", 10017
+            )
+        self.assertEqual(result["manifestIdentityVerification"], "PASS")
+        self.assertEqual(result["manifestVersionCode"], 10017)
+
+    def test_rejects_apk_package_identity_mismatch(self):
+        output = "package: name='com.example.old' versionCode='10017' versionName='0.1.17'\\n"
+        completed = type("Completed", (), {"returncode": 0, "stdout": output})()
+        with patch.object(MODULE.subprocess, "run", return_value=completed):
+            with self.assertRaisesRegex(ValueError, "ANDROID_APK_PACKAGE_IDENTITY_MISMATCH"):
+                MODULE.inspect_apk_identity(
+                    "app.apk", "aapt", "com.opscore.mobile", "0.1.17", 10017
+                )
+
+    def test_rejects_apk_version_code_mismatch(self):
+        output = "package: name='com.opscore.mobile' versionCode='10016' versionName='0.1.17'\\n"
+        completed = type("Completed", (), {"returncode": 0, "stdout": output})()
+        with patch.object(MODULE.subprocess, "run", return_value=completed):
+            with self.assertRaisesRegex(ValueError, "ANDROID_APK_VERSION_CODE_MISMATCH"):
+                MODULE.inspect_apk_identity(
+                    "app.apk", "aapt", "com.opscore.mobile", "0.1.17", 10017
+                )
 
     def test_accepts_nonempty_hermes_bundle_and_hashes_it(self):
         apk = self.make_apk(MODULE.HERMES_MAGIC + b"x" * MODULE.MIN_BUNDLE_BYTES)
