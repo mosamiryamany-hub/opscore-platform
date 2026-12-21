@@ -221,9 +221,11 @@ jobs:
         working-directory: backend
         run: npm ci --ignore-scripts --omit=peer
       - name: Vendor pinned same-origin map engines for authenticated browser acceptance
+        if: steps.source_scope.outputs.map_changed == 'true'
         working-directory: backend
         run: npm run vendor:map-engines
       - name: Install Chromium for authenticated Dispatcher Map acceptance
+        if: steps.source_scope.outputs.map_changed == 'true'
         working-directory: backend
         run: |
           npm install --no-save --package-lock=false playwright@1.65.1 pngjs@7.0.0
