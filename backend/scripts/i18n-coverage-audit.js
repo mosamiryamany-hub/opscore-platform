@@ -258,7 +258,7 @@ if (strict) {
   const expectedLocaleSet = new Set(expectedLocales);
   const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
   const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
-  const placeholderTokens = (value) => [...String(value).matchAll(/\\{[a-zA-Z][a-zA-Z0-9_]*\\}|\\[[A-Z][A-Z0-9_:-]{1,80}\\]/g)].map((match) => match[0]).sort();
+  const placeholderTokens = (value) => [...String(value).matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}|\[[A-Z][A-Z0-9_:-]{1,80}\]/g)].map((match) => match[0]).sort();
 
   if (expectedLocales.length !== localeManifest.localeCount || expectedLocaleSet.size !== expectedLocales.length) {
     problems.push(`LOCALE_MANIFEST_INVALID:declared=${localeManifest.localeCount}:actual=${expectedLocales.length}:unique=${expectedLocaleSet.size}`);
@@ -329,7 +329,7 @@ if (strict) {
     }
   }
   if (problems.length) {
-    console.error(problems.join('\\n'));
+    console.error(problems.join('\n'));
     console.error(`I18N_STRICT_FAILED=${problems.length}`);
     process.exit(1);
   }
