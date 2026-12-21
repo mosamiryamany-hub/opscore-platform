@@ -287,6 +287,21 @@ async function requestJson(fetchImpl, url, method, body, headers) {
     : String(response.headers.get('set-cookie') || '');
   const stateCookieCleared = setCookie.includes('__Host-opscore_oidc_state=;')
     && /Max-Age=0/i.test(setCookie);
+  const portalLogoutCookieCleared = setCookie.includes('__opscore_portal=;')
+    && /Max-Age=0/i.test(setCookie);
+  const oidcConfigSafe = Boolean(payload && !Array.isArray(payload) && (
+    (payload.enabled === false && typeof payload.reason === 'string' && payload.reason.trim().length > 0)
+    || (payload.enabled === true
+      && typeof payload.issuer === 'string'
+      && /^https:\/\//i.test(payload.issuer)
+      && typeof payload.clientId === 'string'
+      && payload.clientId.trim().length > 0
+      && Array.isArray(payload.providers)
+      && payload.providers.length > 0
+      && payload.providers.every(provider => ['google', 'github', 'microsoft', 'apple'].includes(provider))
+      && typeof payload.mobileEnabled === 'boolean'
+      && Object.keys(payload).every(key => ['enabled', 'mobileEnabled', 'issuer', 'clientId', 'providers'].includes(key)))
+  ));
   return {
     statusCode: response.status,
     contentType: String(response.headers.get('content-type') || ''),
@@ -294,8 +309,11 @@ async function requestJson(fetchImpl, url, method, body, headers) {
     bodyFormat: payload && typeof payload === 'object' ? 'json-object' : (raw ? (payload === null ? 'non-json' : 'json-other') : 'empty'),
     redirected: response.status >= 300 && response.status < 400,
     locationPresent: Boolean(location),
-    bodyAssertion: Boolean(payload && payload.loggedOut === true),
-    oidcConfigDisabled: Boolean(payload && !Array.isArray(payload) && payload.enabled === false && Object.keys(payload).length === 1),
+    bodyAssertion: Boolean(payload && (
+      payload.loggedOut === true
+      || (payload.ok === true && payload.revoked === false && portalLogoutCookieCleared)
+    )),
+    oidcConfigSafe,
     oidcCallbackFailClosed: response.status === 303 && callbackRedirectIsSafe && stateCookieCleared
   };
 }
@@ -396,7 +414,7 @@ async function runCollector(options = {}) {
       // Persist flags required by validateRouteEvidenceRows → evaluateRouteObservation.
       // Collection-time PASS is not enough; release-proof revalidates from stored rows only.
       oidcCallbackFailClosed: observation.oidcCallbackFailClosed === true,
-      oidcConfigDisabled: observation.oidcConfigDisabled === true,
+      oidcConfigSafe: observation.oidcConfigSafe === true,
       testedAt: now().toISOString(),
       verdict: verdict.ok ? 'PASS' : 'FAIL',
       reason: verdict.reason
