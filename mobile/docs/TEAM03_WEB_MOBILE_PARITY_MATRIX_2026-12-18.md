@@ -1,7 +1,8 @@
 # Team 03 — Web ⇄ Mobile feature parity matrix (Android / iOS)
 
 **Date:** 2026-12-21 (source refresh; device evidence remains outstanding)
-**Main SHA measured for this matrix:** `1dbfc51e7d29fe8fa39234b999999197894c8ed9`
+**Main SHA measured for this matrix:** `c3363c3b0da2332805bac1217c095dd7785bdf65`
+**Current implementation branch SHA:** `ed15c08a1688363dd03674492794e0b7d6656dea`
 **Status of this document:** WORKING MATRIX — NOT A CLOSURE CERTIFICATE
 **Rule applied:** a row is CLOSED only with device-level evidence on the approved release SHA.
 Source-level presence, a shared API client, or a CI build is never recorded as parity.
@@ -25,7 +26,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 1 | `index.html` | Command dashboard + enterprise navigation | same shared RN source | PARTIAL | Home IA, every web surface link, role-dependent content tested on device |
 | 2 | `control-plane.html` | Control-plane snapshot, anomaly/flag view, Safe Mode gate | same | PARTIAL | Full control panels, admin actions, audit on device |
 | 3 | `control-rooms.html` | Ten independent authenticated Control Rooms | same | PARTIAL | Verify all ten web room cards, contact handoff queue, Digital Twin snapshot/integrity, role boundaries and device behavior |
-| 4 | `control-room.html` | — no mapped native surface | — | **OPEN** | Route purpose, every control, authorization boundary, audit event |
+| 4 | `control-room.html` | Dedicated Operational Workspace: eight authenticated operational rooms, search/status filters, priority triage, KPI counts, read-only record inspection | same shared RN source | PARTIAL | Verify exact room-to-web control mapping, role/tenant boundaries, API payload shapes and physical-device behavior; audit trail remains unimplemented until its exact tenant-scoped read route is confirmed |
 | 5 | `executive-command-room.html` | Executive Command source workspace | same | PARTIAL | Executive KPIs, portfolio drill-down, approvals, escalation, sector scope; device equivalence |
 | 6 | `workflow-command-room.html` | Workflow registry, version history, no-write transition preview | same | PARTIAL | Authoring/version management, role-denial tests, device acceptance |
 | 7 | `decision-simulation-room.html` | Rollback-only scenario selector + result digest | same | PARTIAL | Server enablement, per-scenario PostgreSQL proof, before/after evidence |
@@ -44,7 +45,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 20 | `pricing.html` | — none | — | **OPEN** | Plans, currency/tax disclosure, subscriptions, provider acceptance |
 | 21 | `security.html`, `privacy.html`, `refund.html`, `legal.html`, `terms.html` | — no legal/help parity | — | **OPEN** | Approved content, versioning, locale review, consent, links |
 
-Counts at the 21 December source refresh: **OPEN = 3 rows** (4, 20, 21; row 21 covers five pages), **PARTIAL = 18 rows**, **CLOSED = 0**. Customer Chat has source implementation on the current PR branch but remains PARTIAL until device/provider acceptance.
+Counts at the current source refresh: **OPEN = 2 rows** (20, 21; row 21 covers five pages), **PARTIAL = 19 rows**, **CLOSED = 0**. Row 4 moved from OPEN to PARTIAL after a dedicated native workspace was added; this is a source-level change only. Customer Chat has source implementation on the current PR branch but remains PARTIAL until device/provider acceptance.
 Zero rows are CLOSED because no physical-device run has been executed on any release SHA (see `TEAM03_DEVICE_TEST_MATRIX_2026-12-18.md`). The four newly mapped surfaces are source-level increments only; they remain PARTIAL until role-boundary, runtime and physical-device evidence is recorded.
 
 ## 2. Module-by-module parity (mandate item 7)
@@ -143,3 +144,17 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - Added customer-scoped order detail rendering for order lines, issued invoice totals/lines, and server-returned order notifications using the existing HttpOnly portal session.
 - Added an idempotent customer cancellation-request action. The app explicitly tells the customer that the request does not cancel the order immediately; the backend enforces eligibility, prevents duplicate open requests, blocks cancellation after picking, and requires refund reconciliation when payment has been received.
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No live payment-sheet, refund, document download, or physical-device acceptance is claimed.
+
+
+## Native Operational Workspace and Android artifact identity hardening — 21 December 2026
+
+**Implementation PR:** #1194 — branch `mobile/unified-ios-android-release-main-c3363c3`  
+**Current branch head:** `ed15c08a1688363dd03674492794e0b7d6656dea`  
+**Base main:** `c3363c3b0da2332805bac1217c095dd7785bdf65`
+
+- Added a dedicated native Operational Workspace corresponding to `control-room.html`, with eight independently selected existing API-backed rooms, search, status filters, priority sorting, and explicit counts derived only from returned records.
+- Record inspection is read-only. A speculative audit endpoint was deliberately removed after route confirmation could not be established; the UI now states that audit events are not available rather than fabricating an audit trail.
+- Hardened the standalone Android APK verifier to read package name, version name and version code from the built APK manifest using Android `aapt`, and compare those values with the expected app configuration. Mismatched or stale package identity fails closed.
+- Added verifier tests for correct identity, wrong package and wrong version code.
+- Latest PR-head CI is queued/running at this matrix update. No claim is made that the new verifier has passed in CI yet.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No physical-device runtime, audit acceptance, signed Android commercial artifact, iOS IPA or store acceptance is claimed.
