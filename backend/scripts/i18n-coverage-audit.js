@@ -190,7 +190,7 @@ const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
       const catalog = flat(catalogs[locale.code] || {});
       const translated = catalog[entry.key];
       return [locale.code, {
-        translated: typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText,
+        translated: locale.provenance === 'source' || (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText),
         status: locale.provenance === 'source' ? 'source' : (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText ? 'machine_draft' : 'missing')
       }];
     }))
@@ -223,7 +223,7 @@ md.push('', '## Per page', '', '| Page | Wired | Keyed | Hardcoded | Missing in 
 for (const r of rows.sort((a, b) => b.hardcodedStrings - a.hardcodedStrings)) {
   md.push(`| ${r.page} | ${r.wired ? 'yes' : 'NO'} | ${r.keyedStrings} | ${r.hardcodedStrings} | ${r.keysMissingFromEn} | ${r.rtlAware ? 'yes' : 'no'} |`);
 }
-md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice |', '| --- | --- | --- | --- | --- | --- |');
+md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice | Provenance | Human review |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const l of localeRows) {
   md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} |`);
 }
