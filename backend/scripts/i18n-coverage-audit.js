@@ -22,7 +22,8 @@ const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
 const loaderSource = fs.readFileSync(path.join(WEB, 'i18n', 'i18n-loader.js'), 'utf8');
 const noticeBlock = loaderSource.match(/const MACHINE_NOTICE = \{([\s\S]*?)\n  \};/);
-const machineNoticeCodes = new Set(noticeBlock ? [...noticeBlock[1].matchAll(/^\s*"([^"]+)":/gm)].map((match) => match[1]) : []);
+const machineNoticeEntries = new Map(noticeBlock ? [...noticeBlock[1].matchAll(/^\s*"([^"]+)":\s*"([^"]*)",?$/gm)].filter((match) => match[2].trim()).map((match) => [match[1], match[2]]) : []);
+const machineNoticeCodes = new Set(machineNoticeEntries.keys());
 const localeManifestPath = path.join(LOCALES, 'manifest.json');
 const localeManifest = JSON.parse(fs.readFileSync(localeManifestPath, 'utf8'));
 const localeMetadata = new Map((localeManifest.locales || []).map((locale) => [locale.code, locale]));
@@ -191,8 +192,8 @@ const totals = {
   locales: localeRows.length,
   localesParsed: localeRows.filter((l) => l.parsed).length,
   englishCatalogKeys: enKeys.length,
-  machineNoticeLocales: localeRows.filter((l) => machineNoticeCodes.has(l.code)).length,
-  localesMissingMachineNotice: localeRows.filter((l) => !machineNoticeCodes.has(l.code)).length,
+  machineNoticeLocales: localeRows.filter((l) => machineNoticeCodes.has(l.code) && machineNoticeEntries.get(l.code)?.trim()).length,
+  localesMissingMachineNotice: localeRows.filter((l) => !machineNoticeCodes.has(l.code) || !machineNoticeEntries.get(l.code)?.trim()).length,
   sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
   machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
 };
