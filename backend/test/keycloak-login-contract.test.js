@@ -15,6 +15,7 @@ test('Keycloak config endpoint exposes only public issuer and client metadata', 
   assert.match(server, /clientId: audience, providers:/);
   assert.match(server, /OWNER_APPROVAL_EMAIL_NOT_CONFIGURED/);
   assert.match(server, /providerStatus\(\)\.email/);
+  assert.match(client, /Owner approval email is not configured yet/);
 });
 
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
