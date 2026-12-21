@@ -417,6 +417,22 @@ jobs:
             }
             const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
             await c.connect();
+            const manifest=JSON.parse(fs.readFileSync('SALES_PACKAGE_MANIFEST.json','utf8'));
+            const manifestMigrations=(manifest.files||[]).filter(x=>/^sql\\/postgres\\/(088|089|09[0-9]|1[01][0-9]|12[0-5])_/.test(x.path));
+            if(manifestMigrations.length!==38)throw new Error('PRODUCTION_MIGRATION_088_125_MANIFEST_COUNT '+manifestMigrations.length);
+            for(const entry of manifestMigrations){
+              const name=entry.path.split('/').pop();
+              const actual=crypto.createHash('sha256').update(fs.readFileSync(entry.path)).digest('hex');
+              if(actual!==entry.sha256)throw new Error('PRODUCTION_MIGRATION_MANIFEST_SOURCE_MISMATCH '+name);
+            }
+            const allNames=manifestMigrations.map(x=>x.path.split('/').pop());
+            const allRows=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[allNames])).rows;
+            if(allRows.length!==38)throw new Error('PRODUCTION_MIGRATION_088_125_LEDGER_COUNT '+allRows.length);
+            for(const entry of manifestMigrations){
+              const name=entry.path.split('/').pop();
+              const row=allRows.find(x=>x.filename===name);
+              if(!row||row.sha256!==entry.sha256)throw new Error('PRODUCTION_MIGRATION_088_125_LEDGER_MISMATCH '+name);
+            }
             const names=need.map(x=>x[0]);
             const rows=(await c.query('SELECT filename,lower(sha256) AS sha256 FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[names])).rows;
             if (rows.length!==4) throw new Error('PRODUCTION_MIGRATION_101_104_LEDGER_COUNT '+rows.length);
@@ -674,7 +690,7 @@ jobs:
                 throw new Error('PRODUCTION_APPEND_ONLY_RUNTIME_ACL_FAILED '+x.table_name);
               }
             }
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v6',generatedAt:new Date().toISOString(),migrations117to125:rows,runtimeInventoryAcl:acl,verified:true};
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v6',generatedAt:new Date().toISOString(),migrations088to125:allRows,migrations117to125:rows,runtimeInventoryAcl:acl,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
             console.log('PRODUCTION_MIGRATION_117_125_VERIFIED',rows.length,'migrations',acl.length,'RLS/ACL tables');
