@@ -8,6 +8,9 @@ on:
       - 'backend/web/rooms.js'
       - 'backend/web/contact-center-room.*'
       - 'backend/scripts/twin-browser-acceptance.js'
+      - 'backend/web/platform-language.css'
+      - 'backend/web/i18n/i18n-loader.js'
+      - 'backend/web/dispatcher-map.*'
       - '.github/workflows/digital-twin-browser-acceptance.yml'
   workflow_dispatch:
 
@@ -21,10 +24,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
           node-version: '22.23.4'
+      - name: Detect map source changes
+        id: source_scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          base="$BASE_SHA"
+          if [ -z "$base" ]; then base="origin/main"; fi
+          if git diff --name-only "$base" "$GITHUB_SHA" | grep -Eq '^(backend/web/dispatcher-map(\\.|/)|backend/web/map[-.]|backend/src/geofencing\\.js|backend/scripts/.*map|backend/test/.*map|backend/test/postgres-commercial-acceptance-http\\.test\\.js)'; then
+            echo "map_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "map_changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install pinned Chromium browser runner
         working-directory: backend
         run: npm install --no-save --package-lock=false playwright@1.65.1
@@ -49,6 +67,7 @@ jobs:
         env:
           OPSC_UI_BASE_URL: http://127.0.0.1:4173
           OPSC_UI_ARTIFACT_DIR: ${{ github.workspace }}/twin-browser-artifacts
+          OPSC_INCLUDE_MAP_BROWSER: ${{ steps.source_scope.outputs.map_changed }}
         working-directory: backend
         run: node scripts/twin-browser-acceptance.js
       - name: Upload Twin browser screenshots and report

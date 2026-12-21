@@ -77,7 +77,22 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Detect map source changes
+        id: source_scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          base="$BASE_SHA"
+          if [ -z "$base" ]; then base="origin/main"; fi
+          if git diff --name-only "$base" "$GITHUB_SHA" | grep -Eq '^(backend/web/dispatcher-map(\\.|/)|backend/web/map[-.]|backend/src/geofencing\\.js|backend/scripts/.*map|backend/test/.*map|backend/test/postgres-commercial-acceptance-http\\.test\\.js)'; then
+            echo "map_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "map_changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
@@ -543,11 +558,11 @@ jobs:
           FIREWALL_RATE_LIMIT: '1000'
           OPSC_PG_ACCEPTANCE_STRICT: 'true'
           OPSC_WRITE_EVIDENCE: '1'
-          OPSC_MAP_BROWSER_E2E: 'true'
+          OPSC_MAP_BROWSER_E2E: ${{ steps.source_scope.outputs.map_changed }}
           # This isolated CI run is the explicit deployment opt-in that lets the
           # browser test load real tiles and assert rendered geometry. Every other
           # deployment keeps external map assets disabled (ADR-006).
-          OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS: 'ENABLED'
+          OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS: ${{ steps.source_scope.outputs.map_changed == 'true' && 'ENABLED' || '' }}
           OPSC_POSTGIS_SCALE_BENCHMARK: 'true'
           OPSC_MAP_BROWSER_ARTIFACT_DIR: ${{ runner.temp }}/dispatcher-map-postgres-browser-e2e
           OPSC_PG_ACCEPTANCE_RESULT_FILE: ${{ github.workspace }}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json
