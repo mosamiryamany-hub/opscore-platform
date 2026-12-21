@@ -146,6 +146,15 @@ test('native Workflow & Decision Studio maps workflow registry, no-write preview
 });
 
 
+test('Native warehouse cycle counts cover create, physical line capture, independent approval and ledger posting',()=>{
+  for(const name of ['supplyCycleCounts','supplyCycleCount','supplyCreateCycleCount','supplyAddCycleCountLine','supplyRecordCycleCountLine','supplySubmitCycleCount','supplyApproveCycleCount']) assert.ok(api.includes(name),'missing '+name);
+  for(const route of ['/api/v1/supply/cycle-counts','/lines','/submit','/approve']) assert.ok(server.includes(route),'missing server cycle count route '+route);
+  assert.ok(workspace.includes("['cycle','Cycle counts']"));
+  assert.ok(workspace.includes('Create count sheet'));
+  assert.ok(workspace.includes('Save physical count'));
+  assert.ok(workspace.includes('Submit for independent approval'));
+  assert.ok(workspace.includes('Approve and post variances'));
+});
 test('WMS work-order parts lifecycle uses server endpoints and idempotency keys',()=>{
   for(const name of ['supplyWorkOrderParts','supplyConsumeWorkOrderPart','supplyReleaseWorkOrderPart','supplyReturnWorkOrderPart']) assert.ok(api.includes(name),'missing '+name);
   assert.match(api,/\/api\/v1\/work-orders\/.*\/parts/);
