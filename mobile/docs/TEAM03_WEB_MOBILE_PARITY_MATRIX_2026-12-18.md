@@ -33,7 +33,7 @@ Source-level presence, a shared API client, or a CI build is never recorded as p
 | 9 | `digital-twin-room.html` | Digital Twin snapshots + integrity | same | PARTIAL | Data freshness, scenario modelling, compare/replay, geospatial layers |
 | 10 | `contact-center.html` | Separate native Customer Chat workspace | same | PARTIAL | Physical-device chat lifecycle, provider response quality/state, accessibility and failure-path acceptance |
 | 11 | `contact-center-room.html` | Handoff queue, claim, transcript, reply/resolve, supervisor roster, CRM link, reassign | same | PARTIAL | Audit drill-down, consent/language, AI lifecycle, provider state, failure paths |
-| 12 | `supply-chain.html` | WMS stock/warehouse/PO screens (PR #1115 adds stock adjustment, transfer, PO approval, goods receipt) | same | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, offline + barcode |
+| 12 | `supply-chain.html` | WMS stock/warehouse/PO screens; native stock adjustment, transfer, PO approval, goods receipt, cycle counts, reservation-based order picking and exact-line package completion | same | PARTIAL | Returns, multiple-package UX, receiving edge cases, offline + physical-device barcode and pick/pack acceptance |
 | 13 | `store.html` | Customer-scoped catalogue, cart, order submission (PR #1115: separate customer HttpOnly cookie session) | same | PARTIAL | Categories/promotions, payment, cancel/refund, shipment events, webhooks |
 | 14 | `portal.html` | Customer sign-in, overview, work orders, appointments, order history, reschedule | same | PARTIAL | Cases, conversations, evidence, documents/invoices, returns, notification prefs |
 | 15 | `customer-admin.html` | Customer Access Administration workspace | same | PARTIAL | Physical-device flow, invite lifecycle/audit and role-boundary acceptance |
@@ -127,3 +127,12 @@ Zero rows are CLOSED because no physical-device run has been executed on any rel
 - **Status: PARTIAL / SOURCE IMPLEMENTED — NOT CERTIFIED.** No physical Android/iPhone run, provider acceptance, end-to-end two-tenant device proof, signed commercial package or store acceptance is claimed.
 
 **Build truth at this refresh:** Android standalone preview APK build and unsigned iOS archive are still running; no artifacts are published yet. Android commercial release and iOS signed IPA jobs are skipped in the current PR workflow. These are release blockers, not passes.
+
+
+### Native warehouse order fulfillment increment — 21 December 2026
+
+- Added a distinct `Order fulfillment` workspace inside Warehouse Intelligence; the Store and Customer Portal workspaces remain independent.
+- The workspace reads only authenticated `/api/v1/marketplace/orders` and `/api/v1/marketplace/orders/:id` responses. It records picks against active server-issued reservations using the existing idempotent `/picks` route, then calls server validation for picking completion.
+- Added a one-package packing flow that maps every physical order line to its exact ordered quantity and submits the package to the existing `/packing/complete` endpoint. The server remains authoritative for reservation limits, pick completeness, package quantities, tenant scope and write authorization.
+- Added contract tests for the API routes, backend handlers, reservation-overpick rejection and exact package-line mapping.
+- **Status: PARTIAL / SOURCE IMPLEMENTED — NOT DEVICE-CERTIFIED.** No physical Android/iPhone fulfillment session, live warehouse transaction or release artifact is claimed by this source increment. Returns and multi-package editing remain open.
