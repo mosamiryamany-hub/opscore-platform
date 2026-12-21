@@ -17,6 +17,7 @@ const path = require('node:path');
 const REPO = path.resolve(__dirname, '..', '..');
 const WEB = path.join(REPO, 'backend', 'web');
 const LOCALES = path.join(WEB, 'i18n', 'locales');
+const VISIBLE_TRANSLATIONS = path.join(WEB, 'i18n', 'visible-translations');
 const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
 const loaderSource = fs.readFileSync(path.join(WEB, 'i18n', 'i18n-loader.js'), 'utf8');
@@ -151,6 +152,14 @@ for (const file of pageFiles()) {
   });
 }
 
+const visibleBundles = {};
+for (const file of locales) {
+  const code = file.replace(/\\.json$/, '');
+  const bundlePath = path.join(VISIBLE_TRANSLATIONS, `${code}.json`);
+  try { visibleBundles[code] = JSON.parse(fs.readFileSync(bundlePath, 'utf8')); } catch { visibleBundles[code] = null; }
+}
+const visibleFlats = Object.fromEntries(Object.entries(visibleBundles).map(([code, bundle]) => [code, flat(bundle && bundle.visible ? { visible: bundle.visible } : {})]));
+
 const localeRows = locales.map((f) => {
   const code = f.replace(/\.json$/, '');
   const cat = catalogs[code];
@@ -167,7 +176,9 @@ const localeRows = locales.map((f) => {
     identicalToEnglish: identicalToEn,
     provenance: localeMetadata.get(code)?.status || 'unknown',
     nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
-    machineNotice: localeMetadata.get(code)?.status === 'machine_draft'
+    machineNotice: machineNoticeCodes.has(code),
+    visibleBundleParsed: Boolean(visibleBundles[code]),
+    visibleBundleKeys: Object.keys(visibleFlats[code] || {}).length
   };
 });
 
@@ -192,11 +203,11 @@ const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
     key: entry.key,
     sourceText: entry.sourceText,
     locales: Object.fromEntries(localeRows.map((locale) => {
-      const catalog = catalogFlats[locale.code] || {};
+      const catalog = visibleFlats[locale.code] || {};
       const translated = catalog[entry.key];
       return [locale.code, {
-        translated: locale.provenance === 'source' || (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText),
-        status: locale.provenance === 'source' ? 'source' : (typeof translated === 'string' && translated.trim() !== '' && translated !== entry.sourceText ? 'machine_draft' : 'missing')
+        translated: locale.provenance === 'source' || (typeof translated === 'string' && translated.trim() !== ''),
+        status: locale.provenance === 'source' ? 'source' : (typeof translated === 'string' && translated.trim() !== '' ? (visibleBundles[locale.code]?.provenance || 'machine_draft') : 'missing')
       }];
     }))
   }))

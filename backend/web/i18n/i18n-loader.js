@@ -115,6 +115,9 @@
   let locale = 'en';
   let requestGeneration = 0;
   let manifestPromise;
+  let visibleMapPromise;
+  let visibleTextMap = {};
+  const visibleTextOriginals = new WeakMap();
   let changeListenerAttached = false;
 
   function lookup(key) {
@@ -172,7 +175,8 @@
     const dynamicObserver = new MutationObserver(records => {
       for (const record of records) {
         for (const added of record.addedNodes) {
-          if (added.nodeType === 1) apply(added);
+          if (added.nodeType === 1) { apply(added); applyVisibleText(added); }
+          else if (added.nodeType === 3) applyVisibleText(added);
         }
       }
     });
@@ -201,6 +205,41 @@
     const response = await fetch(new URL(relativePath, LOADER_BASE), { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('I18N_RESOURCE_UNAVAILABLE');
     return response.json();
+  }
+  function loadVisibleTextMap() {
+    if (!visibleMapPromise) {
+      visibleMapPromise = fetchJson('visible-string-map.json').then(data => {
+        if (!data || data.schemaVersion !== 'opscore.visible-string-map.v1' || !data.strings || typeof data.strings !== 'object') throw new Error('I18N_VISIBLE_MAP_INVALID');
+        return data;
+      }).catch(() => null);
+    }
+    return visibleMapPromise;
+  }
+  function applyVisibleText(root = document) {
+    if (!visibleTextMap || !Object.keys(visibleTextMap).length) return;
+    const base = root === document ? document.body : root;
+    if (!base) return;
+    const visit = (node) => {
+      if (!node || node.nodeType !== 3) return;
+      const parent = node.parentElement;
+      if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
+      const current = node.nodeValue || '';
+      const record = visibleTextOriginals.get(node);
+      const source = record && current === record.rendered ? record.source : current;
+      const normalized = source.replace(/\\s+/g, ' ').trim();
+      const key = visibleTextMap[normalized];
+      const translated = key ? lookup(key) : undefined;
+      const leading = (source.match(/^\\s*/) || [''])[0];
+      const trailing = (source.match(/\\s*$/) || [''])[0];
+      const rendered = typeof translated === 'string' && translated.trim() ? leading + translated + trailing : source;
+      if (rendered !== current) node.nodeValue = rendered;
+      visibleTextOriginals.set(node, { source, rendered });
+    };
+    if (base.nodeType === 3) { visit(base); return; }
+    if (typeof document.createTreeWalker !== 'function') return;
+    const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) visit(node);
   }
   function loadManifest() {
     if (!manifestPromise) {
@@ -235,7 +274,8 @@
   async function init(requested, options = {}) {
     const generation = ++requestGeneration;
     const candidate = typeof requested === 'string' && SUPPORTED.includes(requested) ? requested : detect();
-    const [nativeNames] = await Promise.all([loadManifest()]);
+    const [nativeNames, visibleMap] = await Promise.all([loadManifest(), loadVisibleTextMap()]);
+    visibleTextMap = visibleMap?.strings || {};
     let selectedLocale = candidate;
     let selectedDict;
     try {
@@ -250,12 +290,20 @@
       }
     }
     if (generation !== requestGeneration) return locale;
+    try {
+      const visibleBundle = await fetchJson('visible-translations/' + selectedLocale + '.json');
+      if (visibleBundle?.locale === selectedLocale && visibleBundle?.sourceCommit === visibleMap?.sourceCommit && visibleBundle?.visible && typeof visibleBundle.visible === 'object') {
+        selectedDict.visible = visibleBundle.visible;
+      }
+    } catch { /* locales without a completed visible-text bundle remain visibly untranslated */ }
+    if (generation !== requestGeneration) return locale;
     locale = selectedLocale;
     dict = selectedDict;
     if (options.emit && selectedLocale !== candidate) {
       try { localStorage.setItem('opscore.locale', selectedLocale); } catch { /* storage can be blocked */ }
     }
     apply();
+    applyVisibleText();
     populatePicker(nativeNames);
     if (options.emit && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
       window.dispatchEvent(new CustomEvent('opscore:localechange', { detail: { locale } }));
