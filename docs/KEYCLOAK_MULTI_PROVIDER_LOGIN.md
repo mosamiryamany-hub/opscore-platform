@@ -14,6 +14,8 @@ Set the following variables in the intended Vercel environment (Preview first; P
 - `OPSC_IDENTITY_OWNER_EMAIL` (the owner's approval mailbox; set only in the deployment environment).
 - `OPSC_NOTIFY_EMAIL_PROVIDER=resend|sendgrid|mailgun`, plus `OPSC_NOTIFY_EMAIL_API_KEY` and `OPSC_NOTIFY_EMAIL_FROM` (and `OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN` for Mailgun). The sender must be verified by the selected provider.
 
+The OIDC configuration endpoint advertises sign-in as disabled until the owner mailbox, email provider, API key and sender are present; this is a configuration preflight, not proof of provider connectivity or sender verification. The sender must be verified with the provider, and live delivery must be accepted in Preview before enabling sign-in.
+
 The browser never receives the Keycloak client secret or ID/access tokens. The application uses a same-origin start/callback flow, Authorization Code + PKCE (S256), an HttpOnly/Secure/SameSite=Lax short-lived signed state cookie, and server-side code exchange. The server validates ID-token signature, issuer, audience, expiry and nonce, then requires the owner-mediated approval and a second authentication before issuing the existing OpsCore HttpOnly/Secure/SameSite=Strict session cookie. The Keycloak token and discovery endpoints must use the same HTTPS origin as the configured issuer.
 
 ## Keycloak client
