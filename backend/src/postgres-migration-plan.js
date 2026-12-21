@@ -1,7 +1,12 @@
 'use strict';
 const MIGRATION_FILE_PATTERN = /^(\d{3})([a-z]?)_(.+)\.sql$/i;
 const LEGACY_MIGRATION_RENAMES = Object.freeze({
-  '044_system_tables_rls.sql': '040_system_tables_rls.sql'
+  '044_system_tables_rls.sql': '040_system_tables_rls.sql',
+  // Owner-approval migrations were first recorded under 117/118 before the
+  // delivery/fleet sequence claimed those numbers. The exact SHA-256 matches
+  // are retained as historical aliases; ledger rows are never rewritten.
+  '123_owner_approval_login_gate.sql': '117_owner_approval_login_gate.sql',
+  '124_owner_approval_definer_boundary.sql': '118_owner_approval_definer_boundary.sql'
 });
 const FORWARD_REPAIR_079_SHA256 = '09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40';
 const FORWARD_REPAIR_080_SHA256 = '2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442';
