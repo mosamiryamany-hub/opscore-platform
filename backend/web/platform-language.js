@@ -1,16 +1,18 @@
 /* OpsCore platform-wide language and account controls. */
 'use strict';
 (() => {
-  const doc=document, root=doc.documentElement, header=doc.querySelector('header');
-  if(!header || header.dataset.opscoreGlobalTools==='ready') return;
-  header.dataset.opscoreGlobalTools='ready';
+  const doc=document, header=doc.querySelector('header');
+  const mount=header || doc.querySelector('main') || doc.body;
+  if(!mount || mount.dataset.opscoreGlobalTools==='ready') return;
+  mount.dataset.opscoreGlobalTools='ready';
   const tools=doc.createElement('div'); tools.className='platform-language-tools';
   tools.setAttribute('aria-label','Platform language and account actions');
   const signIn=doc.createElement('a'); signIn.className='btn btn--sm btn--ghost'; signIn.href='/login'; signIn.textContent='Sign in'; signIn.setAttribute('data-i18n','surfaces.secureSignIn');
   const create=doc.createElement('a'); create.className='btn btn--sm btn--ghost'; create.href='/control-plane.html?intent=create-account'; create.textContent='Create account';
   const select=doc.createElement('select'); select.className='platform-language-select'; select.id='opscorePlatformLanguage'; select.setAttribute('aria-label','Interface language');
   const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.textContent='Machine Translation';
-  tools.append(signIn,create,select,notice); header.appendChild(tools);
+  tools.append(signIn,create,select,notice);
+  if(header) header.appendChild(tools); else mount.insertBefore(tools,mount.firstChild);
   function loadLoader(){if(window.OpsCoreI18n)return Promise.resolve(window.OpsCoreI18n);return new Promise((resolve,reject)=>{const s=doc.createElement('script');s.src='/i18n/i18n-loader.js';s.onload=()=>window.OpsCoreI18n?resolve(window.OpsCoreI18n):reject(new Error('I18N_LOADER_UNAVAILABLE'));s.onerror=()=>reject(new Error('I18N_LOADER_UNAVAILABLE'));doc.head.appendChild(s);});}
   loadLoader().then(async i18n=>{
     await i18n.ready;let entries=[];
