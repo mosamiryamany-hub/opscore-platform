@@ -54,9 +54,9 @@ function boot() {
 
 test('PostgreSQL 125 removes runtime mutation privileges from lots and reservations', () => {
   const pg = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '125_restore_inventory_immutable_runtime_acl.sql'), 'utf8');
-  assert.match(pg, /REVOKE UPDATE, DELETE ON TABLE public\\.sc_item_lots FROM opscore_runtime/);
-  assert.match(pg, /REVOKE DELETE ON TABLE public\\.sc_stock_reservations FROM opscore_runtime/);
-  assert.match(pg, /GRANT SELECT, INSERT, UPDATE ON TABLE public\\.sc_stock_reservations TO opscore_runtime/);
+  assert.ok(pg.includes('REVOKE UPDATE, DELETE ON TABLE public.sc_item_lots FROM opscore_runtime'));
+  assert.ok(pg.includes('REVOKE DELETE ON TABLE public.sc_stock_reservations FROM opscore_runtime'));
+  assert.ok(pg.includes('GRANT SELECT, INSERT, UPDATE ON TABLE public.sc_stock_reservations TO opscore_runtime'));
 });
 
 test('PostgreSQL 091 protects the append-only ledger against UPDATE, DELETE and TRUNCATE', () => {
