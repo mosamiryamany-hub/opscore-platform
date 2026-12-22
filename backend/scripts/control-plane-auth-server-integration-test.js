@@ -18,20 +18,20 @@ async function freePort() {
   return port;
 }
 
-async function waitForServer(child, baseUrl) {
+async function waitForServer(child, baseUrl, getDiagnostics) {
   const deadline = Date.now() + 30000;
   let lastError;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error('AUTH_FIXTURE_SERVER_EXITED_EARLY');
+    if (child.exitCode !== null) throw new Error('AUTH_FIXTURE_SERVER_EXITED_EARLY:' + getDiagnostics());
     try {
-      const response = await fetch(baseUrl + '/api/v1/health', { signal: AbortSignal.timeout(1500) });
+      const response = await fetch(baseUrl + '/api/health', { signal: AbortSignal.timeout(1500) });
       if (response.status < 500) return;
     } catch (error) {
       lastError = error;
     }
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  throw new Error('AUTH_FIXTURE_SERVER_START_TIMEOUT:' + (lastError?.name || 'NO_RESPONSE'));
+  throw new Error('AUTH_FIXTURE_SERVER_START_TIMEOUT:' + (lastError?.cause?.code || lastError?.name || 'NO_RESPONSE') + ':' + getDiagnostics());
 }
 
 async function runMode(mode) {
@@ -48,14 +48,22 @@ async function runMode(mode) {
       PORT: String(port),
       PUBLIC_ORIGIN: baseUrl,
       SQLITE_PATH: path.join(dir, 'auth-fixture.sqlite'),
-      OPSC_TEST_AUTH_FIXTURE: 'true'
+      DATABASE_ENGINE: 'sqlite',
+      DATABASE_URL: '',
+      OPSC_DATABASE_URL: '',
+      OPSC_REPOSITORY_PATH: dir,
+      OPSC_RELEASE_VERIFICATION_ROOT: dir
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
+  let stdout = '';
   let stderr = '';
-  child.stderr.on('data', chunk => { stderr += chunk.toString().slice(-4000); });
+  child.stdout.on('data', chunk => { stdout = (stdout + chunk.toString()).slice(-4000); });
+  child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-4000); });
+  child.on('error', error => { stderr = (stderr + '\\nSPAWN_ERROR:' + error.message).slice(-4000); });
+  const diagnostics = () => JSON.stringify({ exitCode: child.exitCode, signalCode: child.signalCode, stdout, stderr });
   try {
-    await waitForServer(child, baseUrl);
+    await waitForServer(child, baseUrl, diagnostics);
     const configResponse = await fetch(baseUrl + '/api/v1/auth/oidc/config', {
       headers: { accept: 'application/json' }
     });
@@ -101,8 +109,8 @@ async function runMode(mode) {
       new Promise(resolve => setTimeout(resolve, 5000))
     ]);
     fs.rmSync(dir, { recursive: true, force: true });
-    if (child.exitCode !== 0 && child.exitCode !== null && stderr) {
-      process.stderr.write(stderr.slice(-4000));
+    if (child.exitCode !== 0 && (stderr || stdout)) {
+      process.stderr.write(diagnostics() + '\\n');
     }
   }
 }
