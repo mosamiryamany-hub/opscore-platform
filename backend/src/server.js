@@ -45,7 +45,46 @@ const store = new Store(db, config);
 store.pg = opened.engine === 'postgres' ? db : null;
 store.databaseEngineResolved = opened.engine;
 store.postgresRuntimeWired = opened.postgresRuntimeWired;
+
+
+let emailOtpRuntime = null;
+function getEmailOtp() {
+  if (emailOtpRuntime) return emailOtpRuntime;
+  const secret = String(process.env.OPSC_EMAIL_OTP_SECRET || process.env.OIDC_STATE_SECRET || '');
+  if (Buffer.byteLength(secret) < 32) {
+    const err = new Error('OTP_SERVER_CONFIGURATION_REQUIRED');
+    err.status = 503;
+    throw err;
+  }
+  ensureEmailOtpSchema(store.db);
+  emailOtpRuntime = createEmailOtp({
+    db: store.db,
+    secret,
+    sendEmail: (msg) => notifySendEmail({
+      to: msg.to,
+      subject: msg.subject,
+      text: msg.text,
+      html: undefined
+    }),
+    userExists: (normalizedEmail) => {
+      try {
+        if (store.db && typeof store.db.setSession === 'function') {
+          store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
+        }
+        const row = store.db.prepare(
+          "SELECT id, status FROM users WHERE lower(email)=? LIMIT 1"
+        ).get(normalizedEmail);
+        return !!(row && row.status === 'active');
+      } catch (_) {
+        return false;
+      }
+    }
+  });
+  return emailOtpRuntime;
+}
 const {authProviderGate, oidcIssuerConfig, verifyOidcIdToken} = require('./security');
+const { createEmailOtp, ensureEmailOtpSchema } = require('./email-login-otp');
+const { sendEmail: notifySendEmail } = require('./adapters/notifications');
 const ownerApprovalLogin = require('./owner-approval-login');
 const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
 const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,assertTenantAlignment}=require('./firewall');
@@ -246,6 +285,11 @@ function fail(res, err) {
       422,
       'CONTROL_ACTION_TARGET_INVALID'
     ],
+    OTP_RATE_LIMITED: [429, 'OTP_RATE_LIMITED'],
+    OTP_RESEND_RATE_LIMITED: [429, 'OTP_RESEND_RATE_LIMITED'],
+    OTP_EMAIL_DELIVERY_FAILED: [503, 'OTP_EMAIL_DELIVERY_FAILED'],
+    OTP_SERVER_CONFIGURATION_REQUIRED: [503, 'OTP_SERVER_CONFIGURATION_REQUIRED'],
+    PASSWORD_LOGIN_DISABLED: [403, 'PASSWORD_LOGIN_DISABLED'],
     INVALID_CREDENTIALS: [
       401,
       'INVALID_CREDENTIALS'
@@ -2491,6 +2535,90 @@ function route(req, res) {
       return json(res,200,{user:out.user,organization:out.organization,role:out.role,expiresAt:out.expiresAt},{'cache-control':'no-store','pragma':'no-cache','set-cookie':`__Host-opscore_session=${ encodeURIComponent(out.token) }; HttpOnly; Path=/; SameSite=Strict; Secure`});
     }).catch(e=>fail(res,e));
   }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/auth/otp/request') {
+    try {
+      const loginLimit = loginRateLimit(req);
+      res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
+    } catch (e) {
+      return fail(res, e);
+    }
+    let authMode;
+    try { authMode = authProviderGate(); } catch (e) { return fail(res, e); }
+    if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code: 'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
+    return body(req).then(async (b) => runWithRequest(async () => {
+      if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
+      const otp = getEmailOtp();
+      const ipKey = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+      try {
+        await otp.issue(b && b.email, ipKey);
+      } catch (e) {
+        if (e && e.message === 'OTP_RESEND_RATE_LIMITED') throw Object.assign(new Error('OTP_RESEND_RATE_LIMITED'), { code: 'OTP_RESEND_RATE_LIMITED', status: 429 });
+        if (e && e.message === 'OTP_RATE_LIMITED') throw Object.assign(new Error('OTP_RATE_LIMITED'), { code: 'OTP_RATE_LIMITED', status: 429 });
+        if (e && e.message === 'OTP_EMAIL_DELIVERY_FAILED') throw Object.assign(new Error('OTP_EMAIL_DELIVERY_FAILED'), { code: 'OTP_EMAIL_DELIVERY_FAILED', status: 503 });
+        if (e && e.message === 'OTP_SERVER_CONFIGURATION_REQUIRED') throw e;
+        throw e;
+      }
+      // Enumeration-safe uniform response.
+      return json(res, 200, { accepted: true, expiresInSeconds: 600 }, { 'cache-control': 'no-store' });
+    })).catch((e) => fail(res, e));
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/auth/otp/verify') {
+    try {
+      const loginLimit = loginRateLimit(req);
+      res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
+    } catch (e) {
+      return fail(res, e);
+    }
+    let authMode;
+    try { authMode = authProviderGate(); } catch (e) { return fail(res, e); }
+    if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code: 'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
+    return body(req).then(async (b) => runWithRequest(async () => {
+      if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
+      const otp = getEmailOtp();
+      const ok = otp.consume(b && b.email, b && b.code);
+      if (!ok) throw Object.assign(new Error('INVALID_CREDENTIALS'), { code: 'INVALID_CREDENTIALS' });
+      const out = store.loginWithVerifiedEmail(b.email, b.organizationId, 'login.email_otp');
+      if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) {
+        store.db.setSession({
+          tenantId: out.organizationId || out.organization.id,
+          userId: out.userId || out.user?.id || '',
+          sessionId: out.sessionId || '',
+          accessMode: 'field'
+        });
+      }
+      await notifyOwnerOfSuccessfulLogin({ email: out.user?.email || b.email, provider: 'email_otp', origin: 'web' });
+      return json(res, 200, {
+        user: out.user,
+        organization: out.organization,
+        role: out.role,
+        expiresAt: out.expiresAt
+      }, {
+        'cache-control': 'no-store',
+        'pragma': 'no-cache',
+        'set-cookie': `__Host-opscore_session=${encodeURIComponent(out.token)}; HttpOnly; Path=/; SameSite=Strict; Secure`
+      });
+    })).catch((e) => fail(res, e));
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/auth/otp/config') {
+    let authMode = 'local';
+    try { authMode = authProviderGate(); } catch (_) { /* report disabled */ }
+    const secretOk = Buffer.byteLength(String(process.env.OPSC_EMAIL_OTP_SECRET || process.env.OIDC_STATE_SECRET || '')) >= 32;
+    const emailReady = (() => {
+      try { return require('./adapters/notifications').providerStatus().email; } catch { return { configured: false }; }
+    })();
+    const enabled = (authMode === 'local' || authMode === 'email_otp') && secretOk && !!emailReady.configured;
+    return json(res, 200, {
+      enabled,
+      mode: authMode,
+      expiresInSeconds: 600,
+      resendCooldownMs: 60000,
+      reason: enabled ? null : (!secretOk ? 'OTP_SECRET_REQUIRED' : (!emailReady.configured ? 'EMAIL_PROVIDER_REQUIRED' : (authMode === 'oidc' ? 'AUTH_MODE_OIDC_REQUIRED' : 'OTP_DISABLED')))
+    }, { 'cache-control': 'no-store' });
+  }
+
   if (req.method === 'POST' && (url.pathname === '/api/v1/auth/login' || url.pathname === '/api/v1/auth/mobile-login')) {
     try {
       const loginLimit = loginRateLimit(req);
@@ -2505,6 +2633,7 @@ function route(req, res) {
       return fail(res,e);
     }
     if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
+    if (authMode === 'email_otp') return fail(res, Object.assign(new Error('PASSWORD_LOGIN_DISABLED'), { code:'PASSWORD_LOGIN_DISABLED' }));
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       const out = await store.loginAsync(b.email, b.password, b.organizationId);

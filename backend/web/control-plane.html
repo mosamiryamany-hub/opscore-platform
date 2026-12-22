@@ -203,5 +203,76 @@
 <script src="/fabric-core.js" defer></script>
 <script src="/control-plane.js" defer></script>
 <script src="/platform-language.js" defer></script>
+
+      <div id="otpLogin" class="otp-login" hidden>
+        <p class="muted small">Sign in with a one-time code sent to your email.</p>
+        <label class="field"><span>Work email</span>
+          <input id="otpEmail" type="email" autocomplete="username" required>
+        </label>
+        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
+        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
+          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
+        <p class="muted small" id="otpStatus" role="status"></p>
+      </div>
+
+<script>
+(function () {
+  async function otpConfig() {
+    try {
+      const r = await fetch('/api/v1/auth/otp/config', { credentials: 'same-origin' });
+      return r.ok ? r.json() : { enabled: false };
+    } catch { return { enabled: false }; }
+  }
+  function show(el, on) { if (el) el.hidden = !on; }
+  document.addEventListener('DOMContentLoaded', async () => {
+    const cfg = await otpConfig();
+    const box = document.getElementById('otpLogin');
+    if (!box || !cfg.enabled) return;
+    box.hidden = false;
+    const status = document.getElementById('otpStatus');
+    const requestBtn = document.getElementById('otpRequestBtn');
+    const verifyBtn = document.getElementById('otpVerifyBtn');
+    const codeField = document.getElementById('otpCodeField');
+    requestBtn && requestBtn.addEventListener('click', async () => {
+      status.textContent = 'Sending code…';
+      const email = document.getElementById('otpEmail').value;
+      try {
+        const r = await fetch('/api/v1/auth/otp/request', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error((body.error && body.error.code) || 'REQUEST_FAILED');
+        status.textContent = 'If an account exists for that email, a code was sent. Enter it below.';
+        show(codeField, true); show(verifyBtn, true);
+      } catch (e) {
+        status.textContent = 'Could not send a code right now. Try again shortly.';
+      }
+    });
+    verifyBtn && verifyBtn.addEventListener('click', async () => {
+      status.textContent = 'Verifying…';
+      const email = document.getElementById('otpEmail').value;
+      const code = document.getElementById('otpCode').value;
+      try {
+        const r = await fetch('/api/v1/auth/otp/verify', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ email, code })
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error((body.error && body.error.code) || 'VERIFY_FAILED');
+        status.textContent = 'Signed in.';
+        location.reload();
+      } catch (e) {
+        status.textContent = 'Sign-in failed. Check the code and try again.';
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

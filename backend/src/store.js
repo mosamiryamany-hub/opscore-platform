@@ -1108,6 +1108,55 @@ class Store {
       expiresAt: expires
     };
   }
+
+  /**
+   * Issue a session for an already-verified email (email OTP path).
+   * Does not create users or memberships. Unknown/inactive accounts return
+   * INVALID_CREDENTIALS with the same shape as password login.
+   */
+  loginWithVerifiedEmail(rawEmail, requestedOrganizationId = null, auditAction = 'login.email_otp') {
+    const user = this._resolveLoginCandidate(email(rawEmail));
+    if (!user || user.status !== 'active') throw new Error('INVALID_CREDENTIALS');
+    const memberships = this._listMembershipsForUser(user.id);
+    if (!memberships.length) throw new Error('NO_ORGANIZATION');
+    const requestedOrg = String(requestedOrganizationId || '').trim();
+    let membership;
+    if (requestedOrg) {
+      membership = memberships.find(m => m.organization_id === requestedOrg);
+      if (!membership) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
+    } else if (memberships.length === 1) {
+      membership = memberships[0];
+    } else {
+      const e = new Error('MULTIPLE_ORGANIZATIONS');
+      e.details = { organizations: memberships.map(m => ({ id: m.organization_id, name: m.org_name, role: m.role })) };
+      throw e;
+    }
+    const token = randomToken(), expires = new Date(Date.now() + this.config.sessionTtlHours * 3600000).toISOString();
+    const sessionId = id('ses');
+    this._bindAuthContext(membership.organization_id, user.id);
+    this.db.prepare('INSERT INTO sessions (id,user_id,organization_id,token_hash,expires_at,created_at) VALUES (?,?,?,?,?,?)')
+      .run(sessionId, user.id, membership.organization_id, hashToken(token), expires, now());
+    this._bindFieldContext(membership.organization_id, user.id, sessionId);
+    audit(this.db, {
+      organizationId: membership.organization_id,
+      actorUserId: user.id,
+      action: auditAction,
+      resourceType: 'session',
+      resourceId: sessionId
+    });
+    return {
+      token,
+      sessionId,
+      user: { id: user.id, email: user.email },
+      userId: user.id,
+      organization: { id: membership.organization_id, name: membership.org_name },
+      organizationId: membership.organization_id,
+      organizationName: membership.org_name,
+      role: membership.role,
+      expiresAt: expires
+    };
+  }
+
   session(token) {
     if (!token)
       return null;
