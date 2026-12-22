@@ -105,6 +105,38 @@ function externalDispatcherMapAssetsEnabled() {
   return String(process.env.OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS || '').trim().toLowerCase() === 'enabled';
 }
 
+function dispatcherStreetMapKey() {
+  const key = String(process.env.MAPTILER_API_KEY || process.env.OPSCORE_MAPTILER_API_KEY || '').trim();
+  if (!key) return '';
+  // Public browser style keys only; reject values that look like private secrets.
+  if (!/^[A-Za-z0-9_-]{10,128}$/.test(key)) return '';
+  return key;
+}
+
+function dispatcherExternalStyleUrl() {
+  const key = dispatcherStreetMapKey();
+  if (key) {
+    return 'https://api.maptiler.com/maps/streets-v2/style.json?key=' + encodeURIComponent(key);
+  }
+  // Community opt-in fallback when external assets are enabled without a licensed key.
+  return 'https://tiles.openfreemap.org/styles/liberty';
+}
+
+function dispatcherExternalCspExtras() {
+  if (dispatcherStreetMapKey()) {
+    return {
+      img: ' https://api.maptiler.com',
+      font: ' https://api.maptiler.com',
+      connect: ' https://api.maptiler.com'
+    };
+  }
+  return {
+    img: ' https://tiles.openfreemap.org https://assets.openfreemap.com',
+    font: ' https://tiles.openfreemap.org https://assets.openfreemap.com',
+    connect: ' https://tiles.openfreemap.org https://assets.openfreemap.com'
+  };
+}
+
 
 function mobileOidcRedirectUri() {
   const redirectUri = String(process.env.OIDC_MOBILE_REDIRECT_URI || '').trim();
@@ -1667,9 +1699,16 @@ function sendFile(res, file, download) {
     // ADR-006: no third-party map origin is reachable unless the deployment turns
     // external map assets on explicitly. The default document policy is same-origin
     // only, and the page body is rewritten below to match.
-    headers['content-security-policy'] = externalDispatcherMapAssetsEnabled()
-      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob:;"
-      : "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
+    if (externalDispatcherMapAssetsEnabled()) {
+      const extra = dispatcherExternalCspExtras();
+      headers['content-security-policy'] =
+        "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" +
+        extra.img + "; font-src 'self' data:" + extra.font + "; connect-src 'self'" + extra.connect +
+        "; worker-src 'self' blob:;";
+    } else {
+      headers['content-security-policy'] =
+        "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
+    }
   }
   // Item 196/197 (team 4): documents served by the app itself carry an explicit
   // COEP. `credentialless` keeps the cross-origin map tiles on the dispatcher map
@@ -1684,15 +1723,32 @@ function sendFile(res, file, download) {
     headers['content-disposition'] = `attachment; filename="${ path.basename(file).replace(/[^\w.-]/g, '_') }"`;
   res.writeHead(200, headers);
   if (path.basename(file) === 'dispatcher-map.html') {
-    // The page ships with external map assets disabled; only an explicit deployment
-    // opt-in flips the marker the client reads before importing MapLibre.
-    // Worker and vehicle coordinates must never be sent to third-party map asset hosts.
-    // Keep the renderer's external-asset switch disabled; owner-hosted same-origin GIS
-    // and 3D tile gateways remain available independently.
-    const html = fs.readFileSync(file, 'utf8')
-      .replace('data-external-assets="disabled"', 'data-external-assets="disabled"')
+    // ADR-006: external street basemap is off by default. When the operator sets
+    // OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=enabled (and optionally MAPTILER_API_KEY
+    // for licensed streets), inject the style URL and CSP-compatible markers.
+    // Coordinates still leave only as map-tile viewport requests to the configured
+    // provider; no tenant identifiers are added to tile URLs.
+    let html = fs.readFileSync(file, 'utf8')
       .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
       .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
+    if (externalDispatcherMapAssetsEnabled()) {
+      const styleUrl = dispatcherExternalStyleUrl();
+      const attr = dispatcherStreetMapKey()
+        ? '© MapTiler © OpenStreetMap contributors'
+        : '© OpenFreeMap © OpenStreetMap contributors';
+      const label = dispatcherStreetMapKey()
+        ? 'Licensed street map (MapTiler Streets)'
+        : 'External street map (OpenFreeMap Liberty)';
+      html = html
+        .replace('data-external-assets="disabled"', 'data-external-assets="enabled"')
+        .replace('data-style-url="local"', 'data-style-url="' + styleUrl.replace(/"/g, '&quot;') + '"')
+        .replace(
+          '<div id="dispatcherMap"',
+          '<div id="dispatcherMap" data-provider-label="' + label.replace(/"/g, '&quot;') + '" data-attribution="' + attr.replace(/"/g, '&quot;') + '"'
+        );
+    } else {
+      html = html.replace('data-external-assets="disabled"', 'data-external-assets="disabled"');
+    }
     res.end(html);
     return;
   }
