@@ -56,9 +56,9 @@ function getEmailOtp() {
     err.status = 503;
     throw err;
   }
-  ensureEmailOtpSchema(store.db);
   emailOtpRuntime = createEmailOtp({
     db: store.db,
+    ensureSchema: false,
     secret,
     sendEmail: (msg) => notifySendEmail({
       to: msg.to,
@@ -81,7 +81,7 @@ function getEmailOtp() {
   return emailOtpRuntime;
 }
 const {authProviderGate, oidcIssuerConfig, verifyOidcIdToken} = require('./security');
-const { createEmailOtp, ensureEmailOtpSchema } = require('./email-login-otp');
+const { createEmailOtp } = require('./email-login-otp');
 const { sendEmail: notifySendEmail } = require('./adapters/notifications');
 const ownerApprovalLogin = require('./owner-approval-login');
 const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
