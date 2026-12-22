@@ -2261,7 +2261,7 @@ function route(req, res) {
       // Keycloak remains the default; Auth0 uses its connection parameter and
       // requires an explicit allowlisted connection mapping for each visible button.
       const providerHintParams = provider === 'email' ? {} : { kc_idp_hint: provider };
-      if (String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
+      if (provider !== 'email' && String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
         let connections;
         try { connections = JSON.parse(String(process.env.OIDC_PROVIDER_CONNECTIONS_JSON || '{}')); }
         catch { throw new Error('OIDC_PROVIDER_CONNECTIONS_INVALID'); }
@@ -2274,7 +2274,7 @@ function route(req, res) {
         providerHintParams.connection = connection;
       }
       if (intent === 'signup' && String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
-        authorizationEndpoint.searchParams.set('screen_hint', 'signup');
+        providerHintParams.screen_hint = 'signup';
       }
       authorizationEndpoint.search = new URLSearchParams({
         client_id: clientId,
