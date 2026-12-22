@@ -2524,6 +2524,16 @@ function route(req, res) {
       return res.end();
     } catch (error) {
       const code = String(error?.code || error?.message || '');
+      if (pending?.intent === 'signup' && code === 'TENANT_JOIN_APPROVAL_PENDING') {
+        res.writeHead(303, { location: '/control-plane.html?sso_status=tenant_join_request_pending', 'set-cookie': clearStateCookie, 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
+      if (pending?.intent === 'signup' && ['TENANT_JOIN_APPROVAL_REJECTED','TENANT_JOIN_REQUEST_EXPIRED','TENANT_JOIN_IDENTITY_MISMATCH'].includes(code)) {
+        const clearResumeCookie = '__Host-opscore_tenant_join_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        const state = code === 'TENANT_JOIN_APPROVAL_REJECTED' ? 'tenant_join_rejected' : code === 'TENANT_JOIN_REQUEST_EXPIRED' ? 'tenant_join_expired' : 'tenant_join_identity_mismatch';
+        res.writeHead(303, { location: '/control-plane.html?sso_error=' + state, 'set-cookie': [clearStateCookie, clearResumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
       if (verifiedIdentity && ['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'].includes(code)) {
         try {
           const { notifyOwnerOfIdentityAccessRequest } = require('./identity-access-notification');
