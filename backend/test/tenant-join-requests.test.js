@@ -56,6 +56,15 @@ test('expired active request does not block a fresh organization signup request'
   } finally { db.close(); }
 });
 
+test('failed owner notification expires the pending request instead of leaving it active', () => {
+  const db=fixture(); try {
+    const request=join.createRequest({db,organizationId:'org-alpha',identity});
+    assert.equal(join.expireRequest({db,requestId:request.id}),true);
+    assert.equal(db.prepare('SELECT status FROM organization_join_requests WHERE id=?').get(request.id).status,'expired');
+    assert.equal(join.expireRequest({db,requestId:request.id}),false);
+  } finally { db.close(); }
+});
+
 test('rejected tenant request never creates an account or membership', () => {
   const db=fixture(); try {
     const request=join.createRequest({db,organizationId:'org-alpha',identity});
