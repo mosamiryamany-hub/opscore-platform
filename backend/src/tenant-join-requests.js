@@ -109,8 +109,8 @@ function provision({ db, token, identity }) {
   const passwordHash = hashPassword(randomToken());
   let user;
   if (db.engine === 'postgres') {
-    user = db.prepare('SELECT user_id,organization_id,role FROM public.opscore_tenant_join_request_provision(?,?,?,?,?,?,?,?)').get(
-      row.id,claims.issuer,claims.subject,claims.email,userId,passwordHash,oidcId,now
+    user = db.prepare('SELECT user_id,organization_id,role FROM public.opscore_tenant_join_request_provision(?,?,?,?,?,?,?,?,?,?)').get(
+      row.id,claims.issuer,claims.subject,claims.email,userId,passwordHash,oidcId,claims.subjectHash,claims.issuerHash,now
     );
     if (!user) throw new TenantJoinError('TENANT_JOIN_PROVISION_FAILED', 503);
   } else {
