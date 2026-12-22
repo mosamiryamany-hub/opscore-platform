@@ -2264,8 +2264,9 @@ function route(req, res) {
     try {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
-      const providers = new Set(['google', 'github', 'microsoft', 'apple']);
-      if (!providers.has(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
+      const intent = String(url.searchParams.get('intent') || 'login').toLowerCase();
+      const providers = new Set(['google', 'github', 'microsoft', 'apple', 'facebook', 'email']);
+      if (!providers.has(provider) || !['login', 'signup'].includes(intent) || (intent === 'signup' && provider !== 'email')) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const { issuer, audience, clientId } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
       const stateSecret = String(process.env.OIDC_STATE_SECRET || '');
@@ -2285,14 +2286,14 @@ function route(req, res) {
       const nonce = crypto.randomBytes(32).toString('base64url');
       const verifier = crypto.randomBytes(48).toString('base64url');
       const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-      const payload = Buffer.from(JSON.stringify({ state, nonce, verifier, provider, createdAt: Date.now() })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ state, nonce, verifier, provider, intent, createdAt: Date.now() })).toString('base64url');
       const signature = crypto.createHmac('sha256', stateSecret).update(payload).digest('base64url');
       const stateCookie = '__Host-opscore_oidc_state=' + payload + '.' + signature + '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600';
       // Provider-specific hint is selected by the configured OIDC adapter.
       // Keycloak remains the default; Auth0 uses its connection parameter and
       // requires an explicit allowlisted connection mapping for each visible button.
-      const providerHintParams = { kc_idp_hint: provider };
-      if (String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
+      const providerHintParams = provider === 'email' ? {} : { kc_idp_hint: provider };
+      if (provider !== 'email' && String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
         let connections;
         try { connections = JSON.parse(String(process.env.OIDC_PROVIDER_CONNECTIONS_JSON || '{}')); }
         catch { throw new Error('OIDC_PROVIDER_CONNECTIONS_INVALID'); }
@@ -2303,6 +2304,9 @@ function route(req, res) {
         }
         delete providerHintParams.kc_idp_hint;
         providerHintParams.connection = connection;
+      }
+      if (intent === 'signup' && String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
+        providerHintParams.screen_hint = 'signup';
       }
       authorizationEndpoint.search = new URLSearchParams({
         client_id: clientId,
@@ -2462,7 +2466,7 @@ function route(req, res) {
       const callback = redirectUri ? new URL(redirectUri) : null;
       if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32 || !callback || callback.pathname !== '/api/v1/auth/oidc/callback' || callback.search || callback.hash || (config.nodeEnv === 'production' && callback.protocol !== 'https:')) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
       let mobileEnabled = false; try { mobileOidcRedirectUri(); mobileEnabled = true; } catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
-      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId, providers: ['google','github','microsoft','apple'] }, { 'cache-control': 'no-store' });
+      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId, providers: ['google','github','microsoft','apple','facebook'], signupEnabled: true }, { 'cache-control': 'no-store' });
     } catch (error) { return fail(res, error); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange') {
