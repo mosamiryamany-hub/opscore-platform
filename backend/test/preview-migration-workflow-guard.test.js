@@ -20,7 +20,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(workflowDispatchBranch, /required: false/);
   assert.match(workflowDispatchBranch, /default: ""/);
   assert.equal((previewApply.match(/default: "br-late-tooth-bct8gj8h"/g) || []).length, 0);
-  assert.match(previewApply, /INPUT_BRANCH:.*\\|\\| ''/);
+  assert.match(previewApply, /INPUT_BRANCH:.*\|\| ''/);
   assert.match(previewApply, /BRANCH_ID="\$INPUT_BRANCH"/);
   assert.match(previewApply, /branch\.get\("id"\) != os\.environ\["BRANCH_ID"\]/);
   assert.match(previewApply, /branch\.get\("project_id"\) != os\.environ\["PROJECT_ID"\]/);
