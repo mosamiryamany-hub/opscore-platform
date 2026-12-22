@@ -180,7 +180,9 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'GET /api/v1/technicians/tracking-sessions',
     'POST /api/v1/technicians/tracking-sessions',
     'POST /api/v1/technicians/tracking-sessions/{id}/points',
-    'POST /api/v1/technicians/tracking-sessions/{id}/stop'
+    'POST /api/v1/technicians/tracking-sessions/{id}/stop',
+    // PR map basemap: public street-style opt-in config for static CDN hosts
+    'GET /api/v1/map/basemap-config'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],
