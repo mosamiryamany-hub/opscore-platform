@@ -67,17 +67,15 @@ function getEmailOtp() {
       html: undefined
     }),
     userExists: (normalizedEmail) => {
-      try {
-        if (store.db && typeof store.db.setSession === 'function') {
-          store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-        }
-        const row = store.db.prepare(
-          "SELECT id, status FROM users WHERE lower(email)=? LIMIT 1"
-        ).get(normalizedEmail);
-        return !!(row && row.status === 'active');
-      } catch (_) {
-        return false;
+      if (store.db && typeof store.db.setSession === 'function') {
+        store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       }
+      // Fail closed on database errors: do not disguise an unavailable user
+      // lookup as an unknown account, which would silently suppress OTP email.
+      const row = store.db.prepare(
+        "SELECT id, status FROM users WHERE lower(email)=? LIMIT 1"
+      ).get(normalizedEmail);
+      return !!(row && row.status === 'active');
     }
   });
   return emailOtpRuntime;
