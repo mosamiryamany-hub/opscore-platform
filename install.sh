@@ -229,6 +229,36 @@ wipe() {
 
 # Encrypted paired backup/restore hooks are loaded below health_gate().
 
+map_engine_gate() {
+  # The Docker build runs the exact vendor command while npm is still present:
+  #   npm run vendor:map-engines
+  # Verify the resulting same-origin assets inside the final minimal app image.
+  compose exec -T app node -e '
+    const fs = require("node:fs");
+    const root = "/app/web/vendor";
+    const required = [
+      "MANIFEST.json",
+      "maplibre-gl/6.20.0/maplibre-gl.mjs",
+      "maplibre-gl/6.20.0/maplibre-gl.css",
+      "h3-js/4.2.1/dist/h3-js.es.mjs",
+      "cesium/1.127.0/Build/Cesium/Cesium.js",
+      "cesium/1.127.0/Build/Cesium/Widgets/widgets.css"
+    ];
+    const missing = required.filter(file => !fs.existsSync(require("node:path").join(root, file)));
+    if (missing.length) {
+      process.stderr.write("MAP_ENGINE_ASSETS_MISSING: " + missing.join(", ") + "\\n");
+      process.exit(1);
+    }
+    const manifest = JSON.parse(fs.readFileSync(require("node:path").join(root, "MANIFEST.json"), "utf8"));
+    for (const [name, version] of [["maplibre-gl","6.20.0"],["h3-js","4.2.1"],["cesium","1.127.0"]]) {
+      if (!manifest.packages.some(pkg => pkg.name === name && pkg.version === version && pkg.files.length > 0)) {
+        throw new Error("MAP_ENGINE_MANIFEST_MISMATCH:" + name);
+      }
+    }
+  ' || fail "pinned map engines are missing from the built app image"
+  log "MAP_ENGINE_ASSETS_PASS: MapLibre 6.20.0, H3 4.2.1 and Cesium 1.127.0"
+}
+
 health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
   HOST="${HOST:-localhost}"
@@ -284,6 +314,7 @@ case "${1:-install}" in
     B3_START=$(date +%s)
     ready_gate
     log "B3 health gate OK in $(( $(date +%s) - B3_START ))s"
+    map_engine_gate
     log "TOTAL $(( $(date +%s) - START_TS ))s"
     log "next: create your organization (real data, no demo rows):"
     log "  docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec app node scripts/bootstrap.js"
