@@ -125,7 +125,7 @@ test('Local password mode is selected only by the explicit server AUTH_MODE resp
 test('OIDC mode and indeterminate configuration fail closed without exposing password login', () => {
   assert.match(client, /if \(config\.enabled\)/);
   assert.match(client, /showOidcUnavailable\(/);
-  assert.match(client, /Local password login is disabled while OIDC mode is selected/);
+  assert.match(client, /Local password login remains disabled while OIDC mode is selected/);
   assert.match(client, /Local password login is disabled until the server confirms local authentication mode/);
   assert.match(client, /if \(error\.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN'\)/);
   assert.match(client, /await initializeOidc\(\)/);
