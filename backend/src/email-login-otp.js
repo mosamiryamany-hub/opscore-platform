@@ -92,6 +92,15 @@ function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userE
     enforceRate(bucketKey('ip', ip || 'unknown'), OTP_IP_WINDOW_MS, OTP_IP_MAX_REQUESTS, now);
     enforceRate(bucketKey('email', email), OTP_EMAIL_WINDOW_MS, OTP_EMAIL_MAX_REQUESTS, now);
 
+    // Resolve account eligibility before persisting a challenge. If the lookup
+    // fails, propagate the database error and avoid leaving an unsent OTP that
+    // would trigger the resend cooldown.
+    const exists = typeof userExists === 'function' ? !!userExists(email) : true;
+    if (!exists) {
+      // Enumeration-safe response; unknown/inactive accounts receive no email.
+      return Promise.resolve({ accepted: true });
+    }
+
     const prior = db.prepare('SELECT created_at FROM email_login_otps WHERE email=?').get(email);
     if (prior && now - Date.parse(prior.created_at) < OTP_RESEND_COOLDOWN_MS) {
       return Promise.reject(Object.assign(new Error('OTP_RESEND_RATE_LIMITED'), { code: 'OTP_RESEND_RATE_LIMITED' }));
@@ -110,12 +119,6 @@ function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userE
       expires_at=excluded.expires_at, attempts=0, created_at=excluded.created_at,
       consumed_at=NULL, request_ip_hash=excluded.request_ip_hash`)
       .run(email, digest, expiresAt, createdAt, ipDigest);
-
-    const exists = typeof userExists === 'function' ? !!userExists(email) : true;
-    if (!exists) {
-      // Store challenge but do not send mail for unknown accounts (anti-enumeration + no spam).
-      return Promise.resolve({ accepted: true });
-    }
 
     return Promise.resolve(sendEmail({
       to: email,
