@@ -6,6 +6,7 @@ on:
       - 'backend/web/**'
       - 'backend/scripts/ui-browser-audit.js'
       - 'backend/scripts/control-plane-auth-browser-test.js'
+      - 'backend/scripts/control-plane-auth-server-integration-test.js'
       - '.github/workflows/ui-browser-acceptance.yml'
   workflow_dispatch:
 
