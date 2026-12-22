@@ -193,6 +193,38 @@ function createOwnerApprovalRequest(identity, origin) {
 function ownerApprovalAudit(event) {
   console.info('auth.owner_approval.audit', JSON.stringify(event));
 }
+
+async function notifyOwnerOfSuccessfulLogin({ email, provider, origin }) {
+  const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim().toLowerCase();
+  if (!ownerEmail) {
+    console.warn('auth.login.success_notification_skipped', { reason: 'OWNER_EMAIL_NOT_CONFIGURED' });
+    return;
+  }
+  try {
+    const delivery = await require('./adapters/notifications').sendEmail({
+      to: ownerEmail,
+      subject: '[OpsCore] Successful sign-in',
+      text: [
+        'A user successfully signed in to OpsCore.',
+        'Verified account email: ' + String(email || 'unavailable').slice(0, 254),
+        'Provider: ' + String(provider || 'password').slice(0, 40),
+        'Client: ' + String(origin || 'web').slice(0, 40),
+        'Time (UTC): ' + new Date().toISOString(),
+        '',
+        'No password, session token, or authentication secret is included.'
+      ].join('\\n')
+    });
+    if (!delivery || delivery.status !== 'accepted') throw new Error('EMAIL_DELIVERY_NOT_ACCEPTED');
+    console.info('auth.login.success_notification_accepted', { provider: String(provider || 'password').slice(0, 40), origin: String(origin || 'web').slice(0, 40) });
+  } catch (error) {
+    // Notification delivery is best-effort and must never invalidate a valid session.
+    console.error('auth.login.success_notification_failed', {
+      code: String(error?.code || error?.message || 'UNKNOWN').slice(0, 100),
+      provider: String(provider || 'password').slice(0, 40),
+      origin: String(origin || 'web').slice(0, 40)
+    });
+  }
+}
 function escapeApprovalHtml(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -2346,6 +2378,7 @@ function route(req, res) {
         issueSession: () => store.loginOidc(verifiedIdentity),
         audit: ownerApprovalAudit
       }).session;
+      await notifyOwnerOfSuccessfulLogin({ email: verifiedIdentity.email, provider: verifiedIdentity.provider, origin: 'web' });
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
       const clearResumeCookie = '__Host-opscore_oidc_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
@@ -2471,6 +2504,9 @@ function route(req, res) {
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       const out = await store.loginAsync(b.email, b.password, b.organizationId);
+      if (url.pathname === '/api/v1/auth/login') {
+        await notifyOwnerOfSuccessfulLogin({ email: out.user?.email || b.email, provider: 'password', origin: 'web' });
+      }
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       if (url.pathname === '/api/v1/auth/mobile-login') {
         return json(res, 200, {
