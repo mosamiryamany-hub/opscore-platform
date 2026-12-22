@@ -41,7 +41,6 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'OPSC_TENANT_JOIN_DEFINER_ROLE_REQUIRED';
   END IF;
-  GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer;
   GRANT SELECT,INSERT,UPDATE ON public.organization_join_requests TO opscore_auth_definer;
   GRANT SELECT,INSERT ON public.users,public.memberships,public.oidc_identities TO opscore_auth_definer;
   GRANT SELECT ON public.organizations TO opscore_auth_definer;
@@ -53,6 +52,10 @@ BEGIN
   END LOOP;
 END
 $acl$;
+
+-- Match the established owner-approval definer boundary: grant CREATE only
+-- while transferring ownership of the SECURITY DEFINER routines, then revoke.
+GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer;
 
 CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_create(
   p_id TEXT,p_org_id TEXT,p_provider TEXT,p_email TEXT,p_email_norm TEXT,
