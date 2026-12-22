@@ -63,7 +63,7 @@ function createRequest({ db, organizationId, identity }) {
         VALUES(?,?,?,?,?,?,?,?,?,'pending',?,?)`).run(requestId,orgId,claims.provider,claims.email,claims.emailNorm,
         claims.subjectHash,claims.issuerHash,sha256(adminToken),sha256(resumeToken),createdAt,expiresAt);
     } catch (error) {
-      if (String(error?.code || '').includes('CONSTRAINT')) throw new TenantJoinError('TENANT_JOIN_REQUEST_ALREADY_EXISTS', 409);
+      if (String(error?.message || '').includes('UNIQUE constraint failed') || Number(error?.errcode) === 2067) throw new TenantJoinError('TENANT_JOIN_REQUEST_ALREADY_EXISTS', 409);
       throw error;
     }
   }
