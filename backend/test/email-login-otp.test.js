@@ -17,6 +17,20 @@ function memoryDb() {
   return db;
 }
 
+
+test('production OTP adapter can skip schema DDL after migrations', () => {
+  const db = {
+    exec() { throw new Error('OTP_RUNTIME_SCHEMA_DDL_FORBIDDEN'); },
+    prepare() { return { get() { return null; }, run() { return { changes: 1 }; } }; }
+  };
+  assert.doesNotThrow(() => createEmailOtp({
+    db,
+    ensureSchema: false,
+    secret: 's'.repeat(32),
+    sendEmail: async () => ({})
+  }));
+});
+
 test('email OTP normalizes identity before calculating a keyed digest', () => {
   assert.equal(normalizeEmail('  PERSON@Example.COM '), 'person@example.com');
   assert.equal(
