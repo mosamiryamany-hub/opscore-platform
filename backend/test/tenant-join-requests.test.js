@@ -110,4 +110,5 @@ test('PostgreSQL tenant signup migration uses the definer boundary and native ti
   assert.match(migration, /p_now::timestamptz/);
   assert.match(migration, /'member',p_now::timestamptz/);
   assert.match(migration, /ALTER FUNCTION %s OWNER TO opscore_auth_definer/);
+  assert.match(migration, /opscore_tenant_join_request_expire/);
 });
