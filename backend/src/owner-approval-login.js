@@ -6,7 +6,7 @@
 // emailed link only reveals the pending state.
 const crypto = require('node:crypto');
 
-const PROVIDERS = Object.freeze(['google', 'microsoft', 'apple', 'github']);
+const PROVIDERS = Object.freeze(['google', 'microsoft', 'apple', 'github', 'facebook', 'email']);
 const ORIGINS = Object.freeze(['web', 'mobile']);
 const TOKEN_BYTES = 32;
 const DEFAULT_TTL_SECONDS = 900;

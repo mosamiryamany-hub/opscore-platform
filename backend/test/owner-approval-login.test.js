@@ -42,8 +42,8 @@ test('legacy approval rows without a requester continuation are expired during s
   db.close();
 });
 
-test('all four providers are accepted; unknown provider rejected', () => {
-  for (const provider of ['google', 'microsoft', 'apple', 'github']) {
+test('all supported web identity providers are accepted; unknown provider rejected', () => {
+  for (const provider of ['google', 'microsoft', 'apple', 'github', 'facebook', 'email']) {
     const { db, audit } = fixture();
     const r = appr.createRequest({ db, identity: ident({ provider }), origin: 'web', audit });
     assert.equal(r.status, 'pending');
