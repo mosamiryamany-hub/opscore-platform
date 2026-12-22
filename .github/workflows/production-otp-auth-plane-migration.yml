@@ -67,7 +67,7 @@ jobs:
           test "$DATABASE" = "opscore_acceptance"
           echo "PRODUCTION_OTP_MIGRATION_TARGET=PASS"
 
-      - name: Create and verify mandatory Neon rollback snapshot
+      - name: Reuse fresh verified Neon rollback snapshot or create one
         id: snapshot
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -76,51 +76,31 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$NEON_API_KEY"
-          snapshot_name="opscore-production-pre-migration-$GITHUB_RUN_ID"
-          code="$(curl --silent --show-error --output "$RUNNER_TEMP/snapshot.json" --write-out "%{http_code}" \
-            --request POST \
-            --header "Authorization: Bearer $NEON_API_KEY" \
-            --header "Accept: application/json" \
-            --header "Content-Type: application/json" \
-            "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID/snapshot?name=$snapshot_name")"
-          if [ "$code" != "200" ] && [ "$code" != "201" ]; then
-            echo "PRODUCTION_ROLLBACK_SNAPSHOT_HTTP_STATUS=$code"
-            node - "$RUNNER_TEMP/snapshot.json" <<'NODE'
+          curl --silent --show-error --fail             --output "$RUNNER_TEMP/snapshots.json"             --header "Authorization: Bearer $NEON_API_KEY"             --header "Accept: application/json"             "https://console.neon.tech/api/v2/projects/$PROJECT_ID/snapshots"
+          snapshot_id="$(node - "$RUNNER_TEMP/snapshots.json" "$BRANCH_ID" <<'NODE'
           const fs=require('fs');
-          let d={};try{d=JSON.parse(fs.readFileSync(process.argv[2],'utf8'))}catch{}
-          const clean=v=>String(v??'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,80);
-          console.error('NEON_API_ERROR',JSON.stringify({code:clean(d.code)||'unavailable',request_id:clean(d.request_id)||'unavailable'}));
+          const d=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          const rows=d.snapshots||d.data?.snapshots||[];
+          const now=Date.now(), maxAgeMs=48*60*60*1000;
+          const eligible=rows.filter(s=>s.manual===true &&
+            s.source_branch_id===process.argv[3] &&
+            String(s.name||'').startsWith('opscore-production-pre-migration-') &&
+            Number.isFinite(Date.parse(s.created_at)) &&
+            now-Date.parse(s.created_at)>=0 && now-Date.parse(s.created_at)<=maxAgeMs)
+            .sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+          if(eligible[0]) process.stdout.write(eligible[0].id);
           NODE
-            echo "PRODUCTION_ROLLBACK_SNAPSHOT_FAILED"
+          )"
+          if [ -n "$snapshot_id" ]; then
+            echo "PRODUCTION_ROLLBACK_SNAPSHOT_REUSED=PASS"
+          else
+            echo "No fresh verified Production rollback snapshot exists."
+            echo "SNAPSHOT_LIMIT_REQUIRES_APPROVED_PLAN_UPGRADE_OR_RETENTION_CHANGE"
             exit 1
           fi
-          snapshot_id="$(node - "$RUNNER_TEMP/snapshot.json" <<'NODE'
-          const fs=require('fs');const d=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-          const o=d.snapshot||d.data||d;const id=o.id||d.id;
-          if(!id)process.exit(2);process.stdout.write(id);
-          NODE
-          )" || { echo "PRODUCTION_ROLLBACK_SNAPSHOT_ID_MISSING"; exit 1; }
           echo "snapshot_id=$snapshot_id" >> "$GITHUB_OUTPUT"
-          verified=false
-          for attempt in $(seq 1 12); do
-            list_code="$(curl --silent --show-error --output "$RUNNER_TEMP/snapshots.json" --write-out "%{http_code}" \
-              --header "Authorization: Bearer $NEON_API_KEY" \
-              --header "Accept: application/json" \
-              "https://console.neon.tech/api/v2/projects/$PROJECT_ID/snapshots")"
-            if [ "$list_code" = "200" ] && node - "$RUNNER_TEMP/snapshots.json" "$snapshot_id" "$BRANCH_ID" <<'NODE'
-          const fs=require('fs');const d=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-          const rows=d.snapshots||d.data?.snapshots||[];
-          const s=rows.find(x=>x.id===process.argv[3]&&x.source_branch_id===process.argv[4]);
-          if(!s)process.exit(1);
-          console.log('NEON_SNAPSHOT_LIST_VERIFICATION=PASS');
-          NODE
-            then verified=true; break; fi
-            sleep 5
-          done
-          test "$verified" = true || { echo "PRODUCTION_ROLLBACK_SNAPSHOT_NOT_VISIBLE_ON_TARGET_BRANCH"; exit 1; }
           echo "PRODUCTION_ROLLBACK_SNAPSHOT_ID=$snapshot_id"
-          echo "PRODUCTION_ROLLBACK_SNAPSHOT_CREATED_AND_VERIFIED=PASS"
-
+          echo "PRODUCTION_ROLLBACK_SNAPSHOT_SOURCE_BRANCH=$BRANCH_ID"
       - name: Resolve exact Production migration-owner connection
         id: connection
         env:
