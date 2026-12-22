@@ -5,7 +5,7 @@
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "Contact Center retains all 100 language catalogs unchanged. For the rest of the OpsCore website, English plus the eleven completed languages (ar, pt, yue, zh, zu, fr, de, it, hi, ru, ja) are approved for site-wide visible text with an explicit two-word machine-translation notice. All other languages remain draft-only outside Contact Center and are not officially approved.",
+  "note": "Contact Center retains all 100 language catalogs unchanged. Website visible UI: English source plus approved machine-translated languages with fixed notice «ترجمة آلية». Native review remains REMAINING_BUYER.",
   "locales": [
     {
       "code": "af",
@@ -103,8 +103,8 @@
       "nativeName": "বাংলা",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "bs",
@@ -157,8 +157,8 @@
       "nativeName": "Ελληνικά",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "en",
@@ -283,8 +283,8 @@
       "nativeName": "Bahasa Indonesia",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ig",
@@ -364,8 +364,8 @@
       "nativeName": "한국어",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ks",
@@ -490,8 +490,8 @@
       "nativeName": "Nederlands",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "no",
@@ -553,8 +553,8 @@
       "nativeName": "Polski",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ps",
@@ -742,8 +742,8 @@
       "nativeName": "ไทย",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ti",
@@ -805,8 +805,8 @@
       "nativeName": "Türkçe",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ts",
@@ -823,8 +823,8 @@
       "nativeName": "Українська",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ur",
@@ -832,8 +832,8 @@
       "nativeName": "اردو",
       "dir": "rtl",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "ve",
@@ -850,8 +850,8 @@
       "nativeName": "Tiếng Việt",
       "dir": "ltr",
       "status": "machine_draft",
-      "webSelectable": false,
-      "webApprovalStatus": "draft_not_approved"
+      "webSelectable": true,
+      "webApprovalStatus": "approved_with_machine_translation_notice"
     },
     {
       "code": "wo",
