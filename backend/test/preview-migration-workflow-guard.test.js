@@ -16,12 +16,11 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   const workflowCallBranch = workflowCall.match(/branch:\n([\s\S]*?)(?=\n\s{6}database:)/)?.[1] || '';
   const workflowDispatchBranch = workflowDispatch.match(/branch:\n([\s\S]*?)(?=\n\s{6}database:)/)?.[1] || '';
   assert.match(workflowCallBranch, /required: false/);
-  assert.match(workflowCallBranch, /default: "br-late-tooth-bct8gj8h"/);
-  assert.match(workflowDispatchBranch, /required: true/);
-  assert.doesNotMatch(workflowDispatchBranch, /default:/);
-  assert.equal((previewApply.match(/default: "br-late-tooth-bct8gj8h"/g) || []).length, 1);
-  assert.ok(previewApply.includes("INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || 'br-late-tooth-bct8gj8h' }}"),
-    'pull-request acceptance must bind only the pinned isolated Neon Preview branch when no manual input exists');
+  assert.match(workflowCallBranch, /default: ""/);
+  assert.match(workflowDispatchBranch, /required: false/);
+  assert.match(workflowDispatchBranch, /default: ""/);
+  assert.equal((previewApply.match(/default: "br-late-tooth-bct8gj8h"/g) || []).length, 0);
+  assert.match(previewApply, /INPUT_BRANCH:.*\\|\\| ''/);
   assert.match(previewApply, /BRANCH_ID="\$INPUT_BRANCH"/);
   assert.match(previewApply, /branch\.get\("id"\) != os\.environ\["BRANCH_ID"\]/);
   assert.match(previewApply, /branch\.get\("project_id"\) != os\.environ\["PROJECT_ID"\]/);
@@ -91,7 +90,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.ok(previewApply.includes("OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.ok(previewApply.includes("OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.match(previewApply, /identity\.get\("branchId"\) != os\.environ\["OPSC_MIGRATION_EXPECTED_BRANCH_ID"\]/);
-  assert.equal((previewApply.match(/br-late-tooth-bct8gj8h/g) || []).length, 2, 'the exact isolated branch ID must appear only in the reusable-workflow default and its fail-closed job allowlist');
+  assert.equal((previewApply.match(/br-late-tooth-bct8gj8h/g) || []).length, 0);
   assert.match(previewApply, /PRIMARY_BRANCH_ID=\x27br-proud-salad-bcshhdap\x27/);
   assert.match(previewApply, /OPSC_MIGRATION_DATABASE_URL/);
   assert.match(previewApply, /OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL/);
