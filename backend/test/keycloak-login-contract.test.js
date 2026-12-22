@@ -70,7 +70,7 @@ test('Web OIDC callback issues a tenant-scoped session for linked identities and
 
 test('Native mobile and API OIDC exchanges retain their existing approval gate', () => {
   const loginCalls = [...server.matchAll(/store\\.loginOidc\\(/g)];
-  assert.equal(loginCalls.length, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
+  assert.equal(loginCalls, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
   const callbackStart = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')");
   const callbackEnd = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')", callbackStart);
   const webCallback = server.slice(callbackStart, callbackEnd);
