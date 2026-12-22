@@ -69,13 +69,13 @@ test('Web OIDC callback issues a tenant-scoped session for linked identities and
 });
 
 test('Native mobile and API OIDC exchanges retain their existing approval gate', () => {
-  const loginCalls = [...server.matchAll(/store\\.loginOidc\\(/g)];
+  const loginCalls = server.split('store.loginOidc(').length - 1;
   assert.equal(loginCalls, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
   const callbackStart = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')");
   const callbackEnd = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')", callbackStart);
   const webCallback = server.slice(callbackStart, callbackEnd);
   assert.ok(!webCallback.includes('ownerApprovalLogin.consume'));
-  assert.equal((server.match(/ownerApprovalLogin\\.consume\\(/g) || []).length, 2);
+  assert.equal(server.split('ownerApprovalLogin.consume(').length - 1, 2);
   assert.ok(server.includes("url.pathname === '/api/v1/auth/oidc/mobile-exchange'"));
   assert.ok(server.includes("url.pathname === '/api/v1/auth/oidc/exchange'"));
   assert.ok(server.includes('ownerApprovalLogin.createRequest('));
