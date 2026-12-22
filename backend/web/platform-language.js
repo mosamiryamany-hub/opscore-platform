@@ -7,11 +7,9 @@
   mount.dataset.opscoreGlobalTools='ready';
   const tools=doc.createElement('div'); tools.className='platform-language-tools';
   tools.setAttribute('aria-label','Platform language and account actions');
-  const signIn=doc.createElement('a'); signIn.className='btn btn--sm btn--ghost'; signIn.href='/login'; signIn.textContent='Sign in'; signIn.setAttribute('data-i18n','surfaces.secureSignIn');
-  const create=doc.createElement('a'); create.className='btn btn--sm btn--ghost'; create.href='/control-plane.html?intent=create-account'; create.textContent='Create account';
   const select=doc.createElement('select'); select.className='platform-language-select'; select.id='opscorePlatformLanguage'; select.setAttribute('aria-label','Interface language');
   const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.setAttribute('data-i18n-machine-notice','');
-  tools.append(signIn,create,select,notice);
+  tools.append(select,notice);
   if(header) header.appendChild(tools);
   else if(mount===doc.body){
     const skip=doc.querySelector('a.skip');
