@@ -3503,6 +3503,28 @@ function route(req, res) {
     try { requireScope(c, 'admin'); } catch (e) { return fail(res, e); }
     try { return json(res, 201, store.runDemoCloseoutPath(c)); } catch (e) { return fail(res, e); }
   }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config') {
+    // Public basemap opt-in for static CDN deployments (Vercel). Same ADR-006 gate as HTML injection.
+    const enabled = externalDispatcherMapAssetsEnabled();
+    if (!enabled) {
+      return json(res, 200, {
+        enabled: false,
+        styleUrl: 'local',
+        providerLabel: 'OpsCore local GIS · no external provider',
+        attribution: ''
+      });
+    }
+    const styleUrl = dispatcherExternalStyleUrl();
+    const key = dispatcherStreetMapKey();
+    return json(res, 200, {
+      enabled: true,
+      styleUrl,
+      providerLabel: key ? 'Licensed street map (MapTiler Streets)' : 'External street map (OpenFreeMap Liberty)',
+      attribution: key ? '© MapTiler © OpenStreetMap contributors' : '© OpenFreeMap © OpenStreetMap contributors'
+    });
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/dispatcher-map') {
     try { const reader=()=>store.dispatcherMap(c); return config.nodeEnv==='production'?runSignedWorkOrdersRead(req,res,c,reader):sendWorkOrderRead(req,res,c,reader); } catch (e) { return fail(res, e); }
   }

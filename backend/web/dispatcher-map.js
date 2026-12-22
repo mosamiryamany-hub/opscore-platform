@@ -429,26 +429,40 @@ function renderList(points) {
 // at all - not for the library, its stylesheet, tiles, glyphs or sprites.
 function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}]};}
 
-function resolveMapStyleFromContainer(container) {
-  // Style URL and opt-in marker are server-injected only (ADR-006). The client
-  // never hard-codes a third-party tile host; disabled deployments stay local.
-  const external = String(container?.dataset?.externalAssets || '').trim().toLowerCase() === 'enabled';
-  const styleUrl = String(container?.dataset?.styleUrl || '').trim();
+function resolveMapStyleFromContainer(container, remote) {
+  // Prefer server-injected dataset (Node self-host). On static CDN hosts (Vercel)
+  // the dataset stays disabled; remote config from /api/v1/map/basemap-config applies.
+  // Client still never hard-codes a third-party tile host.
+  const fromRemote = remote && remote.enabled === true && remote.styleUrl && remote.styleUrl !== 'local';
+  const external = fromRemote || String(container?.dataset?.externalAssets || '').trim().toLowerCase() === 'enabled';
+  const styleUrl = fromRemote ? String(remote.styleUrl).trim() : String(container?.dataset?.styleUrl || '').trim();
+  const label = fromRemote
+    ? String(remote.providerLabel || 'Licensed street map · external basemap enabled')
+    : String(container?.dataset?.providerLabel || 'Licensed street map · external basemap enabled');
+  const attribution = fromRemote
+    ? String(remote.attribution || '')
+    : String(container?.dataset?.attribution || '');
   if (!external || !styleUrl || styleUrl === 'local') {
-    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · no external provider' };
+    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · no external provider', attribution: '' };
   }
   try {
     const parsed = new URL(styleUrl, window.location.origin);
     if (parsed.protocol !== 'https:') {
-      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · invalid style URL rejected' };
+      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · invalid style URL rejected', attribution: '' };
     }
-    return {
-      style: parsed.href,
-      external: true,
-      label: String(container?.dataset?.providerLabel || 'Licensed street map · external basemap enabled')
-    };
+    return { style: parsed.href, external: true, label, attribution };
   } catch {
-    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · style URL parse failed' };
+    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · style URL parse failed', attribution: '' };
+  }
+}
+
+async function fetchBasemapConfig() {
+  try {
+    const response = await fetch('/api/v1/map/basemap-config', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
   }
 }
 
@@ -465,12 +479,13 @@ async function ensureMap() {
     }
     maplibregl = await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs');
   }
-  const resolved = resolveMapStyleFromContainer(container);
+  const remoteConfig = await fetchBasemapConfig();
+  const resolved = resolveMapStyleFromContainer(container, remoteConfig);
   const attribution = $('mapAttribution');
   if (attribution) {
     attribution.hidden = !resolved.external;
     if (resolved.external) {
-      attribution.textContent = String(container?.dataset?.attribution || 'Street map basemap · see provider attribution');
+      attribution.textContent = resolved.attribution || String(container?.dataset?.attribution || 'Street map basemap · see provider attribution');
     }
   }
   const provider = $('mapProvider');
