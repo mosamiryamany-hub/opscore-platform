@@ -45,7 +45,7 @@ function createRequest({ db, organizationId, identity }) {
   const requestId = id('ojr'), adminToken = randomToken(), resumeToken = randomToken();
   const createdAt = new Date().toISOString(), expiresAt = new Date(Date.now() + TTL_MS).toISOString();
   if (db.engine === 'postgres') {
-    const result = db.prepare('SELECT public.opscore_tenant_join_request_create(?,?,?,?,?,?,?,?,?,?,?) AS created').get(
+    const result = db.prepare('SELECT opscore_security.opscore_tenant_join_request_create(?,?,?,?,?,?,?,?,?,?,?) AS created').get(
       requestId, orgId, claims.provider, claims.email, claims.emailNorm,
       claims.subjectHash, claims.issuerHash, sha256(adminToken), sha256(resumeToken), createdAt, expiresAt
     );
@@ -65,7 +65,7 @@ function createRequest({ db, organizationId, identity }) {
 }
 function listApproverEmails(db, organizationId) {
   const orgId = String(organizationId || '').trim();
-  if (db.engine === 'postgres') return db.prepare('SELECT email FROM public.opscore_tenant_join_request_admins(?)').all(orgId).map(x => x.email);
+  if (db.engine === 'postgres') return db.prepare('SELECT email FROM opscore_security.opscore_tenant_join_request_admins(?)').all(orgId).map(x => x.email);
   return db.prepare(`SELECT DISTINCT lower(u.email) AS email FROM memberships m
     JOIN users u ON u.id=m.user_id WHERE m.organization_id=? AND m.role IN ('owner','admin')
     AND u.status='active' ORDER BY lower(u.email)`).all(orgId).map(x => x.email);
@@ -75,7 +75,7 @@ function findByToken(db, token, kind) {
   if (raw.length < 32 || raw.length > 256) throw new TenantJoinError('TENANT_JOIN_TOKEN_INVALID', 400);
   const digest = sha256(raw);
   if (db.engine === 'postgres') {
-    return db.prepare('SELECT * FROM public.opscore_tenant_join_request_get(?,?)').get(digest,kind) || null;
+    return db.prepare('SELECT * FROM opscore_security.opscore_tenant_join_request_get(?,?)').get(digest,kind) || null;
   }
   return db.prepare('SELECT * FROM organization_join_requests WHERE ' + (kind === 'admin' ? 'admin_token_hash' : 'resume_token_hash') + '=?').get(digest) || null;
 }
@@ -94,7 +94,7 @@ function decide({ db, token, decision, decidedBy = 'organization-admin-email' })
   if (!existing) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_FOUND', 404);
   const now = new Date().toISOString();
   const changed = db.engine === 'postgres'
-    ? db.prepare('SELECT public.opscore_tenant_join_request_decide(?,?,?,?,?) AS changed').get(sha256(token),status,now,decidedBy,'').changed
+    ? db.prepare('SELECT opscore_security.opscore_tenant_join_request_decide(?,?,?,?,?) AS changed').get(sha256(token),status,now,decidedBy,'').changed
     : db.prepare(`UPDATE organization_join_requests SET status=?,decided_at=?,decided_by=?
         WHERE admin_token_hash=? AND status='pending' AND expires_at>?`).run(status,now,String(decidedBy).slice(0,200),sha256(token),now).changes === 1;
   if (!changed) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_PENDING', 409);
@@ -115,7 +115,7 @@ function provision({ db, token, identity }) {
   const passwordHash = hashPassword(randomToken());
   let user;
   if (db.engine === 'postgres') {
-    user = db.prepare('SELECT user_id,organization_id,role FROM public.opscore_tenant_join_request_provision(?,?,?,?,?,?,?,?,?,?)').get(
+    user = db.prepare('SELECT user_id,organization_id,role FROM opscore_security.opscore_tenant_join_request_provision(?,?,?,?,?,?,?,?,?,?)').get(
       row.id,claims.issuer,claims.subject,claims.email,userId,passwordHash,oidcId,claims.subjectHash,claims.issuerHash,now
     );
     if (!user) throw new TenantJoinError('TENANT_JOIN_PROVISION_FAILED', 503);
