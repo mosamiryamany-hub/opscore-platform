@@ -198,9 +198,9 @@ function createTenantJoinApprovalRequest(identity, organizationId) {
     let publicOrigin;
     try { publicOrigin = new URL(redirectUri).origin; } catch { throw new Error('TENANT_JOIN_PUBLIC_ORIGIN_NOT_CONFIGURED'); }
     if (config.nodeEnv === 'production' && !publicOrigin.startsWith('https://')) throw new Error('TENANT_JOIN_PUBLIC_ORIGIN_INVALID');
-    const request = tenantJoinRequests.createRequest({ db: store.db, identity, organizationId });
     const approvers = tenantJoinRequests.listApproverEmails(store.db, organizationId);
     if (!approvers.length) throw new Error('ORGANIZATION_APPROVER_NOT_CONFIGURED');
+    const request = tenantJoinRequests.createRequest({ db: store.db, identity, organizationId });
     const link = publicOrigin + '/api/v1/auth/tenant-join-approval#token=' + encodeURIComponent(request.adminToken);
     const message = [
       'A verified user requested membership in your OpsCore organization.',
