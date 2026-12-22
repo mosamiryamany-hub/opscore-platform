@@ -55,9 +55,7 @@ $acl$;
 
 -- Match the established owner-approval definer boundary: grant CREATE only
 -- while transferring ownership of the SECURITY DEFINER routines, then revoke.
-GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer;
-
-CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_create(
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_create(
   p_id TEXT,p_org_id TEXT,p_provider TEXT,p_email TEXT,p_email_norm TEXT,
   p_subject_hash TEXT,p_issuer_hash TEXT,p_admin_hash TEXT,p_resume_hash TEXT,
   p_created_at TEXT,p_expires_at TEXT
@@ -90,7 +88,7 @@ BEGIN
 END
 $fn$;
 
-CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_admins(p_org_id TEXT)
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_admins(p_org_id TEXT)
 RETURNS TABLE(email TEXT) LANGUAGE sql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
   SELECT DISTINCT lower(u.email)::TEXT
@@ -103,7 +101,7 @@ SET search_path=pg_catalog,public,pg_temp AS $fn$
   ORDER BY lower(u.email)::TEXT
 $fn$;
 
-CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_get(p_hash TEXT,p_kind TEXT)
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_get(p_hash TEXT,p_kind TEXT)
 RETURNS TABLE(
   id TEXT,organization_id TEXT,provider TEXT,email TEXT,email_norm TEXT,
   subject_hash TEXT,issuer_hash TEXT,status TEXT,created_at TEXT,expires_at TEXT,
@@ -130,7 +128,7 @@ BEGIN
 END
 $fn$;
 
-CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_decide(
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_decide(
   p_hash TEXT,p_status TEXT,p_now TEXT,p_decided_by TEXT,p_reason TEXT
 ) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
@@ -148,7 +146,7 @@ BEGIN
 END
 $fn$;
 
-CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_provision(
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_provision(
   p_id TEXT,p_issuer TEXT,p_subject TEXT,p_email TEXT,p_user_id TEXT,
   p_password_hash TEXT,p_oidc_id TEXT,p_subject_hash TEXT,p_issuer_hash TEXT,p_now TEXT
 ) RETURNS TABLE(user_id TEXT,organization_id TEXT,role TEXT)
@@ -201,6 +199,8 @@ BEGIN
 END
 $fn$;
 
+GRANT USAGE ON SCHEMA opscore_security TO opscore_runtime, opscore_app;
+
 DO $secure$
 DECLARE fn RECORD; role_name TEXT;
 BEGIN
@@ -208,7 +208,7 @@ BEGIN
     SELECT p.oid::regprocedure AS signature
     FROM pg_catalog.pg_proc p
     JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
-    WHERE n.nspname='public' AND p.proname LIKE 'opscore_tenant_join_request_%'
+    WHERE n.nspname='opscore_security' AND p.proname LIKE 'opscore_tenant_join_request_%'
   LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC',fn.signature);
     EXECUTE format('ALTER FUNCTION %s OWNER TO opscore_auth_definer',fn.signature);
@@ -221,5 +221,4 @@ BEGIN
 END
 $secure$;
 
-REVOKE CREATE ON SCHEMA public FROM opscore_auth_definer;
 COMMIT;
