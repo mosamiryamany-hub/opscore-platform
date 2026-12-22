@@ -395,10 +395,77 @@ jobs:
           rm -f .env.self-hosted
           rm -rf .secrets
 
+  # Mobile security checks are conditional on mobile/ changes, not web-only PRs.
+  mobile-scope:
+    name: mobile-change-scope
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.scope.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changes under mobile/
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          base="${BASE_SHA:-}"
+          if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
+            base="$(git rev-parse "${GITHUB_SHA}^" 2>/dev/null || true)"
+          fi
+          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "MOBILE_SCOPE_CHANGED=true"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "MOBILE_SCOPE_CHANGED=false"
+          fi
+
+  mobile-audit:
+    name: mobile-dependency-audit
+    needs: [mobile-scope]
+    if: needs.mobile-scope.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+      - name: Mobile source and contract verification
+        working-directory: mobile
+        run: npm run verify
+      - name: Mobile dependency audit (documented-risk gate)
+        working-directory: mobile
+        run: node scripts/audit-gate.js
+
   verify:
+    needs: [mobile-scope, mobile-audit]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
+      - name: Enforce mobile audit only when mobile files changed
+        env:
+          MOBILE_SCOPE_RESULT: ${{ needs.mobile-scope.result }}
+          MOBILE_CHANGED: ${{ needs.mobile-scope.outputs.changed }}
+          MOBILE_AUDIT_RESULT: ${{ needs.mobile-audit.result }}
+        run: |
+          set -euo pipefail
+          test "$MOBILE_SCOPE_RESULT" = "success" || { echo "MOBILE_SCOPE_DETECTION_NOT_PASS:$MOBILE_SCOPE_RESULT" >&2; exit 1; }
+          if [ "$MOBILE_CHANGED" = "true" ]; then
+            test "$MOBILE_AUDIT_RESULT" = "success" || { echo "CHANGED_MOBILE_SCOPE_AUDIT_NOT_PASS:$MOBILE_AUDIT_RESULT" >&2; exit 1; }
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -411,7 +478,6 @@ jobs:
           cache: npm
           cache-dependency-path: |
             backend/package-lock.json
-            mobile/package-lock.json
       - name: Install backend
         working-directory: backend
         run: npm ci --ignore-scripts
@@ -515,12 +581,3 @@ jobs:
       - name: Security dependency audit
         working-directory: backend
         run: npm audit --omit=dev --audit-level=high
-      - name: Install mobile
-        working-directory: mobile
-        run: npm ci --ignore-scripts
-      - name: Mobile source and contract verification
-        working-directory: mobile
-        run: npm run verify
-      - name: Mobile dependency audit (documented-risk gate)
-        working-directory: mobile
-        run: node scripts/audit-gate.js
