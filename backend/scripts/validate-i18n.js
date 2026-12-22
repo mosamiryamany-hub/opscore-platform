@@ -130,9 +130,9 @@ try {
     for (const code of sourceCodeSet) if (!loaderCodes.includes(code)) fail(`Loader does not support catalog code ${code}`);
     for (const code of loaderCodes) if (!sourceCodeSet.has(code)) fail(`Loader supports unknown locale ${code}`);
   }
-  const approvedWebCodes = ['ar','de','en','fr','hi','it','ja','pt','ru','yue','zh','zu'];
+  const approvedWebCodes = ['ar','bn','de','el','en','fr','hi','id','it','ja','ko','nl','pl','pt','ru','th','tr','uk','ur','vi','yue','zh','zu'];
   const selectableWebCodes = manifest.locales.filter(item => item && item.webSelectable === true).map(item => item.code).sort();
-  if (selectableWebCodes.join('|') !== approvedWebCodes.join('|')) fail('Manifest must expose only English plus the eleven approved website languages');
+  if ([...selectableWebCodes].sort().join('|') !== [...approvedWebCodes].sort().join('|')) fail('Manifest must expose only English plus the approved website languages');
   for (const item of manifest.locales) {
     if (!item || typeof item.code !== 'string') continue;
     if (!approvedWebCodes.includes(item.code) && (item.webSelectable !== false || item.webApprovalStatus !== 'draft_not_approved')) {
