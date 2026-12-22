@@ -42,7 +42,7 @@ BEGIN
   GRANT SELECT,INSERT ON public.users,public.memberships,public.oidc_identities TO opscore_auth_definer;
   GRANT SELECT ON public.organizations TO opscore_auth_definer;
   REVOKE ALL ON public.organization_join_requests FROM PUBLIC;
-  REVOKE ALL ON public.organization_join_requests FROM opscore_app,opscore_runtime,opscore_worker;
+  DO $revoke$ DECLARE r text; BEGIN FOREACH r IN ARRAY ARRAY['opscore_app','opscore_runtime','opscore_worker'] LOOP IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=r) THEN EXECUTE format('REVOKE ALL ON public.organization_join_requests FROM %I',r); END IF; END LOOP; END $revoke$;
 END
 $acl$;
 
@@ -121,7 +121,7 @@ $fn$;
 
 CREATE OR REPLACE FUNCTION public.opscore_tenant_join_request_provision(
   p_id text,p_issuer text,p_subject text,p_email text,p_user_id text,
-  p_password_hash text,p_oidc_id text,p_now text
+  p_password_hash text,p_oidc_id text,p_subject_hash text,p_issuer_hash text,p_now text
 ) RETURNS TABLE(user_id text,organization_id text,role text)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
@@ -131,8 +131,7 @@ BEGIN
     WHERE id=p_id AND status='approved' AND consumed_at IS NULL AND expires_at>p_now
     FOR UPDATE;
   IF NOT FOUND OR lower(btrim(p_email))<>r.email_norm
-     OR encode(digest('sub:'||r.provider||':'||p_subject,'sha256'),'hex')<>r.subject_hash
-     OR encode(digest('iss:'||r.provider||':'||p_issuer,'sha256'),'hex')<>r.issuer_hash
+     OR p_subject_hash<>r.subject_hash OR p_issuer_hash<>r.issuer_hash
      OR p_issuer IS NULL OR p_subject IS NULL OR p_user_id IS NULL
      OR p_password_hash IS NULL OR left(p_password_hash,7)<>'scrypt$' THEN RETURN; END IF;
 
