@@ -214,7 +214,7 @@ function createTenantJoinApprovalRequest(identity, organizationId) {
       link,
       '',
       'No user account, membership, role, or session has been created.'
-    ].join('\\n');
+    ].join('\n');
     const deliveries = await Promise.allSettled(approvers.map(to => require('./adapters/notifications').sendEmail({
       to, subject: '[OpsCore] Organization access request', text: message
     })));
