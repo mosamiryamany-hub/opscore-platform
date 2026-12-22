@@ -215,10 +215,10 @@ function createTenantJoinApprovalRequest(identity, organizationId) {
       '',
       'No user account, membership, role, or session has been created.'
     ].join('\\n');
-    const deliveries = await Promise.all(approvers.map(to => require('./adapters/notifications').sendEmail({
+    const deliveries = await Promise.allSettled(approvers.map(to => require('./adapters/notifications').sendEmail({
       to, subject: '[OpsCore] Organization access request', text: message
     })));
-    if (!deliveries.some(delivery => delivery && delivery.status === 'accepted')) throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
+    if (!deliveries.some(result => result.status === 'fulfilled' && result.value && result.value.status === 'accepted')) throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
     return Object.freeze({ requestId: request.id, resumeToken: request.resumeToken, expiresAt: request.expiresAt });
   })();
 }
@@ -2164,7 +2164,7 @@ function route(req, res) {
       b.addEventListener('click',async()=>{for(const x of root.querySelectorAll('button'))x.disabled=true;try{const result=await post(decision);root.replaceChildren();const p=document.createElement('p');p.textContent='Request '+result.requestId+': '+result.status+'. The requester must sign in again to complete account creation.';root.append(p);}catch(e){const p=document.createElement('p');p.textContent=e.message;root.append(p);}});
       root.append(b);
     }
-  }catch(e){root.textContent='Approval request unavailable: '+e.message;}
+  }catch(e){root.textContent=e.message==='UNAUTHENTICATED'?'Sign in to OpsCore first with an owner or admin account in this organization, then reopen this approval link from the email.':e.message==='FORBIDDEN'||e.message==='ORGANIZATION_ACCESS_FORBIDDEN'?'Only an owner or admin of the requesting organization can decide this request.':'Approval request unavailable: '+e.message;}
 })();
 </script></body></html>`;
     res.writeHead(200, {
