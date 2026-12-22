@@ -2515,6 +2515,26 @@ function route(req, res) {
           });
         }
       }
+      if (code === 'TENANT_JOIN_APPROVAL_PENDING') {
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_status=tenant_join_request_pending',
+          'set-cookie': clearStateCookie,
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
+      if (['TENANT_JOIN_APPROVAL_REJECTED','TENANT_JOIN_REQUEST_EXPIRED','TENANT_JOIN_REQUEST_NOT_FOUND',
+           'TENANT_JOIN_REQUEST_NOT_PENDING','TENANT_JOIN_IDENTITY_MISMATCH'].includes(code)) {
+        const clearTenantResume = '__Host-opscore_tenant_join_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_error=tenant_join_' + encodeURIComponent(code.toLowerCase()),
+          'set-cookie': [clearStateCookie, clearTenantResume],
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
       if (code === 'APPROVAL_PENDING_OWNER_DECISION') {
         res.writeHead(303, {
           location: '/control-plane.html?sso_status=owner_approval_pending',
