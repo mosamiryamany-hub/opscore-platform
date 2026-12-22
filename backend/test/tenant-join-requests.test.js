@@ -1,5 +1,7 @@
 'use strict';
 const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
 const join = require('../src/tenant-join-requests');
@@ -67,4 +69,14 @@ test('signup requires verified identity and a bounded organization identifier', 
     assert.throws(()=>join.createRequest({db,organizationId:'org-alpha',identity:{...identity,emailVerified:false}}),{code:'OIDC_VERIFIED_EMAIL_REQUIRED'});
     assert.throws(()=>join.createRequest({db,organizationId:'',identity}),{code:'ORGANIZATION_CODE_REQUIRED'});
   } finally { db.close(); }
+});
+test('PostgreSQL tenant signup migration uses the definer boundary and native timestamp casts', () => {
+  const migration = fs.readFileSync(path.join(__dirname, '../sql/postgres/126_tenant_self_signup_approval.sql'), 'utf8');
+  assert.match(migration, /GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer/);
+  assert.match(migration, /ALTER TABLE public\.organization_join_requests ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /ALTER TABLE public\.organization_join_requests FORCE ROW LEVEL SECURITY/);
+  assert.match(migration, /USING \(false\) WITH CHECK \(false\)/);
+  assert.match(migration, /p_now::timestamptz/);
+  assert.match(migration, /'member',p_now::timestamptz/);
+  assert.match(migration, /REVOKE CREATE ON SCHEMA public FROM opscore_auth_definer/);
 });
