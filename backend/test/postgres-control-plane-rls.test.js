@@ -57,5 +57,10 @@ test('live PostgreSQL RLS gate tests feature flags, safe mode state and control-
   assert.doesNotMatch(workflow, /^\s+pull_request:/m);
   assert.match(caller, /postgres-acceptance:\s*\n\s+name: deploy-bound-postgres-18-acceptance\s*\n\s+if: >-\s*\n\s+\(github\.event_name == 'pull_request' && github\.base_ref == 'main'\)/);
   assert.match(caller, /uses: \.\/\.github\/workflows\/digital-twin-postgres-live\.yml/);
-  assert.match(caller, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(caller, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(caller, /MOBILE_SCOPE_RESULT:\s*\$\{\{\s*needs\.mobile-scope\.result\s*\}\}/);
+  assert.match(caller, /MOBILE_CHANGED:\s*\$\{\{\s*needs\.mobile-scope\.outputs\.changed\s*\}\}/);
+  assert.match(caller, /MOBILE_AUDIT_RESULT:\s*\$\{\{\s*needs\.mobile-audit\.result\s*\}\}/);
+  assert.match(caller, /test "\$MOBILE_SCOPE_RESULT" = "success"/);
+  assert.match(caller, /if \[ "\$MOBILE_CHANGED" = "true" \]; then[\s\S]*test "\$MOBILE_AUDIT_RESULT" = "success"/);
 });

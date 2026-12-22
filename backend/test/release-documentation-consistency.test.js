@@ -169,7 +169,12 @@ test('Vercel production deploy requires same-run disposable PostgreSQL HTTP acce
   assert.ok(workflow.includes('./.github/workflows/digital-twin-postgres-live.yml'));
   assert.match(workflow, /needs: \[verify, postgres-acceptance\]/);
   assert.match(workflow, /postgres-acceptance:\s*\n\s+name: deploy-bound-postgres-18-acceptance\s*\n\s+if: >-\s*\n\s+\(github\.event_name == 'pull_request' && github\.base_ref == 'main'\)/);
-  assert.match(workflow, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(workflow, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(workflow, /MOBILE_SCOPE_RESULT:\s*\$\{\{\s*needs\.mobile-scope\.result\s*\}\}/);
+  assert.match(workflow, /MOBILE_CHANGED:\s*\$\{\{\s*needs\.mobile-scope\.outputs\.changed\s*\}\}/);
+  assert.match(workflow, /MOBILE_AUDIT_RESULT:\s*\$\{\{\s*needs\.mobile-audit\.result\s*\}\}/);
+  assert.match(workflow, /test "\$MOBILE_SCOPE_RESULT" = "success"/);
+  assert.match(workflow, /if \[ "\$MOBILE_CHANGED" = "true" \]; then[\s\S]*test "\$MOBILE_AUDIT_RESULT" = "success"/);
   assert.match(workflow, /acceptance_evidence_b64/);
   assert.match(workflow, /POSTGRES_ACCEPTANCE_EVIDENCE_MISSING/);
   assert.doesNotMatch(workflow, /secrets\.OPSC_PG_ACCEPTANCE_URL/);

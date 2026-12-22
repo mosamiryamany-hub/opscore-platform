@@ -69,7 +69,12 @@ test('production Vercel deploy requires explicit main dispatch, waits on mobile 
   assert.match(workflow, /source-verify:\s*\n\s+name: vercel-source-verify\s*\n\s+if: github\.event_name == 'pull_request' \|\| github\.ref == 'refs\/heads\/main'/);
   const protectedGate = workflow.slice(workflow.indexOf('  verify:'), workflow.indexOf('  deploy:'));
   assert.match(protectedGate, /name: vercel-contract-verify/);
-  assert.match(protectedGate, /needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(protectedGate, /needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(protectedGate, /MOBILE_SCOPE_RESULT:\s*\$\{\{\s*needs\.mobile-scope\.result\s*\}\}/);
+  assert.match(protectedGate, /MOBILE_CHANGED:\s*\$\{\{\s*needs\.mobile-scope\.outputs\.changed\s*\}\}/);
+  assert.match(protectedGate, /MOBILE_AUDIT_RESULT:\s*\$\{\{\s*needs\.mobile-audit\.result\s*\}\}/);
+  assert.match(protectedGate, /test "\$MOBILE_SCOPE_RESULT" = "success"/);
+  assert.match(protectedGate, /if \[ "\$MOBILE_CHANGED" = "true" \]; then[\s\S]*test "\$MOBILE_AUDIT_RESULT" = "success"/);
   assert.match(protectedGate, /always\(\)/);
   assert.match(protectedGate, /test "\$SOURCE_VERIFY_RESULT" = "success"/);
   assert.match(protectedGate, /test "\$POSTGRES_ACCEPTANCE_RESULT" = "success"/);

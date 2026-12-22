@@ -24,7 +24,12 @@ test('pull requests run the verification job without invoking the production dep
   const verifyHeader = workflow.slice(workflow.indexOf('  verify:'), workflow.indexOf('  deploy:'));
   assert.match(workflow, /source-verify:\s*\n\s+name: vercel-source-verify/);
   assert.match(verifyHeader, /name: vercel-contract-verify/);
-  assert.match(verifyHeader, /needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(verifyHeader, /needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(verifyHeader, /MOBILE_SCOPE_RESULT:\s*\$\{\{\s*needs\.mobile-scope\.result\s*\}\}/);
+  assert.match(verifyHeader, /MOBILE_CHANGED:\s*\$\{\{\s*needs\.mobile-scope\.outputs\.changed\s*\}\}/);
+  assert.match(verifyHeader, /MOBILE_AUDIT_RESULT:\s*\$\{\{\s*needs\.mobile-audit\.result\s*\}\}/);
+  assert.match(verifyHeader, /test "\$MOBILE_SCOPE_RESULT" = "success"/);
+  assert.match(verifyHeader, /if \[ "\$MOBILE_CHANGED" = "true" \]; then[\s\S]*test "\$MOBILE_AUDIT_RESULT" = "success"/);
   assert.match(verifyHeader, /always\(\)/);
   assert.match(verifyHeader, /SOURCE_VERIFY_RESULT:[\s\S]*POSTGRES_ACCEPTANCE_RESULT:/);
   assert.match(verifyHeader, /SOURCE_VERIFY_NOT_PASS/);
