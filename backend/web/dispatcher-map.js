@@ -429,6 +429,29 @@ function renderList(points) {
 // at all - not for the library, its stylesheet, tiles, glyphs or sprites.
 function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}]};}
 
+function resolveMapStyleFromContainer(container) {
+  // Style URL and opt-in marker are server-injected only (ADR-006). The client
+  // never hard-codes a third-party tile host; disabled deployments stay local.
+  const external = String(container?.dataset?.externalAssets || '').trim().toLowerCase() === 'enabled';
+  const styleUrl = String(container?.dataset?.styleUrl || '').trim();
+  if (!external || !styleUrl || styleUrl === 'local') {
+    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · no external provider' };
+  }
+  try {
+    const parsed = new URL(styleUrl, window.location.origin);
+    if (parsed.protocol !== 'https:') {
+      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · invalid style URL rejected' };
+    }
+    return {
+      style: parsed.href,
+      external: true,
+      label: String(container?.dataset?.providerLabel || 'Licensed street map · external basemap enabled')
+    };
+  } catch {
+    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · style URL parse failed' };
+  }
+}
+
 async function ensureMap() {
   if (state.map) return;
   const container = $('dispatcherMap');
@@ -442,16 +465,24 @@ async function ensureMap() {
     }
     maplibregl = await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs');
   }
+  const resolved = resolveMapStyleFromContainer(container);
   const attribution = $('mapAttribution');
-  if (attribution) attribution.hidden = true;
+  if (attribution) {
+    attribution.hidden = !resolved.external;
+    if (resolved.external) {
+      attribution.textContent = String(container?.dataset?.attribution || 'Street map basemap · see provider attribution');
+    }
+  }
   const provider = $('mapProvider');
-  if (provider) provider.textContent = 'OpsCore local GIS · no external provider';
+  if (provider) provider.textContent = resolved.label;
 
+  const defaultCenter = [31.2357, 30.0444];
+  const defaultZoom = resolved.external ? 11 : 1.2;
   state.map = new maplibregl.Map({
     container,
-    style: localMapStyle(),
-    center: [0, 0],
-    zoom: 1.2,
+    style: resolved.style,
+    center: defaultCenter,
+    zoom: defaultZoom,
     attributionControl: true,
     cooperativeGestures: true,
     // Preserve the WebGL drawing buffer only in the isolated browser acceptance
