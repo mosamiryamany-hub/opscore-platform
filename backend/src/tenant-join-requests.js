@@ -71,6 +71,15 @@ function createRequest({ db, organizationId, identity }) {
   }
   return Object.freeze({ id: requestId, adminToken, resumeToken, expiresAt, email: claims.email, provider: claims.provider, organizationId: orgId });
 }
+function expireRequest({ db, requestId }) {
+  if (!db || !requestId) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_FOUND', 404);
+  const now = new Date().toISOString();
+  if (db.engine === 'postgres') {
+    const result = db.prepare('SELECT opscore_security.opscore_tenant_join_request_expire(?,?) AS expired').get(String(requestId), now);
+    return Boolean(result && result.expired);
+  }
+  return db.prepare("UPDATE organization_join_requests SET status='expired' WHERE id=? AND status='pending'").run(String(requestId)).changes === 1;
+}
 function listApproverEmails(db, organizationId) {
   const orgId = String(organizationId || '').trim();
   if (db.engine === 'postgres') return db.prepare('SELECT email FROM opscore_security.opscore_tenant_join_request_admins(?)').all(orgId).map(x => x.email);
@@ -149,11 +158,15 @@ function provision({ db, token, identity }) {
           oidcId,claims.issuer,claims.subject,target,claims.emailNorm,now,now);
       }
       db.prepare(`INSERT OR IGNORE INTO memberships(user_id,organization_id,role,created_at) VALUES(?,?, 'member',?)`).run(target,current.organization_id,now);
-      db.prepare(`UPDATE organization_join_requests SET status='consumed',consumed_at=? WHERE id=? AND status='approved' AND consumed_at IS NULL`).run(now,row.id);
+      db.prepare(`UPDATE organization_join_requests SET status='consumed',consumed_at=? WHERE id=? AND organization_id=? AND status='approved' AND consumed_at IS NULL`).run(now,row.id,current.organization_id);
       user = { user_id: target, organization_id: current.organization_id, role: 'member' };
       db.exec('COMMIT');
-    } catch (error) { try { db.exec('ROLLBACK'); } catch (_) {} throw error; }
+    } catch (error) {
+      try { db.exec('ROLLBACK'); }
+      catch (rollbackError) { throw new AggregateError([error, rollbackError], 'Tenant join provisioning and rollback both failed'); }
+      throw error;
+    }
   }
   return user;
 }
-module.exports = { TenantJoinError, createRequest, listApproverEmails, viewRequest, decide, provision, ensureSqlite };
+module.exports = { TenantJoinError, createRequest, expireRequest, listApproverEmails, viewRequest, decide, provision, ensureSqlite };
