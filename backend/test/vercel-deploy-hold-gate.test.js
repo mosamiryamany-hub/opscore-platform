@@ -260,3 +260,22 @@ test('candidate evidence-only mode is separated from Production certification an
   assert.match(artifact, /actions\/upload-artifact@/);
   assert.ok(deploy.indexOf(artifact) < deploy.indexOf(step('Discard successful Production environment rollback snapshot')));
 });
+
+
+test('deploy job does not depend on mobile-audit and ignores cascade-skip', () => {
+  const deployHeader = deploy.slice(0, deploy.indexOf('      - uses: actions/checkout'));
+  assert.match(deployHeader, /!cancelled\(\)/);
+  assert.match(deployHeader, /needs\.verify\.result == 'success'/);
+  assert.match(deployHeader, /needs\.postgres-acceptance\.result == 'success'/);
+  assert.doesNotMatch(deployHeader, /mobile-audit/);
+  assert.match(deployHeader, /needs: \[verify, postgres-acceptance\]/);
+});
+
+test('verify job uses always and !cancelled so skipped mobile-audit cannot starve deploy', () => {
+  const verifyStart = workflow.indexOf('\n  verify:\n');
+  assert.notEqual(verifyStart, -1);
+  const verifyEnd = workflow.indexOf('\n  required-postgres-acceptance:\n', verifyStart);
+  const verify = workflow.slice(verifyStart, verifyEnd < 0 ? workflow.length : verifyEnd);
+  assert.match(verify, /always\(\)/);
+  assert.match(verify, /!cancelled\(\)/);
+});
