@@ -185,6 +185,14 @@
         'success');
       return false;
     }
+    if (approvalStatus === 'tenant_join_request_sent') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Organization access request submitted';
+      setMessage(oidcMessage, 'Your verified email was sent to the selected organization administrators. No account or access exists until an administrator approves. After approval, choose Create account again using the same organization ID.', 'success');
+      return false;
+    }
     if (approvalStatus === 'access_request_sent') {
       history.replaceState(null, '', window.location.pathname + window.location.hash);
       oidcPanel.hidden = false;
