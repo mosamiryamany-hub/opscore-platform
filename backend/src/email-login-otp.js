@@ -55,11 +55,11 @@ CREATE INDEX IF NOT EXISTS idx_email_login_otps_expires ON email_login_otps(expi
 `);
 }
 
-function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userExists = null }) {
+function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userExists = null, ensureSchema = true }) {
   if (!db || typeof db.prepare !== 'function') throw new Error('OTP_DATABASE_REQUIRED');
   if (typeof sendEmail !== 'function') throw new Error('OTP_EMAIL_ADAPTER_REQUIRED');
   if (typeof secret !== 'string' || Buffer.byteLength(secret) < 32) throw new Error('OTP_SECRET_MIN_32_BYTES_REQUIRED');
-  ensureEmailOtpSchema(db);
+  if (ensureSchema) ensureEmailOtpSchema(db);
 
   function enforceRate(bucket, windowMs, maxCount, now) {
     const row = db.prepare('SELECT window_started_at, request_count FROM email_login_otp_rate WHERE bucket=?').get(bucket);
