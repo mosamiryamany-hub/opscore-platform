@@ -57,6 +57,8 @@ function createRequest({ db, organizationId, identity }) {
     const admins = db.prepare(`SELECT 1 FROM memberships m JOIN users u ON u.id=m.user_id
       WHERE m.organization_id=? AND m.role IN ('owner','admin') AND u.status='active' LIMIT 1`).get(orgId);
     if (!admins) throw new TenantJoinError('ORGANIZATION_APPROVER_NOT_CONFIGURED', 503);
+    db.prepare(`UPDATE organization_join_requests SET status='expired'
+      WHERE organization_id=? AND email_norm=? AND status IN ('pending','approved') AND expires_at<=?`).run(orgId,claims.emailNorm,createdAt);
     try {
       db.prepare(`INSERT INTO organization_join_requests
         (id,organization_id,provider,email,email_norm,subject_hash,issuer_hash,admin_token_hash,resume_token_hash,status,created_at,expires_at)
