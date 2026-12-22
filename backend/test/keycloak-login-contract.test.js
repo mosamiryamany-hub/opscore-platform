@@ -109,3 +109,29 @@ test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-sid
   assert.match(server, /verifyMobileOidcState\(/);
   assert.match(server, /token: out\.token/);
 });
+
+test('Local password mode is selected only by the explicit server AUTH_MODE response', () => {
+  const endpoint = server.slice(
+    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"),
+    server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')")
+  );
+  assert.match(endpoint, /authProviderGate\(\) !== 'oidc'/);
+  assert.match(endpoint, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
+  assert.match(client, /config\.reason === 'AUTH_MODE_OIDC_REQUIRED'/);
+  assert.match(client, /oidcPanel\.hidden = true/);
+  assert.match(client, /\$\('loginForm'\)\.hidden = false/);
+});
+
+test('OIDC mode and indeterminate configuration fail closed without exposing password login', () => {
+  assert.match(client, /if \(config\.enabled\)/);
+  assert.match(client, /showOidcUnavailable\(/);
+  assert.match(client, /Local password login is disabled while OIDC mode is selected/);
+  assert.match(client, /Local password login is disabled until the server confirms local authentication mode/);
+  assert.match(client, /if \(error\.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN'\)/);
+  assert.match(client, /await initializeOidc\(\)/);
+});
+
+test('Login bootstrap resolves auth mode before checking the existing session', () => {
+  assert.match(client, /await initializeOidc\(\);\s*await establishSession\(\);/);
+  assert.match(client, /typeof response\.enabled !== 'boolean'/);
+});
