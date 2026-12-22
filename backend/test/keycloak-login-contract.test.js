@@ -19,7 +19,7 @@ test('Keycloak config endpoint exposes only public issuer and client metadata', 
 });
 
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
-  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple'\]\)/);
+  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
   assert.match(server, /kc_idp_hint: provider/);
   assert.match(server, /OIDC_CLIENT_SECRET/);
@@ -153,6 +153,6 @@ test('Email signup uses the same protected OIDC callback and Auth0 signup hint',
   assert.match(html, /id="createAccount"/);
   assert.match(client, /startOidcLogin\('email', 'signup'\)/);
   assert.match(server, /intent === 'signup'/);
-  assert.match(server, /screen_hint', 'signup'/);
+  assert.match(server, /providerHintParams\.screen_hint = 'signup'/);
   assert.match(server, /new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
 });
