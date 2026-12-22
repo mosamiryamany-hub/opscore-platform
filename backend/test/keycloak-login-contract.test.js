@@ -102,6 +102,7 @@ test('Organization approval requires a persisted owner/admin session in the exac
 });
 test('Tenant join approval notifications are sent individually to organization admins', () => {
   assert.match(server, /Promise\.allSettled\(approvers\.map\(to => require\('\.\/adapters\/notifications'\)\.sendEmail\(/);
+  assert.match(server, /tenantJoinRequests\.expireRequest\(\{ db: store\.db, requestId: request\.id \}\)/);
   assert.doesNotMatch(server, /sendEmail\(\{\s*to:\s*approvers/);
 });
 
