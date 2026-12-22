@@ -45,6 +45,17 @@ test('duplicate active organization requests are rejected without creating a sec
   } finally { db.close(); }
 });
 
+test('expired active request does not block a fresh organization signup request', () => {
+  const db=fixture(); try {
+    const first=join.createRequest({db,organizationId:'org-alpha',identity});
+    db.prepare("UPDATE organization_join_requests SET expires_at='2000-01-01T00:00:00.000Z' WHERE id=?").run(first.id);
+    const second=join.createRequest({db,organizationId:'org-alpha',identity});
+    assert.notEqual(first.id,second.id);
+    assert.equal(db.prepare("SELECT status FROM organization_join_requests WHERE id=?").get(first.id).status,'expired');
+    assert.equal(db.prepare("SELECT status FROM organization_join_requests WHERE id=?").get(second.id).status,'pending');
+  } finally { db.close(); }
+});
+
 test('rejected tenant request never creates an account or membership', () => {
   const db=fixture(); try {
     const request=join.createRequest({db,organizationId:'org-alpha',identity});
