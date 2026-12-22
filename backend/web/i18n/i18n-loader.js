@@ -325,7 +325,11 @@
     return init(canonical, { emit: true });
   }
 
-  function machineNotice(code) { return MACHINE_NOTICE[code] || MACHINE_NOTICE.en; }
+  function machineNotice(code) {
+    // Operator-facing switcher notice is fixed to exactly two words (Arabic).
+    // Longer provenance text remains available only via MACHINE_NOTICE for audits.
+    return 'ترجمة آلية';
+  }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
       element.textContent = machineNotice(locale);
