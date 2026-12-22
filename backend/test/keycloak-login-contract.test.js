@@ -56,13 +56,16 @@ test('Control Plane exposes the four supported Keycloak broker entry points', ()
 });
 
 test('Every OIDC session issuance is behind the owner approval consume gate', () => {
-  const loginCalls = [...server.matchAll(/store\.loginOidc\(/g)];
-  assert.equal(loginCalls.length, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
-  for (const match of loginCalls) {
+  const loginCalls = [...server.matchAll(/store\\.loginOidc\\(/g)];
+  assert.equal(loginCalls.length, 4, 'web callback, approved tenant signup, mobile exchange and OIDC exchange are the only OIDC session issuers');
+  const tenantSignupCall = loginCalls.find(match => server.slice(match.index - 100, match.index).includes('provisioned.organization_id'));
+  assert.ok(tenantSignupCall, 'tenant signup session issuance follows the tenant join approval provisioner');
+  assert.match(server.slice(Math.max(0, tenantSignupCall.index - 500), tenantSignupCall.index), /tenantJoinRequests\\.provision/);
+  for (const match of loginCalls.filter(match => match !== tenantSignupCall)) {
     const prefix = server.slice(Math.max(0, match.index - 180), match.index);
-    assert.match(prefix, /issueSession:\s*\(\)\s*=>\s*$/, 'session issuance must be passed only as a gated callback');
+    assert.match(prefix, /issueSession:\\s*\\(\\)\\s*=>\\s*$/, 'existing sign-in session issuance must remain behind owner approval');
   }
-  assert.equal((server.match(/ownerApprovalLogin\.consume\(/g) || []).length, 3);
+  assert.equal((server.match(/ownerApprovalLogin\\.consume\\(/g) || []).length, 3);
   assert.match(server, /ownerApprovalLogin\.createRequest\(/);
   assert.match(server, /sendEmail\(/);
   assert.match(server, /delivery\.status !== 'accepted'/);
