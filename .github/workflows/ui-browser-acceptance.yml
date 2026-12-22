@@ -5,6 +5,7 @@ on:
     paths:
       - 'backend/web/**'
       - 'backend/scripts/ui-browser-audit.js'
+      - 'backend/scripts/control-plane-auth-browser-test.js'
       - '.github/workflows/ui-browser-acceptance.yml'
   workflow_dispatch:
 
@@ -38,6 +39,10 @@ jobs:
           done
           cat /tmp/opscore-ui-http.log
           exit 1
+      - name: Run Control Plane authentication browser behavior tests (mock API)
+        env:
+          OPSC_UI_BASE_URL: http://127.0.0.1:4173
+        run: node backend/scripts/control-plane-auth-browser-test.js
       - name: Run responsive, keyboard, RTL and axe acceptance
         env:
           OPSC_UI_BASE_URL: http://127.0.0.1:4173
