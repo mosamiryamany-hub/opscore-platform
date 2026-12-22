@@ -2112,6 +2112,55 @@ function route(req, res) {
     }, req, res, { forceNew: true })).catch(e => fail(res, e));
   }
 
+  if (url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'GET') {
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organization access approval</title><body><main id="approval"><h1>Organization access approval</h1><p>Loading request…</p></main><script nonce="${nonce}">
+(async function () {
+  const root=document.getElementById('approval');
+  const token=new URLSearchParams(location.hash.slice(1)).get('token')||'';
+  history.replaceState(null,'',location.pathname);
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){root.textContent='This approval link is invalid.';return;}
+  const post=async decision=>{
+    const response=await fetch('/api/v1/auth/tenant-join-approval',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token,decision})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error&&payload.error.code||'APPROVAL_REQUEST_FAILED');
+    return payload;
+  };
+  try{
+    const payload=await post('view'),r=payload.request;
+    root.replaceChildren();
+    const h=document.createElement('h1');h.textContent='Organization access approval';root.append(h);
+    for(const [k,v] of [['Organization ID',r.organizationId],['Verified email',r.email],['Provider',r.provider],['Expires',r.expiresAt],['Status',r.status]]){
+      const p=document.createElement('p');p.textContent=k+': '+String(v||'');root.append(p);
+    }
+    if(!r.decidable)return;
+    for(const decision of ['approve','reject']){
+      const b=document.createElement('button');b.type='button';b.textContent=decision==='approve'?'Approve membership':'Reject request';
+      b.addEventListener('click',async()=>{for(const x of root.querySelectorAll('button'))x.disabled=true;try{const result=await post(decision);root.replaceChildren();const p=document.createElement('p');p.textContent='Request '+result.requestId+': '+result.status+'. The requester must sign in again to complete account creation.';root.append(p);}catch(e){const p=document.createElement('p');p.textContent=e.message;root.append(p);}});
+      root.append(b);
+    }
+  }catch(e){root.textContent='Approval request unavailable: '+e.message;}
+})();
+</script></body></html>`;
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    });
+    return res.end(html);
+  }
+  if (url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'POST') {
+    try { loginRateLimit(req); } catch (error) { return fail(res, error); }
+    return rawBody(req).then(raw => {
+      const fields = new URLSearchParams(raw.toString('utf8'));
+      const token = fields.get('token'), decision = fields.get('decision');
+      if (decision === 'view') return json(res, 200, { request: tenantJoinRequests.viewRequest({ db: store.db, token }) }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      const result = tenantJoinRequests.decide({ db: store.db, token, decision });
+      return json(res, 200, { requestId: result.requestId || null, status: result.status }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+    }).catch(error => fail(res, error));
+  }
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET') {
     const nonce = crypto.randomBytes(18).toString('base64');
     const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore sign-in approval</title><body><main id="approval"><h1>OpsCore sign-in approval</h1><p>Loading request details…</p></main><script nonce="${nonce}">
