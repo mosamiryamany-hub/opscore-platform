@@ -89,7 +89,7 @@ BEGIN
      p_admin_hash,p_resume_hash,'pending',p_created_at,p_expires_at);
   RETURN TRUE;
 EXCEPTION WHEN unique_violation THEN
-  RAISE EXCEPTION 'OPSC_TENANT_JOIN_REQUEST_ALREADY_EXISTS';
+  RAISE EXCEPTION 'TENANT_JOIN_REQUEST_ALREADY_EXISTS';
 END
 $fn$;
 
