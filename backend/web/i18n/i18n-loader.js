@@ -326,9 +326,10 @@
   }
 
   function machineNotice(code) {
-    // Operator-facing switcher notice is fixed to exactly two words (Arabic).
-    // Longer provenance text remains available only via MACHINE_NOTICE for audits.
-    return 'ترجمة آلية';
+    // Website switcher shows the fixed two-word operator notice.
+    // Contact Center keeps the longer per-locale MACHINE_NOTICE strings.
+    if (!isContactCenterPage) return 'ترجمة آلية';
+    return MACHINE_NOTICE[code] || MACHINE_NOTICE.en;
   }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
