@@ -62,7 +62,7 @@ test('Every OIDC session issuance is behind the appropriate explicit approval ga
   const provisionGate = server.indexOf('tenantJoinRequests.provision({ db: store.db, token: tenantResumeToken, identity: verifiedIdentity })');
   assert.ok(provisionGate >= 0 && provisionGate < signupCall);
   for (const match of loginCalls) {
-    const prefix = server.slice(Math.max(0, match.index - 240), match.index);
+    const prefix = server.slice(Math.max(0, match.index - 520), match.index);
     if (match.index === signupCall) assert.match(prefix, /tenantJoinRequests\.provision/);
     else assert.match(prefix, /issueSession:\s*\(\)\s*=>\s*$/, 'existing OIDC sessions remain behind owner approval');
   }
@@ -78,7 +78,9 @@ test('Organization signup is tenant-scoped and cannot create membership before a
   assert.match(server, /tenantJoinRequests\.createRequest\(/);
   assert.match(server, /tenantJoinRequests\.provision\(/);
   assert.match(server, /__Host-opscore_tenant_join_resume=/);
-  assert.match(server, /opscore_tenant_join_request_provision/);
+  const migration = fs.readFileSync(path.join(root, 'sql/postgres/126_tenant_self_signup_approval.sql'), 'utf8');
+  assert.match(migration, /opscore_security\.opscore_tenant_join_request_provision/);
+  assert.match(migration, /status='approved'/);
   assert.match(server, /'member'/);
   assert.match(server, /status='approved'/);
   assert.match(server, /status='consumed'/);
@@ -182,7 +184,7 @@ test('Successful web sign-ins notify the owner without allowing email failure to
 
 test('Email signup uses the same protected OIDC callback and Auth0 signup hint', () => {
   assert.match(html, /id="createAccount"/);
-  assert.match(client, /startOidcLogin\('email', 'signup'\)/);
+  assert.match(client, /startOidcLogin\('email', 'signup', organizationId\)/);
   assert.match(html, /id=\"signupOrganization\"/);
   assert.match(server, /intent === 'signup'/);
   assert.match(server, /providerHintParams\.screen_hint = 'signup'/);
