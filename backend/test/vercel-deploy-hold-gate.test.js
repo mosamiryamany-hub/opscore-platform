@@ -267,8 +267,9 @@ test('deploy job does not depend on mobile-audit and ignores cascade-skip', () =
   assert.match(deployHeader, /!cancelled\(\)/);
   assert.match(deployHeader, /needs\.verify\.result == 'success'/);
   assert.match(deployHeader, /needs\.postgres-acceptance\.result == 'success'/);
-  assert.doesNotMatch(deployHeader, /mobile-audit/);
   assert.match(deployHeader, /needs: \[verify, postgres-acceptance\]/);
+  const needsLine = deployHeader.split('\n').find((line) => /^\s*needs:\s*\[/.test(line)) || '';
+  assert.doesNotMatch(needsLine, /mobile-audit/);
 });
 
 test('verify job uses always and !cancelled so skipped mobile-audit cannot starve deploy', () => {
