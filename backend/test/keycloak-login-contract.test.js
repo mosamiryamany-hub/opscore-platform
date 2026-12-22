@@ -148,3 +148,13 @@ test('Login bootstrap resolves auth mode before checking the existing session', 
   assert.match(client, /await initializeOidc\(\);\s*await establishSession\(\);/);
   assert.match(client, /typeof response\.enabled !== 'boolean'/);
 });
+
+test('Successful web sign-ins notify the owner without allowing email failure to invalidate sessions', () => {
+  assert.match(server, /async function notifyOwnerOfSuccessfulLogin/);
+  assert.match(server, /OPSC_IDENTITY_OWNER_EMAIL/);
+  assert.match(server, /\[OpsCore\] Successful sign-in/);
+  assert.match(server, /auth\.login\.success_notification_failed/);
+  assert.match(server, /Notification delivery is best-effort and must never invalidate a valid session/);
+  assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: verifiedIdentity\.email, provider: verifiedIdentity\.provider, origin: 'web' \}\)/);
+  assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: out\.user\?\.email \|\| b\.email, provider: 'password', origin: 'web' \}\)/);
+});
