@@ -41,7 +41,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'OPSC_TENANT_JOIN_DEFINER_ROLE_REQUIRED';
   END IF;
-  GRANT USAGE ON SCHEMA public TO opscore_auth_definer;
+  GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer;
   GRANT SELECT,INSERT,UPDATE ON public.organization_join_requests TO opscore_auth_definer;
   GRANT SELECT,INSERT ON public.users,public.memberships,public.oidc_identities TO opscore_auth_definer;
   GRANT SELECT ON public.organizations TO opscore_auth_definer;
