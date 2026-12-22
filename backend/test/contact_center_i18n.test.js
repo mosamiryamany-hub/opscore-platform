@@ -32,7 +32,7 @@ function makeElement(initialAttributes = {}) {
   return element;
 }
 
-function makeHarness({languages=['ar-EG','en-US'], unavailableLocales=[], storedLocale=null}={}) {
+function makeHarness({languages=['ar-EG','en-US'], unavailableLocales=[], storedLocale=null, pagePath='/contact-center.html'}={}) {
   const html = { lang:'en', dir:'ltr' };
   const staticNode = makeElement({'data-i18n':'nav.title'});
   staticNode.textContent='AI Contact Center';
@@ -75,7 +75,7 @@ function makeHarness({languages=['ar-EG','en-US'], unavailableLocales=[], stored
     const value = JSON.parse(fs.readFileSync(file,'utf8'));
     return {ok:true,status:200,json:async()=>value};
   };
-  const context = {window,document,navigator:{languages,language:languages[0]||'en'},localStorage,location:{href:'https://unit.test/contact-center.html'},URL,fetch,CustomEvent:class CustomEvent {constructor(type,options={}){this.type=type;this.detail=options.detail;}},console};
+  const context = {window,document,navigator:{languages,language:languages[0]||'en'},localStorage,location:{href:'https://unit.test'+pagePath},URL,fetch,CustomEvent:class CustomEvent {constructor(type,options={}){this.type=type;this.detail=options.detail;}},console};
   vm.runInNewContext(loaderSource, context, {filename:'i18n-loader.js'});
   return {window,document,html,staticNode,dynamicNode,placeholderNode,ariaNode,picker,storage,dispatched};
 }
@@ -98,6 +98,16 @@ test('English is the default regardless of browser locale; all 100 choices remai
   assert.equal(harness.picker.children.length,100);
   assert.equal(harness.picker.value,'en');
   assert.ok(harness.picker.children.some(option=>option.value==='ar' && option.textContent.includes('العربية')));
+});
+
+test('non-Contact-Center web pages expose only the approved website language set', async () => {
+  const harness = makeHarness({languages:['en-US'],pagePath:'/store.html'});
+  await harness.window.OpsCoreI18n.ready;
+  const expectedSite = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja','tr','ko','id','nl','pl','bn','ur','vi','th','uk','el'];
+  assert.deepEqual(Array.from(harness.window.OpsCoreI18n.supported), expectedSite);
+  assert.equal(harness.picker.children.length, expectedSite.length);
+  assert.equal(await harness.window.OpsCoreI18n.setLocale('fa'),'en');
+  assert.equal(harness.html.lang,'en');
 });
 
 test('manual locale selection persists and updates static UI, direction and a11y label', async () => {

@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/design-tokens.css">
 <style>
 .support-shell{max-width:1440px;margin:0 auto;padding:24px}.support-grid{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:20px}.support-card{border:1px solid var(--border,#263044);border-radius:16px;padding:18px;background:var(--surface,#101827);min-width:0}.support-list{display:grid;gap:10px;max-height:70vh;overflow:auto}.support-case{padding:12px;border:1px solid var(--border,#263044);border-radius:12px}.support-case p,.support-muted{color:var(--muted,#9aa8bc)}.support-case button{margin-top:8px}.support-messages{display:grid;gap:10px;margin:16px 0}.support-message{padding:12px;border-radius:10px;background:var(--surface-2,#172235)}.support-message p{white-space:pre-wrap;overflow-wrap:anywhere}.support-form{display:grid;gap:12px}.support-form textarea,.support-form select{width:100%}.support-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.support-toolbar select{max-width:220px}@media(max-width:850px){.support-grid{grid-template-columns:1fr}.support-list{max-height:38vh}}
-</style></head>
+</style>  <link rel="stylesheet" href="/platform-language.css">
+</head>
 <body data-branding-page="customer-support">
 <header><div class="brand"><span class="mark" data-branding-logo></span><span><b data-branding-platform>OpsCore</b><small>Customer Support Desk</small></span></div><span class="spacer"></span><a class="btn btn--sm" href="/supply-chain.html">Warehouse operations</a><a class="btn btn--sm" href="/">Home</a><span id="identity">Authentication required</span></header>
 <main class="support-shell">
@@ -17,4 +18,5 @@
 <form id="replyForm" class="support-form" hidden><label for="replyBody">Reply to customer</label><textarea id="replyBody" rows="4" maxlength="4000" required></textarea><button class="btn btn--primary" type="submit">Send reply</button></form>
 <div id="caseAdmin" class="support-toolbar" hidden><label>Change status<select id="nextStatus"><option value="">Choose transition</option><option value="awaiting_customer">Awaiting customer</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="open">Reopen</option></select></label><button id="transitionCase" class="btn">Apply status</button></div>
 </section></div></section></main>
-<script src="/branding.js"></script><script src="/customer-support.js"></script></body></html>
+<script src="/branding.js"></script><script src="/customer-support.js"></script><script src="/platform-language.js" defer></script>
+</body></html>
