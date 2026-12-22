@@ -218,7 +218,10 @@ function createTenantJoinApprovalRequest(identity, organizationId) {
     const deliveries = await Promise.allSettled(approvers.map(to => require('./adapters/notifications').sendEmail({
       to, subject: '[OpsCore] Organization access request', text: message
     })));
-    if (!deliveries.some(result => result.status === 'fulfilled' && result.value && result.value.status === 'accepted')) throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
+    if (!deliveries.some(result => result.status === 'fulfilled' && result.value && result.value.status === 'accepted')) {
+      tenantJoinRequests.expireRequest({ db: store.db, requestId: request.id });
+      throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
+    }
     return Object.freeze({ requestId: request.id, resumeToken: request.resumeToken, expiresAt: request.expiresAt });
   })();
 }
@@ -2128,7 +2131,7 @@ function route(req, res) {
     }, req, res, { forceNew: true })).catch(e => fail(res, e));
   }
 
-  if (url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'GET') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/auth/tenant-join-approval') {
     const nonce = crypto.randomBytes(18).toString('base64');
     const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organization access approval</title><body><main id="approval"><h1>Organization access approval</h1><p>Loading request…</p></main><script nonce="${nonce}">
 (async function () {
@@ -2167,7 +2170,7 @@ function route(req, res) {
     });
     return res.end(html);
   }
-  if (url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'POST') {
+  if (req.method === 'POST' && url.pathname === '/api/v1/auth/tenant-join-approval') {
     try { loginRateLimit(req); } catch (error) { return fail(res, error); }
     return rawBody(req).then(raw => {
       const fields = new URLSearchParams(raw.toString('utf8'));
