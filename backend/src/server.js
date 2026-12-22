@@ -2181,9 +2181,14 @@ function route(req, res) {
     return rawBody(req).then(raw => {
       const fields = new URLSearchParams(raw.toString('utf8'));
       const token = fields.get('token'), decision = fields.get('decision');
-      if (decision === 'view') return json(res, 200, { request: tenantJoinRequests.viewRequest({ db: store.db, token }) }, { 'cache-control': 'no-store', pragma: 'no-cache' });
-      const result = tenantJoinRequests.decide({ db: store.db, token, decision });
-      return json(res, 200, { requestId: result.requestId || null, status: result.status }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      const principal = ctx(req);
+      if (!principal || principal.apiKeyId || !principal.sessionId || !principal.userId) throw new Error('UNAUTHENTICATED');
+      if (!['owner','admin'].includes(String(principal.role || '').toLowerCase())) throw new Error('FORBIDDEN');
+      const request = tenantJoinRequests.viewRequest({ db: store.db, token });
+      if (String(request.organizationId) !== String(principal.organizationId)) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
+      if (decision === 'view') return json(res, 200, { request }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      const result = tenantJoinRequests.decide({ db: store.db, token, decision, decidedBy: principal.user?.email || principal.userId });
+      return json(res, 200, { requestId: result.requestId, status: result.status }, { 'cache-control': 'no-store', pragma: 'no-cache' });
     }).catch(error => fail(res, error));
   }
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET') {
