@@ -103,8 +103,9 @@ test('English is the default regardless of browser locale; all 100 choices remai
 test('non-Contact-Center web pages expose only the approved website language set', async () => {
   const harness = makeHarness({languages:['en-US'],pagePath:'/store.html'});
   await harness.window.OpsCoreI18n.ready;
-  assert.deepEqual(Array.from(harness.window.OpsCoreI18n.supported), ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja']);
-  assert.equal(harness.picker.children.length,12);
+  const expectedSite = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja','tr','ko','id','nl','pl','bn','ur','vi','th','uk','el'];
+  assert.deepEqual(Array.from(harness.window.OpsCoreI18n.supported), expectedSite);
+  assert.equal(harness.picker.children.length, expectedSite.length);
   assert.equal(await harness.window.OpsCoreI18n.setLocale('fa'),'en');
   assert.equal(harness.html.lang,'en');
 });
