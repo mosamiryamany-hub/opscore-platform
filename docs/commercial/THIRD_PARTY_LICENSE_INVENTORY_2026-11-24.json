@@ -1,13 +1,13 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-22",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "1241b0b1ab33d448eafda3daaa2b8128bd100127",
+    "commit": "2eb15dd0785b61dd174771b5ffe56e876fc6ac27",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
-    "committedSbomBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
-    "workingTreeBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
+    "gitBlobSha": "6abdbb5563e0d29974ff5797f40bc27dbafd0ede",
+    "committedSbomBlobSha": "6abdbb5563e0d29974ff5797f40bc27dbafd0ede",
+    "workingTreeBlobSha": "6abdbb5563e0d29974ff5797f40bc27dbafd0ede",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -5568,8 +5568,8 @@
     },
     {
       "name": "plist",
-      "version": "3.1.1",
-      "purl": "pkg:npm/plist@3.1.1",
+      "version": "5.1.2",
+      "purl": "pkg:npm/plist@5.1.2",
       "licenses": [
         {
           "id": null,
