@@ -14,12 +14,12 @@ Set these only in Preview first:
 - `OIDC_AUDIENCE` = the actual OpsCore API audience configured in Auth0, not the client ID. The verifier checks the ID token audience against `OIDC_CLIENT_ID`.
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_STATE_SECRET` = existing independently generated secret of at least 32 characters; do not reuse the client secret.
-- `OIDC_PROVIDER_CONNECTIONS_JSON` = JSON object mapping the four UI provider keys to the exact Auth0 connection names enabled for this application, for example `{"google":"google-oauth2","github":"github","microsoft":"YOUR_MICROSOFT_CONNECTION_NAME","apple":"YOUR_APPLE_CONNECTION_NAME"}`. Replace the two YOUR_* values with the actual names shown in Auth0; do not guess them.
+- `OIDC_PROVIDER_CONNECTIONS_JSON` = JSON object mapping the five social provider keys to the exact Auth0 connection names enabled for this application, for example `{"google":"google-oauth2","github":"github","microsoft":"YOUR_MICROSOFT_CONNECTION_NAME","apple":"YOUR_APPLE_CONNECTION_NAME"}`. Replace the two YOUR_* values with the actual names shown in Auth0; do not guess them.
 - Owner approval email and verified sender configuration required by the existing owner-approval gate.
 
 ## Auth0 application settings
 
-Create/use a Regular Web Application. Enable Authorization Code flow, keep the client secret server-side, and set Token Endpoint Authentication Method to **Post** (the current server sends client credentials in the form body). Enable PKCE S256. Add the exact callback above to Allowed Callback URLs and `https://opscore-platform.vercel.app` to Allowed Web Origins and Allowed Logout URLs. Enable only the social connections actually configured and mapped in `OIDC_PROVIDER_CONNECTIONS_JSON`.
+Create/use a Regular Web Application. Enable Authorization Code flow, keep the client secret server-side, and set Token Endpoint Authentication Method to **Post** (the current server sends client credentials in the form body). Enable PKCE S256. Add the exact callback above to Allowed Callback URLs and `https://opscore-platform.vercel.app` to Allowed Web Origins and Allowed Logout URLs. Enable only the social connections actually configured and mapped in `OIDC_PROVIDER_CONNECTIONS_JSON`. For email/password account creation, enable the Auth0 database connection for this application; the UI uses Auth0 `screen_hint=signup` and the same callback/owner-approval gate.
 
 ## Safety and acceptance
 
@@ -30,3 +30,8 @@ Keep `AUTH_MODE` unchanged in Production until Preview proves discovery, authori
 `OIDC_AUDIENCE` remains the separately configured API audience; never set it equal to the Auth0 client ID merely to satisfy ID-token validation. The current verifier expects the ID token's `aud` to contain `OIDC_CLIENT_ID`.
 
 Native mobile OIDC is deliberately unchanged and remains outside this web adapter's scope.
+
+
+## Email account creation
+
+The web sign-in screen offers **Create an account with email**. For Auth0, this sends the user to Universal Login with `screen_hint=signup` and does not collect passwords in OpsCore. The Auth0 database connection must be enabled for this application. The resulting verified identity still passes through OpsCore's existing explicit owner-approval gate; this does not auto-create tenant membership, roles, or organization access. Social signup is available through each enabled social connection, including Facebook.
