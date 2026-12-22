@@ -469,7 +469,7 @@
     {
       "method": "POST",
       "route": "/api/v1/auth/tenant-join-approval",
-      "auth": "public/scoped",
+      "auth": "required",
       "scope": null,
       "sourceLine": 2173
     },
