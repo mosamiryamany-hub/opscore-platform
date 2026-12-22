@@ -143,6 +143,21 @@ BEGIN
 END
 $fn$;
 
+CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_expire(
+  p_id TEXT,p_now TEXT
+) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,public,pg_temp AS $fn$
+DECLARE n INTEGER;
+BEGIN
+  IF p_id IS NULL OR p_now IS NULL THEN RETURN FALSE; END IF;
+  UPDATE public.organization_join_requests
+  SET status='expired',reason='notification_delivery_failed'
+  WHERE id=p_id AND status='pending';
+  GET DIAGNOSTICS n=ROW_COUNT;
+  RETURN n=1;
+END
+$fn$;
+
 CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_decide(
   p_hash TEXT,p_status TEXT,p_now TEXT,p_decided_by TEXT,p_reason TEXT
 ) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER
