@@ -165,6 +165,7 @@ test('Successful web sign-ins notify the owner without allowing email failure to
 test('Email signup uses the same protected OIDC callback and Auth0 signup hint', () => {
   assert.match(html, /id="createAccount"/);
   assert.match(client, /startOidcLogin\('email', 'signup'\)/);
+  assert.match(html, /id=\"signupOrganization\"/);
   assert.match(server, /intent === 'signup'/);
   assert.match(server, /providerHintParams\.screen_hint = 'signup'/);
   assert.match(server, /new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
