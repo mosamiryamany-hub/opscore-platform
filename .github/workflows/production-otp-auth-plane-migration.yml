@@ -1,0 +1,242 @@
+name: Production OTP auth-plane migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type I_AUTHORIZE_PRODUCTION_OTP_AUTH_PLANE_MIGRATION only after reviewing the exact Production target and rollback plan
+        required: true
+        type: choice
+        options:
+          - I_AUTHORIZE_PRODUCTION_OTP_AUTH_PLANE_MIGRATION
+      expected_project_id:
+        description: Exact Neon project ID
+        required: true
+        type: string
+      expected_branch_id:
+        description: Exact Neon primary branch ID
+        required: true
+        type: string
+      database:
+        description: Exact Production application database
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-otp-auth-plane-migration
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_PRODUCTION_OTP_AUTH_PLANE_MIGRATION'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production-neon
+    steps:
+      - name: Checkout reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install migration runner
+        working-directory: backend
+        run: npm ci --ignore-scripts
+
+      - name: Validate exact Production target and explicit authorization
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          PROJECT_ID: ${{ inputs.expected_project_id }}
+          BRANCH_ID: ${{ inputs.expected_branch_id }}
+          DATABASE: ${{ inputs.database }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM" = "I_AUTHORIZE_PRODUCTION_OTP_AUTH_PLANE_MIGRATION"
+          test "$PROJECT_ID" = "summer-leaf-18448271"
+          test "$BRANCH_ID" = "br-proud-salad-bcshhdap"
+          test "$DATABASE" = "opscore_acceptance"
+          echo "PRODUCTION_OTP_MIGRATION_TARGET=PASS"
+
+      - name: Create mandatory Neon rollback snapshot
+        id: snapshot
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PROJECT_ID: ${{ inputs.expected_project_id }}
+          BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY"
+          code="$(curl -sS -o "$RUNNER_TEMP/snapshot.json" -w "%{http_code}" \
+            -X POST -H "Authorization: Bearer $NEON_API_KEY" \
+            -H "Accept: application/json" -H "Content-Type: application/json" \
+            "https://console.neon.tech/api/v2/projects/$PROJECT_ID/snapshots" \
+            -d "{\"source_branch_id\":\"$BRANCH_ID\"}")"
+          test "$code" = "200" -o "$code" = "201" || { echo "PRODUCTION_ROLLBACK_SNAPSHOT_FAILED"; exit 1; }
+          snapshot_id="$(node -e "const d=require(process.argv[1]);const o=d.snapshot||d.data||d;process.stdout.write(o.id||'')" "$RUNNER_TEMP/snapshot.json")"
+          test -n "$snapshot_id" || { echo "PRODUCTION_ROLLBACK_SNAPSHOT_ID_MISSING"; exit 1; }
+          echo "snapshot_id=$snapshot_id" >> "$GITHUB_OUTPUT"
+          echo "PRODUCTION_ROLLBACK_SNAPSHOT_CREATED=PASS"
+
+      - name: Resolve exact Production migration-owner connection
+        id: connection
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PROJECT_ID: ${{ inputs.expected_project_id }}
+          BRANCH_ID: ${{ inputs.expected_branch_id }}
+          DATABASE: ${{ inputs.database }}
+        run: |
+          set -euo pipefail
+          response="$(curl -fsS -G -H "Authorization: Bearer $NEON_API_KEY" -H "Accept: application/json" \
+            --data-urlencode "branch_id=$BRANCH_ID" \
+            --data-urlencode "database_name=$DATABASE" \
+            --data-urlencode "role_name=neondb_owner" \
+            --data-urlencode "pooled=false" \
+            "https://console.neon.tech/api/v2/projects/$PROJECT_ID/connection_uri")"
+          uri="$(node -e "let d;try{d=JSON.parse(process.argv[1])}catch{};const u=d?.uri||process.argv[1];if(!/^postgres(ql)?:\\/\\//.test(u||''))process.exit(1);console.log(u)" "$response")"
+          echo "::add-mask::$uri"
+          node - "$uri" "$BRANCH_ID" "$DATABASE" <<'NODE'
+          const u=new URL(process.argv[2]);
+          if(u.username!=='neondb_owner'||u.pathname.slice(1)!==process.argv[4]||
+             !u.hostname.startsWith('ep-')||!u.hostname.includes('.c-')) throw new Error('PRODUCTION_OWNER_CONNECTION_IDENTITY_INVALID');
+          NODE
+          {
+            echo "uri<<OPSC_URI_EOF"
+            echo "$uri"
+            echo "OPSC_URI_EOF"
+            echo "host=$(node -e "console.log(new URL(process.argv[1]).hostname)" "$uri")"
+          } >> "$GITHUB_OUTPUT"
+          echo "PRODUCTION_OWNER_CONNECTION=PASS"
+
+      - name: Dry-run exact OTP migration only
+        id: dry
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ steps.connection.outputs.uri }}
+          OPSC_MIGRATION_TARGET_CLASS: production
+          OPSC_MIGRATION_ALLOW_PRODUCTION: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_EXPECTED_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_CONFIRM_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.connection.outputs.host }}
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ steps.connection.outputs.host }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          node scripts/apply-postgres-migrations.js | tee "$RUNNER_TEMP/dry.json"
+          node - "$RUNNER_TEMP/dry.json" <<'NODE'
+          const fs=require('fs');const raw=fs.readFileSync(process.argv[2],'utf8');
+          const m=raw.match(/\{[\s\S]*\}/);if(!m)throw new Error('OTP_DRY_RUN_JSON_MISSING');
+          const d=JSON.parse(m[0]);
+          const pending=(d.pending||[]).map(x=>typeof x==='string'?x:x.filename).filter(Boolean);
+          if(d.status!=='DRY_RUN_PASS'||pending.length!==1||pending[0]!=='127_repair_email_login_otp_auth_plane.sql')
+            throw new Error('OTP_PRODUCTION_PENDING_SET_MISMATCH:'+JSON.stringify({status:d.status,pending}));
+          if(d.neonIdentity?.verified!==true||d.neonIdentity.projectId!=='summer-leaf-18448271'||
+             d.neonIdentity.branchId!=='br-proud-salad-bcshhdap')
+            throw new Error('OTP_PRODUCTION_NEON_IDENTITY_NOT_VERIFIED');
+          console.log('OTP_PRODUCTION_DRY_RUN=PASS exact_migration=127');
+          NODE
+
+      - name: Apply exact OTP auth-plane migration
+        id: apply
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ steps.connection.outputs.uri }}
+          OPSC_MIGRATION_TARGET_CLASS: production
+          OPSC_MIGRATION_ALLOW_PRODUCTION: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_EXPECTED_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_CONFIRM_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.connection.outputs.host }}
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ steps.connection.outputs.host }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          node scripts/apply-postgres-migrations.js --apply | tee "$RUNNER_TEMP/apply.json"
+          node - "$RUNNER_TEMP/apply.json" <<'NODE'
+          const fs=require('fs');const raw=fs.readFileSync(process.argv[2],'utf8');
+          const m=raw.match(/\{[\s\S]*\}/);if(!m)throw new Error('OTP_APPLY_JSON_MISSING');
+          const d=JSON.parse(m[0]);
+          if(d.status!=='APPLIED_AND_VERIFIED')throw new Error('OTP_APPLY_NOT_VERIFIED:'+d.status);
+          if(d.neonIdentity?.verified!==true||d.neonIdentity.projectId!=='summer-leaf-18448271'||
+             d.neonIdentity.branchId!=='br-proud-salad-bcshhdap')throw new Error('OTP_APPLY_NEON_IDENTITY_MISMATCH');
+          console.log('OTP_PRODUCTION_MIGRATION=APPLIED_AND_VERIFIED');
+          NODE
+
+      - name: Verify OTP RLS, policies, PUBLIC revocation and migration hash
+        id: verify
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: ${{ steps.connection.outputs.uri }}
+          ROLLBACK_SNAPSHOT_ID: ${{ steps.snapshot.outputs.snapshot_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('fs'),crypto=require('crypto');const {Client}=require('pg');
+          (async()=>{
+            const filename='127_repair_email_login_otp_auth_plane.sql';
+            const expected=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+filename)).digest('hex');
+            const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
+            await c.connect();
+            const ledger=(await c.query('SELECT lower(sha256) AS sha256 FROM public.schema_migrations WHERE filename=$1',[filename])).rows;
+            if(ledger.length!==1||ledger[0].sha256!==expected)throw new Error('OTP_MIGRATION_LEDGER_HASH_MISMATCH');
+            const tables=(await c.query(`
+              SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,c.relacl::text AS acl,
+                NOT EXISTS (
+                  SELECT 1 FROM aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a
+                  WHERE a.grantee=0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER')
+                ) AS public_revoked,
+                has_table_privilege('opscore_runtime',c.oid,'SELECT') AS can_select,
+                has_table_privilege('opscore_runtime',c.oid,'INSERT') AS can_insert,
+                has_table_privilege('opscore_runtime',c.oid,'UPDATE') AS can_update,
+                has_table_privilege('opscore_runtime',c.oid,'DELETE') AS can_delete
+              FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+              WHERE n.nspname='public' AND c.relname=ANY($1::text[]) ORDER BY c.relname
+            `,[['email_login_otps','email_login_otp_rate']])).rows;
+            if(tables.length!==2||tables.some(t=>!t.relrowsecurity||!t.relforcerowsecurity||!t.public_revoked||
+              !t.can_select||!t.can_insert||!t.can_update||!t.can_delete))throw new Error('OTP_RLS_OR_RUNTIME_ACL_POSTCONDITION_FAILED');
+            const policies=(await c.query(`
+              SELECT tablename,policyname,qual,with_check FROM pg_policies
+              WHERE schemaname='public' AND tablename=ANY($1::text[])
+            `,[['email_login_otps','email_login_otp_rate']])).rows;
+            for(const table of ['email_login_otps','email_login_otp_rate']){
+              const p=policies.find(x=>x.tablename===table&&x.policyname===table+'_auth_plane');
+              if(!p||!String(p.qual).includes('app.access_mode')||!String(p.qual).includes('auth')||
+                 !String(p.with_check).includes('app.access_mode')||!String(p.with_check).includes('auth'))
+                throw new Error('OTP_AUTH_POLICY_POSTCONDITION_FAILED:'+table);
+            }
+            const evidence={schemaVersion:'opscore.production-otp-auth-plane-evidence.v1',verified:true,
+              sourceCommit:process.env.GITHUB_SHA,workflowRunId:process.env.GITHUB_RUN_ID,
+              migration:filename,migrationSha256:expected,rollbackSnapshotId:process.env.ROLLBACK_SNAPSHOT_ID,
+              tables:tables.map(t=>({table:t.relname,rls:t.relrowsecurity,forceRls:t.relforcerowsecurity,
+                publicRevoked:t.public_revoked,runtimeCrud:t.can_select&&t.can_insert&&t.can_update&&t.can_delete})),
+              policies:policies.map(p=>({table:p.tablename,name:p.policyname}))};
+            fs.mkdirSync('docs/verification',{recursive:true});
+            fs.writeFileSync('docs/verification/PRODUCTION_OTP_AUTH_PLANE_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
+            console.log('OTP_PRODUCTION_RLS_POLICY_ACL_AND_LEDGER=PASS');
+            await c.end();
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          NODE
+
+      - name: Upload exact Production OTP migration evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: production-otp-auth-plane-evidence-${{ github.run_id }}
+          path: backend/docs/verification/PRODUCTION_OTP_AUTH_PLANE_EVIDENCE.json
+          if-no-files-found: error
+          retention-days: 30
