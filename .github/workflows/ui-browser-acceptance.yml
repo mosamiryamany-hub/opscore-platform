@@ -43,6 +43,8 @@ jobs:
         env:
           OPSC_UI_BASE_URL: http://127.0.0.1:4173
         run: node backend/scripts/control-plane-auth-browser-test.js
+      - name: Run Control Plane authentication integration tests against real backend
+        run: node backend/scripts/control-plane-auth-server-integration-test.js
       - name: Run responsive, keyboard, RTL and axe acceptance
         env:
           OPSC_UI_BASE_URL: http://127.0.0.1:4173
