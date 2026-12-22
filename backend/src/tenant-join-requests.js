@@ -72,6 +72,7 @@ function createRequest({ db, organizationId, identity }) {
 function listApproverEmails(db, organizationId) {
   const orgId = String(organizationId || '').trim();
   if (db.engine === 'postgres') return db.prepare('SELECT email FROM opscore_security.opscore_tenant_join_request_admins(?)').all(orgId).map(x => x.email);
+  if (!db.prepare('SELECT 1 FROM organizations WHERE id=?').get(orgId)) throw new TenantJoinError('ORGANIZATION_CODE_INVALID', 404);
   return db.prepare(`SELECT DISTINCT lower(u.email) AS email FROM memberships m
     JOIN users u ON u.id=m.user_id WHERE m.organization_id=? AND m.role IN ('owner','admin')
     AND u.status='active' ORDER BY lower(u.email)`).all(orgId).map(x => x.email);
