@@ -89,6 +89,15 @@ test('Organization signup is tenant-scoped and cannot create membership before a
   assert.match(server, /tenant-join-approval/);
 });
 
+test('Organization approval requires a persisted owner/admin session in the exact requesting tenant', () => {
+  const route = server.slice(server.indexOf("url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'POST'"),
+    server.indexOf("url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET'"));
+  assert.match(route, /const principal = ctx\(req\)/);
+  assert.match(route, /!principal\.sessionId/);
+  assert.match(route, /!\['owner','admin'\]\.includes\(String\(principal\.role/);
+  assert.match(route, /request\.organizationId\) !== String\(principal\.organizationId/);
+  assert.match(route, /decidedBy: principal\.user\?\.email/);
+});
 test('Tenant join approval notifications are sent individually to organization admins', () => {
   assert.match(server, /Promise\.all\(approvers\.map\(to => require\('\.\/adapters\/notifications'\)\.sendEmail\(/);
   assert.doesNotMatch(server, /sendEmail\(\{\s*to:\s*approvers/);
