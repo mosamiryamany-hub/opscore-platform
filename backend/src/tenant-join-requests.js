@@ -16,7 +16,7 @@ function normalizeIdentity(identity) {
   const email = String(identity.email || '').trim().toLowerCase();
   const issuer = String(identity.issuer || '').trim().replace(/\/$/, '');
   const subject = String(identity.subject || '').trim();
-  if (!PROVIDERS.has(provider) || !email || email.length > 320 || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)
+  if (!PROVIDERS.has(provider) || !email || email.length > 320 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
       || !issuer || issuer.length > 2048 || !subject || subject.length > 1024) {
     throw new TenantJoinError('TENANT_JOIN_IDENTITY_INVALID', 401);
   }
