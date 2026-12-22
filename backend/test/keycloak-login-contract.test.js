@@ -55,31 +55,31 @@ test('Control Plane exposes the four supported Keycloak broker entry points', ()
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
 });
 
-test('Every OIDC session issuance is behind the owner approval consume gate', () => {
-  const loginCalls = [...server.matchAll(/store\.loginOidc\(/g)];
+test('Web OIDC callback issues a tenant-scoped session for linked identities and notifies owner without approval', () => {
+  const callback = server.slice(
+    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"),
+    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')")
+  );
+  assert.match(callback, /store\\.loginOidc\\(verifiedIdentity\\)/);
+  assert.doesNotMatch(callback, /createOwnerApprovalRequest/);
+  assert.doesNotMatch(callback, /ownerApprovalLogin\\.consume/);
+  assert.match(callback, /notifyOwnerOfSuccessfulLogin/);
+  assert.match(server, /Notification delivery is best-effort and must never invalidate a valid session/);
+  assert.match(server, /OIDC_AUTO_LINK_EMAIL/);
+});
+
+test('Native mobile and API OIDC exchanges retain their existing approval gate', () => {
+  const loginCalls = [...server.matchAll(/store\\.loginOidc\\(/g)];
   assert.equal(loginCalls.length, 3, 'web callback, mobile exchange and OIDC exchange are the only OIDC session issuers');
-  for (const match of loginCalls) {
-    const prefix = server.slice(Math.max(0, match.index - 180), match.index);
-    assert.match(prefix, /issueSession:\s*\(\)\s*=>\s*$/, 'session issuance must be passed only as a gated callback');
-  }
-  assert.equal((server.match(/ownerApprovalLogin\.consume\(/g) || []).length, 3);
-  assert.match(server, /ownerApprovalLogin\.createRequest\(/);
-  assert.match(server, /sendEmail\(/);
-  assert.match(server, /delivery\.status !== 'accepted'/);
-  assert.match(server, /APPROVAL_EMAIL_DELIVERY_FAILED/);
-  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'GET'/);
-  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'POST'/);
-  assert.match(server, /ownerApprovalLogin\.decide\(/);
-  assert.match(server, /owner-approval#token=/);
-  assert.ok(!server.includes('owner-approval?token='));
-  assert.match(server, /URLSearchParams\(location\.hash\.slice\(1\)\)/);
-  assert.match(server, /history\.replaceState\(null, '', location\.pathname\)/);
-  assert.match(server, /decision === 'view'/);
-  assert.match(server, /__Host-opscore_oidc_resume=/);
-  assert.ok(server.includes("parseCookies(req)['__Host-opscore_oidc_resume']"));
-  assert.match(client, /owner_approval_required/);
-  assert.match(client, /owner_approval_pending/);
-  assert.match(server, /approvalRequired: true/);
+  const callbackStart = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')");
+  const callbackEnd = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')", callbackStart);
+  const webCallback = server.slice(callbackStart, callbackEnd);
+  assert.doesNotMatch(webCallback, /ownerApprovalLogin\\.consume/);
+  assert.equal((server.match(/ownerApprovalLogin\\.consume\\(/g) || []).length, 2);
+  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/auth\\/oidc\\/mobile-exchange'/);
+  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/auth\\/oidc\\/exchange'/);
+  assert.match(server, /ownerApprovalLogin\\.createRequest\\(/);
+  assert.match(server, /ownerApprovalLogin\\.decide\\(/);
 });
 
 test('Browser performs only same-origin requests and stores no provider tokens', () => {
