@@ -229,6 +229,9 @@ jobs:
     needs: [verify, postgres-acceptance]
     # Production deploy is never automatic on push. Require explicit owner authorization and a separately reviewed staged-probe OIDC readiness flag.
     if: >-
+      !cancelled() &&
+      needs.verify.result == 'success' &&
+      needs.postgres-acceptance.result == 'success' &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       (
