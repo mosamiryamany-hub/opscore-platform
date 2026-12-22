@@ -24,6 +24,9 @@ CREATE INDEX IF NOT EXISTS idx_org_join_requests_tenant_status
   ON public.organization_join_requests(organization_id,status,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_org_join_requests_email
   ON public.organization_join_requests(email_norm,created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_org_join_requests_active_identity
+  ON public.organization_join_requests(organization_id,email_norm)
+  WHERE status IN ('pending','approved');
 
 ALTER TABLE public.organization_join_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.organization_join_requests FORCE ROW LEVEL SECURITY;
@@ -85,6 +88,8 @@ BEGIN
     (p_id,p_org_id,p_provider,left(p_email,320),p_email_norm,p_subject_hash,p_issuer_hash,
      p_admin_hash,p_resume_hash,'pending',p_created_at,p_expires_at);
   RETURN TRUE;
+EXCEPTION WHEN unique_violation THEN
+  RAISE EXCEPTION 'OPSC_TENANT_JOIN_REQUEST_ALREADY_EXISTS';
 END
 $fn$;
 
