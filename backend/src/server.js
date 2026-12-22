@@ -2498,7 +2498,7 @@ function route(req, res) {
         const tenantResumeToken = parseCookies(req)['__Host-opscore_tenant_join_resume'];
         if (!tenantResumeToken) {
           const approval = await createTenantJoinApprovalRequest(verifiedIdentity, pending.organizationId);
-          const resumeCookie = '__Host-opscore_tenant_join_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=1800';
+          const resumeCookie = '__Host-opscore_tenant_join_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=86400';
           res.writeHead(303, { location: '/control-plane.html?sso_status=tenant_join_request_sent', 'set-cookie': [clearStateCookie, resumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
           return res.end();
         }
