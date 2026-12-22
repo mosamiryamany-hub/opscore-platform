@@ -94,16 +94,21 @@ END
 $fn$;
 
 CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_admins(p_org_id TEXT)
-RETURNS TABLE(email TEXT) LANGUAGE sql SECURITY DEFINER
+RETURNS TABLE(email TEXT) LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,public,pg_temp AS $fn$
-  SELECT DISTINCT lower(u.email)::TEXT
-  FROM public.memberships m
-  JOIN public.users u ON u.id=m.user_id
-  WHERE m.organization_id=p_org_id
-    AND m.role IN ('owner','admin')
-    AND u.status='active'
-    AND p_org_id IS NOT NULL
-  ORDER BY lower(u.email)::TEXT
+BEGIN
+  IF p_org_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.organizations o WHERE o.id=p_org_id) THEN
+    RAISE EXCEPTION 'OPSC_TENANT_JOIN_REQUEST_INVALID';
+  END IF;
+  RETURN QUERY
+    SELECT DISTINCT lower(u.email)::TEXT
+    FROM public.memberships m
+    JOIN public.users u ON u.id=m.user_id
+    WHERE m.organization_id=p_org_id
+      AND m.role IN ('owner','admin')
+      AND u.status='active'
+    ORDER BY lower(u.email)::TEXT;
+END
 $fn$;
 
 CREATE OR REPLACE FUNCTION opscore_security.opscore_tenant_join_request_get(p_hash TEXT,p_kind TEXT)
