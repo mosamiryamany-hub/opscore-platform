@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const { id, randomToken, hashPassword } = require('./security');
 
 const PROVIDERS = new Set(['google','microsoft','apple','github','email']);
-const TTL_MS = 30 * 60 * 1000;
+const TTL_MS = 24 * 60 * 60 * 1000;
 class TenantJoinError extends Error {
   constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
 }
