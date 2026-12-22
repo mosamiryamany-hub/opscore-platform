@@ -33,6 +33,7 @@ function classifyAuth(route) {
   // Stripe publishable-key metadata is intentionally public; it contains no tenant or secret data.
   if (route === '/api/v1/portal/billing/config') return 'public';
   if (route === '/api/v1/map/basemap-config') return 'public';
+  if (route.startsWith('/api/v1/auth/otp/')) return 'public/scoped';
   // Token exchange remains public/scoped; all other portal routes need a customer session.
   if (route === '/api/v1/portal/exchange') return 'public/scoped';
   if (route.startsWith('/api/v1/portal/')) return 'customer-cookie';
