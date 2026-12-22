@@ -142,7 +142,7 @@
   }
 
 
-  const oidcProviders = ['google', 'github', 'microsoft', 'apple'];
+  const oidcProviders = ['google', 'github', 'microsoft', 'apple', 'facebook'];
   const oidcPanel = $('oidcLogin');
   const oidcMessage = $('oidcMessage');
   async function oidcConfig() {
@@ -156,15 +156,15 @@
     $('loginTitle').textContent = 'Sign-in temporarily unavailable';
     setMessage(oidcMessage, message, 'error');
   }
-  async function startOidcLogin(provider) {
-    if (!oidcProviders.includes(provider)) return;
+  async function startOidcLogin(provider, intent = 'login') {
+    if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
     const buttons = Array.from(document.querySelectorAll('[data-oidc-provider]'));
     buttons.forEach((button) => { button.disabled = true; });
     setMessage(oidcMessage, 'Connecting to secure identity provider…');
     try {
       const config = await oidcConfig();
       if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
-      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider));
+      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent));
     } catch (error) {
       setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
       buttons.forEach((button) => { button.disabled = false; });
@@ -205,6 +205,7 @@
     }
     throw new Error('SSO_LOGIN_FAILED');
   }
+  $('createAccount').addEventListener('click', () => startOidcLogin('email', 'signup'));
   document.querySelectorAll('[data-oidc-provider]').forEach((button) => {
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });
