@@ -37,6 +37,14 @@ test('tenant signup remains unprovisioned until the selected organization approv
     assert.equal(db.prepare('SELECT status FROM organization_join_requests WHERE id=?').get(request.id).status,'consumed');
   } finally { db.close(); }
 });
+test('duplicate active organization requests are rejected without creating a second token', () => {
+  const db=fixture(); try {
+    join.createRequest({db,organizationId:'org-alpha',identity});
+    assert.throws(()=>join.createRequest({db,organizationId:'org-alpha',identity}),{code:'TENANT_JOIN_REQUEST_ALREADY_EXISTS'});
+    assert.equal(db.prepare("SELECT count(*) AS n FROM organization_join_requests WHERE organization_id='org-alpha' AND email_norm=?").get(identity.email).n,1);
+  } finally { db.close(); }
+});
+
 test('rejected tenant request never creates an account or membership', () => {
   const db=fixture(); try {
     const request=join.createRequest({db,organizationId:'org-alpha',identity});
