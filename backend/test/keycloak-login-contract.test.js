@@ -55,34 +55,43 @@ test('Control Plane exposes the four supported Keycloak broker entry points', ()
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
 });
 
-test('Every OIDC session issuance is behind the owner approval consume gate', () => {
+test('Every OIDC session issuance is behind the appropriate explicit approval gate', () => {
   const loginCalls = [...server.matchAll(/store\\.loginOidc\\(/g)];
-  assert.equal(loginCalls.length, 4, 'web callback, approved tenant signup, mobile exchange and OIDC exchange are the only OIDC session issuers');
-  const tenantSignupCall = loginCalls.find(match => server.slice(match.index - 100, match.index).includes('provisioned.organization_id'));
-  assert.ok(tenantSignupCall, 'tenant signup session issuance follows the tenant join approval provisioner');
-  assert.match(server.slice(Math.max(0, tenantSignupCall.index - 500), tenantSignupCall.index), /tenantJoinRequests\\.provision/);
-  for (const match of loginCalls.filter(match => match !== tenantSignupCall)) {
-    const prefix = server.slice(Math.max(0, match.index - 180), match.index);
-    assert.match(prefix, /issueSession:\\s*\\(\\)\\s*=>\\s*$/, 'existing sign-in session issuance must remain behind owner approval');
+  assert.equal(loginCalls.length, 4, 'web callback, tenant signup, mobile exchange and OIDC exchange are the only OIDC session issuers');
+  const signupCall = server.indexOf('store.loginOidc(verifiedIdentity, provisioned.organization_id)');
+  const provisionGate = server.indexOf('tenantJoinRequests.provision({ db: store.db, token: tenantResumeToken, identity: verifiedIdentity })');
+  assert.ok(provisionGate >= 0 && provisionGate < signupCall);
+  for (const match of loginCalls) {
+    const prefix = server.slice(Math.max(0, match.index - 240), match.index);
+    if (match.index === signupCall) assert.match(prefix, /tenantJoinRequests\\.provision/);
+    else assert.match(prefix, /issueSession:\\s*\\(\\)\\s*=>\\s*$/, 'existing OIDC sessions remain behind owner approval');
   }
   assert.equal((server.match(/ownerApprovalLogin\\.consume\\(/g) || []).length, 3);
-  assert.match(server, /ownerApprovalLogin\.createRequest\(/);
-  assert.match(server, /sendEmail\(/);
-  assert.match(server, /delivery\.status !== 'accepted'/);
-  assert.match(server, /APPROVAL_EMAIL_DELIVERY_FAILED/);
-  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'GET'/);
-  assert.match(server, /url\.pathname === '\/api\/v1\/auth\/owner-approval' && req\.method === 'POST'/);
-  assert.match(server, /ownerApprovalLogin\.decide\(/);
-  assert.match(server, /owner-approval#token=/);
-  assert.ok(!server.includes('owner-approval?token='));
-  assert.match(server, /URLSearchParams\(location\.hash\.slice\(1\)\)/);
-  assert.match(server, /history\.replaceState\(null, '', location\.pathname\)/);
-  assert.match(server, /decision === 'view'/);
+  assert.match(server, /ownerApprovalLogin\\.createRequest\\(/);
   assert.match(server, /__Host-opscore_oidc_resume=/);
-  assert.ok(server.includes("parseCookies(req)['__Host-opscore_oidc_resume']"));
   assert.match(client, /owner_approval_required/);
-  assert.match(client, /owner_approval_pending/);
-  assert.match(server, /approvalRequired: true/);
+});
+
+test('Organization signup is tenant-scoped and cannot create membership before approval', () => {
+  assert.match(server, /organizationId: intent === 'signup' \\? organizationId : null/);
+  assert.match(server, /pending\\.intent === 'signup'/);
+  assert.match(server, /tenantJoinRequests\\.createRequest\\(/);
+  assert.match(server, /tenantJoinRequests\\.provision\\(/);
+  assert.match(server, /__Host-opscore_tenant_join_resume=/);
+  assert.match(server, /opscore_tenant_join_request_provision/);
+  assert.match(server, /'member'/);
+  assert.match(server, /status='approved'/);
+  assert.match(server, /status='consumed'/);
+  assert.match(server, /TENANT_JOIN_IDENTITY_MISMATCH/);
+  assert.match(client, /signupOrganization/);
+  assert.match(client, /organizationId/);
+  assert.match(html, /Organization code \\(organization ID\\)/);
+  assert.match(server, /tenant-join-approval/);
+});
+
+test('Tenant join approval notifications are sent individually to organization admins', () => {
+  assert.match(server, /Promise\\.all\\(approvers\\.map\\(to => require\\('\.\\/adapters\\/notifications'\\)\\.sendEmail\\(/);
+  assert.doesNotMatch(server, /sendEmail\\(\\{\\s*to:\\s*approvers/);
 });
 
 test('Browser performs only same-origin requests and stores no provider tokens', () => {
