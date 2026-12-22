@@ -2369,19 +2369,12 @@ function route(req, res) {
       if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
       verifiedIdentity = { ...await verifyOidcIdToken(tokenPayload.id_token, pending.nonce), provider: pending.provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
-      const resumeToken = parseCookies(req)['__Host-opscore_oidc_resume'];
-      let out;
-      if (!resumeToken) {
-        const approval = await createOwnerApprovalRequest(verifiedIdentity, 'web');
-        const resumeCookie = '__Host-opscore_oidc_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=900';
-        res.writeHead(303, { location: '/control-plane.html?sso_status=owner_approval_required', 'set-cookie': [clearStateCookie, resumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
-        return res.end();
-      }
-      out = ownerApprovalLogin.consume({
-        db: store.db, token: resumeToken, identity: verifiedIdentity,
-        issueSession: () => store.loginOidc(verifiedIdentity),
-        audit: ownerApprovalAudit
-      }).session;
+      // Web OIDC is notify-only: a cryptographically verified, already-linked
+      // active OpsCore identity receives a normal tenant-scoped session immediately.
+      // Owner email is informational and best-effort; it is never an approval gate.
+      // Unlinked identities remain denied by Store.loginOidc unless the separately
+      // owner-configured OIDC_AUTO_LINK_EMAIL policy explicitly permits safe linking.
+      const out = store.loginOidc(verifiedIdentity);
       await notifyOwnerOfSuccessfulLogin({ email: verifiedIdentity.email, provider: verifiedIdentity.provider, origin: 'web' });
       if (store.db && typeof store.db.setSession === 'function' && out && (out.organizationId || out.organization?.id)) store.db.setSession({ tenantId: out.organizationId || out.organization.id, userId: out.userId || out.user?.id || '', sessionId: out.sessionId || '', accessMode: 'field' });
       const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
