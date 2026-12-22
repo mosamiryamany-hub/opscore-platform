@@ -35,6 +35,7 @@ function ensureSqlite(db) {
     decided_by TEXT, consumed_at TEXT, reason TEXT NOT NULL DEFAULT ''
   )`);
   db.exec('CREATE INDEX IF NOT EXISTS idx_org_join_requests_tenant_status ON organization_join_requests(organization_id,status,created_at)');
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_org_join_requests_active_identity ON organization_join_requests(organization_id,email_norm) WHERE status IN ('pending','approved')");
 }
 function createRequest({ db, organizationId, identity }) {
   if (!db) throw new TenantJoinError('DATABASE_REQUIRED', 500);
@@ -56,10 +57,15 @@ function createRequest({ db, organizationId, identity }) {
     const admins = db.prepare(`SELECT 1 FROM memberships m JOIN users u ON u.id=m.user_id
       WHERE m.organization_id=? AND m.role IN ('owner','admin') AND u.status='active' LIMIT 1`).get(orgId);
     if (!admins) throw new TenantJoinError('ORGANIZATION_APPROVER_NOT_CONFIGURED', 503);
-    db.prepare(`INSERT INTO organization_join_requests
-      (id,organization_id,provider,email,email_norm,subject_hash,issuer_hash,admin_token_hash,resume_token_hash,status,created_at,expires_at)
-      VALUES(?,?,?,?,?,?,?,?,?,'pending',?,?)`).run(requestId,orgId,claims.provider,claims.email,claims.emailNorm,
-      claims.subjectHash,claims.issuerHash,sha256(adminToken),sha256(resumeToken),createdAt,expiresAt);
+    try {
+      db.prepare(`INSERT INTO organization_join_requests
+        (id,organization_id,provider,email,email_norm,subject_hash,issuer_hash,admin_token_hash,resume_token_hash,status,created_at,expires_at)
+        VALUES(?,?,?,?,?,?,?,?,?,'pending',?,?)`).run(requestId,orgId,claims.provider,claims.email,claims.emailNorm,
+        claims.subjectHash,claims.issuerHash,sha256(adminToken),sha256(resumeToken),createdAt,expiresAt);
+    } catch (error) {
+      if (String(error?.code || '').includes('CONSTRAINT')) throw new TenantJoinError('TENANT_JOIN_REQUEST_ALREADY_EXISTS', 409);
+      throw error;
+    }
   }
   return Object.freeze({ id: requestId, adminToken, resumeToken, expiresAt, email: claims.email, provider: claims.provider, organizationId: orgId });
 }
