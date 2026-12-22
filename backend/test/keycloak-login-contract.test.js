@@ -19,7 +19,7 @@ test('Keycloak config endpoint exposes only public issuer and client metadata', 
 });
 
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
-  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple'\]\)/);
+  assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
   assert.match(server, /kc_idp_hint: provider/);
   assert.match(server, /OIDC_CLIENT_SECRET/);
@@ -49,7 +49,7 @@ test('Callback binds state to an HttpOnly signed cookie and validates nonce serv
 });
 
 test('Control Plane exposes the four supported Keycloak broker entry points', () => {
-  for (const provider of ['google', 'github', 'microsoft', 'apple']) {
+  for (const provider of ['google', 'github', 'microsoft', 'apple', 'facebook']) {
     assert.match(html, new RegExp('data-oidc-provider="' + provider + '"'));
   }
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
@@ -157,4 +157,12 @@ test('Successful web sign-ins notify the owner without allowing email failure to
   assert.match(server, /Notification delivery is best-effort and must never invalidate a valid session/);
   assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: verifiedIdentity\.email, provider: verifiedIdentity\.provider, origin: 'web' \}\)/);
   assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: out\.user\?\.email \|\| b\.email, provider: 'password', origin: 'web' \}\)/);
+});
+
+test('Email signup uses the same protected OIDC callback and Auth0 signup hint', () => {
+  assert.match(html, /id="createAccount"/);
+  assert.match(client, /startOidcLogin\('email', 'signup'\)/);
+  assert.match(server, /intent === 'signup'/);
+  assert.match(server, /providerHintParams\.screen_hint = 'signup'/);
+  assert.match(server, /new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
 });
