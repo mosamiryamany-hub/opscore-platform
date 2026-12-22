@@ -2256,6 +2256,22 @@ function route(req, res) {
       const payload = Buffer.from(JSON.stringify({ state, nonce, verifier, provider, createdAt: Date.now() })).toString('base64url');
       const signature = crypto.createHmac('sha256', stateSecret).update(payload).digest('base64url');
       const stateCookie = '__Host-opscore_oidc_state=' + payload + '.' + signature + '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600';
+      // Provider-specific hint is selected by the configured OIDC adapter.
+      // Keycloak remains the default; Auth0 uses its connection parameter and
+      // requires an explicit allowlisted connection mapping for each visible button.
+      const providerHintParams = { kc_idp_hint: provider };
+      if (String(process.env.OIDC_PROVIDER_TYPE || '').trim().toLowerCase() === 'auth0') {
+        let connections;
+        try { connections = JSON.parse(String(process.env.OIDC_PROVIDER_CONNECTIONS_JSON || '{}')); }
+        catch { throw new Error('OIDC_PROVIDER_CONNECTIONS_INVALID'); }
+        if (!connections || typeof connections !== 'object' || Array.isArray(connections)) throw new Error('OIDC_PROVIDER_CONNECTIONS_INVALID');
+        const connection = String(connections[provider] || '').trim();
+        if (!connection || connection.length > 128 || !/^[A-Za-z0-9_-]+$/.test(connection)) {
+          throw new Error('OIDC_PROVIDER_CONNECTION_NOT_CONFIGURED');
+        }
+        delete providerHintParams.kc_idp_hint;
+        providerHintParams.connection = connection;
+      }
       authorizationEndpoint.search = new URLSearchParams({
         client_id: clientId,
         redirect_uri: redirectUri,
@@ -2265,7 +2281,7 @@ function route(req, res) {
         nonce,
         code_challenge: challenge,
         code_challenge_method: 'S256',
-        kc_idp_hint: provider
+        ...providerHintParams
       }).toString();
       res.writeHead(302, { location: authorizationEndpoint.toString(), 'set-cookie': stateCookie, 'cache-control': 'no-store' });
       return res.end();

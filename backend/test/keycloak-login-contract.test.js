@@ -26,6 +26,19 @@ test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => 
   assert.match(server, /OIDC_REDIRECT_URI/);
 });
 
+test('Auth0 web adapter uses configured connection names and never sends Keycloak broker hints', () => {
+  const webStart = server.slice(
+    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/start')"),
+    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')")
+  );
+  assert.match(webStart, /OIDC_PROVIDER_TYPE[\s\S]*auth0/);
+  assert.match(webStart, /OIDC_PROVIDER_CONNECTIONS_JSON/);
+  assert.match(webStart, /providerHintParams\.connection = connection/);
+  assert.match(webStart, /delete providerHintParams\.kc_idp_hint/);
+  assert.match(webStart, /OIDC_PROVIDER_CONNECTION_NOT_CONFIGURED/);
+  assert.match(webStart, /code_challenge_method: 'S256'/);
+});
+
 test('Callback binds state to an HttpOnly signed cookie and validates nonce server-side', () => {
   assert.match(server, /__Host-opscore_oidc_state=/);
   assert.match(server, /crypto\.createHmac\('sha256', stateSecret\)/);
