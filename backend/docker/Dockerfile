@@ -11,11 +11,16 @@ COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 # The runtime needs only Node, application dependencies and the application source.
 # npm/corepack are build-time tooling and are deliberately absent from final images.
+# Browser map engines are built into the same-origin web root before npm is
+# removed from the runtime image. This makes self-hosted installs independent
+# of a separate host-side vendor step.
+COPY . .
+RUN npm run vendor:map-engines
 RUN rm -rf /usr/local/lib/node_modules /usr/lib/node_modules \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/bin/npm /usr/bin/npx \
-    && (command -v npm >/dev/null 2>&1 && echo "NPM_STILL_PRESENT" && exit 1 || echo "NO_PACKAGE_MANAGER_IN_RUNTIME")
-COPY . .
-RUN mkdir -p /var/lib/opscore/files && chown -R 1000:1000 /var/lib/opscore /app
+    && (command -v npm >/dev/null 2>&1 && echo "NPM_STILL_PRESENT" && exit 1 || echo "NO_PACKAGE_MANAGER_IN_RUNTIME") \
+    && mkdir -p /var/lib/opscore/files \
+    && chown -R 1000:1000 /var/lib/opscore /app
 
 # The application runtime is a fresh minimal Alpine image. Only the Node runtime
 # and production app tree cross the build boundary; no apk tooling or build tools
