@@ -51,6 +51,17 @@ test('organization code is tenant-bound and never falls back to another organiza
     assert.equal(join.viewRequest({db,token:request.adminToken}).organizationId,'org-beta');
   } finally { db.close(); }
 });
+test('verified email cannot implicitly link a pre-existing OpsCore account', () => {
+  const db=fixture(); try {
+    const request=join.createRequest({db,organizationId:'org-alpha',identity});
+    join.decide({db,token:request.adminToken,decision:'approve'});
+    db.prepare("INSERT INTO users VALUES('preexisting','new.user@example.com','existing-hash','active','2026-01-01T00:00:00.000Z')").run();
+    assert.throws(()=>join.provision({db,token:request.resumeToken,identity}),{code:'OIDC_USER_NOT_PROVISIONED'});
+    assert.equal(db.prepare("SELECT count(*) AS n FROM oidc_identities WHERE user_id='preexisting'").get().n,0);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM memberships WHERE user_id='preexisting' AND organization_id='org-alpha'").get().n,0);
+  } finally { db.close(); }
+});
+
 test('signup requires verified identity and a bounded organization identifier', () => {
   const db=fixture(); try {
     assert.throws(()=>join.createRequest({db,organizationId:'org-alpha',identity:{...identity,emailVerified:false}}),{code:'OIDC_VERIFIED_EMAIL_REQUIRED'});
