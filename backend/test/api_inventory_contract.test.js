@@ -72,6 +72,13 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
   const tenantApproval = inventory.routes.find(r => r.method === 'POST' && r.route === '/api/v1/auth/tenant-join-approval');
   assert.equal(tenantApproval?.auth, 'required', 'tenant approval decisions require an authenticated organization admin session');
   assert.deepEqual(openapi.paths['/api/v1/auth/tenant-join-approval']?.post?.security, [{ bearerAuth: [] }]);
+  const tenantApprovalPage = inventory.routes.find(r => r.method === 'GET' && r.route === '/api/v1/auth/tenant-join-approval');
+  assert.equal(tenantApprovalPage?.auth, 'public/scoped', 'the approval page is a token-less HTML shell; the decision POST stays authenticated');
+  assert.ok(openapi.paths['/api/v1/auth/tenant-join-approval']?.get, 'OpenAPI GET operation for the approval page');
+  assert.equal(openapi.paths['/api/v1/auth/tenant-join-approval']?.get?.security, undefined, 'the approval page does not require a bearer session');
+  const basemap = inventory.routes.find(r => r.method === 'GET' && r.route === '/api/v1/map/basemap-config');
+  assert.equal(basemap?.auth, 'public', 'basemap opt-in metadata is a public read');
+  assert.equal(openapi.paths['/api/v1/map/basemap-config']?.get?.security, undefined);
   const metrics = inventory.routes.find(r => r.method === 'GET' && r.route === '/metrics');
   assert.equal(metrics?.auth, 'required', 'metrics remains protected by its bearer token');
   assert.deepEqual(openapi.paths['/metrics']?.get?.security, [{ bearerAuth: [] }]);

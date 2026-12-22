@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 471;
+const EXPECTED_ROUTE_COUNT = 474;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -28,6 +28,15 @@ const SSO_PROTECTED_PUBLIC_ROUTES = new Set([
 ]);
 
 const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
+  // Organization signup approval page: public HTML shell that reads the token from the URL fragment
+  // and only calls the authenticated POST boundary; it exposes no tenant data without a session.
+  'GET /api/v1/auth/tenant-join-approval': Object.freeze({
+    id: 'tenant-join-approval-page-without-session',
+    body: null,
+    statusCodes: [200],
+    responseCodes: [],
+    bodyAssertion: null
+  }),
   'GET /api/v1/operational-codes': Object.freeze({
     id: 'operational-code-lookup-requires-signed-tenant-context',
     body: null,
@@ -458,7 +467,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 36) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 37) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;
