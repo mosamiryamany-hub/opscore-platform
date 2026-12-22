@@ -33,6 +33,7 @@ CREATE POLICY organization_join_requests_runtime_only
   USING (false) WITH CHECK (false);
 
 DO $acl$
+DECLARE r text;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_auth_definer' AND rolbypassrls AND NOT rolcanlogin) THEN
     RAISE EXCEPTION 'OPSC_TENANT_JOIN_DEFINER_ROLE_REQUIRED';
@@ -42,7 +43,11 @@ BEGIN
   GRANT SELECT,INSERT ON public.users,public.memberships,public.oidc_identities TO opscore_auth_definer;
   GRANT SELECT ON public.organizations TO opscore_auth_definer;
   REVOKE ALL ON public.organization_join_requests FROM PUBLIC;
-  DO $revoke$ DECLARE r text; BEGIN FOREACH r IN ARRAY ARRAY['opscore_app','opscore_runtime','opscore_worker'] LOOP IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=r) THEN EXECUTE format('REVOKE ALL ON public.organization_join_requests FROM %I',r); END IF; END LOOP; END $revoke$;
+  FOREACH r IN ARRAY ARRAY['opscore_app','opscore_runtime','opscore_worker'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=r) THEN
+      EXECUTE format('REVOKE ALL ON public.organization_join_requests FROM %I',r);
+    END IF;
+  END LOOP;
 END
 $acl$;
 
