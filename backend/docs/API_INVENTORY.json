@@ -1,5 +1,5 @@
 {
-  "routeCount": 471,
+  "routeCount": 473,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -458,6 +458,20 @@
       "auth": "public/scoped",
       "scope": null,
       "sourceLine": 2411
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/auth/tenant-join-approval",
+      "auth": "public/scoped",
+      "scope": null,
+      "sourceLine": 2134
+    },
+    {
+      "method": "POST",
+      "route": "/api/v1/auth/tenant-join-approval",
+      "auth": "public/scoped",
+      "scope": null,
+      "sourceLine": 2173
     },
     {
       "method": "GET",
