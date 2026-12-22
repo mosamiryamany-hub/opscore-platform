@@ -72,11 +72,14 @@ test('signup requires verified identity and a bounded organization identifier', 
 });
 test('PostgreSQL tenant signup migration uses the definer boundary and native timestamp casts', () => {
   const migration = fs.readFileSync(path.join(__dirname, '../sql/postgres/126_tenant_self_signup_approval.sql'), 'utf8');
-  assert.match(migration, /GRANT USAGE, CREATE ON SCHEMA public TO opscore_auth_definer/);
+  assert.match(migration, /GRANT USAGE ON SCHEMA opscore_security TO opscore_runtime, opscore_app/);
+  assert.match(migration, /n\.nspname='opscore_security'/);
+  assert.doesNotMatch(migration, /GRANT USAGE, CREATE ON SCHEMA public/);
+  assert.doesNotMatch(migration, /REVOKE CREATE ON SCHEMA public/);
   assert.match(migration, /ALTER TABLE public\.organization_join_requests ENABLE ROW LEVEL SECURITY/);
   assert.match(migration, /ALTER TABLE public\.organization_join_requests FORCE ROW LEVEL SECURITY/);
   assert.match(migration, /USING \(false\) WITH CHECK \(false\)/);
   assert.match(migration, /p_now::timestamptz/);
   assert.match(migration, /'member',p_now::timestamptz/);
-  assert.match(migration, /REVOKE CREATE ON SCHEMA public FROM opscore_auth_definer/);
+  assert.match(migration, /ALTER FUNCTION %s OWNER TO opscore_auth_definer/);
 });
