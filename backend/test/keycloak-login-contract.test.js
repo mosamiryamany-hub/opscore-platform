@@ -82,8 +82,8 @@ test('Organization signup is tenant-scoped and cannot create membership before a
   assert.match(migration, /opscore_security\.opscore_tenant_join_request_provision/);
   assert.match(migration, /status='approved'/);
   assert.match(server, /'member'/);
-  assert.match(server, /status='approved'/);
-  assert.match(server, /status='consumed'/);
+  assert.match(migration, /status='approved'/);
+  assert.match(migration, /status='consumed'/);
   assert.match(server, /TENANT_JOIN_IDENTITY_MISMATCH/);
   assert.match(client, /signupOrganization/);
   assert.match(client, /organizationId/);
@@ -92,7 +92,7 @@ test('Organization signup is tenant-scoped and cannot create membership before a
 });
 
 test('Organization approval requires a persisted owner/admin session in the exact requesting tenant', () => {
-  const route = server.slice(server.indexOf("url.pathname === '/api/v1/auth/tenant-join-approval' && req.method === 'POST'"),
+  const route = server.slice(server.indexOf("req.method === 'POST' && url.pathname === '/api/v1/auth/tenant-join-approval'"),
     server.indexOf("url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET'"));
   assert.match(route, /const principal = ctx\(req\)/);
   assert.match(route, /!principal\.sessionId/);
