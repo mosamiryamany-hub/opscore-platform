@@ -48,8 +48,8 @@ test('Callback binds state to an HttpOnly signed cookie and validates nonce serv
   assert.match(server, /__Host-opscore_session=.*HttpOnly; Secure; Path=\/; SameSite=Strict/);
 });
 
-test('Control Plane exposes the four supported Keycloak broker entry points', () => {
-  for (const provider of ['google', 'github', 'microsoft', 'apple']) {
+test('Control Plane exposes the supported social providers and email account creation', () => {
+  for (const provider of ['google', 'github', 'microsoft', 'apple', 'facebook']) {
     assert.match(html, new RegExp('data-oidc-provider="' + provider + '"'));
   }
   assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
@@ -147,4 +147,12 @@ test('OIDC mode and indeterminate configuration fail closed without exposing pas
 test('Login bootstrap resolves auth mode before checking the existing session', () => {
   assert.match(client, /await initializeOidc\(\);\s*await establishSession\(\);/);
   assert.match(client, /typeof response\.enabled !== 'boolean'/);
+});
+
+test('Email signup uses the same protected OIDC callback and Auth0 signup hint', () => {
+  assert.match(html, /id="createAccount"/);
+  assert.match(client, /startOidcLogin\('email', 'signup'\)/);
+  assert.match(server, /intent === 'signup'/);
+  assert.match(server, /screen_hint', 'signup'/);
+  assert.match(server, /new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
 });
