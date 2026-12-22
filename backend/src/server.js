@@ -203,24 +203,23 @@ function createTenantJoinApprovalRequest(identity, organizationId) {
     if (!approvers.length) throw new Error('ORGANIZATION_APPROVER_NOT_CONFIGURED');
     const link = publicOrigin + '/api/v1/auth/tenant-join-approval#token=' + encodeURIComponent(request.adminToken);
     try {
-      const delivery = await require('./adapters/notifications').sendEmail({
-        to: approvers,
-        subject: '[OpsCore] Organization access request',
-        text: [
-          'A verified user requested membership in your OpsCore organization.',
-          'Organization ID: ' + organizationId,
-          'Verified email: ' + identity.email,
-          'Identity provider: ' + identity.provider,
-          'Request: ' + request.id,
-          'Expires: ' + request.expiresAt,
-          '',
-          'Approve or reject this request:',
-          link,
-          '',
-          'No user account, membership, role, or session has been created.'
-        ].join('\n')
-      });
-      if (!delivery || delivery.status !== 'accepted') throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
+      const message = [
+        'A verified user requested membership in your OpsCore organization.',
+        'Organization ID: ' + organizationId,
+        'Verified email: ' + identity.email,
+        'Identity provider: ' + identity.provider,
+        'Request: ' + request.id,
+        'Expires: ' + request.expiresAt,
+        '',
+        'Approve or reject this request:',
+        link,
+        '',
+        'No user account, membership, role, or session has been created.'
+      ].join('\n');
+      const deliveries = await Promise.all(approvers.map(to => require('./adapters/notifications').sendEmail({
+        to, subject: '[OpsCore] Organization access request', text: message
+      })));
+      if (!deliveries.some(delivery => delivery && delivery.status === 'accepted')) throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
     } catch (error) {
       console.error('auth.tenant_join.email_failed', { code: String(error?.code || error?.message || 'UNKNOWN').slice(0,100), requestId: request.id });
       throw new Error('TENANT_JOIN_EMAIL_DELIVERY_FAILED');
@@ -2491,6 +2490,7 @@ function route(req, res) {
           return res.end();
         }
         const provisioned = tenantJoinRequests.provision({ db: store.db, token: tenantResumeToken, identity: verifiedIdentity });
+        if (String(provisioned.organization_id) !== String(pending.organizationId)) throw new Error('TENANT_JOIN_IDENTITY_MISMATCH');
         out = store.loginOidc(verifiedIdentity, provisioned.organization_id);
         await notifyOwnerOfSuccessfulLogin({ email: verifiedIdentity.email, provider: verifiedIdentity.provider, origin: 'web' });
         if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: out.organizationId, userId: out.userId, sessionId: out.sessionId, accessMode: 'field' });
