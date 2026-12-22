@@ -35,8 +35,9 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: Exact Neon Preview branch ID (primary, default, and protected branches are rejected)
-        required: true
+        description: Exact Neon Preview branch ID; leave blank to create and clean up an isolated CI branch
+        required: false
+        default: ""
       database:
         description: Application database name (fixed to opscore_acceptance)
         required: true
@@ -116,8 +117,15 @@ jobs:
               BRANCH_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"
             done
             [ "$BRANCH_STATE" = 'ready' ] || { echo 'NEON_EPHEMERAL_BRANCH_NOT_READY' >&2; exit 1; }
-            # Fetch endpoints only after the new branch has reached ready; the first list can be stale.
-            ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
+            # Endpoint inventory can lag branch readiness; poll until the branch's RW endpoint is visible.
+            ENDPOINT_COUNT=0
+            for _ in $(seq 1 60); do
+              ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
+              ENDPOINT_COUNT="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 -c 'import json,os; print(sum(1 for e in (json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []) if e.get("branch_id")==os.environ["BRANCH_ID"] and e.get("type")=="read_write" and e.get("disabled") is not True))')"
+              [ "$ENDPOINT_COUNT" = '1' ] && break
+              sleep 5
+            done
+            [ "$ENDPOINT_COUNT" = '1' ] || { echo 'NEON_EPHEMERAL_READ_WRITE_ENDPOINT_NOT_READY' >&2; exit 1; }
           fi
           PRIMARY_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$PRIMARY_BRANCH_ID")"
           # Neon auto-archives idle branches. Report the exact state and, only for an archived
