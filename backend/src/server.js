@@ -70,11 +70,20 @@ function getEmailOtp() {
       if (store.db && typeof store.db.setSession === 'function') {
         store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       }
-      // Fail closed on database errors: do not disguise an unavailable user
-      // lookup as an unknown account, which would silently suppress OTP email.
-      const row = store.db.prepare(
-        "SELECT id, status FROM users WHERE lower(email)=? LIMIT 1"
-      ).get(normalizedEmail);
+      // Prefer security-definer login candidate (bypasses tenant SELECT RLS).
+      // Fail closed on database errors: do not disguise lookup failure as unknown.
+      let row = null;
+      try {
+        row = store.db.prepare(
+          'SELECT id, email, status FROM opscore_resolve_login_candidate(?)'
+        ).get(normalizedEmail);
+      } catch (error) {
+        const msg = String(error && error.message || error);
+        if (!/opscore_resolve_login_candidate|does not exist|42883/i.test(msg)) throw error;
+        row = store.db.prepare(
+          "SELECT id, status FROM users WHERE lower(email)=? LIMIT 1"
+        ).get(normalizedEmail);
+      }
       return !!(row && row.status === 'active');
     }
   });
