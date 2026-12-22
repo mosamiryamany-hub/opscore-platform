@@ -88,8 +88,8 @@ jobs:
             node - "$RUNNER_TEMP/snapshot.json" <<'NODE'
           const fs=require('fs');
           let d={};try{d=JSON.parse(fs.readFileSync(process.argv[2],'utf8'))}catch{}
-          const clean=v=>String(v??'').replace(/Bearer\\s+\\S+/gi,'Bearer [REDACTED]').replace(/(api[_-]?key|token|secret|password)\\s*[:=]\\s*[^\\s,"]+/gi,'$1=[REDACTED]').slice(0,300);
-          console.error('NEON_API_ERROR',JSON.stringify({code:clean(d.code),message:clean(d.message),request_id:clean(d.request_id)}));
+          const clean=v=>String(v??'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,80);
+          console.error('NEON_API_ERROR',JSON.stringify({code:clean(d.code)||'unavailable',request_id:clean(d.request_id)||'unavailable'}));
           NODE
             echo "PRODUCTION_ROLLBACK_SNAPSHOT_FAILED"
             exit 1
