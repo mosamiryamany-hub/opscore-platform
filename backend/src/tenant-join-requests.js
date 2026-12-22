@@ -131,12 +131,11 @@ function provision({ db, token, identity }) {
         if (linked.status !== 'active' || linked.email.toLowerCase() !== claims.emailNorm) throw new TenantJoinError('OIDC_IDENTITY_ALREADY_LINKED', 409);
         target = linked.user_id;
       } else {
-        let existing = db.prepare('SELECT id,status FROM users WHERE lower(email)=?').get(claims.emailNorm);
-        if (existing && existing.status !== 'active') throw new TenantJoinError('OIDC_USER_NOT_PROVISIONED', 403);
-        if (!existing) {
-          db.prepare('INSERT INTO users(id,email,password_hash,status,created_at) VALUES(?,?,? ,\'active\',?)').run(userId,claims.emailNorm,passwordHash,now);
-          target = userId;
-        } else target = existing.id;
+        const existing = db.prepare('SELECT id,status FROM users WHERE lower(email)=?').get(claims.emailNorm);
+        // A verified email alone must never bypass the explicit OIDC account-link policy.
+        if (existing) throw new TenantJoinError('OIDC_USER_NOT_PROVISIONED', 403);
+        db.prepare('INSERT INTO users(id,email,password_hash,status,created_at) VALUES(?,?,?,\'active\',?)').run(userId,claims.emailNorm,passwordHash,now);
+        target = userId;
         db.prepare('INSERT INTO oidc_identities(id,issuer,subject,user_id,email_at_link,created_at,updated_at) VALUES(?,?,?,?,?,?,?)').run(
           oidcId,claims.issuer,claims.subject,target,claims.emailNorm,now,now);
       }
