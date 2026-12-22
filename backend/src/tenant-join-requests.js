@@ -101,9 +101,13 @@ function decide({ db, token, decision, decidedBy = 'organization-admin-email' })
 function provision({ db, token, identity }) {
   const claims = normalizeIdentity(identity);
   const row = findByToken(db, token, 'resume');
-  if (!row || row.status !== 'approved' || Date.parse(row.expires_at) <= Date.now()
-      || row.email_norm !== claims.emailNorm || row.subject_hash !== claims.subjectHash || row.issuer_hash !== claims.issuerHash) {
-    throw new TenantJoinError('TENANT_JOIN_APPROVAL_REQUIRED', 403);
+  if (!row) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_FOUND', 404);
+  if (row.status === 'pending') throw new TenantJoinError('TENANT_JOIN_APPROVAL_PENDING', 409);
+  if (row.status === 'rejected') throw new TenantJoinError('TENANT_JOIN_APPROVAL_REJECTED', 403);
+  if (row.status === 'expired' || Date.parse(row.expires_at) <= Date.now()) throw new TenantJoinError('TENANT_JOIN_REQUEST_EXPIRED', 410);
+  if (row.status !== 'approved') throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_PENDING', 409);
+  if (row.email_norm !== claims.emailNorm || row.subject_hash !== claims.subjectHash || row.issuer_hash !== claims.issuerHash) {
+    throw new TenantJoinError('TENANT_JOIN_IDENTITY_MISMATCH', 403);
   }
   const now = new Date().toISOString(), userId = id('usr'), oidcId = id('oidc');
   const passwordHash = hashPassword(randomToken());
@@ -118,7 +122,7 @@ function provision({ db, token, identity }) {
     try {
       const current = db.prepare(`SELECT * FROM organization_join_requests WHERE id=? AND status='approved'
         AND consumed_at IS NULL AND expires_at>?`).get(row.id,now);
-      if (!current) throw new TenantJoinError('TENANT_JOIN_APPROVAL_REQUIRED', 403);
+      if (!current) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_PENDING', 409);
       const linked = db.prepare('SELECT i.user_id,u.email,u.status FROM oidc_identities i JOIN users u ON u.id=i.user_id WHERE i.issuer=? AND i.subject=?').get(claims.issuer,claims.subject);
       let target;
       if (linked) {
