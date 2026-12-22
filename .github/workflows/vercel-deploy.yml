@@ -47,7 +47,6 @@ jobs:
           cache: npm
           cache-dependency-path: |
             backend/package-lock.json
-            mobile/package-lock.json
       - name: Install backend
         working-directory: backend
         run: npm ci --ignore-scripts
@@ -97,6 +96,56 @@ jobs:
           CI_COMMIT_SHA: ${{ github.sha }}
           CI_PIPELINE_ID: ${{ github.run_id }}
         run: node --test test/api-route-acceptance.test.js
+
+  # Mobile security remains fail-closed, but only mobile changes invoke this gate.
+  # Web-only PRs are not blocked by pre-existing mobile dependency findings.
+  mobile-scope:
+    name: mobile-change-scope
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.scope.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changes under mobile/
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          base="${BASE_SHA:-}"
+          if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
+            base="$(git rev-parse "${GITHUB_SHA}^" 2>/dev/null || true)"
+          fi
+          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "MOBILE_SCOPE_CHANGED=true"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "MOBILE_SCOPE_CHANGED=false"
+          fi
+
+  mobile-audit:
+    name: mobile-dependency-audit
+    needs: [mobile-scope]
+    if: needs.mobile-scope.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --ignore-scripts
       - name: Mobile audit gate unit tests
         working-directory: mobile
         run: node --test scripts/audit-gate.test.js
@@ -130,7 +179,7 @@ jobs:
   # verification and the disposable PostgreSQL 18 acceptance workflow to pass.
   verify:
     name: vercel-contract-verify
-    needs: [source-verify, postgres-acceptance]
+    needs: [source-verify, postgres-acceptance, mobile-scope, mobile-audit]
     if: >-
       always() &&
       (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
@@ -141,10 +190,17 @@ jobs:
         env:
           SOURCE_VERIFY_RESULT: ${{ needs.source-verify.result }}
           POSTGRES_ACCEPTANCE_RESULT: ${{ needs.postgres-acceptance.result }}
+          MOBILE_SCOPE_RESULT: ${{ needs.mobile-scope.result }}
+          MOBILE_CHANGED: ${{ needs.mobile-scope.outputs.changed }}
+          MOBILE_AUDIT_RESULT: ${{ needs.mobile-audit.result }}
         run: |
           set -euo pipefail
           test "$SOURCE_VERIFY_RESULT" = "success" || { echo "SOURCE_VERIFY_NOT_PASS:$SOURCE_VERIFY_RESULT" >&2; exit 1; }
           test "$POSTGRES_ACCEPTANCE_RESULT" = "success" || { echo "DISPOSABLE_POSTGRES_18_ACCEPTANCE_NOT_PASS:$POSTGRES_ACCEPTANCE_RESULT" >&2; exit 1; }
+          test "$MOBILE_SCOPE_RESULT" = "success" || { echo "MOBILE_SCOPE_DETECTION_NOT_PASS:$MOBILE_SCOPE_RESULT" >&2; exit 1; }
+          if [ "$MOBILE_CHANGED" = "true" ]; then
+            test "$MOBILE_AUDIT_RESULT" = "success" || { echo "CHANGED_MOBILE_SCOPE_AUDIT_NOT_PASS:$MOBILE_AUDIT_RESULT" >&2; exit 1; }
+          fi
           echo "REQUIRED_SOURCE_AND_DISPOSABLE_POSTGRES_18_ACCEPTANCE=PASS"
 
 

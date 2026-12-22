@@ -50,7 +50,10 @@ test('live PostgreSQL gate tests the runtime role and tenant policies', () => {
   assert.doesNotMatch(workflow, /^\s+pull_request:/m);
   assert.match(caller, /postgres-acceptance:\s*\n\s+name: deploy-bound-postgres-18-acceptance\s*\n\s+if: >-\s*\n\s+\(github\.event_name == 'pull_request' && github\.base_ref == 'main'\)/);
   assert.match(caller, /uses: \.\/\.github\/workflows\/digital-twin-postgres-live\.yml/);
-  assert.match(caller, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(caller, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(caller, /MOBILE_CHANGED/);
+  assert.match(caller, /CHANGED_MOBILE_SCOPE_AUDIT_NOT_PASS/);
+  assert.match(caller, /if: needs\.mobile-scope\.outputs\.changed == 'true'/);
   assert.ok(workflow.includes('CREATE ROLE opscore_runtime NOLOGIN'));
   assert.ok(!workflow.includes('GRANT opscore_app TO opscore_runtime'));
 });

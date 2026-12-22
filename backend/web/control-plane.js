@@ -147,8 +147,14 @@
   const oidcMessage = $('oidcMessage');
   async function oidcConfig() {
     const response = await request('/api/v1/auth/oidc/config');
-    if (!response.enabled) throw new Error(response.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' ? 'Owner approval email is not configured yet.' : (response.reason || 'KEYCLOAK_NOT_CONFIGURED'));
+    if (!response || typeof response.enabled !== 'boolean') throw new Error('OIDC_CONFIG_RESPONSE_INVALID');
     return response;
+  }
+  function showOidcUnavailable(message) {
+    oidcPanel.hidden = false;
+    $('loginForm').hidden = true;
+    $('loginTitle').textContent = 'Sign-in temporarily unavailable';
+    setMessage(oidcMessage, message, 'error');
   }
   async function startOidcLogin(provider) {
     if (!oidcProviders.includes(provider)) return;
@@ -156,7 +162,8 @@
     buttons.forEach((button) => { button.disabled = true; });
     setMessage(oidcMessage, 'Connecting to secure identity provider…');
     try {
-      await oidcConfig();
+      const config = await oidcConfig();
+      if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
       window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider));
     } catch (error) {
       setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
@@ -208,14 +215,24 @@
         oidcPanel.hidden = false;
         $('loginForm').hidden = true;
         $('loginTitle').textContent = 'Sign in to OpsCore';
+        setMessage(oidcMessage, '', '');
+        return 'oidc';
       }
+      if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
+        // This is the explicit server response for AUTH_MODE=local, not an IdP failure.
+        oidcPanel.hidden = true;
+        $('loginForm').hidden = false;
+        $('loginTitle').textContent = 'Sign in to the control plane';
+        setMessage(oidcMessage, '', '');
+        return 'local';
+      }
+      showOidcUnavailable(config.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED'
+        ? 'Owner approval email is not configured yet. Local password login remains disabled while OIDC mode is selected.'
+        : 'Identity configuration is incomplete or unavailable: ' + String(config.reason || 'OIDC_UNAVAILABLE'));
+      return 'unavailable';
     } catch (error) {
-      if (error.message !== 'KEYCLOAK_NOT_CONFIGURED') {
-        oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
-        $('loginTitle').textContent = 'Sign-in temporarily unavailable';
-        setMessage(oidcMessage, 'Identity configuration could not be verified: ' + error.message, 'error');
-      }
+      showOidcUnavailable('Identity configuration could not be verified. Local password login is disabled until the server confirms local authentication mode. ' + error.message);
+      return 'unavailable';
     }
   }
   $('loginForm').addEventListener('submit', async (event) => {
@@ -234,7 +251,12 @@
       setMessage(loginMessage, 'Sign-in request accepted.', 'success');
       await establishSession();
     } catch (error) {
-      setMessage(loginMessage, 'Sign-in failed: ' + error.message, 'error');
+      if (error.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN') {
+        await initializeOidc();
+        setMessage(loginMessage, 'Authentication mode changed on the server. Use the sign-in method currently enabled for this organization.', 'error');
+      } else {
+        setMessage(loginMessage, 'Sign-in failed: ' + error.message, 'error');
+      }
     } finally {
       submit.disabled = false;
     }
@@ -300,9 +322,10 @@
       if (completed) { await establishSession(); return; }
     } catch (error) {
       if (oidcPanel) oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
       setMessage(oidcMessage, 'Sign-in was not completed: ' + error.message, 'error');
     }
     await initializeOidc();
-    establishSession();
+    await establishSession();
   })();
 })();

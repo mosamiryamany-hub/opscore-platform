@@ -70,7 +70,10 @@ test('PostgreSQL 18 gate verifies two-tenant writes and delete actions under the
   assert.doesNotMatch(workflow, /^\s+pull_request:/m);
   assert.match(callerWorkflow, /postgres-acceptance:\s*\n\s+name: deploy-bound-postgres-18-acceptance\s*\n\s+if: >-\s*\n\s+\(github\.event_name == 'pull_request' && github\.base_ref == 'main'\)/);
   assert.match(callerWorkflow, /uses: \.\/\.github\/workflows\/digital-twin-postgres-live\.yml/);
-  assert.match(callerWorkflow, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance\]/);
+  assert.match(callerWorkflow, /verify:\s*\n\s+name: vercel-contract-verify\s*\n\s+needs: \[source-verify, postgres-acceptance, mobile-scope, mobile-audit\]/);
+  assert.match(callerWorkflow, /MOBILE_CHANGED/);
+  assert.match(callerWorkflow, /CHANGED_MOBILE_SCOPE_AUDIT_NOT_PASS/);
+  assert.match(callerWorkflow, /if: needs\.mobile-scope\.outputs\.changed == 'true'/);
   assert.match(workflow, /scripts\/postgres-tenant-composite-fk-gate\.js/);
   assert.match(workflow, /image: postgis\/postgis:18-3\.7/);
   assert.match(workflow, /postgresql-18-pgvector/);
