@@ -212,6 +212,13 @@
     if (!params.has('sso_error')) return false;
     const ssoError = params.get('sso_error') || '';
     history.replaceState(null, '', window.location.pathname + window.location.hash);
+    if (ssoError.startsWith('tenant_join_')) {
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Organization registration could not be completed';
+      setMessage(oidcMessage, 'The request is rejected, expired, or does not match this verified identity. Submit a new account request with the correct organization ID.', 'error');
+      return false;
+    }
     if (ssoError.startsWith('owner_approval_')) {
       oidcPanel.hidden = false;
       $('loginForm').hidden = true;
