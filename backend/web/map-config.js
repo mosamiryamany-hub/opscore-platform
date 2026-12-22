@@ -14,7 +14,11 @@
  * so an external tileUrl is rejected by the browser until that CSP directive is edited
  * to add the exact provider origin. Same-origin proxy mode needs no CSP change. Do not put
  * API secrets in this public browser configuration. Prefer a same-origin proxy for
- * providers that require secret keys. Never use public community tile servers for
+ * providers that require secret keys.
+ *
+ * Dispatcher Map street basemap (MapLibre):
+ * set OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=enabled and MAPTILER_API_KEY on the
+ * server (never in this browser file). The server injects the style URL and CSP. Never use public community tile servers for
  * heavy/commercial use unless their published policy explicitly permits it.
  */
 window.OPSCORE_MAP_CONFIG = {
