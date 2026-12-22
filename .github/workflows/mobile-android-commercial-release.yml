@@ -63,6 +63,17 @@ jobs:
       - name: Fail closed on undocumented High or Critical mobile dependency findings
         working-directory: mobile
         run: node scripts/audit-gate.js
+      - name: Upload dependency audit diagnostics even when the gate fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: opscore-mobile-dependency-audit-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            mobile/mobile-dependency-audit-full.json
+            mobile/mobile-dependency-audit.json
+            mobile/mobile-audit-gate-result.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Generate native Android project and verify merged-source manifest policy
         working-directory: mobile
         run: |
