@@ -81,6 +81,11 @@ BEGIN
      ) THEN
     RAISE EXCEPTION 'OPSC_TENANT_JOIN_REQUEST_INVALID';
   END IF;
+  UPDATE public.organization_join_requests
+  SET status='expired'
+  WHERE organization_id=p_org_id AND email_norm=p_email_norm
+    AND status IN ('pending','approved') AND expires_at<=p_created_at;
+
   INSERT INTO public.organization_join_requests
     (id,organization_id,provider,email,email_norm,subject_hash,issuer_hash,
      admin_token_hash,resume_token_hash,status,created_at,expires_at)
