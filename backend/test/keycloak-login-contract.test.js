@@ -12,7 +12,7 @@ const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
 test('Keycloak config endpoint exposes only public issuer and client metadata', () => {
   assert.match(server, /GET' && url\.pathname === '\/api\/v1\/auth\/oidc\/config'/);
-  assert.match(server, /clientId: audience, providers:/);
+  assert.match(server, /clientId, providers:/);
   assert.match(server, /OWNER_APPROVAL_EMAIL_NOT_CONFIGURED/);
   assert.match(server, /providerStatus\(\)\.email/);
   assert.match(client, /Owner approval email is not configured yet/);
