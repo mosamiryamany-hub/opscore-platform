@@ -90,13 +90,15 @@ function viewRequest({ db, token }) {
 function decide({ db, token, decision, decidedBy = 'organization-admin-email' }) {
   const status = decision === 'approve' ? 'approved' : decision === 'reject' ? 'rejected' : '';
   if (!status) throw new TenantJoinError('TENANT_JOIN_DECISION_INVALID', 422);
+  const existing = findByToken(db, token, 'admin');
+  if (!existing) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_FOUND', 404);
   const now = new Date().toISOString();
   const changed = db.engine === 'postgres'
     ? db.prepare('SELECT public.opscore_tenant_join_request_decide(?,?,?,?,?) AS changed').get(sha256(token),status,now,decidedBy,'').changed
     : db.prepare(`UPDATE organization_join_requests SET status=?,decided_at=?,decided_by=?
         WHERE admin_token_hash=? AND status='pending' AND expires_at>?`).run(status,now,String(decidedBy).slice(0,200),sha256(token),now).changes === 1;
   if (!changed) throw new TenantJoinError('TENANT_JOIN_REQUEST_NOT_PENDING', 409);
-  return { status, decidedAt: now };
+  return { requestId: existing.id, status, decidedAt: now };
 }
 function provision({ db, token, identity }) {
   const claims = normalizeIdentity(identity);
