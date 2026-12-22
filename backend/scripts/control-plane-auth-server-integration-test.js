@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const { hashPasswordAsync } = require('../src/security');
 
 const backendRoot = path.resolve(__dirname, '..');
 const serverEntry = path.join(backendRoot, 'src', 'server.js');
@@ -34,6 +36,20 @@ async function waitForServer(child, baseUrl, getDiagnostics) {
   throw new Error('AUTH_FIXTURE_SERVER_START_TIMEOUT:' + (lastError?.cause?.code || lastError?.name || 'NO_RESPONSE') + ':' + getDiagnostics());
 }
 
+async function seedLocalLoginFixture(dbPath) {
+  const db = new DatabaseSync(dbPath);
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    const createdAt = new Date().toISOString();
+    const passwordHash = await hashPasswordAsync('OpsCore-Fixture-Login-2026!');
+    db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-auth-fixture', 'Authentication Integration Fixture', createdAt);
+    db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-auth-fixture', 'auth-fixture@example.test', passwordHash, 'active', createdAt);
+    db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-auth-fixture', 'org-auth-fixture', 'owner', createdAt);
+  } finally {
+    db.close();
+  }
+}
+
 async function runMode(mode) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-auth-server-'));
   const port = await freePort();
@@ -52,7 +68,13 @@ async function runMode(mode) {
       DATABASE_URL: '',
       OPSC_DATABASE_URL: '',
       OPSC_REPOSITORY_PATH: dir,
-      OPSC_RELEASE_VERIFICATION_ROOT: dir
+      OPSC_RELEASE_VERIFICATION_ROOT: dir,
+      OIDC_ISSUER: mode === 'oidc' ? 'https://identity.example.test' : '',
+      OIDC_AUDIENCE: mode === 'oidc' ? 'opscore-auth-fixture' : '',
+      OIDC_CLIENT_SECRET: mode === 'oidc' ? 'fixture-client-secret-not-used-for-network' : '',
+      OIDC_STATE_SECRET: mode === 'oidc' ? 'fixture-state-secret-at-least-thirty-two-bytes' : '',
+      OIDC_REDIRECT_URI: mode === 'oidc' ? baseUrl + '/api/v1/auth/oidc/callback' : '',
+      OPSC_IDENTITY_OWNER_EMAIL: ''
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -64,6 +86,7 @@ async function runMode(mode) {
   const diagnostics = () => JSON.stringify({ exitCode: child.exitCode, signalCode: child.signalCode, stdout, stderr });
   try {
     await waitForServer(child, baseUrl, diagnostics);
+    if (mode === 'local') await seedLocalLoginFixture(path.join(dir, 'auth-fixture.sqlite'));
     const configResponse = await fetch(baseUrl + '/api/v1/auth/oidc/config', {
       headers: { accept: 'application/json' }
     });
@@ -73,26 +96,43 @@ async function runMode(mode) {
     const loginResponse = await fetch(baseUrl + '/api/v1/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        email: 'nonexistent-auth-fixture@example.test',
+      body: JSON.stringify(mode === 'local' ? {
+        email: 'auth-fixture@example.test',
+        password: 'OpsCore-Fixture-Login-2026!',
+        organizationId: 'org-auth-fixture'
+      } : {
+        email: 'auth-fixture@example.test',
         password: 'fixture-invalid-password',
-        organizationId: 'nonexistent-auth-fixture'
+        organizationId: 'org-auth-fixture'
       })
     });
     const login = await loginResponse.json();
 
     if (mode === 'local') {
       assert.deepEqual(config, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' });
-      assert.equal(loginResponse.status, 401, 'local mode reaches the backend credential verifier and rejects the unknown fixture identity');
-      assert.notEqual(login?.error?.code, 'OIDC_LOCAL_LOGIN_FORBIDDEN');
+      assert.equal(loginResponse.status, 200, 'local mode authenticates the seeded fixture user through the real backend');
+      assert.equal(login?.user?.email, 'auth-fixture@example.test');
+      assert.equal(login?.organization?.id, 'org-auth-fixture');
+      assert.equal(login?.role, 'owner');
+      const setCookie = loginResponse.headers.get('set-cookie') || '';
+      const sessionCookie = setCookie.match(/__Host-opscore_session=([^;]+)/)?.[0];
+      assert.ok(sessionCookie, 'successful local login issues the HttpOnly session cookie');
+      const meResponse = await fetch(baseUrl + '/api/v1/me', { headers: { cookie: sessionCookie } });
+      assert.equal(meResponse.status, 200, 'the real backend accepts the newly issued session cookie');
+      const me = await meResponse.json();
+      assert.equal(me?.user?.email, 'auth-fixture@example.test');
+      assert.equal(me?.organization?.id, 'org-auth-fixture');
       return {
         mode,
         config: 'AUTH_MODE_OIDC_REQUIRED',
-        login: 'REAL_BACKEND_REACHED_LOCAL_CREDENTIAL_VERIFIER; INVALID FIXTURE CREDENTIALS REJECTED',
+        login: 'REAL_BACKEND_LOGIN_AND_SESSION_COOKIE: PASS',
+        me: 'REAL_BACKEND_SESSION_LOOKUP: PASS',
         status: loginResponse.status
       };
     }
 
+    assert.equal(config.enabled, false, 'OIDC mode stays fail-closed when owner-approval email is not configured in this isolated test');
+    assert.equal(config.reason, 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
     assert.notEqual(config.reason, 'AUTH_MODE_OIDC_REQUIRED', 'OIDC mode must never advertise local-password mode');
     assert.equal(loginResponse.status, 403, 'OIDC mode blocks local password login at the server boundary');
     assert.equal(login?.error?.code, 'OIDC_LOCAL_LOGIN_FORBIDDEN');
