@@ -69,6 +69,9 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
     else if(auth==='customer-cookie') assert.deepEqual(operation.security,[{customerSessionCookie:[]}]);
     else assert.equal(operation.security,undefined,'public/scoped routes do not require an authenticated session');
   }
+  const tenantApproval = inventory.routes.find(r => r.method === 'POST' && r.route === '/api/v1/auth/tenant-join-approval');
+  assert.equal(tenantApproval?.auth, 'required', 'tenant approval decisions require an authenticated organization admin session');
+  assert.deepEqual(openapi.paths['/api/v1/auth/tenant-join-approval']?.post?.security, [{ bearerAuth: [] }]);
   const metrics = inventory.routes.find(r => r.method === 'GET' && r.route === '/metrics');
   assert.equal(metrics?.auth, 'required', 'metrics remains protected by its bearer token');
   assert.deepEqual(openapi.paths['/metrics']?.get?.security, [{ bearerAuth: [] }]);
