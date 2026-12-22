@@ -180,14 +180,14 @@ BEGIN
     -- established OIDC_AUTO_LINK_EMAIL policy remains the sole account-link path.
     IF u.id IS NOT NULL THEN RETURN; END IF;
     INSERT INTO public.users(id,email,password_hash,status,created_at)
-    VALUES(p_user_id,r.email_norm,p_password_hash,'active',p_now)
+    VALUES(p_user_id,r.email_norm,p_password_hash,'active',p_now::timestamptz)
     RETURNING * INTO u;
     INSERT INTO public.oidc_identities(id,issuer,subject,user_id,email_at_link,created_at,updated_at)
-    VALUES(p_oidc_id,p_issuer,p_subject,u.id,r.email_norm,p_now,p_now);
+    VALUES(p_oidc_id,p_issuer,p_subject,u.id,r.email_norm,p_now::timestamptz,p_now::timestamptz);
   END IF;
 
   INSERT INTO public.memberships(user_id,organization_id,role,created_at)
-  VALUES(u.id,r.organization_id,'member',p_now)
+  VALUES(u.id,r.organization_id,'member',p_now::timestamptz)
   ON CONFLICT(user_id,organization_id) DO NOTHING;
 
   UPDATE public.organization_join_requests
