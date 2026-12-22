@@ -176,13 +176,12 @@ BEGIN
     IF u.id IS NULL OR u.status<>'active' OR lower(u.email)<>r.email_norm THEN RETURN; END IF;
   ELSE
     SELECT * INTO u FROM public.users WHERE lower(email)=r.email_norm LIMIT 1;
-    IF u.id IS NULL THEN
-      INSERT INTO public.users(id,email,password_hash,status,created_at)
-      VALUES(p_user_id,r.email_norm,p_password_hash,'active',p_now)
-      RETURNING * INTO u;
-    ELSIF u.status<>'active' THEN
-      RETURN;
-    END IF;
+    -- Never auto-link an existing account based only on an email claim. The
+    -- established OIDC_AUTO_LINK_EMAIL policy remains the sole account-link path.
+    IF u.id IS NOT NULL THEN RETURN; END IF;
+    INSERT INTO public.users(id,email,password_hash,status,created_at)
+    VALUES(p_user_id,r.email_norm,p_password_hash,'active',p_now)
+    RETURNING * INTO u;
     INSERT INTO public.oidc_identities(id,issuer,subject,user_id,email_at_link,created_at,updated_at)
     VALUES(p_oidc_id,p_issuer,p_subject,u.id,r.email_norm,p_now,p_now);
   END IF;
