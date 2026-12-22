@@ -60,12 +60,12 @@ test('Web OIDC callback issues a tenant-scoped session for linked identities and
     server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"),
     server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')")
   );
-  assert.match(callback, /store\\.loginOidc\\(verifiedIdentity\\)/);
-  assert.doesNotMatch(callback, /createOwnerApprovalRequest/);
-  assert.doesNotMatch(callback, /ownerApprovalLogin\\.consume/);
-  assert.match(callback, /notifyOwnerOfSuccessfulLogin/);
-  assert.match(server, /Notification delivery is best-effort and must never invalidate a valid session/);
-  assert.match(server, /OIDC_AUTO_LINK_EMAIL/);
+  assert.ok(callback.includes('store.loginOidc(verifiedIdentity)'));
+  assert.ok(!callback.includes('createOwnerApprovalRequest'));
+  assert.ok(!callback.includes('ownerApprovalLogin.consume'));
+  assert.ok(callback.includes('notifyOwnerOfSuccessfulLogin'));
+  assert.ok(server.includes('Notification delivery is best-effort and must never invalidate a valid session'));
+  assert.ok(server.includes('OIDC_AUTO_LINK_EMAIL'));
 });
 
 test('Native mobile and API OIDC exchanges retain their existing approval gate', () => {
@@ -74,12 +74,12 @@ test('Native mobile and API OIDC exchanges retain their existing approval gate',
   const callbackStart = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')");
   const callbackEnd = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config')", callbackStart);
   const webCallback = server.slice(callbackStart, callbackEnd);
-  assert.doesNotMatch(webCallback, /ownerApprovalLogin\\.consume/);
+  assert.ok(!webCallback.includes('ownerApprovalLogin.consume'));
   assert.equal((server.match(/ownerApprovalLogin\\.consume\\(/g) || []).length, 2);
-  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/auth\\/oidc\\/mobile-exchange'/);
-  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/auth\\/oidc\\/exchange'/);
-  assert.match(server, /ownerApprovalLogin\\.createRequest\\(/);
-  assert.match(server, /ownerApprovalLogin\\.decide\\(/);
+  assert.ok(server.includes("url.pathname === '/api/v1/auth/oidc/mobile-exchange'"));
+  assert.ok(server.includes("url.pathname === '/api/v1/auth/oidc/exchange'"));
+  assert.ok(server.includes('ownerApprovalLogin.createRequest('));
+  assert.ok(server.includes('ownerApprovalLogin.decide('));
 });
 
 test('Browser performs only same-origin requests and stores no provider tokens', () => {
