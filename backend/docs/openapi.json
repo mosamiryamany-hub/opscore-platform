@@ -16899,7 +16899,12 @@
           }
         },
         "x-opscore-source": "src/server.js:2173",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },
