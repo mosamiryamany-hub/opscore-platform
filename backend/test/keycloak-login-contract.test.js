@@ -99,7 +99,7 @@ test('Organization approval requires a persisted owner/admin session in the exac
   assert.match(route, /decidedBy: principal\.user\?\.email/);
 });
 test('Tenant join approval notifications are sent individually to organization admins', () => {
-  assert.match(server, /Promise\.all\(approvers\.map\(to => require\('\.\/adapters\/notifications'\)\.sendEmail\(/);
+  assert.match(server, /Promise\.allSettled\(approvers\.map\(to => require\('\.\/adapters\/notifications'\)\.sendEmail\(/);
   assert.doesNotMatch(server, /sendEmail\(\{\s*to:\s*approvers/);
 });
 
