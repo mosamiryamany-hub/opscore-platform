@@ -147,11 +147,12 @@ function b64urlJson(value) {
 function oidcIssuerConfig() {
   const issuer = String(process.env.OIDC_ISSUER || '').trim().replace(/\/$/, '');
   const audience = String(process.env.OIDC_AUDIENCE || '').trim();
+  const clientId = String(process.env.OIDC_CLIENT_ID || '').trim() || audience;
   if (!issuer || !audience) throw new Error('OIDC_CONFIGURATION_REQUIRED');
   let u; try { u = new URL(issuer); } catch { throw new Error('OIDC_ISSUER_INVALID'); }
   if (u.username || u.password || !['https:','http:'].includes(u.protocol)) throw new Error('OIDC_ISSUER_INVALID');
   if (process.env.NODE_ENV === 'production' && u.protocol !== 'https:') throw new Error('OIDC_ISSUER_TLS_REQUIRED');
-  return { issuer, audience };
+  return { issuer, audience, clientId };
 }
 async function fetchJsonWithTimeout(url, timeoutMs = 8000, maxBytes = 1024 * 1024) {
   const controller = new AbortController();
@@ -195,7 +196,7 @@ async function getOidcDiscoveryAndKeys(forceRefresh = false) {
       }
       const jwks = await fetchJsonWithTimeout(jwksUri);
       if (!Array.isArray(jwks.keys)) throw new Error('OIDC_JWKS_INVALID');
-      const value = { issuer, audience: oidcIssuerConfig().audience, discovery, keys: jwks.keys, expiresAt: nowMs + 5*60*1000 };
+      const value = { issuer, audience: oidcIssuerConfig().audience, clientId: oidcIssuerConfig().clientId, discovery, keys: jwks.keys, expiresAt: nowMs + 5*60*1000 };
       oidcCache.set(issuer, value);
       return value;
     })();
@@ -218,7 +219,7 @@ async function getOidcDiscoveryAndKeys(forceRefresh = false) {
   }
   const jwks = await fetchJsonWithTimeout(jwksUri);
   if (!Array.isArray(jwks.keys)) throw new Error('OIDC_JWKS_INVALID');
-  const value = { issuer, audience: oidcIssuerConfig().audience, discovery, keys: jwks.keys, expiresAt: nowMs + 5*60*1000 };
+  const value = { issuer, audience: oidcIssuerConfig().audience, clientId: oidcIssuerConfig().clientId, discovery, keys: jwks.keys, expiresAt: nowMs + 5*60*1000 };
   oidcCache.set(issuer, value);
   return value;
 }
@@ -237,13 +238,13 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   const verifier = crypto.createVerify('RSA-SHA256'); verifier.update(`${parts[0]}.${parts[1]}`); verifier.end();
   const signature = Buffer.from(parts[2].replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4-parts[2].length%4)%4),'base64');
   if (!verifier.verify(key, signature)) throw new Error('OIDC_SIGNATURE_INVALID');
-  const {issuer,audience}=meta, skew=Math.max(0,Math.min(300,Number(process.env.OIDC_CLOCK_SKEW_SECONDS||60)));
+  const {issuer,audience,clientId}=meta, expectedAudience=clientId||audience, skew=Math.max(0,Math.min(300,Number(process.env.OIDC_CLOCK_SKEW_SECONDS||60)));
   const nowSec=Math.floor(Date.now()/1000);
   if (typeof payload.iss !== 'string' || payload.iss.replace(/\/$/,'') !== issuer) throw new Error('OIDC_CLAIM_ISS_INVALID');
   const audiences=Array.isArray(payload.aud)?payload.aud:[payload.aud];
-  if (!audiences.length || !audiences.every(value => typeof value === 'string' && value.trim()) || !audiences.includes(audience)) throw new Error('OIDC_CLAIM_AUD_INVALID');
-  if (audiences.length > 1 && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
-  if (payload.azp !== undefined && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
+  if (!audiences.length || !audiences.every(value => typeof value === 'string' && value.trim()) || !audiences.includes(expectedAudience)) throw new Error('OIDC_CLAIM_AUD_INVALID');
+  if (audiences.length > 1 && payload.azp !== expectedAudience) throw new Error('OIDC_CLAIM_AZP_INVALID');
+  if (payload.azp !== undefined && payload.azp !== expectedAudience) throw new Error('OIDC_CLAIM_AZP_INVALID');
   if (typeof payload.sub !== 'string' || !payload.sub.trim()) throw new Error('OIDC_SUBJECT_MISSING');
   if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp <= nowSec - skew) throw new Error('OIDC_TOKEN_EXPIRED');
   if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > nowSec + skew)) throw new Error('OIDC_TOKEN_NOT_YET_VALID');
@@ -251,7 +252,7 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   if (expectedNonce !== null && String(payload.nonce || '') !== String(expectedNonce)) throw new Error('OIDC_NONCE_MISMATCH');
   if (typeof payload.email !== 'string' || !payload.email.trim() || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
   const emailClaim=payload.email.trim().toLowerCase();
-  return { issuer, audience, subject:String(payload.sub), email:emailClaim, emailVerified:true, claims:payload };
+  return { issuer, audience: expectedAudience, subject:String(payload.sub), email:emailClaim, emailVerified:true, claims:payload };
 }
 function deriveKey(secret, purpose) {
   const salt = Buffer.from('opscore-key-derivation-v1', 'utf8');

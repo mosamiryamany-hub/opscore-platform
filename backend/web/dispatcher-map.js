@@ -476,13 +476,13 @@ async function ensureMap() {
   const provider = $('mapProvider');
   if (provider) provider.textContent = resolved.label;
 
-  const defaultCenter = [31.2357, 30.0444];
-  const defaultZoom = resolved.external ? 11 : 1.2;
+  // Keep the historical world overview start position. Application code fits
+  // bounds when tenant features arrive; e2e acceptance also drives the camera.
   state.map = new maplibregl.Map({
     container,
     style: resolved.style,
-    center: defaultCenter,
-    zoom: defaultZoom,
+    center: [0, 0],
+    zoom: 1.2,
     attributionControl: true,
     cooperativeGestures: true,
     // Preserve the WebGL drawing buffer only in the isolated browser acceptance
@@ -493,6 +493,7 @@ async function ensureMap() {
   state.map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
   state.map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
   state.map.on('load', () => {
+    if (state.map.getSource('technician-checkins')) return;
     state.map.addSource('technician-checkins', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] }

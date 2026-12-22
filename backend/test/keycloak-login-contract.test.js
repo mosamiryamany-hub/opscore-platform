@@ -12,7 +12,7 @@ const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
 test('Keycloak config endpoint exposes only public issuer and client metadata', () => {
   assert.match(server, /GET' && url\.pathname === '\/api\/v1\/auth\/oidc\/config'/);
-  assert.match(server, /clientId: audience, providers:/);
+  assert.match(server, /clientId, providers:/);
   assert.match(server, /OWNER_APPROVAL_EMAIL_NOT_CONFIGURED/);
   assert.match(server, /providerStatus\(\)\.email/);
   assert.match(client, /Owner approval email is not configured yet/);
@@ -76,8 +76,8 @@ test('Browser performs only same-origin requests and stores no provider tokens',
 });
 
 test('OIDC ID tokens require iat and validate azp whenever the claim is present', () => {
-  assert.match(security, /payload\.azp !== undefined && payload\.azp !== audience/);
-  assert.match(security, /audiences\.length > 1 && payload\.azp !== audience/);
+  assert.match(security, /payload\.azp !== undefined && payload\.azp !== expectedAudience/);
+  assert.match(security, /audiences\.length > 1 && payload\.azp !== expectedAudience/);
   assert.match(security, /typeof payload\.exp !== 'number'/);
   assert.match(security, /typeof payload\.iat !== 'number'/);
   assert.match(security, /typeof payload\.sub !== 'string'/);

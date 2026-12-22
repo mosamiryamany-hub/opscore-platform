@@ -2143,7 +2143,7 @@ function route(req, res) {
         if (!/^[A-Za-z0-9_-]{43}$/.test(state) || !/^[A-Za-z0-9_-]{43}$/.test(nonce)
             || !/^[A-Za-z0-9_-]{43}$/.test(codeChallenge)) throw new Error('OIDC_MOBILE_REQUEST_INVALID');
         const redirectUri = mobileOidcRedirectUri();
-        const { issuer, audience } = oidcIssuerConfig();
+        const { issuer, audience, clientId } = oidcIssuerConfig();
         if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
         const discoveryUrl = new URL('.well-known/openid-configuration', issuer.endsWith('/') ? issuer : issuer + '/.');
         const discoveryResponse = await fetch(discoveryUrl, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000) });
@@ -2158,7 +2158,7 @@ function route(req, res) {
           state, nonce, codeChallenge, provider, secret: process.env.OIDC_STATE_SECRET
         });
         authorizationEndpoint.search = new URLSearchParams({
-          client_id: audience, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile email',
+          client_id: clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile email',
           state: signedState, nonce, code_challenge: codeChallenge, code_challenge_method: 'S256', kc_idp_hint: provider
         }).toString();
         return json(res, 200, { authorizationUrl: authorizationEndpoint.toString(), redirectUri, provider, state: signedState }, { 'cache-control': 'no-store', pragma: 'no-cache' });
@@ -2181,7 +2181,7 @@ function route(req, res) {
       });
       const provider = mobileState.provider;
       const redirectUri = mobileOidcRedirectUri();
-      const { issuer, audience } = oidcIssuerConfig();
+      const { issuer, audience, clientId } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
       if (!clientSecret) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
       const discoveryUrl = new URL('.well-known/openid-configuration', issuer.endsWith('/') ? issuer : issuer + '/.');
@@ -2196,7 +2196,7 @@ function route(req, res) {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
         body: new URLSearchParams({
-          grant_type: 'authorization_code', client_id: audience, client_secret: clientSecret,
+          grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret,
           code, redirect_uri: redirectUri, code_verifier: codeVerifier
         }),
         redirect: 'error',
@@ -2234,7 +2234,7 @@ function route(req, res) {
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
       const providers = new Set(['google', 'github', 'microsoft', 'apple']);
       if (!providers.has(provider)) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
-      const { issuer, audience } = oidcIssuerConfig();
+      const { issuer, audience, clientId } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
       const stateSecret = String(process.env.OIDC_STATE_SECRET || '');
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
@@ -2257,7 +2257,7 @@ function route(req, res) {
       const signature = crypto.createHmac('sha256', stateSecret).update(payload).digest('base64url');
       const stateCookie = '__Host-opscore_oidc_state=' + payload + '.' + signature + '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600';
       authorizationEndpoint.search = new URLSearchParams({
-        client_id: audience,
+        client_id: clientId,
         redirect_uri: redirectUri,
         response_type: 'code',
         scope: 'openid profile email',
@@ -2297,7 +2297,7 @@ function route(req, res) {
       if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) throw new Error('OIDC_STATE_SIGNATURE_INVALID');
       pending = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
       if (pending.state !== returnedState || Date.now() - Number(pending.createdAt) > 10 * 60 * 1000 || Date.now() < Number(pending.createdAt)) throw new Error('OIDC_STATE_INVALID');
-      const { issuer, audience } = oidcIssuerConfig();
+      const { issuer, audience, clientId } = oidcIssuerConfig();
       const clientSecret = String(process.env.OIDC_CLIENT_SECRET || '');
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
       if (!clientSecret || !redirectUri) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
@@ -2309,7 +2309,7 @@ function route(req, res) {
       const tokenResponse = await fetch(discovery.token_endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
-        body: new URLSearchParams({ grant_type: 'authorization_code', client_id: audience, client_secret: clientSecret, code, redirect_uri: redirectUri, code_verifier: pending.verifier }),
+        body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret, code, redirect_uri: redirectUri, code_verifier: pending.verifier }),
         redirect: 'error',
         signal: AbortSignal.timeout(8000)
       });
@@ -2387,12 +2387,12 @@ function route(req, res) {
       if (!ownerEmailValid || !emailReadiness.configured) {
         return json(res, 200, { enabled: false, reason: 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED' }, { 'cache-control': 'no-store' });
       }
-      const { issuer, audience } = oidcIssuerConfig();
+      const { issuer, audience, clientId } = oidcIssuerConfig();
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
       const callback = redirectUri ? new URL(redirectUri) : null;
       if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32 || !callback || callback.pathname !== '/api/v1/auth/oidc/callback' || callback.search || callback.hash || (config.nodeEnv === 'production' && callback.protocol !== 'https:')) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
       let mobileEnabled = false; try { mobileOidcRedirectUri(); mobileEnabled = true; } catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
-      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId: audience, providers: ['google','github','microsoft','apple'] }, { 'cache-control': 'no-store' });
+      return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId, providers: ['google','github','microsoft','apple'] }, { 'cache-control': 'no-store' });
     } catch (error) { return fail(res, error); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange') {
