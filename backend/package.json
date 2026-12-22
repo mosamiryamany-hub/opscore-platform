@@ -11,7 +11,7 @@
     "vendor:map-engines": "node scripts/vendor-map-engines.js",
     "benchmark:map:h3": "node scripts/benchmark-map-h3.js",
     "dev": "node src/server.js",
-    "start": "NODE_ENV=production node src/server.js",
+    "start": "NODE_ENV=production node src/start.js",
     "test": "node scripts/release-test-runner.js",
     "db:check": "node scripts/db-check.js",
     "db:migrations:preflight": "node scripts/migration-preflight.js",
@@ -60,7 +60,8 @@
     "db:ledger:full": "node scripts/full-migration-ledger-gate.js",
     "verify:release:self-hosted": "node scripts/verify-self-hosted-release-identity.js",
     "backup:postgres:encrypted": "node scripts/backup-postgres-encrypted.js",
-    "privacy:retention:run": "node scripts/privacy-retention-worker.js"
+    "privacy:retention:run": "node scripts/privacy-retention-worker.js",
+    "start:single": "NODE_ENV=production OPSC_DISABLE_CLUSTER=true node src/server.js"
   },
   "bin": {
     "opscore": "bin/opscore.js"

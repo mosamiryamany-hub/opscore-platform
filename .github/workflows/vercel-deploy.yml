@@ -180,8 +180,11 @@ jobs:
   verify:
     name: vercel-contract-verify
     needs: [source-verify, postgres-acceptance, mobile-scope, mobile-audit]
+    # always()+!cancelled(): mobile-audit is skipped when mobile/ is unchanged;
+    # without this, a skipped dependency can cascade and starve deploy.
     if: >-
       always() &&
+      !cancelled() &&
       (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -226,8 +229,11 @@ jobs:
 
 
   deploy:
+    # Do not list mobile-audit here. It is skipped when mobile/ is unchanged;
+    # listing a skipped job in needs would skip deploy even after verify passes.
     needs: [verify, postgres-acceptance]
     # Production deploy is never automatic on push. Require explicit owner authorization and a separately reviewed staged-probe OIDC readiness flag.
+    # !cancelled() + explicit needs.*.result checks: skipped upstream jobs must not cascade-skip deploy.
     if: >-
       !cancelled() &&
       needs.verify.result == 'success' &&
