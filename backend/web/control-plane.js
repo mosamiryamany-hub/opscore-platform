@@ -156,7 +156,7 @@
     $('loginTitle').textContent = 'Sign-in temporarily unavailable';
     setMessage(oidcMessage, message, 'error');
   }
-  async function startOidcLogin(provider, intent = 'login') {
+  async function startOidcLogin(provider, intent = 'login', organizationId = '') {
     if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
     const buttons = Array.from(document.querySelectorAll('[data-oidc-provider]'));
     buttons.forEach((button) => { button.disabled = true; });
@@ -164,7 +164,7 @@
     try {
       const config = await oidcConfig();
       if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
-      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent));
+      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent) + (intent === 'signup' ? '&organizationId=' + encodeURIComponent(organizationId) : ''));
     } catch (error) {
       setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
       buttons.forEach((button) => { button.disabled = false; });
@@ -183,6 +183,14 @@
           ? 'A sign-in approval request was emailed to the OpsCore owner. No session was created. After approval, sign in again with the same provider.'
           : 'The owner has not approved this sign-in yet. Wait for the approval decision, then sign in again with the same provider.',
         'success');
+      return false;
+    }
+    if (approvalStatus === 'tenant_join_request_pending') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Waiting for organization approval';
+      setMessage(oidcMessage, 'The organization administrator has not approved this request yet. Keep this browser and try Create account again after approval.', 'success');
       return false;
     }
     if (approvalStatus === 'tenant_join_request_sent') {
@@ -213,7 +221,11 @@
     }
     throw new Error('SSO_LOGIN_FAILED');
   }
-  $('createAccount').addEventListener('click', () => startOidcLogin('email', 'signup'));
+  $('createAccount').addEventListener('click', () => {
+    const organizationId = $('signupOrganization').value.trim();
+    if (!organizationId) { setMessage(oidcMessage, 'Enter your organization code before creating an account.', 'error'); return; }
+    startOidcLogin('email', 'signup', organizationId);
+  });
   document.querySelectorAll('[data-oidc-provider]').forEach((button) => {
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });
