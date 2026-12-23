@@ -71,7 +71,7 @@ test('rejects Preview, missing deployment IDs, and non-CI identity', async () =>
         deployment: { ...proof.deployment, environment: 'preview' }
       })
     ),
-    /PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED/
+    /PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION/
   );
   await assert.rejects(
     readProductionDeploymentIdentity(
@@ -82,7 +82,18 @@ test('rejects Preview, missing deployment IDs, and non-CI identity', async () =>
         deployment: { ...proof.deployment, id: null }
       })
     ),
-    /PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED/
+    /PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION/
+  );
+  await assert.rejects(
+    readProductionDeploymentIdentity(
+      'https://opscore-platform.vercel.app',
+      expectedCommit,
+      async () => response(200, {
+        ...proof,
+        deployment: { ...proof.deployment, id: null }
+      })
+    ),
+    /PRODUCTION_RELEASE_IDENTITY_DEPLOYMENT_ID_INVALID/
   );
   await assert.rejects(
     readProductionDeploymentIdentity(
@@ -93,7 +104,7 @@ test('rejects Preview, missing deployment IDs, and non-CI identity', async () =>
         sourceCommitIdentitySource: 'operator-source-commit'
       })
     ),
-    /PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED/
+    /PRODUCTION_RELEASE_IDENTITY_PROVENANCE_NOT_ATTESTED/
   );
 });
 
@@ -165,6 +176,30 @@ test('candidate identity rejects missing fail-closed flags, wrong team hosts, mi
     readProductionDeploymentIdentity(origin, expectedCommit, async () => response(200, proof), {
       env: { ...env, OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: 'dpl_Different123' }
     }),
-    /PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED/
+    /PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION/
+  );
+});
+
+test('uses the supplied environment for the explicit missing-deployment-ID exception without weakening commit or CI attestation', async () => {
+  const proofWithoutDeploymentId = {
+    ...proof,
+    deployment: { ...proof.deployment, status: 'unavailable', environment: 'unknown', id: null }
+  };
+  const identity = await readProductionDeploymentIdentity(
+    'https://opscore-platform.vercel.app',
+    expectedCommit,
+    async () => response(200, proofWithoutDeploymentId),
+    { env: { OPSC_EVIDENCE_ALLOW_MISSING_DEPLOYMENT_ID: 'true' } }
+  );
+  assert.equal(identity.commitSha, expectedCommit);
+  assert.equal(identity.deploymentId, '');
+  await assert.rejects(
+    readProductionDeploymentIdentity(
+      'https://opscore-platform.vercel.app',
+      expectedCommit,
+      async () => response(200, { ...proofWithoutDeploymentId, ci: { ...proof.ci, commitSha: 'b'.repeat(40) } }),
+      { env: { OPSC_EVIDENCE_ALLOW_MISSING_DEPLOYMENT_ID: 'true' } }
+    ),
+    /PRODUCTION_RELEASE_IDENTITY_CI_COMMIT_MISMATCH/
   );
 });
