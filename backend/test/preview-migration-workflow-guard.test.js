@@ -175,14 +175,14 @@ test('historical migrations tolerate the absent legacy opscore_app role without 
 });
 
 test('Preview HTTP acceptance passes the bootstrap URL only to exact-target fixture cleanup', () => {
-  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.ok(previewApply.includes("OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'"), "fixture cleanup must use the same API-resolved preview host");
   const httpStepStart = previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon');
   const finalizeStepStart = previewApply.indexOf('Finalize Preview acceptance gate', httpStepStart);
   assert.ok(httpStepStart >= 0 && finalizeStepStart > httpStepStart);
   const httpStep = previewApply.slice(httpStepStart, finalizeStepStart);
   assert.match(httpStep, /OPSC_PG_ACCEPTANCE_URL=.*runtime\.uri/);
-  assert.match(httpStep, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(httpStep, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.doesNotMatch(httpStep, /OPSC_MIGRATION_DATABASE_URL/);
 });
 
@@ -204,7 +204,7 @@ test('Preview HTTP acceptance signs with a short-lived isolated HMAC key and rev
   assert.match(prepare, /OPSC_TENANT_CONTEXT_KEY_ID/);
   assert.match(prepare, /add-mask/);
   assert.match(http, /OPSC_PG_ACCEPTANCE_URL=.*runtime\.uri/);
-  assert.match(http, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(http, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.match(cleanup, /if: always\(\)/);
   assert.match(cleanup, /DELETE FROM opscore_security\.context_hmac_keys WHERE key_id/);
   assert.match(cleanup, /PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS/);
