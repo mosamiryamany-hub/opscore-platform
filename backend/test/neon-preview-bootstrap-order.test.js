@@ -15,7 +15,12 @@ test('Preview manual acceptance verifies existing migration-owner capabilities w
   assert.ok(bootstrapStart >= 0 && diagnosisStart > bootstrapStart && migrationStart > diagnosisStart);
 
   const bootstrap = workflow.slice(bootstrapStart, diagnosisStart);
-  assert.match(bootstrap, /if: github\.event_name == 'workflow_dispatch'/);
+  assert.match(bootstrap, /if: github\.ref == 'refs\/heads\/main' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(bootstrap, /\$BOOTSTRAP_PASSWORD\b/);
+  assert.match(bootstrap, /::add-mask::\$BOOTSTRAP_PASSWORD/);
+  assert.match(bootstrap, /CREATE ROLE opscore_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE PASSWORD/);
+  assert.match(bootstrap, /ALTER ROLE opscore_owner WITH LOGIN PASSWORD/);
+  assert.doesNotMatch(bootstrap, /ALTER ROLE neondb_owner/);
   assert.match(bootstrap, /current_user <> 'opscore_owner'/);
   assert.match(bootstrap, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
   assert.match(bootstrap, /migration_role\.rolcanlogin IS NOT TRUE/);
