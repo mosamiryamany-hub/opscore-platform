@@ -64,6 +64,7 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client
       - name: Create historical reference and exact clone; compare every public table and RLS policy
+        # Remove checked-in evidence so a preflight failure cannot upload an old PASS as this run's result.
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ inputs.neon_project_id }}
@@ -76,7 +77,10 @@ jobs:
           OPSC_NEON_BRANCH_LIMIT: ${{ inputs.neon_branch_limit }}
           OPSC_PRODUCTION_PITR_LOOKBACK_SECONDS: '300'
           GITHUB_SHA: ${{ github.sha }}
-        run: node backend/scripts/collect-production-recovery-point.js
+        run: |
+          set -euo pipefail
+          rm -f backend/docs/verification/PRODUCTION_RECOVERY_POINT.json backend/docs/verification/PRODUCTION_RECOVERY_POINT.json.sha256 backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json.sha256
+          node backend/scripts/collect-production-recovery-point.js
       - name: Upload full-data recovery and native PITR evidence, including FAIL/BLOCKED reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
@@ -87,7 +91,7 @@ jobs:
             backend/docs/verification/PRODUCTION_RECOVERY_POINT.json.sha256
             backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json
             backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json.sha256
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
 
   session-isolation:

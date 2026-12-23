@@ -352,7 +352,8 @@ function writeEvidence(filePath, evidence) {
 }
 
 function safeReason(error) {
-  const code = error && typeof error.code === 'string' ? error.code : '';
+  const code = error && typeof error.code === 'string' ? error.code :
+    (error && typeof error.message === 'string' ? error.message : '');
   // Only return fixed, reviewed failure identifiers. Never persist provider error
   // messages or arbitrary exception text into recovery evidence or its digest.
   switch (code) {
