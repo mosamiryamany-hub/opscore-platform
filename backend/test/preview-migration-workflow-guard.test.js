@@ -80,6 +80,10 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.doesNotMatch(previewApply, /OPSC_MIGRATION_PINNED_NEON_IDENTITY/);
   assert.doesNotMatch(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH|APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
+  assert.match(previewApply, /get\("endpoints"\)/, 'ephemeral endpoint must come from Neon Create Branch response');
+  assert.match(previewApply, /NEON_EPHEMERAL_CREATE_ENDPOINT_NOT_UNIQUE/);
+  assert.ok(previewApply.includes('branches/$BRANCH_ID/endpoints'), 'existing branch lookup must be branch-scoped');
+  assert.doesNotMatch(previewApply, /\/projects\/\$\{PROJECT_ID\}\/endpoints\?limit=100/);
   assert.match(previewApply, /branch_id.*BRANCH_ID/);
   assert.ok(previewApply.includes("EXPECTED_HOST: ${{ steps.neon.outputs.host }}"), "preview connection host must be API-resolved for the exact isolated branch");
   assert.ok(previewApply.includes("SOURCE_HOST: ep-cold-pine-bc345jqk.c-16.us-east-1.aws.neon.tech"), "Vercel source connection rebinding must accept only the exact source host");
