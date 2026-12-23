@@ -128,11 +128,29 @@ test('Local password mode is selected only by the explicit server AUTH_MODE resp
     server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"),
     server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')")
   );
-  assert.match(endpoint, /authProviderGate\(\) !== 'oidc'/);
+  assert.match(endpoint, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
   assert.match(endpoint, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
   assert.match(client, /config\.reason === 'AUTH_MODE_OIDC_REQUIRED'/);
   assert.match(client, /oidcPanel\.hidden = true/);
   assert.match(client, /\$\('loginForm'\)\.hidden = false/);
+});
+
+test('Hybrid mode enables web Auth0 and email OTP together without enabling web passwords or native OIDC', () => {
+  assert.match(security, /!\['local','oidc','email_otp','hybrid'\]\.includes\(mode\)/);
+  assert.match(security, /mode === 'oidc' \|\| mode === 'hybrid'/);
+  const webStart = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/start')"), server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"));
+  const webCallback = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"), server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"));
+  const mobileStart = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/mobile-start')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/mobile-exchange')"));
+  assert.match(webStart, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
+  assert.match(webCallback, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
+  assert.match(mobileStart, /authProviderGate\(\) !== 'oidc'/);
+  assert.match(server, /authMode === 'hybrid'\) && url\.pathname === '\/api\/v1\/auth\/login'/);
+  assert.match(server, /authMode === 'local' \|\| authMode === 'email_otp' \|\| authMode === 'hybrid'/);
+  assert.match(server, /mode: 'unavailable'/);
+  assert.match(html, /id="otpLogin"/);
+  assert.match(html, /if \(!box \|\| !cfg\.enabled\) return/);
+  assert.match(client, /if \(config\.enabled\)/);
+  assert.match(client, /oidcPanel\.hidden = false/);
 });
 
 test('OIDC mode and indeterminate configuration fail closed without exposing password login', () => {
