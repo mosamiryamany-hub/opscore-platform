@@ -718,9 +718,9 @@ jobs:
         run: |
           set -euo pipefail
           export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"
-          export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"
+          export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/owner.uri")"
           export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'
-          export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'
+          export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='neondb_owner'
           export OPSC_PG_ACCEPTANCE_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_STRICT='true'
           export OPSC_PG_ACCEPTANCE_RESULT_FILE="${GITHUB_WORKSPACE}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json"
