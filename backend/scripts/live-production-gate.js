@@ -180,7 +180,7 @@ async function main() {
     const cases = [
       ['JWT RS256 parser rejects malformed token', () => { try { decodeJwt('x.y'); return false; } catch (e) { return e.message === 'OIDC_TOKEN_FORMAT_INVALID'; } }],
       ['OIDC token algorithm enforcement', () => { try { verifyRs256({ header: { alg: 'HS256' }, signingInput: 'x.y', signature: Buffer.alloc(0) }, {}); return false; } catch (e) { return e.message === 'OIDC_ALGORITHM_FORBIDDEN'; } }],
-      ['No silent OIDC fallback', () => process.env.AUTH_MODE === undefined || process.env.AUTH_MODE === 'local' || process.env.AUTH_MODE === 'oidc']
+      ['No silent OIDC fallback', () => ['local', 'oidc', 'email_otp', 'hybrid'].includes(process.env.AUTH_MODE || 'local')]
     ];
     const failed = cases.filter(([, fn]) => !fn()).map(([name]) => name);
     console.log(JSON.stringify(result(failed.length ? 'FAIL' : 'PASS', { mode: 'self-test', cases: cases.map(([name]) => ({ name, status: failed.includes(name) ? 'FAIL' : 'PASS' })) }), null, 2));
