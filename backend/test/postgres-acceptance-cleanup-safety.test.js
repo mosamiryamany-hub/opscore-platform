@@ -147,8 +147,8 @@ test('Preview and disposable PostgreSQL 18 pass separate exact-target migration-
   const pg18Workflow = fs.readFileSync(path.join(workflowDir, 'digital-twin-postgres-live.yml'), 'utf8');
 
   assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"'));
-  assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"'));
-  assert.ok(previewWorkflow.includes("OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'"));
+  assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/owner.uri")"'));
+  assert.ok(previewWorkflow.includes("OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='neondb_owner'"));
 
   assert.ok(pg18Workflow.includes('OPSC_PG_ACCEPTANCE_URL=postgresql://opscore_runtime:'));
   assert.ok(pg18Workflow.includes('OPSC_PG_ACCEPTANCE_CLEANUP_URL=postgresql://neondb_owner:${owner_password}@127.0.0.1:5432/opscore_http_acceptance'));
