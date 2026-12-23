@@ -2313,7 +2313,7 @@ function route(req, res) {
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/start') {
     return (async () => {
     try {
-      if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
+      if (!['oidc', 'hybrid'].includes(authProviderGate())) throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
       const intent = String(url.searchParams.get('intent') || 'login').toLowerCase();
       const providers = new Set(['google', 'github', 'microsoft', 'apple', 'facebook', 'email']);
@@ -2382,7 +2382,7 @@ function route(req, res) {
     let pending = null;
     let verifiedIdentity = null;
     try {
-      if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
+      if (!['oidc', 'hybrid'].includes(authProviderGate())) throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const code = String(url.searchParams.get('code') || '');
       const returnedState = String(url.searchParams.get('state') || '');
       if (!code || !returnedState || url.searchParams.has('error')) throw new Error('OIDC_CALLBACK_INVALID');
@@ -2505,7 +2505,7 @@ function route(req, res) {
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
     try {
-      if (authProviderGate() !== 'oidc') return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
+      if (!['oidc', 'hybrid'].includes(authProviderGate())) return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
       const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim();
       const ownerEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail);
       const emailReadiness = require('./adapters/notifications').providerStatus().email;
@@ -2610,13 +2610,22 @@ function route(req, res) {
   }
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/otp/config') {
-    let authMode = 'local';
-    try { authMode = authProviderGate(); } catch (_) { /* report disabled */ }
+    let authMode;
+    try { authMode = authProviderGate(); }
+    catch (error) {
+      return json(res, 200, {
+        enabled: false,
+        mode: 'unavailable',
+        expiresInSeconds: 600,
+        resendCooldownMs: 60000,
+        reason: String(error && error.message || 'AUTH_MODE_INVALID')
+      }, { 'cache-control': 'no-store' });
+    }
     const secretOk = Buffer.byteLength(String(process.env.OPSC_EMAIL_OTP_SECRET || process.env.OIDC_STATE_SECRET || '')) >= 32;
     const emailReady = (() => {
       try { return require('./adapters/notifications').providerStatus().email; } catch { return { configured: false }; }
     })();
-    const enabled = (authMode === 'local' || authMode === 'email_otp') && secretOk && !!emailReady.configured;
+    const enabled = (authMode === 'local' || authMode === 'email_otp' || authMode === 'hybrid') && secretOk && !!emailReady.configured;
     return json(res, 200, {
       enabled,
       mode: authMode,
@@ -2639,7 +2648,7 @@ function route(req, res) {
       console.error('auth.login.provider_gate_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
       return fail(res,e);
     }
-    if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
+    if (authMode === 'oidc' || (authMode === 'hybrid' && url.pathname === '/api/v1/auth/login')) return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
     if (authMode === 'email_otp') return fail(res, Object.assign(new Error('PASSWORD_LOGIN_DISABLED'), { code:'PASSWORD_LOGIN_DISABLED' }));
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
