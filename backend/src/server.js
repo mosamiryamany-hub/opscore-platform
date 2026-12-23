@@ -93,6 +93,7 @@ const {authProviderGate, oidcIssuerConfig, verifyOidcIdToken} = require('./secur
 const { createEmailOtp } = require('./email-login-otp');
 const { sendEmail: notifySendEmail } = require('./adapters/notifications');
 const ownerApprovalLogin = require('./owner-approval-login');
+const tenantJoinRequests = require('./tenant-join-requests');
 const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
 const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,assertTenantAlignment}=require('./firewall');
 const {evaluateProductionGate,isReadOnlyProductionVerificationRequest,candidateProbeBoundaryDenialReason,isAuthorizedProductionCandidateProbeRequest,isAuthorizedProductionCandidateUnknownRouteProbeRequest,isAuthorizedProductionCandidateRouteAcceptanceProbeRequest,isAuthorizedProductionCandidateDatabaseIdentityRequest}=require('./production-hold');
@@ -236,6 +237,41 @@ function createOwnerApprovalRequest(identity, origin) {
     return Object.freeze({ requestId: request.id, resumeToken: request.resumeToken, expiresAt: request.expiresAt });
   })();
 }
+
+function createTenantJoinApprovalRequest(identity, organizationId) {
+  return (async () => {
+    const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
+    let publicOrigin;
+    try { publicOrigin = new URL(redirectUri).origin; } catch { throw new Error('TENANT_JOIN_PUBLIC_ORIGIN_NOT_CONFIGURED'); }
+    if (config.nodeEnv === 'production' && !publicOrigin.startsWith('https://')) throw new Error('TENANT_JOIN_PUBLIC_ORIGIN_INVALID');
+    const approvers = tenantJoinRequests.listApproverEmails(store.db, organizationId);
+    if (!approvers.length) throw new Error('ORGANIZATION_APPROVER_NOT_CONFIGURED');
+    const request = tenantJoinRequests.createRequest({ db: store.db, identity, organizationId });
+    const link = publicOrigin + '/api/v1/auth/tenant-join-approval#token=' + encodeURIComponent(request.adminToken);
+    const message = [
+      'A verified user requested membership in your OpsCore organization.',
+      'Organization ID: ' + organizationId,
+      'Verified email: ' + identity.email,
+      'Identity provider: ' + identity.provider,
+      'Request: ' + request.id,
+      'Expires: ' + request.expiresAt,
+      '',
+      'Approve or reject this request:',
+      link,
+      '',
+      'No user account, membership, role, or session has been created.'
+    ].join('\n');
+    const deliveries = await Promise.allSettled(approvers.map(to => require('./adapters/notifications').sendEmail({
+      to, subject: '[OpsCore] Organization access request', text: message
+    })));
+    if (!deliveries.some(result => result.status === 'fulfilled' && result.value && result.value.status === 'accepted')) {
+      tenantJoinRequests.expireRequest({ db: store.db, requestId: request.id });
+      throw new Error('TENANT_JOIN_EMAIL_NOT_ACCEPTED');
+    }
+    return Object.freeze({ requestId: request.id, resumeToken: request.resumeToken, expiresAt: request.expiresAt });
+  })();
+}
+
 function ownerApprovalAudit(event) {
   console.info('auth.owner_approval.audit', JSON.stringify(event));
 }
@@ -1297,6 +1333,28 @@ function fail(res, err) {
     // classified and audited as one (admin-route-rbac-matrix contract).
     WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED: [403,'FORBIDDEN'],
     WEBHOOK_DLQ_ADMIN_REQUIRED: [403,'FORBIDDEN'],
+    ORGANIZATION_CODE_REQUIRED: [422,'ORGANIZATION_CODE_REQUIRED'],
+    ORGANIZATION_APPROVER_NOT_CONFIGURED: [503,'ORGANIZATION_APPROVER_NOT_CONFIGURED'],
+    ORGANIZATION_CODE_INVALID: [404,'ORGANIZATION_CODE_INVALID'],
+    OPSC_TENANT_JOIN_REQUEST_INVALID: [404,'ORGANIZATION_CODE_INVALID'],
+    TENANT_JOIN_REQUEST_NOT_FOUND: [404,'TENANT_JOIN_REQUEST_NOT_FOUND'],
+    TENANT_JOIN_REQUEST_ALREADY_EXISTS: [409,'TENANT_JOIN_REQUEST_ALREADY_EXISTS'],
+    TENANT_JOIN_REQUEST_NOT_PENDING: [409,'TENANT_JOIN_REQUEST_NOT_PENDING'],
+    TENANT_JOIN_DECISION_INVALID: [422,'TENANT_JOIN_DECISION_INVALID'],
+    TENANT_JOIN_TOKEN_INVALID: [400,'TENANT_JOIN_TOKEN_INVALID'],
+    TENANT_JOIN_APPROVAL_PENDING: [409,'TENANT_JOIN_APPROVAL_PENDING'],
+    TENANT_JOIN_APPROVAL_REJECTED: [403,'TENANT_JOIN_APPROVAL_REJECTED'],
+    TENANT_JOIN_REQUEST_EXPIRED: [410,'TENANT_JOIN_REQUEST_EXPIRED'],
+    TENANT_JOIN_IDENTITY_MISMATCH: [403,'TENANT_JOIN_IDENTITY_MISMATCH'],
+    TENANT_JOIN_IDENTITY_INVALID: [401,'TENANT_JOIN_IDENTITY_INVALID'],
+    TENANT_JOIN_APPROVAL_REQUIRED: [403,'TENANT_JOIN_APPROVAL_REQUIRED'],
+    TENANT_JOIN_PROVISION_FAILED: [503,'TENANT_JOIN_PROVISION_FAILED'],
+    TENANT_JOIN_REQUEST_CREATE_FAILED: [503,'TENANT_JOIN_REQUEST_CREATE_FAILED'],
+    TENANT_JOIN_PUBLIC_ORIGIN_NOT_CONFIGURED: [503,'TENANT_JOIN_PUBLIC_ORIGIN_NOT_CONFIGURED'],
+    TENANT_JOIN_PUBLIC_ORIGIN_INVALID: [503,'TENANT_JOIN_PUBLIC_ORIGIN_INVALID'],
+    TENANT_JOIN_EMAIL_DELIVERY_FAILED: [503,'TENANT_JOIN_EMAIL_DELIVERY_FAILED'],
+    TENANT_JOIN_EMAIL_NOT_ACCEPTED: [503,'TENANT_JOIN_EMAIL_NOT_ACCEPTED'],
+    OIDC_IDENTITY_ALREADY_LINKED: [409,'OIDC_IDENTITY_ALREADY_LINKED'],
     SESSION_ROLE_FORBIDDEN: [403,'FORBIDDEN']
   };
   const raw = String(err?.message || 'BAD_REQUEST');
@@ -2124,6 +2182,60 @@ function route(req, res) {
     }, req, res, { forceNew: true })).catch(e => fail(res, e));
   }
 
+  if (req.method === 'GET' && url.pathname === '/api/v1/auth/tenant-join-approval') {
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organization access approval</title><body><main id="approval"><h1>Organization access approval</h1><p>Loading request…</p></main><script nonce="${nonce}">
+(async function () {
+  const root=document.getElementById('approval');
+  const token=new URLSearchParams(location.hash.slice(1)).get('token')||'';
+  history.replaceState(null,'',location.pathname);
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){root.textContent='This approval link is invalid.';return;}
+  const post=async decision=>{
+    const response=await fetch('/api/v1/auth/tenant-join-approval',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token,decision})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error&&payload.error.code||'APPROVAL_REQUEST_FAILED');
+    return payload;
+  };
+  try{
+    const payload=await post('view'),r=payload.request;
+    root.replaceChildren();
+    const h=document.createElement('h1');h.textContent='Organization access approval';root.append(h);
+    for(const [k,v] of [['Organization ID',r.organizationId],['Verified email',r.email],['Provider',r.provider],['Expires',r.expiresAt],['Status',r.status]]){
+      const p=document.createElement('p');p.textContent=k+': '+String(v||'');root.append(p);
+    }
+    if(!r.decidable)return;
+    for(const decision of ['approve','reject']){
+      const b=document.createElement('button');b.type='button';b.textContent=decision==='approve'?'Approve membership':'Reject request';
+      b.addEventListener('click',async()=>{for(const x of root.querySelectorAll('button'))x.disabled=true;try{const result=await post(decision);root.replaceChildren();const p=document.createElement('p');p.textContent='Request '+result.requestId+': '+result.status+'. The requester must sign in again to complete account creation.';root.append(p);}catch(e){const p=document.createElement('p');p.textContent=e.message;root.append(p);}});
+      root.append(b);
+    }
+  }catch(e){root.textContent=e.message==='UNAUTHENTICATED'?'Sign in to OpsCore first with an owner or admin account in this organization, then reopen this approval link from the email.':e.message==='FORBIDDEN'||e.message==='ORGANIZATION_ACCESS_FORBIDDEN'?'Only an owner or admin of the requesting organization can decide this request.':'Approval request unavailable: '+e.message;}
+})();
+</script></body></html>`;
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    });
+    return res.end(html);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/auth/tenant-join-approval') {
+    try { loginRateLimit(req); } catch (error) { return fail(res, error); }
+    return rawBody(req).then(raw => {
+      const fields = new URLSearchParams(raw.toString('utf8'));
+      const token = fields.get('token'), decision = fields.get('decision');
+      const principal = ctx(req);
+      if (!principal || principal.apiKeyId || !principal.sessionId || !principal.userId) throw new Error('UNAUTHENTICATED');
+      if (!['owner','admin'].includes(String(principal.role || '').toLowerCase())) throw new Error('FORBIDDEN');
+      const request = tenantJoinRequests.viewRequest({ db: store.db, token });
+      if (String(request.organizationId) !== String(principal.organizationId)) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
+      if (decision === 'view') return json(res, 200, { request }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+      const result = tenantJoinRequests.decide({ db: store.db, token, decision, decidedBy: principal.user?.email || principal.userId });
+      return json(res, 200, { requestId: result.requestId, status: result.status }, { 'cache-control': 'no-store', pragma: 'no-cache' });
+    }).catch(error => fail(res, error));
+  }
   if (url.pathname === '/api/v1/auth/owner-approval' && req.method === 'GET') {
     const nonce = crypto.randomBytes(18).toString('base64');
     const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore sign-in approval</title><body><main id="approval"><h1>OpsCore sign-in approval</h1><p>Loading request details…</p></main><script nonce="${nonce}">
@@ -2316,6 +2428,8 @@ function route(req, res) {
       if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const provider = String(url.searchParams.get('provider') || '').toLowerCase();
       const intent = String(url.searchParams.get('intent') || 'login').toLowerCase();
+      const organizationId = String(url.searchParams.get('organizationId') || '').trim();
+      if (intent === 'signup' && (!organizationId || organizationId.length > 128)) throw new Error('ORGANIZATION_CODE_REQUIRED');
       const providers = new Set(['google', 'github', 'microsoft', 'apple', 'facebook', 'email']);
       if (!providers.has(provider) || !['login', 'signup'].includes(intent) || (intent === 'signup' && provider !== 'email')) throw new Error('OIDC_PROVIDER_UNSUPPORTED');
       const { issuer, audience, clientId } = oidcIssuerConfig();
@@ -2337,7 +2451,7 @@ function route(req, res) {
       const nonce = crypto.randomBytes(32).toString('base64url');
       const verifier = crypto.randomBytes(48).toString('base64url');
       const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-      const payload = Buffer.from(JSON.stringify({ state, nonce, verifier, provider, intent, createdAt: Date.now() })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ state, nonce, verifier, provider, intent, organizationId: intent === 'signup' ? organizationId : null, createdAt: Date.now() })).toString('base64url');
       const signature = crypto.createHmac('sha256', stateSecret).update(payload).digest('base64url');
       const stateCookie = '__Host-opscore_oidc_state=' + payload + '.' + signature + '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600';
       // Provider-specific hint is selected by the configured OIDC adapter.
@@ -2422,6 +2536,25 @@ function route(req, res) {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       const resumeToken = parseCookies(req)['__Host-opscore_oidc_resume'];
       let out;
+      if (pending.intent === 'signup') {
+        if (!pending.organizationId) throw new Error('ORGANIZATION_CODE_REQUIRED');
+        const tenantResumeToken = parseCookies(req)['__Host-opscore_tenant_join_resume'];
+        if (!tenantResumeToken) {
+          const approval = await createTenantJoinApprovalRequest(verifiedIdentity, pending.organizationId);
+          const resumeCookie = '__Host-opscore_tenant_join_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=86400';
+          res.writeHead(303, { location: '/control-plane.html?sso_status=tenant_join_request_sent', 'set-cookie': [clearStateCookie, resumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+          return res.end();
+        }
+        const provisioned = tenantJoinRequests.provision({ db: store.db, token: tenantResumeToken, identity: verifiedIdentity });
+        if (String(provisioned.organization_id) !== String(pending.organizationId)) throw new Error('TENANT_JOIN_IDENTITY_MISMATCH');
+        out = store.loginOidc(verifiedIdentity, provisioned.organization_id);
+        await notifyOwnerOfSuccessfulLogin({ email: verifiedIdentity.email, provider: verifiedIdentity.provider, origin: 'web' });
+        if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: out.organizationId, userId: out.userId, sessionId: out.sessionId, accessMode: 'field' });
+        const sessionCookie = '__Host-opscore_session=' + encodeURIComponent(out.token) + '; HttpOnly; Secure; Path=/; SameSite=Strict';
+        const clearResumeCookie = '__Host-opscore_tenant_join_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        res.writeHead(303, { location: '/control-plane.html', 'set-cookie': [sessionCookie, clearStateCookie, clearResumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
       if (!resumeToken) {
         const approval = await createOwnerApprovalRequest(verifiedIdentity, 'web');
         const resumeCookie = '__Host-opscore_oidc_resume=' + encodeURIComponent(approval.resumeToken) + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=900';
@@ -2441,6 +2574,16 @@ function route(req, res) {
       return res.end();
     } catch (error) {
       const code = String(error?.code || error?.message || '');
+      if (pending?.intent === 'signup' && code === 'TENANT_JOIN_APPROVAL_PENDING') {
+        res.writeHead(303, { location: '/control-plane.html?sso_status=tenant_join_request_pending', 'set-cookie': clearStateCookie, 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
+      if (pending?.intent === 'signup' && ['TENANT_JOIN_APPROVAL_REJECTED','TENANT_JOIN_REQUEST_EXPIRED','TENANT_JOIN_IDENTITY_MISMATCH'].includes(code)) {
+        const clearResumeCookie = '__Host-opscore_tenant_join_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        const state = code === 'TENANT_JOIN_APPROVAL_REJECTED' ? 'tenant_join_rejected' : code === 'TENANT_JOIN_REQUEST_EXPIRED' ? 'tenant_join_expired' : 'tenant_join_identity_mismatch';
+        res.writeHead(303, { location: '/control-plane.html?sso_error=' + state, 'set-cookie': [clearStateCookie, clearResumeCookie], 'cache-control': 'no-store', pragma: 'no-cache' });
+        return res.end();
+      }
       if (verifiedIdentity && ['OIDC_IDENTITY_NOT_LINKED', 'OIDC_USER_NOT_PROVISIONED'].includes(code)) {
         try {
           const { notifyOwnerOfIdentityAccessRequest } = require('./identity-access-notification');
@@ -2457,6 +2600,26 @@ function route(req, res) {
             code: String(notificationError?.code || notificationError?.message || 'UNKNOWN').slice(0, 100)
           });
         }
+      }
+      if (code === 'TENANT_JOIN_APPROVAL_PENDING') {
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_status=tenant_join_request_pending',
+          'set-cookie': clearStateCookie,
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
+      }
+      if (['TENANT_JOIN_APPROVAL_REJECTED','TENANT_JOIN_REQUEST_EXPIRED','TENANT_JOIN_REQUEST_NOT_FOUND',
+           'TENANT_JOIN_REQUEST_NOT_PENDING','TENANT_JOIN_IDENTITY_MISMATCH'].includes(code)) {
+        const clearTenantResume = '__Host-opscore_tenant_join_resume=; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=0';
+        res.writeHead(303, {
+          location: '/control-plane.html?sso_error=tenant_join_' + encodeURIComponent(code.toLowerCase()),
+          'set-cookie': [clearStateCookie, clearTenantResume],
+          'cache-control': 'no-store',
+          pragma: 'no-cache'
+        });
+        return res.end();
       }
       if (code === 'APPROVAL_PENDING_OWNER_DECISION') {
         res.writeHead(303, {

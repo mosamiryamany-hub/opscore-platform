@@ -156,7 +156,7 @@
     $('loginTitle').textContent = 'Sign-in temporarily unavailable';
     setMessage(oidcMessage, message, 'error');
   }
-  async function startOidcLogin(provider, intent = 'login') {
+  async function startOidcLogin(provider, intent = 'login', organizationId = '') {
     if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
     const buttons = Array.from(document.querySelectorAll('[data-oidc-provider]'));
     buttons.forEach((button) => { button.disabled = true; });
@@ -164,7 +164,7 @@
     try {
       const config = await oidcConfig();
       if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
-      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent));
+      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent) + (intent === 'signup' ? '&organizationId=' + encodeURIComponent(organizationId) : ''));
     } catch (error) {
       setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
       buttons.forEach((button) => { button.disabled = false; });
@@ -185,6 +185,22 @@
         'success');
       return false;
     }
+    if (approvalStatus === 'tenant_join_request_pending') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Waiting for organization approval';
+      setMessage(oidcMessage, 'The organization administrator has not approved this request yet. Keep this browser and try Create account again after approval.', 'success');
+      return false;
+    }
+    if (approvalStatus === 'tenant_join_request_sent') {
+      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Organization access request submitted';
+      setMessage(oidcMessage, 'Your verified email was sent to the selected organization administrators. No account or access exists until an administrator approves. After approval, choose Create account again using the same organization ID.', 'success');
+      return false;
+    }
     if (approvalStatus === 'access_request_sent') {
       history.replaceState(null, '', window.location.pathname + window.location.hash);
       oidcPanel.hidden = false;
@@ -196,6 +212,13 @@
     if (!params.has('sso_error')) return false;
     const ssoError = params.get('sso_error') || '';
     history.replaceState(null, '', window.location.pathname + window.location.hash);
+    if (ssoError.startsWith('tenant_join_')) {
+      oidcPanel.hidden = false;
+      $('loginForm').hidden = true;
+      $('loginTitle').textContent = 'Organization registration could not be completed';
+      setMessage(oidcMessage, 'The request is rejected, expired, or does not match this verified identity. Submit a new account request with the correct organization ID.', 'error');
+      return false;
+    }
     if (ssoError.startsWith('owner_approval_')) {
       oidcPanel.hidden = false;
       $('loginForm').hidden = true;
@@ -205,7 +228,11 @@
     }
     throw new Error('SSO_LOGIN_FAILED');
   }
-  $('createAccount').addEventListener('click', () => startOidcLogin('email', 'signup'));
+  $('createAccount').addEventListener('click', () => {
+    const organizationId = $('signupOrganization').value.trim();
+    if (!organizationId) { setMessage(oidcMessage, 'Enter your organization code before creating an account.', 'error'); return; }
+    startOidcLogin('email', 'signup', organizationId);
+  });
   document.querySelectorAll('[data-oidc-provider]').forEach((button) => {
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });

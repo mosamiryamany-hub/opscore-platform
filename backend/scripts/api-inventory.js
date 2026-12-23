@@ -22,7 +22,8 @@ for (const row of [
   {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'}
 ]) routes.push(row);
 
-function classifyAuth(route) {
+function classifyAuth(route, method) {
+  if (route === '/api/v1/auth/tenant-join-approval' && method === 'POST') return 'required';
   if (route === '/api/health' || route === '/api/openapi.json' ||
       route === '/api/verify/database' ||
       route === '/api/verify/database-security' ||
@@ -74,7 +75,7 @@ for (let i=0;i<lines.length;i++) {
   if (exact) {
     const method=exact[1], route=exact[2], block=blockFrom(i,12);
     const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
-    routes.push({method,route,auth:classifyAuth(route),scope:scopes[0]||(route.startsWith('/api/v1/admin/sectors/')?'admin':null)||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1});
+    routes.push({method,route,auth:classifyAuth(route,method),scope:scopes[0]||(route.startsWith('/api/v1/admin/sectors/')?'admin':null)||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1});
     continue;
   }
   const match=line.match(MATCH);
