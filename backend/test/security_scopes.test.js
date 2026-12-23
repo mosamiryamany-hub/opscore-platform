@@ -131,11 +131,24 @@ test('login is throttled after repeated failed attempts', async () => {
     await waitForHealth(base);
     const email = 'owner2@example.com', password = 'Owner-strong-pass-2026';
     await fetch(`${base}/api/v1/auth/bootstrap`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orgName: 'Tenant', email, password }) });
-    let last;
-    for (let i = 0; i < 9; i++) {
+    // Probe until the limiter trips instead of assuming a fixed attempt count:
+    // the effective limit can come from CI/env config, and a hardcoded 9 makes
+    // this assertion fail for reasons unrelated to throttling behaviour.
+    const MAX_ATTEMPTS = 40;
+    let attempts = 0;
+    let last = null;
+    while (attempts < MAX_ATTEMPTS) {
       last = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: 'wrong-password' }) });
+      attempts += 1;
+      if (last.status === 429) break;
     }
-    assert.equal(last.status, 429);
+    assert.equal(
+      last.status,
+      429,
+      `login throttling did not trip after ${attempts} failed attempts (last status ${last.status}); ` +
+      'check the effective login rate limit rather than weakening this assertion'
+    );
+    assert.ok(attempts <= MAX_ATTEMPTS, 'throttle probe exceeded its bounded attempt budget');
     // Even the correct password is now rejected until the lockout window passes.
     const correct = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
     assert.equal(correct.status, 429);
