@@ -34,8 +34,21 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.ok(previewApply.indexOf('Bind exact isolated Neon acceptance branch') < previewApply.indexOf('Resolve isolated Neon owner and runtime connections'));
   assert.ok(previewApply.includes("pull_request:\n    branches:\n      - main\n    paths:"));
   assert.ok(previewApply.includes("github.head_ref == 'ops/acceptance-neon-target-2026-11-19'"));
-  assert.match(previewApply, /database:[\s\S]*?required: true[\s\S]*?default: "opscore_acceptance"/);
-  assert.match(previewApply, /INPUT_DB.*opscore_acceptance/);
+  assert.match(previewApply, /database:[\s\S]*?required: true[\s\S]*?default: "opscore_http_acceptance_ci"/);
+  assert.match(previewApply, /INPUT_DB.*opscore_http_acceptance_ci/);
+  assert.match(previewApply, /Create and bind a fresh isolated Preview HTTP acceptance database/);
+  assert.match(previewApply, /CREATE DATABASE \$ACCEPTANCE_DATABASE TEMPLATE template0 OWNER neondb_owner/);
+  assert.match(previewApply, /PREVIEW_EMPTY_DB=PASS/);
+  assert.ok(previewApply.includes("n.nspname !~ '^pg_'"));
+  assert.match(previewApply, /PREVIEW_EMPTY_DB_CONTAINS_USER_RELATIONS/);
+  assert.match(previewApply, /SELECT pg_get_userbyid\(datdba\) FROM pg_database WHERE datname = current_database\(\)/);
+  assert.ok(previewApply.includes("- name: Clear unintended opscore_app memberships on isolated Preview\n        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'"));
+  const acceptanceTargetValidator = fs.readFileSync(path.join(root, 'backend', 'scripts', 'validate-postgres-acceptance-target.js'), 'utf8');
+  assert.match(acceptanceTargetValidator, /ACCEPTANCE_DATABASES = new Set\(\['opscore_http_acceptance_ci', 'opscore_http_acceptance', 'opscore_acceptance'\]\)/);
+  assert.match(previewApply, /PREVIEW_EMPTY_DB_CONNECTION_SOURCE_MISMATCH/);
+  assert.ok(previewApply.indexOf('Create and bind a fresh isolated Preview HTTP acceptance database') < previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon'));
+  assert.ok(previewApply.includes("github.head_ref == 'fix/preview-empty-http-db-20261223'"));
+  assert.match(previewApply, /current_database\(\) <> 'opscore_http_acceptance_ci'/);
   assert.match(previewApply, /OPSC_MIGRATION_TARGET_CLASS: preview/);
   assert.match(previewApply, /OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner/);
   assert.ok(previewApply.includes("('OPSC_MIGRATION_DATABASE_URL','neondb_owner','owner.uri')"));
@@ -162,14 +175,14 @@ test('historical migrations tolerate the absent legacy opscore_app role without 
 });
 
 test('Preview HTTP acceptance passes the bootstrap URL only to exact-target fixture cleanup', () => {
-  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.ok(previewApply.includes("OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'"), "fixture cleanup must use the same API-resolved preview host");
   const httpStepStart = previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon');
   const finalizeStepStart = previewApply.indexOf('Finalize Preview acceptance gate', httpStepStart);
   assert.ok(httpStepStart >= 0 && finalizeStepStart > httpStepStart);
   const httpStep = previewApply.slice(httpStepStart, finalizeStepStart);
   assert.match(httpStep, /OPSC_PG_ACCEPTANCE_URL=.*runtime\.uri/);
-  assert.match(httpStep, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(httpStep, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.doesNotMatch(httpStep, /OPSC_MIGRATION_DATABASE_URL/);
 });
 
@@ -191,7 +204,7 @@ test('Preview HTTP acceptance signs with a short-lived isolated HMAC key and rev
   assert.match(prepare, /OPSC_TENANT_CONTEXT_KEY_ID/);
   assert.match(prepare, /add-mask/);
   assert.match(http, /OPSC_PG_ACCEPTANCE_URL=.*runtime\.uri/);
-  assert.match(http, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
+  assert.match(http, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*owner\.uri/);
   assert.match(cleanup, /if: always\(\)/);
   assert.match(cleanup, /DELETE FROM opscore_security\.context_hmac_keys WHERE key_id/);
   assert.match(cleanup, /PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS/);

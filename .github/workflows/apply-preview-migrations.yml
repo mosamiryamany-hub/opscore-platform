@@ -12,7 +12,7 @@ on:
         description: Exact isolated application database
         required: false
         type: string
-        default: "opscore_acceptance"
+        default: "opscore_http_acceptance_ci"
   push:
     branches:
       - ops/acceptance-neon-target-2026-11-19
@@ -39,9 +39,9 @@ on:
         required: false
         default: ""
       database:
-        description: Application database name (fixed to opscore_acceptance)
+        description: Application database name (fixed to opscore_http_acceptance_ci)
         required: true
-        default: "opscore_acceptance"
+        default: "opscore_http_acceptance_ci"
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
   apply-preview-only:
     environment: preview-acceptance
     # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/preview-bootstrap-no-redundant-owner-alter-20261216' || github.head_ref == 'fix/owner-membership-063-086-20261220' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/preview-bootstrap-no-redundant-owner-alter-20261216' || github.head_ref == 'fix/owner-membership-063-086-20261220' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -76,7 +76,7 @@ jobs:
         id: neon
         env:
           INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || '' }}
-          INPUT_DB: ${{ inputs.database || github.event.inputs.database || 'opscore_acceptance' }}
+          INPUT_DB: ${{ inputs.database || github.event.inputs.database || 'opscore_http_acceptance_ci' }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: |
           set -euo pipefail
@@ -84,7 +84,7 @@ jobs:
           PRIMARY_BRANCH_ID='br-proud-salad-bcshhdap'
           BRANCH_ID="$INPUT_BRANCH"
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
-          [[ "$INPUT_DB" = 'opscore_acceptance' ]] || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
+          [[ "$INPUT_DB" = 'opscore_http_acceptance_ci' ]] || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
           CREATED_BRANCH=false
           if [ -z "$BRANCH_ID" ]; then
             BRANCH_NAME="opscore-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -106,7 +106,7 @@ jobs:
             echo "branch_created=false" >> "$GITHUB_OUTPUT"
             echo "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"
           fi
-          test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
+          test "$INPUT_DB" = 'opscore_http_acceptance_ci' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
           if [ "$CREATED_BRANCH" = true ]; then
             # Neon returns the new branch's compute endpoint in the Create Branch response.
             # Use that exact object; avoid the project-wide endpoint inventory request.
@@ -277,7 +277,7 @@ jobs:
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
 
       - name: Bootstrap Neon Preview migration privileges and reconcile role credentials from the dedicated admin connection
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'
         run: |
           set -euo pipefail
           # An ephemeral acceptance branch is cloned from main and carries only the
@@ -408,6 +408,52 @@ jobs:
           echo "NEON_MIGRATION_OWNER_ROLE=PASS"
           echo "PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS"
 
+      - name: Create and bind a fresh isolated Preview HTTP acceptance database
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'
+        env:
+          SOURCE_DATABASE: opscore_acceptance
+          ACCEPTANCE_DATABASE: opscore_http_acceptance_ci
+        run: |
+          set -euo pipefail
+          OWNER_URI="$(cat "$RUNNER_TEMP/owner.uri")"
+          case "$OWNER_URI" in *"?"*) OWNER_URI="$OWNER_URI&sslrootcert=system";; *) OWNER_URI="$OWNER_URI?sslrootcert=system";; esac
+          test "$(psql "$OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT current_user")" = "neondb_owner" || { echo "PREVIEW_EMPTY_DB_CREATOR_ROLE_INVALID" >&2; exit 1; }
+          test "$(psql "$OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT current_database()")" = "$SOURCE_DATABASE" || { echo "PREVIEW_EMPTY_DB_SOURCE_IDENTITY_INVALID" >&2; exit 1; }
+          EXISTS="$(psql "$OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT count(*) FROM pg_database WHERE datname = '$ACCEPTANCE_DATABASE'")"
+          if [ "$EXISTS" = "0" ]; then
+            psql "$OWNER_URI" -v ON_ERROR_STOP=1 -q -c "CREATE DATABASE $ACCEPTANCE_DATABASE TEMPLATE template0 OWNER neondb_owner"
+          elif [ "$EXISTS" != "1" ]; then
+            echo "PREVIEW_EMPTY_DB_EXISTENCE_CHECK_INVALID" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          root = os.environ["RUNNER_TEMP"] + "/"
+          source = os.environ["SOURCE_DATABASE"]
+          target = os.environ["ACCEPTANCE_DATABASE"]
+          for name in ("owner.uri", "runtime.uri", "bootstrap.uri"):
+              path = root + name
+              uri = urlsplit(open(path, encoding="utf-8").read().strip())
+              if uri.scheme != "postgresql" or uri.path.lstrip("/") != source:
+                  raise SystemExit("PREVIEW_EMPTY_DB_CONNECTION_SOURCE_MISMATCH:" + name)
+              rebound = urlunsplit((uri.scheme, uri.netloc, "/" + target, uri.query, uri.fragment))
+              open(path, "w", encoding="utf-8").write(rebound)
+          PY
+          chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
+          NEW_OWNER_URI="$(cat "$RUNNER_TEMP/owner.uri")"
+          case "$NEW_OWNER_URI" in *"?"*) NEW_OWNER_URI="$NEW_OWNER_URI&sslrootcert=system";; *) NEW_OWNER_URI="$NEW_OWNER_URI?sslrootcert=system";; esac
+          ACTUAL_DATABASE="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT current_database()")"
+          ACTUAL_OWNER="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = current_database()")"
+          USER_RELATIONS="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND c.relkind IN ('r','p','v','m','S','f')")"
+          echo "PREVIEW_EMPTY_DB_DIAGNOSTIC database=$ACTUAL_DATABASE owner=$ACTUAL_OWNER user_relations=$USER_RELATIONS"
+          test "$ACTUAL_DATABASE" = "$ACCEPTANCE_DATABASE" || { echo "PREVIEW_EMPTY_DB_DATABASE_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "$ACTUAL_OWNER" = "neondb_owner" || { echo "PREVIEW_EMPTY_DB_OWNER_MISMATCH" >&2; exit 1; }
+          test "$USER_RELATIONS" = "0" || { echo "PREVIEW_EMPTY_DB_CONTAINS_USER_RELATIONS" >&2; exit 1; }
+          echo "PREVIEW_EMPTY_DB=PASS"
+          echo "PREVIEW_HTTP_ACCEPTANCE_DATABASE=PASS name=$ACCEPTANCE_DATABASE template=template0 owner=neondb_owner"
+
+
 
       - name: Diagnose the three migration connections (masked identity evidence)
         run: |
@@ -424,7 +470,7 @@ jobs:
           echo 'NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS'
 
       - name: Clear unintended opscore_app memberships on isolated Preview
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'
         run: |
           set -euo pipefail
           # Membership was granted to opscore_owner with ADMIN OPTION; neondb_owner
@@ -500,7 +546,7 @@ jobs:
           PY
 
       - name: Apply migrations on Preview only
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         id: preview_apply
         continue-on-error: true
         env:
@@ -541,7 +587,7 @@ jobs:
           PY
 
       - name: Verify exact Preview migration hashes for 057, 065, and 070
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         id: preview_ledger_verify
         continue-on-error: true
         run: |
@@ -561,7 +607,7 @@ jobs:
           echo "PREVIEW_MIGRATION_HASHES_057_065_070=PASS"
 
       - name: Require Preview migration application and ledger verification
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -573,7 +619,7 @@ jobs:
           echo "PREVIEW_MIGRATION_APPLY=PASS"
 
       - name: Grant isolated Preview acceptance role read/write on the ephemeral tenant HMAC key table
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           URI="$(cat "$RUNNER_TEMP/owner.uri")"
@@ -592,7 +638,7 @@ jobs:
           echo "PREVIEW_HMAC_TABLE_ACCESS=PASS"
 
       - name: Prepare ephemeral HMAC key for isolated Preview HTTP acceptance
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         id: preview_hmac_prepare
         working-directory: backend
         run: |
@@ -622,7 +668,7 @@ jobs:
           DO $target$
           BEGIN
             IF current_user <> 'opscore_owner'
-               OR current_database() <> 'opscore_acceptance' THEN
+               OR current_database() <> 'opscore_http_acceptance_ci' THEN
               RAISE EXCEPTION 'PREVIEW_HMAC_KEY_WRONG_TARGET';
             END IF;
           END
@@ -665,16 +711,16 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"
 
       - name: Run PostgreSQL HTTP commercial acceptance against isolated Neon
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         id: preview_http
         continue-on-error: true
         working-directory: backend
         run: |
           set -euo pipefail
           export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"
-          export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"
+          export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/owner.uri")"
           export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'
-          export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'
+          export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='neondb_owner'
           export OPSC_PG_ACCEPTANCE_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_STRICT='true'
           export OPSC_PG_ACCEPTANCE_RESULT_FILE="${GITHUB_WORKSPACE}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json"
@@ -717,7 +763,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"
 
       - name: Finalize Preview acceptance gate
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -738,7 +784,7 @@ jobs:
           echo "PREVIEW_ACCEPTANCE=PASS"
 
       - name: Upload isolated Neon Preview HTTP acceptance evidence
-        if: always() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main')
+        if: always() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.head_ref == 'fix/preview-empty-http-db-20261223' || github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opscore-preview-acceptance-${{ github.run_id }}-${{ github.sha }}

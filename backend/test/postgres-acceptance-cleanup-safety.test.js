@@ -68,8 +68,8 @@ test('acceptance evidence stays temporary during parallel tests and is promoted 
 
 const { validatePostgresAcceptanceTarget, ACCEPTANCE_DATABASES } = require('../scripts/validate-postgres-acceptance-target');
 
-test('PostgreSQL acceptance target permits only the two named disposable acceptance databases', () => {
-  assert.deepEqual([...ACCEPTANCE_DATABASES].sort(), ['opscore_acceptance', 'opscore_http_acceptance']);
+test('PostgreSQL acceptance target permits only the three named disposable acceptance databases', () => {
+  assert.deepEqual([...ACCEPTANCE_DATABASES].sort(), ['opscore_acceptance', 'opscore_http_acceptance', 'opscore_http_acceptance_ci']);
   for (const database of ACCEPTANCE_DATABASES) {
     const target = validatePostgresAcceptanceTarget({
       urlText: `postgresql://opscore_runtime:masked@ep-acceptance-test.c-15.us-east-1.aws.neon.tech/${database}?sslmode=verify-full`,
@@ -147,8 +147,8 @@ test('Preview and disposable PostgreSQL 18 pass separate exact-target migration-
   const pg18Workflow = fs.readFileSync(path.join(workflowDir, 'digital-twin-postgres-live.yml'), 'utf8');
 
   assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"'));
-  assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"'));
-  assert.ok(previewWorkflow.includes("OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'"));
+  assert.ok(previewWorkflow.includes('export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/owner.uri")"'));
+  assert.ok(previewWorkflow.includes("OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='neondb_owner'"));
 
   assert.ok(pg18Workflow.includes('OPSC_PG_ACCEPTANCE_URL=postgresql://opscore_runtime:'));
   assert.ok(pg18Workflow.includes('OPSC_PG_ACCEPTANCE_CLEANUP_URL=postgresql://neondb_owner:${owner_password}@127.0.0.1:5432/opscore_http_acceptance'));
