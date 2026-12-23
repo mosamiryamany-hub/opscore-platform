@@ -417,14 +417,69 @@ async function main() {
   if (!Number.isInteger(limit) || limit < 2 || limit > 100) throw new Error('NEON_BRANCH_LIMIT_INVALID');
 
   const httpBase = String(process.env.OPSC_PRODUCTION_HTTP_BASE || 'https://opscore-platform.vercel.app').replace(/\/+$/, '');
-  const deploymentIdentity = await readProductionDeploymentIdentity(
-    httpBase,
-    String(process.env.OPSC_EXPECTED_PRODUCTION_COMMIT_SHA || '')
-  );
-  if (deploymentIdentity.environment !== 'production'
-      || deploymentIdentity.ref !== 'main'
-      || deploymentIdentity.commitSha !== String(process.env.OPSC_EXPECTED_PRODUCTION_COMMIT_SHA || '').toLowerCase()) {
-    throw new Error('PRODUCTION_DEPLOYMENT_IDENTITY_NOT_EXACT');
+  let deploymentIdentity;
+  try {
+    deploymentIdentity = await readProductionDeploymentIdentity(
+      httpBase,
+      String(process.env.OPSC_EXPECTED_PRODUCTION_COMMIT_SHA || '')
+    );
+    if (deploymentIdentity.environment !== 'production'
+        || deploymentIdentity.ref !== 'main'
+        || deploymentIdentity.commitSha !== String(process.env.OPSC_EXPECTED_PRODUCTION_COMMIT_SHA || '').toLowerCase()) {
+      throw new Error('PRODUCTION_DEPLOYMENT_IDENTITY_NOT_EXACT');
+    }
+  } catch (error) {
+    // Preserve a machine-readable FAIL report even when the public Production
+    // release proof is rejected before any Neon operation can begin.
+    const failureCode = safeReason(error);
+    const failedAt = new Date().toISOString();
+    const commonFailure = {
+      status: 'FAIL',
+      testedAt: failedAt,
+      projectId,
+      parentBranchId,
+      databaseName,
+      ownerRole: roleName,
+      sourceCommitHint: null,
+      pipelineId: null,
+      deploymentId: null,
+      collectorCommit,
+      collectorPipelineId,
+      failureCode,
+      evidenceClass: 'PRODUCTION_FULL_DATA_RECOVERY_AND_NATIVE_PITR'
+    };
+    writeEvidence(recoveryPath, {
+      schemaVersion: 'opscore.production-recovery-point.v4',
+      ...commonFailure,
+      targetTimestampUtc: null,
+      verificationScope: 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts',
+      referenceBranchId: null,
+      recoveryBranchId: null,
+      tableCountCompared: null,
+      coreTenantTableRowCountsMatch: false,
+      mismatchCount: null,
+      contentIntegrity: { status: 'NOT_VERIFIED', algorithm: 'SHA-256', tableCountCompared: null, rowsCompared: null, mismatchCount: null },
+      cleanup: { status: 'NOT_REQUIRED', referenceBranchDeleted: false, recoveryBranchDeleted: false }
+    });
+    writeEvidence(pitrPath, {
+      schemaVersion: 'opscore.production-native-pitr.v2',
+      ...commonFailure,
+      environment: 'production',
+      mechanism: 'NEON_INSTANT_RESTORE_FROM_HISTORY',
+      dataIntegrity: 'NOT_VERIFIED',
+      verificationScope: 'production-root-historical-branch-full-data-content-hash-and-rls-match',
+      targetTimestampUtc: null,
+      restoreStartedAt: null,
+      restoreCompletedAt: null,
+      restoredBranchId: null,
+      comparisonBranchId: null,
+      contentIntegrity: { status: 'NOT_VERIFIED', algorithm: 'SHA-256' },
+      cleanup: { status: 'NOT_REQUIRED', restoredBranchDeleted: false, comparisonBranchDeleted: false },
+      evidenceSha256: evidenceDigestV1(failureCode)
+    });
+    console.error('PRODUCTION_FULL_DATA_RECOVERY_FAILED', failureCode);
+    process.exitCode = 1;
+    return;
   }
 
   const parentUri = await connectionUri(projectId, parentBranchId, databaseName, roleName);
