@@ -155,7 +155,7 @@ test('recovery evidence failure reasons are fixed allowlisted codes, never raw p
   assert.ok(collector.includes('switch (code)'));
   assert.ok(collector.includes("return 'RECOVERY_PROBE_FAILED'"));
   assert.match(collector, /NEON_API_\[1-5\]\[0-9\]\{2\}/);
-  assert.match(collector, /PRODUCTION_RELEASE_IDENTITY_[A-Z0-9_]{1,80}/);
+  assert.ok(collector.includes('PRODUCTION_RELEASE_IDENTITY_[A-Z0-9_]{1,80}'));
   assert.match(collector, /PSQL_TABLE_DIGEST_FAILED_/);
   assert.ok(!collector.includes('error.code || error.message'));
 });
