@@ -64,10 +64,13 @@
           <button class="btn sso-btn" type="button" data-oidc-provider="facebook"><span class="sso-mark" aria-hidden="true">f</span>Continue with Facebook</button>
         </div>
         <p class="tiny muted">Only identity providers enabled and configured for this OpsCore application will complete sign-in.</p>
-        <button class="btn btn--primary" id="createAccount" type="button">Create an account with email</button>
-        <p class="tiny muted">New accounts and access remain subject to OpsCore owner approval.</p>
-        <div id="oidcMessage" class="empty" role="status" aria-live="polite"></div>
         <hr class="hr">
+      </div>
+
+      <div class="account-request">
+        <button class="btn btn--primary" id="createAccount" type="button">Create an account / Request access</button>
+        <p class="tiny muted">New accounts and access remain subject to OpsCore owner approval. No self-service account or tenant is created.</p>
+        <div id="oidcMessage" class="empty" role="status" aria-live="polite"></div>
       </div>
 
       <form id="loginForm" novalidate autocomplete="on">
