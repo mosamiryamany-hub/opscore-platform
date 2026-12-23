@@ -398,7 +398,7 @@ function safeReason(error) {
       // The previous catch-all erased actionable Neon HTTP failures (for example
       // NEON_API_403) and child-process exit codes, making a failed probe opaque.
       if (/^NEON_API_[1-5][0-9]{2}$/.test(code)) return code;
-      if (/^PRODUCTION_RELEASE_IDENTITY_(?:HTTP_[1-5][0-9]{2}|NOT_ATTESTED|JSON_INVALID)$/.test(code)) return code;
+      if (/^PRODUCTION_RELEASE_IDENTITY_[A-Z0-9_]{1,80}$/.test(code)) return code;
       if (/^PSQL_TABLE_DIGEST_FAILED_[0-9]{1,3}$/.test(code)) return code;
       return 'RECOVERY_PROBE_FAILED';
     }
