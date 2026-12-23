@@ -40,7 +40,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /CREATE DATABASE \$ACCEPTANCE_DATABASE TEMPLATE template0 OWNER neondb_owner/);
   assert.match(previewApply, /PREVIEW_EMPTY_DB=PASS/);
   assert.match(previewApply, /pg_get_userbyid\(d\.datdba\) = 'neondb_owner'/);
-  assert.match(previewApply, /Clear unintended opscore_app memberships on isolated Preview\\n        if: github\.ref == 'refs\/heads\/main' \|\| github\.event_name == 'workflow_dispatch' \|\| github\.head_ref == 'fix\/preview-empty-http-db-20261223'/);
+  assert.ok(previewApply.includes("- name: Clear unintended opscore_app memberships on isolated Preview\n        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'"));
   const acceptanceTargetValidator = fs.readFileSync(path.join(root, 'backend', 'scripts', 'validate-postgres-acceptance-target.js'), 'utf8');
   assert.match(acceptanceTargetValidator, /ACCEPTANCE_DATABASES = new Set\(\['opscore_http_acceptance', 'opscore_acceptance'\]\)/);
   assert.match(previewApply, /PREVIEW_EMPTY_DB_CONNECTION_SOURCE_MISMATCH/);
