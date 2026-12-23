@@ -572,6 +572,25 @@ jobs:
           test "$ledger_outcome" = "success" || { echo "PREVIEW_MIGRATION_LEDGER_NOT_PASS:$ledger_outcome" >&2; exit 1; }
           echo "PREVIEW_MIGRATION_APPLY=PASS"
 
+      - name: Grant isolated Preview acceptance role read/write on the ephemeral tenant HMAC key table
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          URI="$(cat "$RUNNER_TEMP/owner.uri")"
+          case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac
+          # Migration 063 hands schema opscore_security and table context_hmac_keys to
+          # opscore_auth_definer and revokes every other role (default deny), while FORCE
+          # RLS with zero policies blocks non-bypass logins. The per-run bootstrap login
+          # opscore_owner exists only on this disposable acceptance branch and must seed
+          # and later delete its own ephemeral HMAC key, so grant exactly that table.
+          psql "$URI" -v ON_ERROR_STOP=1 -q <<'SQL'
+          SET ROLE opscore_auth_definer;
+          GRANT USAGE ON SCHEMA opscore_security TO opscore_owner;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE opscore_security.context_hmac_keys TO opscore_owner;
+          RESET ROLE;
+          SQL
+          echo "PREVIEW_HMAC_TABLE_ACCESS=PASS"
+
       - name: Prepare ephemeral HMAC key for isolated Preview HTTP acceptance
         if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/oidc-owner-email-approval-gate-20261220' || github.ref == 'refs/heads/main'
         id: preview_hmac_prepare
