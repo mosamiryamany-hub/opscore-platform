@@ -34,8 +34,8 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.ok(previewApply.indexOf('Bind exact isolated Neon acceptance branch') < previewApply.indexOf('Resolve isolated Neon owner and runtime connections'));
   assert.ok(previewApply.includes("pull_request:\n    branches:\n      - main\n    paths:"));
   assert.ok(previewApply.includes("github.head_ref == 'ops/acceptance-neon-target-2026-11-19'"));
-  assert.match(previewApply, /database:[\s\S]*?required: true[\s\S]*?default: "opscore_http_acceptance"/);
-  assert.match(previewApply, /INPUT_DB.*opscore_http_acceptance/);
+  assert.match(previewApply, /database:[\s\S]*?required: true[\s\S]*?default: "opscore_http_acceptance_ci"/);
+  assert.match(previewApply, /INPUT_DB.*opscore_http_acceptance_ci/);
   assert.match(previewApply, /Create and bind a fresh isolated Preview HTTP acceptance database/);
   assert.match(previewApply, /CREATE DATABASE \$ACCEPTANCE_DATABASE TEMPLATE template0 OWNER neondb_owner/);
   assert.match(previewApply, /PREVIEW_EMPTY_DB=PASS/);
@@ -44,11 +44,11 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /pg_get_userbyid\(d\.datdba\) = 'neondb_owner'/);
   assert.ok(previewApply.includes("- name: Clear unintended opscore_app memberships on isolated Preview\n        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'"));
   const acceptanceTargetValidator = fs.readFileSync(path.join(root, 'backend', 'scripts', 'validate-postgres-acceptance-target.js'), 'utf8');
-  assert.match(acceptanceTargetValidator, /ACCEPTANCE_DATABASES = new Set\(\['opscore_http_acceptance', 'opscore_acceptance'\]\)/);
+  assert.match(acceptanceTargetValidator, /ACCEPTANCE_DATABASES = new Set\(\['opscore_http_acceptance_ci', 'opscore_http_acceptance', 'opscore_acceptance'\]\)/);
   assert.match(previewApply, /PREVIEW_EMPTY_DB_CONNECTION_SOURCE_MISMATCH/);
   assert.ok(previewApply.indexOf('Create and bind a fresh isolated Preview HTTP acceptance database') < previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon'));
   assert.ok(previewApply.includes("github.head_ref == 'fix/preview-empty-http-db-20261223'"));
-  assert.match(previewApply, /current_database\(\) <> 'opscore_http_acceptance'/);
+  assert.match(previewApply, /current_database\(\) <> 'opscore_http_acceptance_ci'/);
   assert.match(previewApply, /OPSC_MIGRATION_TARGET_CLASS: preview/);
   assert.match(previewApply, /OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner/);
   assert.ok(previewApply.includes("('OPSC_MIGRATION_DATABASE_URL','neondb_owner','owner.uri')"));
