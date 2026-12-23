@@ -298,9 +298,10 @@ async function requestJson(fetchImpl, url, method, body, headers) {
       && payload.clientId.trim().length > 0
       && Array.isArray(payload.providers)
       && payload.providers.length > 0
-      && payload.providers.every(provider => ['google', 'github', 'microsoft', 'apple'].includes(provider))
+      && payload.providers.every(provider => ['google', 'github', 'microsoft', 'apple', 'facebook'].includes(provider))
       && typeof payload.mobileEnabled === 'boolean'
-      && Object.keys(payload).every(key => ['enabled', 'mobileEnabled', 'issuer', 'clientId', 'providers'].includes(key)))
+      && typeof payload.signupEnabled === 'boolean'
+      && Object.keys(payload).every(key => ['enabled', 'mobileEnabled', 'issuer', 'clientId', 'providers', 'signupEnabled'].includes(key)))
   ));
   return {
     statusCode: response.status,

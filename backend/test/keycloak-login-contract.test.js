@@ -18,6 +18,14 @@ test('Keycloak config endpoint exposes only public issuer and client metadata', 
   assert.match(client, /Owner approval email is not configured yet/);
 });
 
+test('Production OIDC config acceptance matches the public config contract', () => {
+  const collector = fs.readFileSync(path.join(root, 'scripts', 'collect-production-api-route-acceptance.js'), 'utf8');
+  assert.match(collector, /'apple', 'facebook'/);
+  assert.match(collector, /typeof payload\.signupEnabled === 'boolean'/);
+  assert.match(collector, /'signupEnabled'\]\.includes\(key\)/);
+  assert.match(server, /OIDC_PROVIDER_UNSUPPORTED: \[400,'OIDC_PROVIDER_UNSUPPORTED'\]/);
+});
+
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
   assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
