@@ -2505,7 +2505,8 @@ function route(req, res) {
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
     try {
-      if (!['oidc', 'hybrid'].includes(authProviderGate())) return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
+      const authMode = authProviderGate();
+      if (!['oidc', 'hybrid'].includes(authMode)) return json(res, 200, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, { 'cache-control': 'no-store' });
       const ownerEmail = String(process.env.OPSC_IDENTITY_OWNER_EMAIL || '').trim();
       const ownerEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail);
       const emailReadiness = require('./adapters/notifications').providerStatus().email;
@@ -2516,7 +2517,11 @@ function route(req, res) {
       const redirectUri = String(process.env.OIDC_REDIRECT_URI || '').trim();
       const callback = redirectUri ? new URL(redirectUri) : null;
       if (!process.env.OIDC_CLIENT_SECRET || String(process.env.OIDC_STATE_SECRET || '').length < 32 || !callback || callback.pathname !== '/api/v1/auth/oidc/callback' || callback.search || callback.hash || (config.nodeEnv === 'production' && callback.protocol !== 'https:')) throw new Error('OIDC_SERVER_CONFIGURATION_REQUIRED');
-      let mobileEnabled = false; try { mobileOidcRedirectUri(); mobileEnabled = true; } catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
+      let mobileEnabled = false;
+      if (authMode === 'oidc') {
+        try { mobileOidcRedirectUri(); mobileEnabled = true; }
+        catch { /* Native SSO stays unavailable until its exact app callback is configured. */ }
+      }
       return json(res, 200, { enabled: true, mobileEnabled, issuer, clientId, providers: ['google','github','microsoft','apple','facebook'], signupEnabled: true }, { 'cache-control': 'no-store' });
     } catch (error) { return fail(res, error); }
   }
