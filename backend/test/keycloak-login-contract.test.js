@@ -144,7 +144,7 @@ test('Hybrid mode enables web Auth0 and email OTP together without enabling web 
   assert.match(webStart, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
   assert.match(webCallback, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
   assert.match(mobileStart, /authProviderGate\(\) !== 'oidc'/);
-  assert.match(server, /authMode === 'hybrid'\) && url\.pathname === '\/api\/v1\/auth\/login'/);
+  assert.match(server, /authMode === 'oidc' \|\| \(authMode === 'hybrid' && url\.pathname === '\/api\/v1\/auth\/login'\)/);
   assert.match(server, /authMode === 'local' \|\| authMode === 'email_otp' \|\| authMode === 'hybrid'/);
   assert.match(server, /mode: 'unavailable'/);
   assert.match(html, /id="otpLogin"/);
