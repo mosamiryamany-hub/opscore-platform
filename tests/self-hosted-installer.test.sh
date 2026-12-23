@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+
+# Map runtime assets must be generated during the self-hosted image build and
+# verified by install.sh; the final image intentionally contains no npm.
+grep -Fq 'RUN npm run vendor:map-engines' "$ROOT/backend/docker/Dockerfile"
+grep -Fq 'map_engine_gate' "$ROOT/install.sh"
+grep -Fq 'MAP_ENGINE_ASSETS_PASS' "$ROOT/install.sh"
 mkdir -p "$TMP/backend/scripts" "$TMP/backend/.secrets" "$TMP/docs/self-hosted" "$TMP/fakebin"
 cp "$ROOT/install.sh" "$TMP/install.sh"
 cp "$ROOT/docs/self-hosted/env.self-hosted.example" "$TMP/docs/self-hosted/env.self-hosted.example"

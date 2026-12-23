@@ -45,6 +45,7 @@
         </div>
         <!-- Sensitive worker and vehicle coordinates stay on same-origin services. External map assets remain disabled by policy (ADR-006). -->
         <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="local" data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json" role="region" aria-label="Map of authorized technician check-ins and fresh fleet telemetry"></div>
+        <p class="map-message" role="note">Basemap limitation: this release renders an OpsCore dark canvas with authorized operational overlays. It does not include street geometry, road names or street tiles. A separately operated and configured tile service is required before presenting this as a street-navigation map.</p>
         <p class="map-attribution" id="mapAttribution" hidden>OpsCore local GIS · no external map provider</p>
         <section class="route-controls" aria-labelledby="routeControlsTitle">
           <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>

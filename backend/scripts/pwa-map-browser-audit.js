@@ -40,6 +40,28 @@ const check = (name, ok, details = null) => {
     check('pinned MapLibre, H3 and Cesium engines are available on the same origin', localMapEngines.every(x => x.status === 200), localMapEngines);
     const engineManifest = await page.evaluate(async () => { const response = await fetch('/vendor/MANIFEST.json'); return response.ok ? response.json() : null; });
     check('local map engine manifest pins all three OSS engines', Boolean(engineManifest && ['maplibre-gl','h3-js','cesium'].every(name => engineManifest.packages.some(pkg => pkg.name === name && pkg.files.length > 0))));
+    const engineRuntime = await page.evaluate(async () => {
+      const [maplibre, h3] = await Promise.all([
+        import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs'),
+        import('/vendor/h3-js/4.2.1/dist/h3-js.es.mjs')
+      ]);
+      window.CESIUM_BASE_URL = '/vendor/cesium/1.127.0/Build/Cesium/';
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '/vendor/cesium/1.127.0/Build/Cesium/Cesium.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('local Cesium runtime failed to load'));
+        document.head.appendChild(script);
+      });
+      return {
+        maplibreMapConstructor: typeof maplibre.Map === 'function',
+        h3CellFunction: typeof h3.latLngToCell === 'function',
+        cesiumVersion: window.Cesium?.VERSION || null
+      };
+    });
+    check('MapLibre, H3 and Cesium execute from the same-origin vendor bundle',
+      engineRuntime.maplibreMapConstructor && engineRuntime.h3CellFunction && Boolean(engineRuntime.cesiumVersion),
+      engineRuntime);
     check('manifest link exists', await page.locator('link[rel="manifest"][href="/manifest.webmanifest"]').count() === 1);
     const manifest = await page.evaluate(async () => {
       const response = await fetch('/manifest.webmanifest', { cache: 'no-store' });
