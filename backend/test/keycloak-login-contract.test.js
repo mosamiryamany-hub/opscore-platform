@@ -147,7 +147,7 @@ test('Hybrid mode enables web Auth0 and email OTP together without enabling web 
   const webConfig = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')"));
   assert.match(webConfig, /const authMode = authProviderGate\(\)/);
   assert.match(webConfig, /if \(authMode === 'oidc'\)/);
-  assert.match(server, /authMode === 'oidc' \|\| \(authMode === 'hybrid' && url\.pathname === '\/api\/v1/auth\/login'\)/);
+  assert.ok(server.includes("authMode === 'oidc' || (authMode === 'hybrid' && url.pathname === '/api/v1/auth/login')"));
   assert.match(server, /authMode === 'local' \|\| authMode === 'email_otp' \|\| authMode === 'hybrid'/);
   assert.match(server, /mode: 'unavailable'/);
   assert.match(html, /id="otpLogin"/);
