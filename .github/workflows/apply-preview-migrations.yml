@@ -443,7 +443,14 @@ jobs:
           chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
           NEW_OWNER_URI="$(cat "$RUNNER_TEMP/owner.uri")"
           case "$NEW_OWNER_URI" in *"?"*) NEW_OWNER_URI="$NEW_OWNER_URI&sslrootcert=system";; *) NEW_OWNER_URI="$NEW_OWNER_URI?sslrootcert=system";; esac
-          psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT CASE WHEN current_database() = '$ACCEPTANCE_DATABASE' AND current_user = 'neondb_owner' AND EXISTS (SELECT 1 FROM pg_database d WHERE d.datname = current_database() AND pg_get_userbyid(d.datdba) = 'neondb_owner') AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND c.relkind IN ('r','p','v','m','S','f')) THEN 'PREVIEW_EMPTY_DB=PASS' ELSE 'PREVIEW_EMPTY_DB=FAIL' END" | grep -qx 'PREVIEW_EMPTY_DB=PASS'
+          ACTUAL_DATABASE="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT current_database()")"
+          ACTUAL_OWNER="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = current_database()")"
+          USER_RELATIONS="$(psql "$NEW_OWNER_URI" -v ON_ERROR_STOP=1 -AtXc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND c.relkind IN ('r','p','v','m','S','f')")"
+          echo "PREVIEW_EMPTY_DB_DIAGNOSTIC database=$ACTUAL_DATABASE owner=$ACTUAL_OWNER user_relations=$USER_RELATIONS"
+          test "$ACTUAL_DATABASE" = "$ACCEPTANCE_DATABASE" || { echo "PREVIEW_EMPTY_DB_DATABASE_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "$ACTUAL_OWNER" = "neondb_owner" || { echo "PREVIEW_EMPTY_DB_OWNER_MISMATCH" >&2; exit 1; }
+          test "$USER_RELATIONS" = "0" || { echo "PREVIEW_EMPTY_DB_CONTAINS_USER_RELATIONS" >&2; exit 1; }
+          echo "PREVIEW_EMPTY_DB=PASS"
           echo "PREVIEW_HTTP_ACCEPTANCE_DATABASE=PASS name=$ACCEPTANCE_DATABASE template=template0 owner=neondb_owner"
 
 
