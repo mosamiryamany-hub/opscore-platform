@@ -465,8 +465,8 @@ function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
 }
 function authProviderGate() {
   const mode = String(process.env.AUTH_MODE || 'local').toLowerCase();
-  if (!['local','oidc','email_otp'].includes(mode)) throw new Error('AUTH_MODE_INVALID');
-  if (mode === 'oidc') oidcIssuerConfig();
+  if (!['local','oidc','email_otp','hybrid'].includes(mode)) throw new Error('AUTH_MODE_INVALID');
+  if (mode === 'oidc' || mode === 'hybrid') oidcIssuerConfig();
   return mode;
 }
 module.exports = {

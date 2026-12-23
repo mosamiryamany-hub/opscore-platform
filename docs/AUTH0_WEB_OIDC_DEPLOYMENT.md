@@ -6,7 +6,7 @@ This contract enables Auth0 for the **web** login flow while preserving the exis
 
 Set these only in Preview first:
 
-- `AUTH_MODE=oidc`
+- `AUTH_MODE=hybrid` when Auth0 and Email OTP must both be available on the web; use `AUTH_MODE=oidc` only when OIDC must replace web OTP.
 - `OIDC_PROVIDER_TYPE=auth0`
 - `OIDC_ISSUER=https://dev-wbyvhzeh4ctbm4ho.us.auth0.com/`
 - `OIDC_CLIENT_ID` = the Auth0 Regular Web Application client ID.
@@ -15,6 +15,8 @@ Set these only in Preview first:
 - `OIDC_REDIRECT_URI=https://opscore-platform.vercel.app/api/v1/auth/oidc/callback`
 - `OIDC_STATE_SECRET` = existing independently generated secret of at least 32 characters; do not reuse the client secret.
 - `OIDC_PROVIDER_CONNECTIONS_JSON` = JSON object mapping the five social provider keys to the exact Auth0 connection names enabled for this application, for example `{"google":"google-oauth2","github":"github","microsoft":"YOUR_MICROSOFT_CONNECTION_NAME","apple":"YOUR_APPLE_CONNECTION_NAME"}`. Replace the two YOUR_* values with the actual names shown in Auth0; do not guess them.
+- `OPSC_EMAIL_OTP_SECRET` = independently generated secret of at least 32 bytes for the web OTP digest.
+- `OPSC_NOTIFY_EMAIL_PROVIDER`, `OPSC_NOTIFY_EMAIL_API_KEY`, and `OPSC_NOTIFY_EMAIL_FROM` = supported email provider, server-side API key, and verified sender for OTP and owner-approval delivery.
 - Owner approval email and verified sender configuration required by the existing owner-approval gate.
 
 ## Auth0 application settings
@@ -29,7 +31,7 @@ Keep `AUTH_MODE` unchanged in Production until Preview proves discovery, authori
 
 `OIDC_AUDIENCE` remains the separately configured API audience; never set it equal to the Auth0 client ID merely to satisfy ID-token validation. The current verifier expects the ID token's `aud` to contain `OIDC_CLIENT_ID`.
 
-Native mobile OIDC is deliberately unchanged and remains outside this web adapter's scope.
+Native mobile OIDC is deliberately unchanged and remains outside this web adapter's scope. In `hybrid` mode, the web OIDC routes and web Email OTP coexist; native mobile OIDC start/exchange remains `oidc`-only, and the existing native mobile password-login endpoint retains its current contract.
 
 
 ## Email account creation

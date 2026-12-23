@@ -97,7 +97,8 @@ add('audit chain implementation', /eventHash|verifyAuditChain/.test(fs.readFileS
 add('webhook status event enqueue', /work_order\.status_changed/.test(fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8')));
 add('portal script externalized', /src="\/portal\.js"/.test(fs.readFileSync(path.join(root, 'web', 'portal.html'), 'utf8')));
 add('webhook SSRF guard present', /validateWebhookUrl|resolvePublicWebhookHost|httpsPostPinned/.test(fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8')));
-add('OIDC verifier is implemented and configuration-gated', /async function verifyOidcIdToken[\s\S]*oidcIssuerConfig\(\)/.test(fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8')) && /if \(mode === 'oidc'\) oidcIssuerConfig\(\)/.test(fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8')));
+const securitySource = fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8');
+add('OIDC verifier is implemented and configuration-gated', /async function verifyOidcIdToken[\s\S]*oidcIssuerConfig\(\)/.test(securitySource) && (securitySource.includes("if (mode === 'oidc') oidcIssuerConfig();") || securitySource.includes("if (mode === 'oidc' || mode === 'hybrid') oidcIssuerConfig();")));
 add('security regression suite exists', fs.existsSync(path.join(root, 'test', 'security_hardening.test.js')));
 add('work-order cross-tenant reference guard', /_validateWorkOrderReferences/.test(fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8')));
 add('route-plan input cap', /ids\.length\s*>\s*100/.test(fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8')));

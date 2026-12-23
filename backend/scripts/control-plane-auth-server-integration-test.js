@@ -69,11 +69,15 @@ async function runMode(mode) {
       OPSC_DATABASE_URL: '',
       OPSC_REPOSITORY_PATH: dir,
       OPSC_RELEASE_VERIFICATION_ROOT: dir,
-      OIDC_ISSUER: mode === 'oidc' ? 'https://identity.example.test' : '',
-      OIDC_AUDIENCE: mode === 'oidc' ? 'opscore-auth-fixture' : '',
-      OIDC_CLIENT_SECRET: mode === 'oidc' ? 'fixture-client-secret-not-used-for-network' : '',
-      OIDC_STATE_SECRET: mode === 'oidc' ? 'fixture-state-secret-at-least-thirty-two-bytes' : '',
-      OIDC_REDIRECT_URI: mode === 'oidc' ? baseUrl + '/api/v1/auth/oidc/callback' : '',
+      OIDC_ISSUER: ['oidc', 'hybrid'].includes(mode) ? 'https://identity.example.test' : '',
+      OIDC_AUDIENCE: ['oidc', 'hybrid'].includes(mode) ? 'opscore-auth-fixture' : '',
+      OIDC_CLIENT_SECRET: ['oidc', 'hybrid'].includes(mode) ? 'fixture-client-secret-not-used-for-network' : '',
+      OIDC_STATE_SECRET: ['oidc', 'hybrid'].includes(mode) ? 'fixture-state-secret-at-least-thirty-two-bytes' : '',
+      OIDC_REDIRECT_URI: ['oidc', 'hybrid'].includes(mode) ? baseUrl + '/api/v1/auth/oidc/callback' : '',
+      OPSC_EMAIL_OTP_SECRET: mode === 'hybrid' ? 'fixture-email-otp-secret-at-least-thirty-two-bytes' : '',
+      OPSC_NOTIFY_EMAIL_PROVIDER: '',
+      OPSC_NOTIFY_EMAIL_API_KEY: '',
+      OPSC_NOTIFY_EMAIL_FROM: '',
       OPSC_IDENTITY_OWNER_EMAIL: ''
     },
     stdio: ['ignore', 'pipe', 'pipe']
@@ -86,7 +90,7 @@ async function runMode(mode) {
   const diagnostics = () => JSON.stringify({ exitCode: child.exitCode, signalCode: child.signalCode, stdout, stderr });
   try {
     await waitForServer(child, baseUrl, diagnostics);
-    if (mode === 'local') await seedLocalLoginFixture(path.join(dir, 'auth-fixture.sqlite'));
+    if (mode === 'local' || mode === 'hybrid') await seedLocalLoginFixture(path.join(dir, 'auth-fixture.sqlite'));
     const configResponse = await fetch(baseUrl + '/api/v1/auth/oidc/config', {
       headers: { accept: 'application/json' }
     });
@@ -131,15 +135,42 @@ async function runMode(mode) {
       };
     }
 
-    assert.equal(config.enabled, false, 'OIDC mode stays fail-closed when owner-approval email is not configured in this isolated test');
+    assert.equal(config.enabled, false, mode + ' mode stays fail-closed when owner-approval email is not configured in this isolated test');
     assert.equal(config.reason, 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
-    assert.notEqual(config.reason, 'AUTH_MODE_OIDC_REQUIRED', 'OIDC mode must never advertise local-password mode');
-    assert.equal(loginResponse.status, 403, 'OIDC mode blocks local password login at the server boundary');
+    assert.notEqual(config.reason, 'AUTH_MODE_OIDC_REQUIRED', mode + ' mode must never advertise local-password mode');
+    assert.equal(loginResponse.status, 403, mode + ' mode blocks local web password login at the server boundary');
     assert.equal(login?.error?.code, 'OIDC_LOCAL_LOGIN_FORBIDDEN');
+
+    if (mode === 'hybrid') {
+      const otpConfigResponse = await fetch(baseUrl + '/api/v1/auth/otp/config', { headers: { accept: 'application/json' } });
+      assert.equal(otpConfigResponse.status, 200);
+      const otp = await otpConfigResponse.json();
+      assert.equal(otp.mode, 'hybrid', 'hybrid mode must remain visible to the OTP surface');
+      assert.equal(otp.enabled, false, 'OTP stays fail-closed without a configured email provider');
+      assert.equal(otp.reason, 'EMAIL_PROVIDER_REQUIRED');
+
+      const mobileOidcResponse = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-start');
+      assert.equal(mobileOidcResponse.status, 400, 'hybrid web mode does not enable native OIDC endpoints');
+      const mobileOidc = await mobileOidcResponse.json();
+      assert.equal(mobileOidc?.error?.code, 'AUTH_MODE_OIDC_REQUIRED');
+
+      const mobileLoginResponse = await fetch(baseUrl + '/api/v1/auth/mobile-login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ email: 'auth-fixture@example.test', password: 'OpsCore-Fixture-Login-2026!', organizationId: 'org-auth-fixture' })
+      });
+      assert.equal(mobileLoginResponse.status, 200, 'hybrid web mode preserves the existing native mobile password endpoint');
+      const mobileLogin = await mobileLoginResponse.json();
+      assert.equal(mobileLogin?.user?.email, 'auth-fixture@example.test');
+      assert.ok(mobileLogin?.token, 'native mobile password login still returns its existing token contract');
+    }
+
     return {
       mode,
       config: config.reason || (config.enabled ? 'OIDC_ENABLED' : 'OIDC_DISABLED_FAIL_CLOSED'),
       login: 'OIDC_LOCAL_LOGIN_FORBIDDEN',
+      otpMode: mode === 'hybrid' ? 'HYBRID_CONFIG_FAIL_CLOSED_WITHOUT_EMAIL_PROVIDER' : undefined,
+      mobile: mode === 'hybrid' ? 'EXISTING_MOBILE_LOGIN_PRESERVED' : undefined,
       status: loginResponse.status
     };
   } finally {
@@ -159,6 +190,7 @@ async function runMode(mode) {
   const results = [];
   results.push(await runMode('local'));
   results.push(await runMode('oidc'));
+  results.push(await runMode('hybrid'));
   console.log(JSON.stringify({
     schemaVersion: 'opscore.control-plane-auth-server-integration.v1',
     server: 'REAL CHILD-PROCESS BACKEND; ISOLATED TEMPORARY SQLITE DATABASES; NO PRODUCTION CREDENTIALS',
