@@ -107,7 +107,36 @@ jobs:
             echo "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"
           fi
           test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
-          ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
+          if [ "$CREATED_BRANCH" = true ]; then
+            # Neon returns the new branch's compute endpoint in the Create Branch response.
+            # Use that exact object; avoid the project-wide endpoint inventory request.
+            ENDPOINTS_JSON="$(CREATE_JSON="$CREATE_JSON" BRANCH_ID="$BRANCH_ID" python3 - <<'PY'
+          import json, os
+          payload = json.loads(os.environ["CREATE_JSON"])
+          branch_id = os.environ["BRANCH_ID"]
+          endpoints = payload.get("endpoints") or []
+          matches = [
+              endpoint for endpoint in endpoints
+              if endpoint.get("branch_id") == branch_id
+              and endpoint.get("type") == "read_write"
+              and endpoint.get("disabled") is not True
+          ]
+          if len(matches) != 1:
+              raise SystemExit("NEON_EPHEMERAL_CREATE_ENDPOINT_NOT_UNIQUE")
+          endpoint = matches[0]
+          endpoint_id = str(endpoint.get("id") or "")
+          host = str(endpoint.get("host") or "").strip().lower()
+          if not endpoint_id.startswith("ep-") or not host.startswith("ep-") or ".c-" not in host:
+              raise SystemExit("NEON_EPHEMERAL_CREATE_ENDPOINT_IDENTITY_INVALID")
+          print(json.dumps({"endpoints": matches}))
+          PY
+            )"
+            echo "NEON_ENDPOINT_SOURCE=create_branch_response"
+          else
+            # Resolve only the explicitly selected branch's endpoints.
+            ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID/endpoints")"
+            echo "NEON_ENDPOINT_SOURCE=branch_scoped_inventory"
+          fi
           BRANCH_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"
           if [ "$CREATED_BRANCH" = true ]; then
             for _ in $(seq 1 60); do
@@ -117,14 +146,7 @@ jobs:
               BRANCH_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"
             done
             [ "$BRANCH_STATE" = 'ready' ] || { echo 'NEON_EPHEMERAL_BRANCH_NOT_READY' >&2; exit 1; }
-            # Endpoint inventory can lag branch readiness; poll until the branch's RW endpoint is visible.
-            ENDPOINT_COUNT=0
-            for _ in $(seq 1 60); do
-              ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
-              ENDPOINT_COUNT="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 -c 'import json,os; print(sum(1 for e in (json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []) if e.get("branch_id")==os.environ["BRANCH_ID"] and e.get("type")=="read_write" and e.get("disabled") is not True))')"
-              [ "$ENDPOINT_COUNT" = '1' ] && break
-              sleep 5
-            done
+            ENDPOINT_COUNT="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 -c 'import json,os; print(sum(1 for e in (json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []) if e.get("branch_id")==os.environ["BRANCH_ID"] and e.get("type")=="read_write" and e.get("disabled") is not True))')"
             [ "$ENDPOINT_COUNT" = '1' ] || { echo 'NEON_EPHEMERAL_READ_WRITE_ENDPOINT_NOT_READY' >&2; exit 1; }
           fi
           PRIMARY_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$PRIMARY_BRANCH_ID")"
