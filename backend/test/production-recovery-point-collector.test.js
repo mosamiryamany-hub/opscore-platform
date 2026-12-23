@@ -153,7 +153,10 @@ test('the collector does not claim that content equality by itself certifies app
 test('recovery evidence failure reasons are fixed allowlisted codes, never raw provider exception text', () => {
   assert.ok(collector.includes("const code = error && typeof error.code === 'string'"));
   assert.ok(collector.includes('switch (code)'));
-  assert.ok(collector.includes("default: return 'RECOVERY_PROBE_FAILED'"));
+  assert.ok(collector.includes("return 'RECOVERY_PROBE_FAILED'"));
+  assert.match(collector, /NEON_API_\[1-5\]\[0-9\]\{2\}/);
+  assert.match(collector, /PRODUCTION_RELEASE_IDENTITY_\(\?:HTTP_/);
+  assert.match(collector, /PSQL_TABLE_DIGEST_FAILED_/);
   assert.ok(!collector.includes('error.code || error.message'));
 });
 
