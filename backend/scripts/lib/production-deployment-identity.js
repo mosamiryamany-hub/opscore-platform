@@ -54,24 +54,40 @@ async function readProductionDeploymentIdentity(httpBase, expectedCommitSha, fet
   const pipelineId = String(proof.ci && proof.ci.pipelineId || '').trim();
   const deploymentId = String(proof.deployment && proof.deployment.id || '').trim();
   const ref = String(proof.deployment && proof.deployment.ref || '').trim();
-  const environment = String(proof.deployment && proof.deployment.environment || '').trim().toLowerCase();  const allowMissingDeploymentId = String(process.env.OPSC_EVIDENCE_ALLOW_MISSING_DEPLOYMENT_ID || '').trim() === 'true';
+  const environment = String(proof.deployment && proof.deployment.environment || '').trim().toLowerCase();
+  const allowMissingDeploymentId = String(env.OPSC_EVIDENCE_ALLOW_MISSING_DEPLOYMENT_ID || '').trim() === 'true';
+
+  // Keep every attestation requirement fail-closed, but report the exact
+  // failed dimension so operators can repair the source rather than weaken it.
+  if (proof.schemaVersion !== 'opscore.public-release-proof.v2') {
+    throw new Error('PRODUCTION_RELEASE_IDENTITY_SCHEMA_INVALID');
+  }
+  if (ref !== 'main') throw new Error('PRODUCTION_RELEASE_IDENTITY_REF_NOT_MAIN');
+  if (!COMMIT_RE.test(commitSha)) throw new Error('PRODUCTION_RELEASE_IDENTITY_COMMIT_INVALID');
+  if (ciCommitSha !== commitSha) throw new Error('PRODUCTION_RELEASE_IDENTITY_CI_COMMIT_MISMATCH');
+  if (proof.sourceCommitIdentitySource !== 'github-actions-cli-assertion') {
+    throw new Error('PRODUCTION_RELEASE_IDENTITY_PROVENANCE_NOT_ATTESTED');
+  }
+  if (!PIPELINE_RE.test(pipelineId)) throw new Error('PRODUCTION_RELEASE_IDENTITY_PIPELINE_INVALID');
+
   const deploymentAttested = proof.deployment?.status === 'identified'
     && environment === 'production'
     && DEPLOYMENT_RE.test(deploymentId);
-  const coreAttested = proof.schemaVersion === 'opscore.public-release-proof.v2'
-    && ref === 'main'
-    && COMMIT_RE.test(commitSha)
-    && ciCommitSha === commitSha
-    && proof.sourceCommitIdentitySource === 'github-actions-cli-assertion'
-    && PIPELINE_RE.test(pipelineId);
   // After authorized first-promote the public proof may temporarily report
   // deployment.status=unavailable until release identity is republished.
   // Evidence collectors may opt in via OPSC_EVIDENCE_ALLOW_MISSING_DEPLOYMENT_ID.
-  if (!coreAttested) {    throw new Error('PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED');
-  }
   if (!deploymentAttested) {
-    if (!(allowMissingDeploymentId && (environment === 'unknown' || environment === 'production') && !DEPLOYMENT_RE.test(deploymentId))) {
-      throw new Error('PRODUCTION_RELEASE_IDENTITY_NOT_ATTESTED');
+    const missingIdException = allowMissingDeploymentId
+      && (environment === 'unknown' || environment === 'production')
+      && !DEPLOYMENT_RE.test(deploymentId);
+    if (!missingIdException) {
+      if (proof.deployment?.status !== 'identified') {
+        throw new Error('PRODUCTION_RELEASE_IDENTITY_DEPLOYMENT_STATUS_UNAVAILABLE');
+      }
+      if (environment !== 'production') {
+        throw new Error('PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION');
+      }
+      throw new Error('PRODUCTION_RELEASE_IDENTITY_DEPLOYMENT_ID_INVALID');
     }
   }
 
