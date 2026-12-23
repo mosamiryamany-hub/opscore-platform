@@ -82,17 +82,6 @@ test('rejects Preview, missing deployment IDs, and non-CI identity', async () =>
         deployment: { ...proof.deployment, id: null }
       })
     ),
-    /PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION/
-  );
-  await assert.rejects(
-    readProductionDeploymentIdentity(
-      'https://opscore-platform.vercel.app',
-      expectedCommit,
-      async () => response(200, {
-        ...proof,
-        deployment: { ...proof.deployment, id: null }
-      })
-    ),
     /PRODUCTION_RELEASE_IDENTITY_DEPLOYMENT_ID_INVALID/
   );
   await assert.rejects(
@@ -176,7 +165,7 @@ test('candidate identity rejects missing fail-closed flags, wrong team hosts, mi
     readProductionDeploymentIdentity(origin, expectedCommit, async () => response(200, proof), {
       env: { ...env, OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: 'dpl_Different123' }
     }),
-    /PRODUCTION_RELEASE_IDENTITY_ENVIRONMENT_NOT_PRODUCTION/
+    /PRODUCTION_RELEASE_IDENTITY_PROBE_DEPLOYMENT_ID_MISMATCH/
   );
 });
 
