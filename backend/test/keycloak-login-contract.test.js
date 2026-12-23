@@ -22,7 +22,7 @@ test('Production OIDC config acceptance matches the public config contract', () 
   const collector = fs.readFileSync(path.join(root, 'scripts', 'collect-production-api-route-acceptance.js'), 'utf8');
   assert.match(collector, /'apple', 'facebook'/);
   assert.match(collector, /typeof payload\.signupEnabled === 'boolean'/);
-  assert.match(collector, /'signupEnabled'\]\)/);
+  assert.match(collector, /'signupEnabled'\]\.includes\(key\)/);
   assert.match(server, /OIDC_PROVIDER_UNSUPPORTED: \[400,'OIDC_PROVIDER_UNSUPPORTED'\]/);
 });
 
