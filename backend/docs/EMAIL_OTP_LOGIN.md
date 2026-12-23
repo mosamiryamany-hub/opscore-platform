@@ -4,13 +4,14 @@
 
 - `AUTH_MODE=local` — password login remains available; OTP is offered when configured.
 - `AUTH_MODE=email_otp` — password login is rejected; OTP is the only web path.
-- `AUTH_MODE=oidc` — OTP and local password are disabled (OIDC only).
+- `AUTH_MODE=oidc` — OIDC only; web OTP and local password login are disabled.
+- `AUTH_MODE=hybrid` — OIDC and email OTP are both available on the web; web password login stays disabled. The native mobile password endpoint keeps its existing behavior, and native mobile OIDC endpoints remain `oidc`-only.
 
 ## Vercel environment
 
 | Variable | Purpose |
 |----------|---------|
-| `AUTH_MODE` | `local` or `email_otp` |
+| `AUTH_MODE` | `local`, `email_otp`, `oidc`, or `hybrid` |
 | `OPSC_EMAIL_OTP_SECRET` | ≥32 bytes; HMAC key for OTP digests (do not reuse client secrets) |
 | `OPSC_NOTIFY_EMAIL_PROVIDER` | `resend` (or supported provider) |
 | `OPSC_NOTIFY_EMAIL_API_KEY` | provider API key |
