@@ -149,6 +149,11 @@ async function runMode(mode) {
       assert.equal(otp.enabled, false, 'OTP stays fail-closed without a configured email provider');
       assert.equal(otp.reason, 'EMAIL_PROVIDER_REQUIRED');
 
+      const mobileOidcResponse = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-start');
+      assert.equal(mobileOidcResponse.status, 400, 'hybrid web mode does not enable native OIDC endpoints');
+      const mobileOidc = await mobileOidcResponse.json();
+      assert.equal(mobileOidc?.error?.code, 'AUTH_MODE_OIDC_REQUIRED');
+
       const mobileLoginResponse = await fetch(baseUrl + '/api/v1/auth/mobile-login', {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
