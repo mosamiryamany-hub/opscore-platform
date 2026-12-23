@@ -128,7 +128,7 @@ test('Local password mode is selected only by the explicit server AUTH_MODE resp
     server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"),
     server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')")
   );
-  assert.match(endpoint, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
+  assert.match(endpoint, /!\['oidc', 'hybrid'\]\.includes\(authMode\)/);
   assert.match(endpoint, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
   assert.match(client, /config\.reason === 'AUTH_MODE_OIDC_REQUIRED'/);
   assert.match(client, /oidcPanel\.hidden = true/);
