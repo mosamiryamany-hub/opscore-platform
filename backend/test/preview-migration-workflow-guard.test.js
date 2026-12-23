@@ -39,7 +39,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /Create and bind a fresh isolated Preview HTTP acceptance database/);
   assert.match(previewApply, /CREATE DATABASE \$ACCEPTANCE_DATABASE TEMPLATE template0 OWNER neondb_owner/);
   assert.match(previewApply, /PREVIEW_EMPTY_DB=PASS/);
-  assert.match(previewApply, /n\\.nspname !~ '\^pg_'/);
+  assert.ok(previewApply.includes("n.nspname !~ '^pg_'"));
   assert.match(previewApply, /PREVIEW_EMPTY_DB_CONTAINS_USER_RELATIONS/);
   assert.match(previewApply, /pg_get_userbyid\(d\.datdba\) = 'neondb_owner'/);
   assert.ok(previewApply.includes("- name: Clear unintended opscore_app memberships on isolated Preview\n        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/preview-empty-http-db-20261223'"));
