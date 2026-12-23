@@ -10,10 +10,21 @@ const {authProviderGate,verifyOidcIdToken}=require('../src/security');
 const root=path.resolve(__dirname,'..');
 const b64=o=>Buffer.from(o).toString('base64url');
 
-test('OIDC auth gate requires issuer and audience and permits configured mode',()=>{
+test('OIDC and hybrid auth modes require issuer and audience and accept a valid configuration',()=>{
   const old={mode:process.env.AUTH_MODE,issuer:process.env.OIDC_ISSUER,aud:process.env.OIDC_AUDIENCE};
-  try{process.env.AUTH_MODE='oidc';delete process.env.OIDC_ISSUER;delete process.env.OIDC_AUDIENCE;assert.throws(()=>authProviderGate(),/OIDC_CONFIGURATION_REQUIRED/);process.env.OIDC_ISSUER='https://idp.example.test';process.env.OIDC_AUDIENCE='opscore';assert.equal(authProviderGate(),'oidc');}
-  finally{for(const[k,v]of Object.entries(old)){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
+  try {
+    for (const mode of ['oidc','hybrid']) {
+      process.env.AUTH_MODE=mode;
+      delete process.env.OIDC_ISSUER;
+      delete process.env.OIDC_AUDIENCE;
+      assert.throws(()=>authProviderGate(),/OIDC_CONFIGURATION_REQUIRED/,mode+' requires OIDC issuer and audience');
+      process.env.OIDC_ISSUER='https://idp.example.test';
+      process.env.OIDC_AUDIENCE='opscore';
+      assert.equal(authProviderGate(),mode);
+    }
+  } finally {
+    for(const[k,v]of Object.entries(old)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
+  }
 });
 
 test('OIDC identity binds by issuer+subject and prevents silent email takeover',()=>{
