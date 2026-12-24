@@ -87,13 +87,13 @@ jobs:
 
       - name: Resolve direct Neon Acceptance connection and assert exact identity
         env:
-          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_ACCEPTANCE_API_KEY: ${{ secrets.NEON_ACCEPTANCE_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "${NEON_API_KEY:-}" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
+          test -n "${NEON_ACCEPTANCE_API_KEY:-}" || { echo 'ACCEPTANCE_ONLY_NEON_CREDENTIAL_REQUIRED_FAIL_CLOSED'; exit 1; }
           curl --connect-timeout 10 --max-time 30 -fsS \
-            -H "Authorization: Bearer $NEON_API_KEY" \
+            -H "Authorization: Bearer $NEON_ACCEPTANCE_API_KEY" \
             -H 'Accept: application/json' \
             'https://console.neon.tech/api/v2/projects/sweet-union-58466913/connection_uri?branch_id=br-floral-leaf-bbevec0i&database_name=opscore_acceptance&role_name=opscore_owner&pooled=false' \
             > "$RUNNER_TEMP/acceptance-connection.json"
