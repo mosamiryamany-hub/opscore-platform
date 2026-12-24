@@ -2654,7 +2654,7 @@ function route(req, res) {
       console.error('auth.login.provider_gate_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
       return fail(res,e);
     }
-    if (authMode === 'oidc' || (authMode === 'hybrid' && url.pathname === '/api/v1/auth/login')) return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
+    if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
     if (authMode === 'email_otp') return fail(res, Object.assign(new Error('PASSWORD_LOGIN_DISABLED'), { code:'PASSWORD_LOGIN_DISABLED' }));
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });

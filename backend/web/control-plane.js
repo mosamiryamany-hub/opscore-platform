@@ -214,9 +214,10 @@
       const config = await oidcConfig();
       if (config.enabled) {
         oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
+        // Hybrid may enable SSO while still allowing password + OTP fallbacks.
+        $('loginForm').hidden = false;
         $('loginTitle').textContent = 'Sign in to OpsCore';
-        setMessage(oidcMessage, '', '');
+        setMessage(oidcMessage, 'Use single sign-on, email one-time code, or password.', '');
         return 'oidc';
       }
       if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
