@@ -44,6 +44,13 @@ test('frontend console API smoke covers every static UI GET route over HTTP',asy
   assert.equal(releaseProof.gates.productionIsolationCertification,'NOT_CERTIFIED');
   assert.match(controlPlaneHtml,/id="loginPanel"/,'login destination must include its authentication panel');
   assert.match(controlPlaneHtml,/id="loginForm"/,'login destination must include its submit form');
+  const otpAsset = await req('/otp-login.js');
+  assert.equal(otpAsset.status,200,'external OTP bootstrap must be served as a static UI asset');
+  assert.match(otpAsset.headers.get('content-type') || '',/javascript|ecmascript/i,'OTP bootstrap must have a JavaScript content type');
+  const otpAssetSource = await otpAsset.text();
+  for (const endpoint of ['/api/v1/auth/otp/config','/api/v1/auth/otp/request','/api/v1/auth/otp/verify']) {
+    assert.ok(otpAssetSource.includes(endpoint),'OTP bootstrap must call ' + endpoint);
+  }
   const retiredBridge=await req('/command-bridge.html',{redirect:'manual'});
   assert.equal(retiredBridge.status,307,'legacy Mission Control route must redirect');
   assert.equal(retiredBridge.headers.get('location'),'/control-plane.html');

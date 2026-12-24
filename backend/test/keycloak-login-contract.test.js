@@ -149,8 +149,9 @@ test('Email OTP controls are inside the visible login gate and validate the addr
   const otpStart = html.indexOf('id="otpLogin"');
   assert.ok(gateStart >= 0 && gateEnd > gateStart, 'login gate must exist');
   assert.ok(otpStart > gateStart && otpStart < gateEnd, 'OTP controls must render inside the login gate, not after the page footer');
-  assert.match(html, /emailInput\.reportValidity\(\)/);
-  assert.match(html, /OTP_EMAIL_DELIVERY_FAILED/);
+  const otpClient = fs.readFileSync(path.join(root, 'web', 'otp-login.js'), 'utf8');
+  assert.match(otpClient, /emailInput\.reportValidity\(\)/);
+  assert.match(otpClient, /OTP_EMAIL_DELIVERY_FAILED/);
 });
 
 test('Hybrid mode enables web Auth0 and email OTP together without enabling web passwords or native OIDC', () => {
@@ -169,7 +170,8 @@ test('Hybrid mode enables web Auth0 and email OTP together without enabling web 
   assert.match(server, /authMode === 'local' \|\| authMode === 'email_otp' \|\| authMode === 'hybrid'/);
   assert.match(server, /mode: 'unavailable'/);
   assert.match(html, /id="otpLogin"/);
-  assert.match(html, /if \(!box \|\| !cfg\.enabled\) return/);
+  const otpClient = fs.readFileSync(path.join(root, 'web', 'otp-login.js'), 'utf8');
+  assert.match(otpClient, /if \(!box \|\| !cfg\.enabled\) return/);
   assert.match(client, /if \(config\.enabled\)/);
   assert.match(client, /oidcPanel\.hidden = false/);
 });
