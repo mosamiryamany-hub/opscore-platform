@@ -91,6 +91,18 @@
       </form>
 
       <hr class="hr">
+      <div id="otpLogin" class="otp-login" hidden>
+        <p class="muted small">Sign in with a one-time code sent to your email.</p>
+        <label class="field"><span>Work email</span>
+          <input id="otpEmail" type="email" autocomplete="username" required>
+        </label>
+        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
+        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
+          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
+        <p class="muted small" id="otpStatus" role="status" aria-live="polite"></p>
+      </div>
       <p class="tiny muted">Anonymous requests to control endpoints return 401 by design. Recovery export requires <code>read</code> scope on the tenant.</p>
     </section>
 
@@ -207,19 +219,6 @@
 <script src="/control-plane.js" defer></script>
 <script src="/platform-language.js" defer></script>
 
-      <div id="otpLogin" class="otp-login" hidden>
-        <p class="muted small">Sign in with a one-time code sent to your email.</p>
-        <label class="field"><span>Work email</span>
-          <input id="otpEmail" type="email" autocomplete="username" required>
-        </label>
-        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
-        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
-          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
-        </label>
-        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
-        <p class="muted small" id="otpStatus" role="status"></p>
-      </div>
-
 <script>
 (function () {
   async function otpConfig() {
@@ -240,7 +239,9 @@
     const codeField = document.getElementById('otpCodeField');
     requestBtn && requestBtn.addEventListener('click', async () => {
       status.textContent = 'Sending code…';
-      const email = document.getElementById('otpEmail').value;
+      const emailInput = document.getElementById('otpEmail');
+      if (!emailInput.reportValidity()) return;
+      const email = emailInput.value.trim();
       try {
         const r = await fetch('/api/v1/auth/otp/request', {
           method: 'POST', credentials: 'same-origin',
@@ -252,7 +253,15 @@
         status.textContent = 'If an account exists for that email, a code was sent. Enter it below.';
         show(codeField, true); show(verifyBtn, true);
       } catch (e) {
-        status.textContent = 'Could not send a code right now. Try again shortly.';
+        const code = String(e && e.message || '').replace(/[^A-Z0-9_]/g, '').slice(0, 64);
+        const messages = {
+          OTP_EMAIL_DELIVERY_FAILED: 'The email provider could not deliver the sign-in code. Contact the OpsCore owner.',
+          OTP_SERVER_CONFIGURATION_REQUIRED: 'Email sign-in is temporarily unavailable because server configuration is incomplete.',
+          OTP_RESEND_RATE_LIMITED: 'A code was requested recently. Wait one minute before trying again.',
+          OTP_RATE_LIMITED: 'Too many code requests. Wait before trying again.',
+          OIDC_LOCAL_LOGIN_FORBIDDEN: 'Use one of the configured identity providers to sign in.'
+        };
+        status.textContent = messages[code] || ('Could not send a code. Reference: ' + (code || 'REQUEST_FAILED'));
       }
     });
     verifyBtn && verifyBtn.addEventListener('click', async () => {

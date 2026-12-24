@@ -143,6 +143,16 @@ test('Local password mode is selected only by the explicit server AUTH_MODE resp
   assert.match(client, /\$\('loginForm'\)\.hidden = false/);
 });
 
+test('Email OTP controls are inside the visible login gate and validate the address before requesting a code', () => {
+  const gateStart = html.indexOf('id="loginPanel"');
+  const gateEnd = html.indexOf('</section>', gateStart);
+  const otpStart = html.indexOf('id="otpLogin"');
+  assert.ok(gateStart >= 0 && gateEnd > gateStart, 'login gate must exist');
+  assert.ok(otpStart > gateStart && otpStart < gateEnd, 'OTP controls must render inside the login gate, not after the page footer');
+  assert.match(html, /emailInput\.reportValidity\(\)/);
+  assert.match(html, /OTP_EMAIL_DELIVERY_FAILED/);
+});
+
 test('Hybrid mode enables web Auth0 and email OTP together without enabling web passwords or native OIDC', () => {
   assert.match(security, /!\['local','oidc','email_otp','hybrid'\]\.includes\(mode\)/);
   assert.match(security, /mode === 'oidc' \|\| mode === 'hybrid'/);
