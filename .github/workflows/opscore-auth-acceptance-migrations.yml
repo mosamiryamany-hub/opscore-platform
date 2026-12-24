@@ -128,8 +128,9 @@ jobs:
         working-directory: backend
         shell: bash
         env:
-          # apply-postgres-migrations.js validates Neon identity via NEON_API_KEY.
-          # Acceptance isolation uses NEON_ACCEPTANCE_API_KEY only; map it here.
+          # Dedicated acceptance owner-switch path reads NEON_ACCEPTANCE_API_KEY
+          # (see verifyNeonEndpointIdentity in apply-postgres-migrations.js).
+          NEON_ACCEPTANCE_API_KEY: ${{ secrets.NEON_ACCEPTANCE_API_KEY }}
           NEON_API_KEY: ${{ secrets.NEON_ACCEPTANCE_API_KEY }}
         run: |
           set -euo pipefail
