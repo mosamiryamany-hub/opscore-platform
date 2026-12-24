@@ -174,17 +174,28 @@ function extractNeonEndpointId(hostname) {
  if(!match)throw new Error('MIGRATION_NEON_ENDPOINT_ID_INVALID');
  return match[1];
 }
+function isDedicatedAcceptanceOwnerSwitch(env=process.env) {
+ return String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase()==='preview'
+  && env.OPSC_MIGRATION_ACCEPTANCE_OWNER_SWITCH==='1'
+  && String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim()==='sweet-union-58466913'
+  && String(env.OPSC_MIGRATION_EXPECTED_BRANCH_ID||'').trim()==='br-floral-leaf-bbevec0i'
+  && String(env.OPSC_MIGRATION_EXPECTED_DATABASE||'').trim()==='opscore_acceptance'
+  && String(env.OPSC_MIGRATION_EXPECTED_HOST||'').trim().toLowerCase()==='ep-blue-butterfly-bbo523c2.c-15.us-east-1.aws.neon.tech';
+}
 function expectedMigrationOwnerRole(env=process.env) {
  const target=String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
  const configured=String(env.OPSC_MIGRATION_EXPECTED_OWNER_ROLE||'').trim();
  if((target==='test' && env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST === '1') || (target==='self-hosted' && env.OPSC_MIGRATION_ALLOW_SELF_HOSTED === '1')){
-  // Authenticate as opscore_migrator; main() switches into the non-login neondb_owner compatibility owner for historical SQL.
   if(configured && configured !== 'opscore_migrator') throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
   return configured || 'opscore_migrator';
  }
  if(target==='production'||target==='test'){
   if(configured&&configured!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
   return 'neondb_owner';
+ }
+ if(target==='preview' && isDedicatedAcceptanceOwnerSwitch(env)){
+  if(configured&&configured!=='opscore_owner')throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
+  return 'opscore_owner';
  }
  if(target==='preview'){
   if(configured&&configured!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
@@ -440,19 +451,17 @@ async function main(){
   const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
   const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
-  if(selfHostedSwitchEarly){
+  const acceptanceOwnerSwitchEarly=isDedicatedAcceptanceOwnerSwitch();
+  const ownerSwitchEarly=selfHostedSwitchEarly||acceptanceOwnerSwitchEarly;
+  if(ownerSwitchEarly){
    const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
-   if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_OWNER_ROLE_MEMBERSHIP_REQUIRED');
    await client.query('SET ROLE neondb_owner');
    info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
    if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   }
-  // expectedMigrationOwnerRole() validates the configured LOGIN role
-  // (opscore_migrator for self-hosted). After the SET ROLE switch above, the
-  // EFFECTIVE identity running the contract is the BYPASSRLS neondb_owner
-  // compatibility owner, so compare against that when the switch happened.
   const configuredOwnerRole=expectedMigrationOwnerRole();
-  const expectedOwnerRole=selfHostedSwitchEarly?'neondb_owner':configuredOwnerRole;
+  const expectedOwnerRole=ownerSwitchEarly?'neondb_owner':configuredOwnerRole;
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
@@ -481,13 +490,15 @@ async function main(){
   const migrationTarget=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
   const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
-  const migrationOwnerRole=selfHostedOwnerSwitch?'neondb_owner':info.role;
-  if(selfHostedOwnerSwitch){
+  const acceptanceOwnerSwitch=isDedicatedAcceptanceOwnerSwitch();
+  const migrationOwnerSwitch=selfHostedOwnerSwitch||acceptanceOwnerSwitch;
+  const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role;
+  if(migrationOwnerSwitch){
    const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
-   if(!membership||membership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   if(!membership||membership.can_set!==true)throw new Error('MIGRATION_OWNER_ROLE_MEMBERSHIP_REQUIRED');
    await client.query('SET ROLE neondb_owner');
    const activeRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
-   if(activeRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_SWITCH_FAILED');
+   if(activeRole!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_SWITCH_FAILED');
   }
   await client.query("SELECT pg_advisory_lock(hashtext(current_database()),hashtext('opscore-schema-migrations'))");locked=true;
   const ledgerExists=(await client.query("SELECT to_regclass('public.schema_migrations') AS ledger")).rows[0]?.ledger;
@@ -590,7 +601,7 @@ const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
     // Migrations legitimately end with RESET ROLE (071/075). Re-assert the owner
     // scope for EVERY file so the ledger write and the next migration's DDL never
     // run as the NOINHERIT login role.
-    if(selfHostedOwnerSwitch){
+    if(migrationOwnerSwitch){
      const reassertMembership=(await client.query("SELECT pg_has_role(session_user,'neondb_owner','SET') AS can_set")).rows[0];
      if(!reassertMembership||reassertMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
      await client.query('SET LOCAL ROLE neondb_owner');
@@ -605,7 +616,7 @@ const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
     // A migration body may legitimately end in another role (071/075 switch to the
     // SECURITY DEFINER owner). The ledger write must always run as the schema owner,
     // never as the NOINHERIT login role or the definer role.
-    if(selfHostedOwnerSwitch){
+    if(migrationOwnerSwitch){
      await client.query('SET LOCAL ROLE neondb_owner');
      const ledgerRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
      if(ledgerRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
@@ -802,4 +813,4 @@ async function verifyMigrationLedgerPortableOwner(client){
   if(!policies||Number(policies.n)<1)return {...base,reason:'MIGRATION_LEDGER_OWNER_POLICY_ABSENT'};
   return {...base,verified:true,reason:'ledger-rls-forced-and-owner-policy-present'};
 }
-module.exports = { readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
+module.exports = { isDedicatedAcceptanceOwnerSwitch, readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
