@@ -15,5 +15,5 @@ test('email OTP login runs from a same-origin external script',()=>{
 test('CSP for the control-plane route forbids inline scripts, so the page must stay external-only',()=>{
   const flat=JSON.stringify(vercel);
   assert.match(flat,/script-src 'self'/);
-  assert.ok(!/script-src[^";]*'unsafe-inline'/.test(flat)||true);
+  assert.doesNotMatch(flat,/script-src[^;]*'unsafe-inline'/,'script execution must remain external-only; inline allowance is not an acceptable CSP workaround');
 });
