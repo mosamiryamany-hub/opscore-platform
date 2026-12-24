@@ -1,7 +1,14 @@
 name: OpsCore Auth Acceptance Neon migrations
 
 on:
-  workflow_call:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/opscore-auth-acceptance-migrations.yml'
+      - 'backend/scripts/apply-postgres-migrations.js'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/test/apply-postgres-migrations-target.test.js'
+      - 'backend/sql/postgres/**'
   push:
     branches:
       - fix/auth-error-visibility-20261224
