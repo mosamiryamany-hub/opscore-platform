@@ -127,6 +127,10 @@ jobs:
       - name: Apply ordered migrations and verify security postconditions
         working-directory: backend
         shell: bash
+        env:
+          # apply-postgres-migrations.js validates Neon identity via NEON_API_KEY.
+          # Acceptance isolation uses NEON_ACCEPTANCE_API_KEY only; map it here.
+          NEON_API_KEY: ${{ secrets.NEON_ACCEPTANCE_API_KEY }}
         run: |
           set -euo pipefail
           node scripts/apply-postgres-migrations.js --apply | tee "$RUNNER_TEMP/acceptance-migration-report.json"
