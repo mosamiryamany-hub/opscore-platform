@@ -451,7 +451,7 @@ async function main(){
   const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
   const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
-  const ownerSwitchEarly=selfHostedSwitchEarly||isDedicatedAcceptanceOwnerSwitch();
+  const ownerSwitchEarly=selfHostedSwitchEarly;
    if(ownerSwitchEarly){
    const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
    if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_OWNER_ROLE_MEMBERSHIP_REQUIRED');
@@ -490,7 +490,7 @@ async function main(){
   const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
   const acceptanceOwnerSwitch=isDedicatedAcceptanceOwnerSwitch();
-  const migrationOwnerSwitch=selfHostedOwnerSwitch||acceptanceOwnerSwitch;
+  const migrationOwnerSwitch=selfHostedOwnerSwitch;
   const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role;
   if(migrationOwnerSwitch){
    const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
@@ -607,7 +607,19 @@ const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
      const reassertedRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
      if(reassertedRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
     }
-    await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
+    // Acceptance authenticates as opscore_owner (which has the definer membership)
+    // but three historical migrations require current_user=neondb_owner. Switch only
+    // for those files; do not run the later 063/082 definer migrations as neondb_owner.
+    const canonicalOwnerMigration=acceptanceOwnerSwitch && /^(046|049|057)_/.test(migration.filename);
+    if(canonicalOwnerMigration){
+     const canonicalMembership=(await client.query("SELECT pg_has_role(session_user,'neondb_owner','SET') AS can_set")).rows[0];
+     if(!canonicalMembership||canonicalMembership.can_set!==true)throw new Error('MIGRATION_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const canonicalRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(canonicalRole!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_SWITCH_FAILED');
+    }
+    const migrationRoleForFile=canonicalOwnerMigration?'neondb_owner':migrationOwnerRole;
+    await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationRoleForFile]);
     // Kept as the canonical apply line: the release regression suite asserts the
      // body runs between BEGIN and the ledger write.
      var submitted=unwrapOuterTransaction(migration.content,migration.filename);
