@@ -1,9 +1,7 @@
 'use strict';
 
 // Contract: authentication / notification configuration failures must surface
-// with their own stable code (503) instead of collapsing into a generic 400
-// BAD_REQUEST. Regression guard for the login/OTP 400 that hid
-// TENANT_CONTEXT_SIGNING_KEY_REQUIRED and OTP_DATABASE_REQUIRED.
+// with their own stable code (503) instead of collapsing into a generic 400.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -27,7 +25,10 @@ test('auth configuration failures are mapped to explicit 503 codes, never 400 BA
   }
 });
 
-test('otp/config reports database readiness instead of enabled:true while the DB is unusable', () => {
-  assert.match(serverSource, /const databaseReady = \(\(\) =>/);\n  assert.match(serverSource, /to_regclass\\('public\\.login_throttle'\\)/);\n  assert.match(serverSource, /to_regclass\\('public\\.email_login_otps'\\)/);
+test('otp/config readiness probes actual authentication tables', () => {
+  assert.match(serverSource, /const databaseReady = \(\(\) =>/);
+  assert.match(serverSource, /to_regclass\('public\.login_throttle'\)/);
+  assert.match(serverSource, /to_regclass\('public\.email_login_otps'\)/);
+  assert.match(serverSource, /to_regclass\('public\.email_login_otp_rate'\)/);
   assert.match(serverSource, /OTP_DATABASE_REQUIRED/);
 });
