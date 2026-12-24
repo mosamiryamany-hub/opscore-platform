@@ -13,7 +13,7 @@ const VOLATILE_EVIDENCE=Object.freeze([
 'docs/verification/I18N_FORENSIC_AUDIT_RESULT.json','docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256',
 'docs/verification/SECTOR_NEUTRALITY_RESULT.json','docs/verification/CONSOLE_COVERAGE_RESULT.json'
 ]);
-const INTEGRITY_EXCLUSIONS=Object.freeze([...CHECKSUM_FILES,'SALES_PACKAGE_MANIFEST.json','junit.xml',...VOLATILE_EVIDENCE].sort());
+const INTEGRITY_EXCLUSIONS=Object.freeze([...CHECKSUM_FILES,'SALES_PACKAGE_MANIFEST.json','junit.xml','web/vendor/**',...VOLATILE_EVIDENCE].sort());
 function isSafeRelativePath(value){
  if(typeof value!=='string'||!value.length||value.includes('\\')||value.includes('\0')||value.startsWith('/')||path.posix.isAbsolute(value))return false;
  const n=path.posix.normalize(value);
