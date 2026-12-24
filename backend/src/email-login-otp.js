@@ -103,7 +103,9 @@ function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userE
 
     const prior = db.prepare('SELECT created_at FROM email_login_otps WHERE email=?').get(email);
     if (prior && now - Date.parse(prior.created_at) < OTP_RESEND_COOLDOWN_MS) {
-      return Promise.reject(Object.assign(new Error('OTP_RESEND_RATE_LIMITED'), { code: 'OTP_RESEND_RATE_LIMITED' }));
+      // An unknown address never reaches this branch, so answering 429 here would
+      // confirm that the account exists. Accept uniformly and send nothing.
+      return Promise.resolve({ accepted: true });
     }
 
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
