@@ -64,6 +64,39 @@ test('Preview, Production and test migrations require the exact Neon migration o
   );
 });
 
+test('dedicated Acceptance endpoint verification requires the Acceptance-scoped API key, not the general Neon key', async () => {
+  const { isDedicatedAcceptanceOwnerSwitch } = require('../scripts/apply-postgres-migrations');
+  const env = {
+    OPSC_MIGRATION_TARGET_CLASS: 'preview',
+    OPSC_MIGRATION_ACCEPTANCE_OWNER_SWITCH: '1',
+    OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'sweet-union-58466913',
+    OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-floral-leaf-bbevec0i',
+    OPSC_MIGRATION_EXPECTED_DATABASE: 'opscore_acceptance',
+    OPSC_MIGRATION_EXPECTED_HOST: 'ep-blue-butterfly-bbo523c2.c-15.us-east-1.aws.neon.tech',
+    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'opscore_owner',
+    NEON_API_KEY: 'general-neon-key-must-not-be-used'
+  };
+  assert.equal(isDedicatedAcceptanceOwnerSwitch(env), true);
+  const url = new URL('postgresql://opscore_owner:secret@ep-blue-butterfly-bbo523c2.c-15.us-east-1.aws.neon.tech/opscore_acceptance');
+  await assert.rejects(
+    () => verifyNeonEndpointIdentity(url, env, async () => { throw new Error('must fail before request'); }),
+    /MIGRATION_NEON_API_KEY_REQUIRED/
+  );
+  let authorization;
+  const response = await verifyNeonEndpointIdentity(url, { ...env, NEON_ACCEPTANCE_API_KEY: 'acceptance-scoped-key' }, async (_url, options) => {
+    authorization = options.headers.authorization;
+    return { ok: true, json: async () => ({ endpoints: [{
+      id: 'ep-blue-butterfly-bbo523c2',
+      project_id: 'sweet-union-58466913',
+      branch_id: 'br-floral-leaf-bbevec0i',
+      host: 'ep-blue-butterfly-bbo523c2.c-15.us-east-1.aws.neon.tech',
+      type: 'read_write'
+    }] }) };
+  });
+  assert.equal(response.verified, true);
+  assert.equal(authorization, 'Bearer acceptance-scoped-key');
+});
+
 test('the dedicated Acceptance branch may authenticate as opscore_owner and SET ROLE into neondb_owner only for its pinned target', () => {
   const { isDedicatedAcceptanceOwnerSwitch } = require('../scripts/apply-postgres-migrations');
   const acceptance = {
