@@ -2648,8 +2648,7 @@ function route(req, res) {
     const databaseReady = (() => {
       if (!store || !store.db || typeof store.db.prepare !== 'function') return false;
       try {
-        const isPostgres = String(process.env.DATABASE_ENGINE || '').toLowerCase() === 'postgres'
-          || Boolean(process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL);
+        const isPostgres = String(store.db.engine || store.databaseEngineResolved || config.databaseEngine || '').toLowerCase() === 'postgres';
         if (isPostgres) {
           const row = store.db.prepare(
             "SELECT to_regclass('public.login_throttle') AS login_throttle, to_regclass('public.email_login_otps') AS email_login_otps, to_regclass('public.email_login_otp_rate') AS email_login_otp_rate"
