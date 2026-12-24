@@ -7,8 +7,6 @@ on:
       - main
     paths:
       - '.github/workflows/opscore-customer-demo-neon-migrations.yml'
-      - 'backend/sql/postgres/**'
-      - 'backend/scripts/apply-postgres-migrations.js'
       - 'backend/scripts/seed-demo-postgres.js'
       - 'backend/scripts/customer-demo-http-acceptance.js'
       - 'backend/src/postgres-migration-plan.js'
