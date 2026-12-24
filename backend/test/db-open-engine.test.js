@@ -121,3 +121,24 @@ test('development retains the generic DATABASE_URL fallback', () => {
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, (result.stdout || '') + (result.stderr || ''));
 });
+
+
+test('an explicit OPSC database URL selects PostgreSQL when DATABASE_ENGINE is omitted', () => {
+  const script = String.raw`
+    const assert = require('node:assert/strict');
+    const config = require('./src/config');
+    const { resolveEngine } = require('./src/db-open');
+    assert.equal(config.databaseEngine, 'postgres');
+    assert.equal(resolveEngine(config), 'postgres');
+    process.stdout.write('DATABASE_URL_ENGINE_INFERENCE=PASS\\n');
+  `;
+  const env = { ...process.env, NODE_ENV: 'test', OPSC_DATABASE_URL: 'postgres://unit-test.invalid/opscore' };
+  delete env.DATABASE_ENGINE;
+  delete env.DATABASE_URL;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    cwd: path.resolve(__dirname, '..'), env, encoding: 'utf8', timeout: 10000
+  });
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, (result.stdout || '') + (result.stderr || ''));
+  assert.match(result.stdout, /DATABASE_URL_ENGINE_INFERENCE=PASS/);
+});
