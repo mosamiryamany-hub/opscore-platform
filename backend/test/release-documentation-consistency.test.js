@@ -271,7 +271,8 @@ test('commercial release remains unlicensed by default without blocking buyer ac
     assert.match(doc, /NO LICENSE GRANT/i);
   }
   assert.doesNotMatch(notice, /until the rights holder and that named buyer execute/i);
-  assert.match(packageBuilder, /licenseGrant: 'NONE_PENDING_RIGHTS_HOLDER_DECISION'/);
+  assert.match(packageBuilder, /licenseGrant: 'L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT'/);
+  assert.match(packageBuilder, /offeredLicenseTier: 'L2'/);
   assert.match(packageBuilder, /distributionAuthorized: false/);
   assert.match(packageBuilder, /NO LICENSE GRANT/);
 });
@@ -304,7 +305,8 @@ test('current-facing release documents do not pin superseded candidate identitie
 
 test('external release attestation statement includes explicit no-license fields', () => {
   const attestation = read('scripts/write-release-attestation.js');
-  assert.match(attestation, /licenseGrant:\s*'NONE_PENDING_RIGHTS_HOLDER_DECISION'/);
+  assert.match(attestation, /licenseGrant:\s*'L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT'/);
+  assert.match(attestation, /offeredLicenseTier:\s*'L2'/);
   assert.match(attestation, /distributionAuthorized:\s*false/);
 });
 
