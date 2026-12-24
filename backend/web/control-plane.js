@@ -151,9 +151,13 @@
     return response;
   }
   function showOidcUnavailable(message) {
-    oidcPanel.hidden = false;
-    $('loginForm').hidden = true;
-    $('loginTitle').textContent = 'Sign-in temporarily unavailable';
+    oidcPanel.hidden = true;
+    // Local password + OTP remain the primary gate when OIDC is not active.
+    const form = $('loginForm');
+    if (form) form.hidden = false;
+    const otp = $('otpLogin');
+    if (otp) otp.hidden = false;
+    $('loginTitle').textContent = 'Sign in to the control plane';
     setMessage(oidcMessage, message, 'error');
   }
   async function startOidcLogin(provider, intent = 'login') {
@@ -205,7 +209,16 @@
     }
     throw new Error('SSO_LOGIN_FAILED');
   }
-  $('createAccount').addEventListener('click', () => startOidcLogin('email', 'signup'));
+  $('createAccount').addEventListener('click', async () => {
+    try {
+      const config = await oidcConfig();
+      if (config.enabled) return startOidcLogin('email', 'signup');
+    } catch (_) {}
+    forceLocalLoginVisible();
+    setMessage(oidcMessage, 'Use email and password (or a one-time code) below. Account creation still requires owner approval.', '');
+    const email = $('loginEmail');
+    if (email) email.focus();
+  });
   document.querySelectorAll('[data-oidc-provider]').forEach((button) => {
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });
@@ -317,16 +330,25 @@
     showLogin('Signed out.');
   });
 
+  function forceLocalLoginVisible() {
+    const form = $('loginForm');
+    if (form) form.hidden = false;
+    const otp = $('otpLogin');
+    if (otp) otp.hidden = false;
+    if (oidcPanel) oidcPanel.hidden = true;
+  }
   (async () => {
     try {
       const completed = await completeOidcCallback();
       if (completed) { await establishSession(); return; }
     } catch (error) {
-      if (oidcPanel) oidcPanel.hidden = false;
-      $('loginForm').hidden = true;
+      forceLocalLoginVisible();
       setMessage(oidcMessage, 'Sign-in was not completed: ' + error.message, 'error');
     }
-    await initializeOidc();
+    const mode = await initializeOidc();
+    if (mode === 'local' || mode === 'unavailable') forceLocalLoginVisible();
     await establishSession();
+    // If still on the gate after session check, keep local credentials visible.
+    if (!loginPanel.hidden) forceLocalLoginVisible();
   })();
 })();
