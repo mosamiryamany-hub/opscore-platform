@@ -211,7 +211,7 @@ async function verifyNeonEndpointIdentity(url,env=process.env,fetchImpl=globalTh
  const endpointId=extractNeonEndpointId(hostname);
  const projectId=String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim();
  const branchId=String(env.OPSC_MIGRATION_EXPECTED_BRANCH_ID||'').trim();
- const apiKey=String(env.NEON_API_KEY||'').trim();
+ const apiKey=String((isDedicatedAcceptanceOwnerSwitch(env)?env.NEON_ACCEPTANCE_API_KEY:env.NEON_API_KEY)||'').trim();
  if(!projectId||!branchId)throw new Error('MIGRATION_NEON_IDENTITY_EXPECTATIONS_REQUIRED');
  if(!apiKey)throw new Error('MIGRATION_NEON_API_KEY_REQUIRED');
  if(typeof fetchImpl!=='function')throw new Error('MIGRATION_NEON_IDENTITY_FETCH_UNAVAILABLE');
