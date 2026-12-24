@@ -97,7 +97,7 @@ test('dedicated Acceptance endpoint verification requires the Acceptance-scoped 
   assert.equal(authorization, 'Bearer acceptance-scoped-key');
 });
 
-test('the dedicated Acceptance branch authenticates as opscore_owner then switches to canonical neondb_owner', () => {
+test('the dedicated Acceptance branch uses opscore_owner except for historical canonical-owner migrations', () => {
   const { isDedicatedAcceptanceOwnerSwitch } = require('../scripts/apply-postgres-migrations');
   const acceptance = {
     OPSC_MIGRATION_TARGET_CLASS: 'preview',
@@ -111,10 +111,13 @@ test('the dedicated Acceptance branch authenticates as opscore_owner then switch
   assert.equal(isDedicatedAcceptanceOwnerSwitch(acceptance), true);
   assert.equal(expectedMigrationOwnerRole(acceptance), 'opscore_owner');
   const runner = require('node:fs').readFileSync(require('node:path').join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
-  assert.match(runner, /const ownerSwitchEarly=selfHostedSwitchEarly\|\|isDedicatedAcceptanceOwnerSwitch\(\);/);
-  assert.match(runner, /const migrationOwnerSwitch=selfHostedOwnerSwitch\|\|acceptanceOwnerSwitch;/);
+  assert.match(runner, /const ownerSwitchEarly=selfHostedSwitchEarly;/);
+  assert.match(runner, /const migrationOwnerSwitch=selfHostedOwnerSwitch;/);
   assert.match(runner, /const migrationOwnerRole=migrationOwnerSwitch\?'neondb_owner':info\.role/);
   assert.match(runner, /await client\.query\('SET ROLE neondb_owner'\)/);
+  assert.match(runner, /canonicalOwnerMigration=acceptanceOwnerSwitch/);
+  assert.match(runner, /046\|049\|057/);
+  assert.match(runner, /SET LOCAL ROLE neondb_owner/);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'summer-leaf-18448271' }), false);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-proud-salad-bcshhdap' }), false);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_DATABASE: 'production' }), false);
