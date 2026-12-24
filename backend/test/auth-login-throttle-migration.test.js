@@ -31,4 +31,6 @@ test('OTP config probes actual auth tables instead of accepting a prepare() func
   assert.match(server, /to_regclass\('public\.login_throttle'\)/);
   assert.match(server, /to_regclass\('public\.email_login_otps'\)/);
   assert.match(server, /to_regclass\('public\.email_login_otp_rate'\)/);
+  assert.match(server, /store\.db\.engine \|\| store\.databaseEngineResolved/);
+  assert.doesNotMatch(server, /Boolean\(process\.env\.OPSC_DATABASE_URL \|\| process\.env\.DATABASE_URL\)/);
 });
