@@ -94,7 +94,8 @@
     }
   },
   "commercial": {
-    "licenseGrant": "NONE_PENDING_RIGHTS_HOLDER_DECISION",
+    "licenseGrant": "L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT",
+    "offeredLicenseTier": "L2",
     "distributionAuthorized": false,
     "saleAuthorized": false,
     "buyerDeliveryAuthorized": false,
