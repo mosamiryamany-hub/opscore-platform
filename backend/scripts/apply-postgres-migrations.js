@@ -491,7 +491,7 @@ async function main(){
   const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
   const acceptanceOwnerSwitch=isDedicatedAcceptanceOwnerSwitch();
-  const migrationOwnerSwitch=selfHostedOwnerSwitch||acceptanceOwnerSwitch;
+  const migrationOwnerSwitch=selfHostedOwnerSwitch;
   const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role;
   if(migrationOwnerSwitch){
    const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
