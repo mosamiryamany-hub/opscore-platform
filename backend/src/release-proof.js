@@ -977,12 +977,12 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   const pitrGate = nativePitr.status === 'PASS'
     ? 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE'
     : 'NOT_VERIFIED';
-  const noteParts = [
+  const noteParts = [    'Release evidence is bound to the source commit reported by the running Vercel deployment.'
+  ];
+
   if (commitIdentity.conflict) {
     noteParts.push('Release identity conflict: the deployment sourceCommit and the GitHub Actions ci.commitSha disagree, so the certificate is withheld (UNVERIFIED) until one commit is attested by both.');
   }
-    'Release evidence is bound to the source commit reported by the running Vercel deployment.'
-  ];
   if (archiveAttestationVerified && archiveSignatureVerified) {
     noteParts.push('The exact source archive HMAC attestation and same-run Cosign detached-signature verification receipt passed; the HMAC binds the Cosign result, bundle digest, expected workflow identity, and GitHub Actions OIDC issuer.');
   } else {
