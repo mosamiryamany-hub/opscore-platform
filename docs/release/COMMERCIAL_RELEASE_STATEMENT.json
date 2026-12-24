@@ -6,7 +6,8 @@
   "pipelineId": null,
   "pipelineUrl": null,
   "commercialClosure": "NOT_ATTESTED",
-  "licenseGrant": "NONE_PENDING_RIGHTS_HOLDER_DECISION",
+  "licenseGrant": "L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT",
+  "offeredLicenseTier": "L2",
   "distributionAuthorized": false,
   "productionCertification": false,
   "productionIsolationCertification": "SELLER_REFERENCE_ONLY_LIVE_PROOF_MUST_BE_VERIFIED_SEPARATELY",
@@ -34,7 +35,7 @@
   "officialRepo": "mosamiryamany-hub/opscore-platform",
   "generatedAt": null,
   "residuals": [
-    "NO LICENSE GRANT BY DEFAULT: this statement itself grants no buyer rights. Marketing, demonstrations, buyer discovery, quotations and negotiation are open without a pre-sale signature or separate License Schedule. If a sale proceeds, the accepted buyer-specific offer, order, contract or equivalent transaction record states the exact deliverable and permitted rights; third-party components remain under their own licenses.",
+    "L2 OFFER: use, modification and redistribution rights are offered. This statement itself grants no buyer rights; a named buyer-specific executed transaction must pin this exact deliverable and permitted distribution forms. Third-party components remain under their own licenses.",
     "The live production isolation proof is scoped to the seller reference and is not transferable to a buyer environment.",
     "A branch-point recovery comparison is not full PITR/RPO/RTO certification.",
     "Tenant route-security coverage and functional API contract acceptance are not complete business-flow certification.",

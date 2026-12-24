@@ -6,9 +6,9 @@
 ## Seller offer and rights boundary
 
 - **Seller offer:** The rights holder may advertise, list, present and negotiate the source-code offer before a buyer is identified.
-- **License grant:** **NO LICENSE GRANT** by default (`NONE_PENDING_RIGHTS_HOLDER_DECISION`).
+- **Selected commercial offer:** **L2 — Use + Modify + Redistribute** (non-exclusive; permitted distribution forms must be pinned in buyer-specific transaction terms). The release itself does not grant a buyer license.
 - **Distribution authorization:** `false` by default in this source manifest. This does not block marketing, demonstrations, buyer discovery or negotiation. If a sale proceeds, the accepted buyer-specific offer/order/contract records the exact deliverable and permitted rights; a separate Schedule is optional.
-- **Buyer use / modification / hosting / distribution / resale / sublicensing / delivery:** Not granted by this manifest. Any buyer permissions, if a sale proceeds, are stated in the accepted buyer-specific transaction terms.
+- **Buyer use / modification / hosting / distribution / resale / sublicensing / delivery:** L2 rights are offered, not automatically granted. The named buyer's accepted and signed transaction terms must identify this exact deliverable and allowed distribution forms.
 - **Rights:** All rights reserved. This manifest is not a license and does not transfer ownership or intellectual-property rights.
 - The accepted buyer-specific offer, order, contract or equivalent transaction record identifies the exact deliverable (source commit and/or package SHA-256), applicable tier, permissions and conditions. A separate License Schedule is optional, not a customer-acquisition prerequisite.
 
@@ -29,7 +29,7 @@ Production isolation evidence applies only to the exact seller deployment and ev
 
 ## Technical and transaction checks before buyer delivery
 
-1. The accepted buyer-specific offer/order/contract records the commercial model, exact deliverable and permitted rights.
+1. The accepted buyer-specific offer/order/contract selects L2, records the exact deliverable and lists permitted redistribution forms.
 2. Repository notices, package contents and metadata remain consistent with the no-default-grant position; a separate Schedule is optional.
 3. A new exact-head release is built; archive digest, SBOM, and provenance attestation are verified.
 4. Buyer residuals and buyer-environment acceptance scope are explicitly acknowledged.

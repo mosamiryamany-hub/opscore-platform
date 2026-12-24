@@ -53,7 +53,8 @@ function main() {
     pipelineId,
     pipelineUrl,
     commercialClosure: ciAttested ? 'PASS_WITH_BUYER_RESIDUALS' : 'NOT_ATTESTED',
-    licenseGrant: 'NONE_PENDING_RIGHTS_HOLDER_DECISION',
+    licenseGrant: 'L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT',
+    offeredLicenseTier: 'L2',
     distributionAuthorized: false,
     productionCertification: false,
     productionAcceptance: {
@@ -77,7 +78,8 @@ function main() {
     sourceCommit,
     pipelineId,
     productionCertification: false,
-    licenseGrant: 'NONE_PENDING_RIGHTS_HOLDER_DECISION',
+    licenseGrant: 'L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT',
+    offeredLicenseTier: 'L2',
     distributionAuthorized: false,
     output: outputPath
   }, null, 2) + '\n');

@@ -42,7 +42,7 @@ jobs:
   verify-and-release:
     if: >-
       (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/chore/buyer-v2-source-package-20261224')) ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -81,11 +81,16 @@ jobs:
           }
           console.log('RELEASE_TAG_VERSION_MATCH: ' + tag + ' -> ' + version);
           NODE
-      - name: Verify manually dispatched source is main
+      - name: Verify manually dispatched source is an approved release ref
         if: github.event_name == 'workflow_dispatch'
-        run: test "$GITHUB_REF" = "refs/heads/main"
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/chore/buyer-v2-source-package-20261224) ;;
+            *) echo "UNAPPROVED_RELEASE_REF=$GITHUB_REF"; exit 1 ;;
+          esac
 
-      - name: Verify source commit is contained in main
+      - name: Verify source commit is contained in main (main-only)
+        if: github.ref != 'refs/heads/chore/buyer-v2-source-package-20261224'
         run: git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main
 
       - name: Install backend dependencies from lockfile

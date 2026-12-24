@@ -16,7 +16,8 @@
     "buildStatus": "GENERATED_BY_EXACT_HEAD_PIPELINE",
     "archiveStatus": "GENERATED_AND_ATTESTED_BY_EXACT_HEAD_PIPELINE",
     "previewStatus": "VERIFY_ONLY_AGAINST_EXACT_HEAD_COMMIT_AND_PACKAGE",
-    "licenseGrant": "NONE_PENDING_RIGHTS_HOLDER_DECISION",
+    "licenseGrant": "L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT",
+    "offeredLicenseTier": "L2",
     "distributionAuthorized": false,
     "requiredArtifacts": [
       "OpsCore-release.zip",
@@ -93,17 +94,18 @@
     }
   },
   "commercial": {
-    "licenseGrant": "NONE_PENDING_RIGHTS_HOLDER_DECISION",
+    "licenseGrant": "L2_OFFERED_PENDING_BUYER_SPECIFIC_AGREEMENT",
+    "offeredLicenseTier": "L2",
     "distributionAuthorized": false,
     "saleAuthorized": false,
     "buyerDeliveryAuthorized": false,
     "rights": "ALL_RIGHTS_RESERVED",
-    "requiredBeforeAnyFutureGrant": "Separate written agreement approved and signed by the rights holder",
+    "requiredBeforeBuyerGrant": "Buyer-specific transaction terms identifying exact artifact and permitted L2 distribution forms, executed by the rights holder and named buyer",
     "licenseNotice": "NO LICENSE GRANT — ALL RIGHTS RESERVED"
   },
   "productionChangesMadeByThisCandidateCloseout": false,
   "buyerResiduals": [
-    "No license grant; no sale, distribution or buyer delivery authorized",
+    "L2 offer selected; no buyer-specific grant or distribution authorization until exact-artifact transaction terms are executed",
     "External provider accounts, credentials, licenses and live acceptance including call-center/telephony",
     "Maps/road-routing license, keys, attribution and quotas",
     "Android/iOS EAS linkage, signing, physical-device acceptance and app-store publication",
