@@ -214,9 +214,16 @@
       const config = await oidcConfig();
       if (config.enabled) {
         oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
+        let hybridPassword = false;
+        try {
+          const otp = await request('/api/v1/auth/otp/config');
+          hybridPassword = !!(otp && otp.enabled && String(otp.mode || '') === 'hybrid');
+        } catch (_) { hybridPassword = false; }
+        $('loginForm').hidden = !hybridPassword;
         $('loginTitle').textContent = 'Sign in to OpsCore';
-        setMessage(oidcMessage, '', '');
+        setMessage(oidcMessage, hybridPassword
+          ? 'Use single sign-on, email one-time code, or password.'
+          : '', '');
         return 'oidc';
       }
       if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
