@@ -2653,7 +2653,13 @@ function route(req, res) {
           const row = store.db.prepare(
             "SELECT to_regclass('public.login_throttle') AS login_throttle, to_regclass('public.email_login_otps') AS email_login_otps, to_regclass('public.email_login_otp_rate') AS email_login_otp_rate"
           ).get();
-          return Boolean(row && row.login_throttle && row.email_login_otps && row.email_login_otp_rate);
+          if (!row || !row.login_throttle || !row.email_login_otps || !row.email_login_otp_rate) return false;
+          // A relation can resolve by name while the connecting role holds no privilege on it,
+          // so to_regclass() alone advertises OTP as ready and then every write fails.
+          for (const table of ['login_throttle', 'email_login_otps', 'email_login_otp_rate']) {
+            store.db.prepare('SELECT 1 FROM public.' + table + ' LIMIT 0').get();
+          }
+          return true;
         }
         const rows = store.db.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('login_throttle','email_login_otps','email_login_otp_rate')"
