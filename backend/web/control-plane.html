@@ -54,6 +54,19 @@
       <h2 id="loginTitle">Sign in to the control plane</h2>
       <p class="muted small">Credentials are verified server-side and the session is carried in an HttpOnly cookie. This page never stores a token in local storage.</p>
 
+      <div id="otpLogin" class="otp-login" hidden>
+        <p class="muted small">Sign in with a one-time code sent to your email.</p>
+        <label class="field"><span>Work email</span>
+          <input id="otpEmail" type="email" autocomplete="username" required>
+        </label>
+        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
+        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
+          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
+        <p class="muted small" id="otpStatus" role="status" aria-live="polite"></p>
+      </div>
+
       <div id="oidcLogin" hidden aria-label="Single sign-on providers">
         <p class="muted small">Continue securely with your organization identity provider.</p>
         <div class="sso-grid">
@@ -91,18 +104,6 @@
       </form>
 
       <hr class="hr">
-      <div id="otpLogin" class="otp-login" hidden>
-        <p class="muted small">Sign in with a one-time code sent to your email.</p>
-        <label class="field"><span>Work email</span>
-          <input id="otpEmail" type="email" autocomplete="username" required>
-        </label>
-        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
-        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
-          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
-        </label>
-        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
-        <p class="muted small" id="otpStatus" role="status" aria-live="polite"></p>
-      </div>
       <p class="tiny muted">Anonymous requests to control endpoints return 401 by design. Recovery export requires <code>read</code> scope on the tenant.</p>
     </section>
 
