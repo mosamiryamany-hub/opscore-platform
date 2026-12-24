@@ -11,6 +11,7 @@ const SHA_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const HASH_RE = /^[a-f0-9]{64}$/;
 const PIPELINE_RE = /^[1-9][0-9]{0,14}$/;
 const IDENTITY_SCHEMA = 'opscore.vercel-release-identity.v1';
+const { resolveReleaseCommitIdentity } = require('./release-identity-guard');
 
 // These are real buyer-owned deliverables, not seller release failures. Keep them
 // explicit in the public proof so a technical PASS cannot imply buyer completion.
@@ -897,7 +898,10 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   const sourceCommit = deployment.source.commitSha;
   const ciCommit = normalizedSha(proofEnv.OPSC_RELEASE_CI_COMMIT);
   const pipelineId = String(proofEnv.OPSC_RELEASE_CI_PIPELINE_ID || '').trim();
-  const ciVerified = Boolean(sourceCommit && ciCommit === sourceCommit && PIPELINE_RE.test(pipelineId));
+  const commitIdentity = resolveReleaseCommitIdentity({ sourceCommit, ciCommit, pipelineId });
+  // Security match is unchanged (exact commit equality plus a real pipeline id); the
+  // guard only makes a disagreeing pair impossible to publish as a certificate.
+  const ciVerified = Boolean(commitIdentity.single && commitIdentity.match && PIPELINE_RE.test(pipelineId));
   const postgresHttpAcceptance = readCurrentPostgresHttpAcceptance({ ...proofEnv, OPSC_RELEASE_CI_COMMIT: ciCommit, OPSC_RELEASE_CI_PIPELINE_ID: pipelineId }, postgresHttpAcceptancePath);
   const apiRouteAcceptance = readCurrentApiRouteAcceptance({ ...evidenceEnv, OPSC_RELEASE_CI_COMMIT: ciCommit, OPSC_RELEASE_CI_PIPELINE_ID: pipelineId }, apiRouteAcceptancePath, now);
 
@@ -973,9 +977,12 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   const pitrGate = nativePitr.status === 'PASS'
     ? 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE'
     : 'NOT_VERIFIED';
-  const noteParts = [
-    'Release evidence is bound to the source commit reported by the running Vercel deployment.'
+  const noteParts = [    'Release evidence is bound to the source commit reported by the running Vercel deployment.'
   ];
+
+  if (commitIdentity.conflict) {
+    noteParts.push('Release identity conflict: the deployment sourceCommit and the GitHub Actions ci.commitSha disagree, so the certificate is withheld (UNVERIFIED) until one commit is attested by both.');
+  }
   if (archiveAttestationVerified && archiveSignatureVerified) {
     noteParts.push('The exact source archive HMAC attestation and same-run Cosign detached-signature verification receipt passed; the HMAC binds the Cosign result, bundle digest, expected workflow identity, and GitHub Actions OIDC issuer.');
   } else {
@@ -1021,6 +1028,7 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     version: '0.11.62',
     releaseTag,
     sourceCommitIdentitySource: identity ? 'github-actions-cli-assertion' : 'unverified',
+    commitIdentityConflict: commitIdentity.conflict,
     status: releaseVerified ? 'PASS' : 'UNVERIFIED',
     sourceCommit,
     deployment: {
