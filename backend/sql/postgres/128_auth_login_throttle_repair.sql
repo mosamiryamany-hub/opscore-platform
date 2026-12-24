@@ -19,7 +19,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime'
   ) THEN
-    RAISE EXCEPTION 'OPScore runtime role is required before migration 127';
+    RAISE EXCEPTION 'OPScore runtime role is required before migration 128';
   END IF;
 END
 $migration$;
