@@ -293,7 +293,11 @@
       if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
         // AUTH_MODE=local (or email_otp-only without OIDC): password and/or OTP.
         oidcPanel.hidden = true;
-        $('loginForm').hidden = (otpMode === 'email_otp');
+        if (otpMode === 'email_otp') {
+          $('loginForm').hidden = true;
+        } else {
+          $('loginForm').hidden = false;
+        }
         $('loginTitle').textContent = 'Sign in to the control plane';
         setMessage(oidcMessage, '', '');
         return 'local';
