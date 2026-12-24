@@ -28,6 +28,6 @@ test('auth configuration failures are mapped to explicit 503 codes, never 400 BA
 });
 
 test('otp/config reports database readiness instead of enabled:true while the DB is unusable', () => {
-  assert.match(serverSource, /const databaseReady = !!\(store && store\.db/);
+  assert.match(serverSource, /const databaseReady = \(\(\) =>/);\n  assert.match(serverSource, /to_regclass\\('public\\.login_throttle'\\)/);\n  assert.match(serverSource, /to_regclass\\('public\\.email_login_otps'\\)/);
   assert.match(serverSource, /OTP_DATABASE_REQUIRED/);
 });
