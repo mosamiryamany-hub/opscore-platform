@@ -98,7 +98,7 @@ test('self-hosted Compose authenticates with opscore_migrator and switches to th
   const source = fs.readFileSync(path.join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
   assert.match(source, /SET ROLE neondb_owner/);
   assert.match(source, /MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED/);
-  assert.match(source, /const migrationOwnerRole=selfHostedOwnerSwitch\?'neondb_owner':info\.role/);
+  assert.match(source, /const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role/);
   assert.match(source, /\[migrationOwnerRole\]/);
   assert.throws(
     () => expectedMigrationOwnerRole(envFor('test', {
