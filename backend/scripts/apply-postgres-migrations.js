@@ -461,6 +461,12 @@ async function main(){
   }
   const configuredOwnerRole=expectedMigrationOwnerRole();
   const expectedOwnerRole=ownerSwitchEarly?'neondb_owner':configuredOwnerRole;
+  // 046/049/057 require current_user=neondb_owner. Prove the switch is possible BEFORE
+  // the first file commits, instead of failing after 045 migrations already applied.
+  if(isDedicatedAcceptanceOwnerSwitch() && info.role==='opscore_owner'){
+   const canSwitch=(await client.query("SELECT pg_has_role('opscore_owner','neondb_owner','SET') AS can_set")).rows[0];
+   if(!canSwitch||canSwitch.can_set!==true)throw new Error('MIGRATION_ACCEPTANCE_CANONICAL_OWNER_MEMBERSHIP_REQUIRED');
+  }
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
