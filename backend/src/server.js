@@ -2645,7 +2645,25 @@ function route(req, res) {
     const emailReady = (() => {
       try { return require('./adapters/notifications').providerStatus().email; } catch { return { configured: false }; }
     })();
-    const databaseReady = !!(store && store.db && typeof store.db.prepare === 'function');
+    const databaseReady = (() => {
+      if (!store || !store.db || typeof store.db.prepare !== 'function') return false;
+      try {
+        const isPostgres = String(process.env.DATABASE_ENGINE || '').toLowerCase() === 'postgres'
+          || Boolean(process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL);
+        if (isPostgres) {
+          const row = store.db.prepare(
+            "SELECT to_regclass('public.login_throttle') AS login_throttle, to_regclass('public.email_login_otps') AS email_login_otps, to_regclass('public.email_login_otp_rate') AS email_login_otp_rate"
+          ).get();
+          return Boolean(row && row.login_throttle && row.email_login_otps && row.email_login_otp_rate);
+        }
+        const rows = store.db.prepare(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('login_throttle','email_login_otps','email_login_otp_rate')"
+        ).all();
+        return new Set(rows.map(row => row.name)).size === 3;
+      } catch (_) {
+        return false;
+      }
+    })();
     const enabled = (authMode === 'local' || authMode === 'email_otp' || authMode === 'hybrid') && secretOk && !!emailReady.configured && databaseReady;
     return json(res, 200, {
       enabled,
