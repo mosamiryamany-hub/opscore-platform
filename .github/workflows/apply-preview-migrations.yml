@@ -36,4 +36,7 @@ jobs:
           echo "REASON=Legacy workflow reused Production-backed Vercel Development credentials."
           echo "TARGET=No Neon project or branch is contacted by this guard."
           echo "REQUIRED=Dedicated Acceptance project, branch, owner/runtime connections, and protected approval."
-          echo "PREVIEW_MIGRATION_SAFETY_GUARD=PASS"
+          echo "PREVIEW_MIGRATION_SAFETY_GUARD=ENFORCED"
+          echo "PREVIEW_MIGRATION_DATABASE_CONTACTED=NO"
+          echo "PREVIEW_MIGRATION_VERIFIED=NO"
+          echo "NOTE=This job performs no database check; do not read it as migration evidence."
