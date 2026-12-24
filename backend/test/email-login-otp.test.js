@@ -125,6 +125,47 @@ test('unknown accounts accept without sending mail', async () => {
   assert.equal(sent, 0);
 });
 
+test('email OTP budget rejects requests after eight per email in fifteen minutes', async () => {
+  const db = memoryDb();
+  let sent = 0;
+  const otp = createEmailOtp({
+    db,
+    secret: 's'.repeat(32),
+    clock: () => 1_700_000_000_000,
+    sendEmail: async () => { sent += 1; },
+    userExists: () => true
+  });
+  for (let i = 1; i <= 8; i++) {
+    await otp.issue('limit@example.com', '198.51.100.' + i);
+  }
+  await assert.rejects(
+    () => otp.issue('limit@example.com', '198.51.100.99'),
+    /OTP_RATE_LIMITED/
+  );
+  // Cooldown still sends only one code even though the email budget is consumed.
+  assert.equal(sent, 1);
+});
+
+test('email OTP IP budget rejects the twenty-first request in fifteen minutes', async () => {
+  const db = memoryDb();
+  let sent = 0;
+  const otp = createEmailOtp({
+    db,
+    secret: 's'.repeat(32),
+    clock: () => 1_700_000_000_000,
+    sendEmail: async () => { sent += 1; },
+    userExists: () => true
+  });
+  for (let i = 1; i <= 20; i++) {
+    await otp.issue('person' + i + '@example.com', '203.0.113.77');
+  }
+  await assert.rejects(
+    () => otp.issue('person21@example.com', '203.0.113.77'),
+    /OTP_RATE_LIMITED/
+  );
+  assert.equal(sent, 20);
+});
+
 test('expired code cannot be consumed', async () => {
   const db = memoryDb();
   let now = 5_000_000;
