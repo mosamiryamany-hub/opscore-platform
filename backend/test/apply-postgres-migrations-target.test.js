@@ -64,6 +64,29 @@ test('Preview, Production and test migrations require the exact Neon migration o
   );
 });
 
+test('the dedicated Acceptance branch may authenticate as opscore_owner and SET ROLE into neondb_owner only for its pinned target', () => {
+  const { isDedicatedAcceptanceOwnerSwitch } = require('../scripts/apply-postgres-migrations');
+  const acceptance = {
+    OPSC_MIGRATION_TARGET_CLASS: 'preview',
+    OPSC_MIGRATION_ACCEPTANCE_OWNER_SWITCH: '1',
+    OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'sweet-union-58466913',
+    OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-floral-leaf-bbevec0i',
+    OPSC_MIGRATION_EXPECTED_DATABASE: 'opscore_acceptance',
+    OPSC_MIGRATION_EXPECTED_HOST: 'ep-blue-butterfly-bbo523c2.c-15.us-east-1.aws.neon.tech',
+    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'opscore_owner'
+  };
+  assert.equal(isDedicatedAcceptanceOwnerSwitch(acceptance), true);
+  assert.equal(expectedMigrationOwnerRole(acceptance), 'opscore_owner');
+  assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'summer-leaf-18448271' }), false);
+  assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-proud-salad-bcshhdap' }), false);
+  assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_DATABASE: 'production' }), false);
+  assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_HOST: 'ep-prod.c-16.us-east-1.aws.neon.tech' }), false);
+  assert.throws(
+    () => expectedMigrationOwnerRole({ ...acceptance, OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'neondb_owner' }),
+    /MIGRATION_OWNER_ROLE_NOT_ALLOWED/
+  );
+});
+
 test('self-hosted Compose authenticates with opscore_migrator and switches to the non-login canonical owner', () => {
   const env = envFor('test', {
     OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST: '1',
