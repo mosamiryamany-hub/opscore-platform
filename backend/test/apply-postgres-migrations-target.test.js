@@ -113,7 +113,7 @@ test('the dedicated Acceptance branch applies directly as its pinned opscore_own
   const runner = require('node:fs').readFileSync(require('node:path').join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
   assert.match(runner, /const ownerSwitchEarly=selfHostedSwitchEarly;/);
   assert.match(runner, /const migrationOwnerSwitch=selfHostedOwnerSwitch;/);
-  assert.match(runner, /const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role/);
+  assert.match(runner, /const migrationOwnerRole=migrationOwnerSwitch\?'neondb_owner':info\.role/);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'summer-leaf-18448271' }), false);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-proud-salad-bcshhdap' }), false);
   assert.equal(isDedicatedAcceptanceOwnerSwitch({ ...acceptance, OPSC_MIGRATION_EXPECTED_DATABASE: 'production' }), false);
@@ -135,7 +135,7 @@ test('self-hosted Compose authenticates with opscore_migrator and switches to th
   const source = fs.readFileSync(path.join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
   assert.match(source, /SET ROLE neondb_owner/);
   assert.match(source, /MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED/);
-  assert.match(source, /const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role/);
+  assert.match(source, /const migrationOwnerRole=migrationOwnerSwitch\?'neondb_owner':info\.role/);
   assert.match(source, /\[migrationOwnerRole\]/);
   assert.throws(
     () => expectedMigrationOwnerRole(envFor('test', {
