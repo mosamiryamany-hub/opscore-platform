@@ -94,7 +94,7 @@ const { createEmailOtp } = require('./email-login-otp');
 const { sendEmail: notifySendEmail } = require('./adapters/notifications');
 const ownerApprovalLogin = require('./owner-approval-login');
 const { signMobileOidcState, verifyMobileOidcState } = require('./mobile-oidc-state');
-const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,assertTenantAlignment}=require('./firewall');
+const {inspectRequest,productionSafetyGate,createRateLimiter,createLoginRateLimiter,clientKey,assertTenantAlignment}=require('./firewall');
 const {evaluateProductionGate,isReadOnlyProductionVerificationRequest,candidateProbeBoundaryDenialReason,isAuthorizedProductionCandidateProbeRequest,isAuthorizedProductionCandidateUnknownRouteProbeRequest,isAuthorizedProductionCandidateRouteAcceptanceProbeRequest,isAuthorizedProductionCandidateDatabaseIdentityRequest}=require('./production-hold');
 const {createProductionDatabaseIdentityHandler}=require('./production-database-identity-route');
 const productionDatabaseIdentityHandler=createProductionDatabaseIdentityHandler({
@@ -2565,7 +2565,7 @@ function route(req, res) {
 
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/otp/request') {
     try {
-      const loginLimit = loginRateLimit(req);
+      const loginLimit = loginRateLimit(req, 'otp:request');
       res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
     } catch (e) {
       return fail(res, e);
@@ -2576,7 +2576,9 @@ function route(req, res) {
     return body(req).then(async (b) => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       const otp = getEmailOtp();
-      const ipKey = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+      // Same trusted resolution as the login throttle. A raw x-forwarded-for is
+      // caller-controlled, so it would let one client mint unlimited OTP buckets.
+      const ipKey = clientKey(req, config);
       try {
         await otp.issue(b && b.email, ipKey);
       } catch (e) {
@@ -2593,7 +2595,7 @@ function route(req, res) {
 
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/otp/verify') {
     try {
-      const loginLimit = loginRateLimit(req);
+      const loginLimit = loginRateLimit(req, 'otp:verify');
       res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
     } catch (e) {
       return fail(res, e);
@@ -2653,7 +2655,13 @@ function route(req, res) {
           const row = store.db.prepare(
             "SELECT to_regclass('public.login_throttle') AS login_throttle, to_regclass('public.email_login_otps') AS email_login_otps, to_regclass('public.email_login_otp_rate') AS email_login_otp_rate"
           ).get();
-          return Boolean(row && row.login_throttle && row.email_login_otps && row.email_login_otp_rate);
+          if (!row || !row.login_throttle || !row.email_login_otps || !row.email_login_otp_rate) return false;
+          // A relation can resolve by name while the connecting role holds no privilege on it,
+          // so to_regclass() alone advertises OTP as ready and then every write fails.
+          for (const table of ['login_throttle', 'email_login_otps', 'email_login_otp_rate']) {
+            store.db.prepare('SELECT 1 FROM public.' + table + ' LIMIT 0').get();
+          }
+          return true;
         }
         const rows = store.db.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('login_throttle','email_login_otps','email_login_otp_rate')"

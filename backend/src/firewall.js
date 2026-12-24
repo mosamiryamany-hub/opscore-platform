@@ -141,8 +141,9 @@ function createRateLimiter(config, db){
   const shared=String(config?.firewallRateState||'memory').toLowerCase()==='database';
   const buckets=new Map();
   let lastSharedCleanupAt=0;
-  return function enforce(req){
-    const key=String(config?.rateLimitBucketPrefix||'')+clientKey(req,config);
+  return function enforce(req, namespace){
+    const namespaceKey=namespace?String(namespace).replace(/[^a-z0-9:_-]/gi,'').slice(0,32)+':':'';
+    const key=String(config?.rateLimitBucketPrefix||'')+namespaceKey+clientKey(req,config);
     const now=Date.now(), windowMs=config.firewallRateWindowMs, limit=config.firewallRateLimit;
     if(shared){
       const windowStart=Math.floor(now/windowMs)*windowMs;
@@ -275,4 +276,4 @@ function assertTenantAlignment(req, ctx) {
   return true;
 }
 
-module.exports={inspectRequest,productionSafetyGate,validateOsrmBaseUrl,assertOsrmHostResolvesSafely,createRateLimiter,createLoginRateLimiter,isTrustedProxy,purgeExpiredRateBuckets,extractClaimedOrganizationIds,assertTenantAlignment};
+module.exports={inspectRequest,productionSafetyGate,validateOsrmBaseUrl,assertOsrmHostResolvesSafely,createRateLimiter,createLoginRateLimiter,clientKey,isTrustedProxy,purgeExpiredRateBuckets,extractClaimedOrganizationIds,assertTenantAlignment};
