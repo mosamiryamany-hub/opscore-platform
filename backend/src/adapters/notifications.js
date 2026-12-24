@@ -126,7 +126,7 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
     err.code = 'EMAIL_PROVIDER_NOT_CONFIGURED';
     throw err;
   }
-  const apiKey = cfg.apiKey || env('OPSC_NOTIFY_EMAIL_API_KEY');
+  const apiKey = cfg.apiKey || env('OPSC_NOTIFY_EMAIL_API_KEY') || (provider === 'resend' ? env('RESEND_API_KEY') : '');
   const from = cfg.from || env('OPSC_NOTIFY_EMAIL_FROM');
   if (!apiKey || !from) {
     const err = new Error('EMAIL_PROVIDER_CREDENTIALS_MISSING');
@@ -275,7 +275,7 @@ function providerStatus(source = process.env) {
     return value == null || String(value).trim() === '' ? fallback : String(value).trim();
   };
   const emailProvider = read('OPSC_NOTIFY_EMAIL_PROVIDER', 'none').toLowerCase();
-  const emailApiKey = read('OPSC_NOTIFY_EMAIL_API_KEY');
+  const emailApiKey = read('OPSC_NOTIFY_EMAIL_API_KEY', emailProvider === 'resend' ? read('RESEND_API_KEY') : '');
   const emailFrom = read('OPSC_NOTIFY_EMAIL_FROM');
   const mailgunDomain = read('OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN');
   const emailSupported = ['resend', 'sendgrid', 'mailgun'].includes(emailProvider);
