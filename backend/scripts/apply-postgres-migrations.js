@@ -451,7 +451,7 @@ async function main(){
   const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
   const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
-  const ownerSwitchEarly=selfHostedSwitchEarly;
+  const ownerSwitchEarly=selfHostedSwitchEarly||isDedicatedAcceptanceOwnerSwitch();
    if(ownerSwitchEarly){
    const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
    if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_OWNER_ROLE_MEMBERSHIP_REQUIRED');
@@ -490,7 +490,7 @@ async function main(){
   const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
   const acceptanceOwnerSwitch=isDedicatedAcceptanceOwnerSwitch();
-  const migrationOwnerSwitch=selfHostedOwnerSwitch;
+  const migrationOwnerSwitch=selfHostedOwnerSwitch||acceptanceOwnerSwitch;
   const migrationOwnerRole=migrationOwnerSwitch?'neondb_owner':info.role;
   if(migrationOwnerSwitch){
    const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
