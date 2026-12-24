@@ -62,22 +62,27 @@ function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userE
   if (ensureSchema) ensureEmailOtpSchema(db);
 
   function enforceRate(bucket, windowMs, maxCount, now) {
-    const row = db.prepare('SELECT window_started_at, request_count FROM email_login_otp_rate WHERE bucket=?').get(bucket);
-    if (!row) {
-      db.prepare('INSERT INTO email_login_otp_rate (bucket, window_started_at, request_count) VALUES (?, ?, 1)')
-        .run(bucket, new Date(now).toISOString());
-      return;
-    }
-    const started = Date.parse(row.window_started_at);
-    if (!Number.isFinite(started) || now - started >= windowMs) {
-      db.prepare('UPDATE email_login_otp_rate SET window_started_at=?, request_count=1 WHERE bucket=?')
-        .run(new Date(now).toISOString(), bucket);
-      return;
-    }
-    if (Number(row.request_count) >= maxCount) {
-      throw new Error('OTP_RATE_LIMITED');
-    }
-    db.prepare('UPDATE email_login_otp_rate SET request_count=request_count+1 WHERE bucket=?').run(bucket);
+    // One conditional UPSERT makes the counter and its limit decision atomic
+    // across independent PostgreSQL connections/serverless instances.
+    const nowIso = new Date(now).toISOString();
+    const cutoff = new Date(now - windowMs).toISOString();
+    const row = db.prepare(`
+      INSERT INTO email_login_otp_rate (bucket, window_started_at, request_count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(bucket) DO UPDATE SET
+        window_started_at = CASE
+          WHEN email_login_otp_rate.window_started_at <= ? THEN excluded.window_started_at
+          ELSE email_login_otp_rate.window_started_at
+        END,
+        request_count = CASE
+          WHEN email_login_otp_rate.window_started_at <= ? THEN 1
+          ELSE email_login_otp_rate.request_count + 1
+        END
+      WHERE email_login_otp_rate.window_started_at <= ?
+         OR email_login_otp_rate.request_count < ?
+      RETURNING request_count
+    `).get(bucket, nowIso, cutoff, cutoff, cutoff, maxCount);
+    if (!row) throw new Error('OTP_RATE_LIMITED');
   }
 
   function issue(rawEmail, ipKey = '') {
@@ -101,26 +106,29 @@ function createEmailOtp({ db, sendEmail, secret, clock = () => Date.now(), userE
       return Promise.resolve({ accepted: true });
     }
 
-    const prior = db.prepare('SELECT created_at FROM email_login_otps WHERE email=?').get(email);
-    if (prior && now - Date.parse(prior.created_at) < OTP_RESEND_COOLDOWN_MS) {
-      // An unknown address never reaches this branch, so answering 429 here would
-      // confirm that the account exists. Accept uniformly and send nothing.
-      return Promise.resolve({ accepted: true });
-    }
-
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     const createdAt = new Date(now).toISOString();
     const expiresAt = new Date(now + OTP_TTL_MS).toISOString();
     const digest = codeDigest(email, code, secret);
     const ipDigest = crypto.createHash('sha256').update(ip || 'unknown').digest('hex');
 
-    db.prepare(`INSERT INTO email_login_otps
+    // Enforce resend cooldown in the same atomic write that rotates the code.
+    // A concurrent request sees the committed created_at and returns no row,
+    // so it cannot send another email or invalidate the first request's code.
+    const challenge = db.prepare(`INSERT INTO email_login_otps
       (email, code_hash, expires_at, attempts, created_at, consumed_at, request_ip_hash)
       VALUES (?, ?, ?, 0, ?, NULL, ?)
       ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash,
       expires_at=excluded.expires_at, attempts=0, created_at=excluded.created_at,
-      consumed_at=NULL, request_ip_hash=excluded.request_ip_hash`)
-      .run(email, digest, expiresAt, createdAt, ipDigest);
+      consumed_at=NULL, request_ip_hash=excluded.request_ip_hash
+      WHERE email_login_otps.created_at <= ?
+      RETURNING email`)
+      .get(email, digest, expiresAt, createdAt, ipDigest,
+        new Date(now - OTP_RESEND_COOLDOWN_MS).toISOString());
+    if (!challenge) {
+      // Uniform acceptance prevents account enumeration through resend timing.
+      return Promise.resolve({ accepted: true });
+    }
 
     return Promise.resolve(sendEmail({
       to: email,
