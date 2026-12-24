@@ -18,7 +18,7 @@ Governing law / forum: ____________
 ## 2. Tier (select exactly one)
 
 - [ ] **L1 — Use Only**
-- [ ] **L2 — Use + Modify + Redistribute**
+- [x] **L2 — Use + Modify + Redistribute (selected offer)**
 - [ ] **L3 — Exclusive / IP Assignment**
 
 This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026-11-24**.
@@ -42,7 +42,7 @@ This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026
 | Field of use | |
 | Production instance limit | |
 | Non-production instance limit | |
-| L2 distribution forms (if L2) | Hosted / OEM / Source / Other: ________ |
+| L2 distribution forms (if L2) | Hosted SaaS / OEM or embedded binary or appliance / source redistribution (confirm exact scope in executed terms) |
 | L3 exclusive field (if L3) | |
 | L3 assignment of copyright? | Yes / No — describe: |
 
@@ -58,7 +58,7 @@ This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026
 
 | Field | Value |
 |---|---|
-| Selected tier list price | L1 USD 3,000 / L2 USD 6,000 / L3 15,000 (currency to be explicitly confirmed) |
+| Selected tier list price | **L2 USD 6,000** (owner-authorized list price; final transaction terms control) |
 | Final fee / any negotiated adjustment authorized by seller | |
 | Currency | Must be explicitly completed and consistent with the seller-confirmed selected tier price |
 | Payment schedule / accepted method | |
