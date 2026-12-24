@@ -35,6 +35,7 @@ concurrency:
 jobs:
   migrate-acceptance:
     name: Apply and verify PostgreSQL 18 migrations on isolated Acceptance
+    environment: preview-acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -140,5 +141,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -q '"status": "APPLIED_AND_VERIFIED"' "$RUNNER_TEMP/acceptance-migration-report.json"
-          echo 'OPScore_AUTH_ACCEPTANCE_MIGRATIONS=APPLIED_AND_VERIFIED'
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = fs.readFileSync(process.env.RUNNER_TEMP + '/acceptance-migration-report.json', 'utf8').trim();
+          let report;
+          try { report = JSON.parse(raw); } catch (e) { console.error('ACCEPTANCE_RECEIPT_NOT_JSON'); process.exit(1); }
+          if (report.status !== 'APPLIED_AND_VERIFIED') { console.error('ACCEPTANCE_RECEIPT_STATUS=' + String(report.status)); process.exit(1); }
+          const applied = Array.isArray(report.applied) ? report.applied : [];
+          const skipped = Array.isArray(report.skipped) ? report.skipped : [];
+          const PROVEN_SKIP_REASONS = new Set([
+            'exact-ledger-checksum-match',
+            'legacy-rename-same-checksum',
+            'legacy-checksum-drift-forward-repair-verified',
+            'legacy-checksum-drift-catalog-equivalence-verified'
+          ]);
+          const unproven = skipped.filter((entry) => !PROVEN_SKIP_REASONS.has(String(entry && entry.reason)));
+          if (unproven.length) {
+            console.error('ACCEPTANCE_SKIPPED_NOT_PROVEN=' + unproven.map((entry) => String(entry && entry.filename) + ':' + String(entry && entry.reason)).join(','));
+            process.exit(1);
+          }
+          const digestless = applied.filter((entry) => !/^[a-f0-9]{64}$/i.test(String((entry && entry.sha256) || '')));
+          if (digestless.length) {
+            console.error('ACCEPTANCE_APPLIED_DIGEST_MISSING=' + digestless.map((entry) => String(entry && entry.filename)).join(','));
+            process.exit(1);
+          }
+          if (applied.length + skipped.length === 0) { console.error('ACCEPTANCE_RECEIPT_EMPTY'); process.exit(1); }
+          for (const entry of applied) console.log('APPLIED ' + entry.filename + ' sha256=' + String(entry.sha256).toLowerCase());
+          for (const entry of skipped) console.log('SKIPPED_NOT_COUNTED_AS_APPLIED ' + entry.filename + ' reason=' + entry.reason);
+          console.log('OPScore_AUTH_ACCEPTANCE_MIGRATIONS=APPLIED_AND_VERIFIED applied=' + applied.length + ' skipped=' + skipped.length);
+          NODE
