@@ -1298,7 +1298,21 @@ function fail(res, err) {
     // classified and audited as one (admin-route-rbac-matrix contract).
     WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED: [403,'FORBIDDEN'],
     WEBHOOK_DLQ_ADMIN_REQUIRED: [403,'FORBIDDEN'],
-    SESSION_ROLE_FORBIDDEN: [403,'FORBIDDEN']
+    SESSION_ROLE_FORBIDDEN: [403,'FORBIDDEN'],
+    // Auth/notification configuration failures must surface with their own
+    // stable code and a 503. Falling through to the generic 400 BAD_REQUEST
+    // hid the real cause (e.g. TENANT_CONTEXT_SIGNING_KEY_REQUIRED).
+    TENANT_CONTEXT_SIGNING_KEY_REQUIRED: [503,'TENANT_CONTEXT_SIGNING_KEY_REQUIRED'],
+    TENANT_CONTEXT_SIGNING_KEY_INVALID: [503,'TENANT_CONTEXT_SIGNING_KEY_INVALID'],
+    TENANT_CONTEXT_KEY_ID_REQUIRED: [503,'TENANT_CONTEXT_KEY_ID_REQUIRED'],
+    TENANT_CONTEXT_KEY_ID_INVALID: [503,'TENANT_CONTEXT_KEY_ID_INVALID'],
+    OTP_DATABASE_REQUIRED: [503,'OTP_DATABASE_REQUIRED'],
+    OTP_EMAIL_ADAPTER_REQUIRED: [503,'OTP_EMAIL_ADAPTER_REQUIRED'],
+    OTP_SECRET_REQUIRED: [503,'OTP_SECRET_REQUIRED'],
+    OTP_SECRET_MIN_32_BYTES_REQUIRED: [503,'OTP_SECRET_MIN_32_BYTES_REQUIRED'],
+    EMAIL_PROVIDER_NOT_CONFIGURED: [503,'EMAIL_PROVIDER_NOT_CONFIGURED'],
+    EMAIL_PROVIDER_CREDENTIALS_MISSING: [503,'EMAIL_PROVIDER_CREDENTIALS_MISSING'],
+    EMAIL_PROVIDER_REJECTED: [503,'EMAIL_PROVIDER_REJECTED']
   };
   const raw = String(err?.message || 'BAD_REQUEST');
   const codeKey = raw.split(':')[0];
@@ -2631,13 +2645,15 @@ function route(req, res) {
     const emailReady = (() => {
       try { return require('./adapters/notifications').providerStatus().email; } catch { return { configured: false }; }
     })();
-    const enabled = (authMode === 'local' || authMode === 'email_otp' || authMode === 'hybrid') && secretOk && !!emailReady.configured;
+    const databaseReady = !!(store && store.db && typeof store.db.prepare === 'function');
+    const enabled = (authMode === 'local' || authMode === 'email_otp' || authMode === 'hybrid') && secretOk && !!emailReady.configured && databaseReady;
     return json(res, 200, {
       enabled,
       mode: authMode,
+      databaseReady,
       expiresInSeconds: 600,
       resendCooldownMs: 60000,
-      reason: enabled ? null : (!secretOk ? 'OTP_SECRET_REQUIRED' : (!emailReady.configured ? 'EMAIL_PROVIDER_REQUIRED' : (authMode === 'oidc' ? 'AUTH_MODE_OIDC_REQUIRED' : 'OTP_DISABLED')))
+      reason: enabled ? null : (!secretOk ? 'OTP_SECRET_REQUIRED' : (!emailReady.configured ? 'EMAIL_PROVIDER_REQUIRED' : (!databaseReady ? 'OTP_DATABASE_REQUIRED' : (authMode === 'oidc' ? 'AUTH_MODE_OIDC_REQUIRED' : 'OTP_DISABLED'))))
     }, { 'cache-control': 'no-store' });
   }
 
