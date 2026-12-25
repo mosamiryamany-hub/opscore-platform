@@ -52,7 +52,7 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   const response=await page.goto('http://127.0.0.1:'+port+'/dispatcher-map.html?e2e=1',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
-  await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E?.mapReadiness()?.loaded===true,null,{timeout:45000});
+  await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E?.mapReadiness()?.loaded===true,null,{timeout:15000});
   const ready=await page.evaluate(()=>window.__opscoreDispatcherMapE2E.mapReadiness());
   assert.equal(ready.styleLoaded,true);
   assert.equal(ready.layers.length,3);
@@ -84,5 +84,11 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({schemaVersion:'opscore.dispatcher-map.browser-acceptance.v1',status:'PASS',maplibre:'6.20.0',h3:'4.2.1',cesium:'1.127.0',technicianCheckins:points.length,fleetPoints:fleetPoints.length,localVendorAssets:assets.length,tenantGisLayers:ready.layers,h3Status:await page.locator('#h3Status').innerText(),osrmFailureClosed:true,apiCalls:calls.length,consoleErrors:errors.length},null,2));
  }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors,networkDiagnostics},null,2));process.exitCode=1;}
- finally{if(browser)await browser.close();await new Promise(ok=>server.close(ok));}
+ finally{
+  let forcedExit;
+  if(process.exitCode)forcedExit=setTimeout(()=>{console.error('BROWSER_ACCEPTANCE_CLEANUP_TIMEOUT');process.exit(1);},3000);
+  if(browser){try{await browser.close();}catch(e){console.error('BROWSER_CLOSE_FAILED',e.message);process.exitCode=1;}}
+  await new Promise(ok=>{server.close(ok);server.closeAllConnections?.();});
+  if(forcedExit)clearTimeout(forcedExit);
+ }
 })();
