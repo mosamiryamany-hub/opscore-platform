@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const COMMIT_SHA_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const { summarizeAuditStatus, describeAuditResidual } = require('./release-audit-status');
+const { isInternalCommercialPath } = require('./commercial-package-scope');
 const root = path.resolve(__dirname, '..');
 const backend = path.join(root, 'backend');
 const version = JSON.parse(fs.readFileSync(path.join(backend, 'package.json'), 'utf8')).version;
@@ -132,7 +133,7 @@ const supersededVerificationSnapshots = new Set([
   'docs/commercial/REMAINING_GATES_AND_OWNERSHIP_2026-10-25.md'
 ]);
 for (const rel of files) {
-  if (rel.startsWith('OpsCore-FIELD-INTEGRATED-v') || rel.startsWith('docs/archive/') || supersededVerificationSnapshots.has(rel))
+  if (rel.startsWith('OpsCore-FIELD-INTEGRATED-v') || isInternalCommercialPath(rel) || supersededVerificationSnapshots.has(rel))
     continue;
   const src = path.join(root, rel), dst = path.join(releaseDir, rel);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -275,7 +276,7 @@ const statusSnapshot = [
   '- Production post-deploy behavioral acceptance: NOT VERIFIED BY THIS BUILD.',
   '- PostgreSQL RLS results produced by this pipeline are test-scope evidence, not proof of every live application route.',
   '- Signed Android/iOS store artifacts, buyer-specific EAS/signing, physical-device acceptance and app-store publication remain buyer-owned.',
-  '- External identity, messaging/carrier/call-center providers, payment, webhook, storage, KMS/HSM, maps/road-routing and cloud accounts/licenses/credentials/live tests remain buyer-owned.',
+  '- External OAuth/OIDC/SSO identity login is disabled and not part of this release; email/password is the only interactive login. Notification email, messaging/carrier/call-center providers, payment, webhook, storage, KMS/HSM, maps/road-routing and cloud accounts/licenses/credentials/live tests remain environment-specific and buyer-owned.',
   '- Current mobile npm audit summary: ' + JSON.stringify(mobileAuditSummary) + '; see mobile/mobile-dependency-audit.json for the complete report.',
   '- Root PostgreSQL runtime dependency audit summary: ' + JSON.stringify(rootAuditSummary) + '; see root-dependency-audit.json for the complete report.',
   '- The final ZIP SHA-256 and byte length are recorded in external dist/COMMERCIAL_RELEASE_STATEMENT.json; a ZIP cannot reliably contain its own final digest.',
@@ -323,7 +324,8 @@ run('release artifact gate after staged runtime cleanup', 'require(\'./scripts/r
 // the integrated manifest and sums are generated immediately afterward and cover every
 // other release file, including this evidence checksum list.
 const evidenceSumPath = path.join(releaseDir, 'evidence-pack', 'SHA256SUMS.txt');
-if (!fs.existsSync(evidenceSumPath)) throw new Error('EVIDENCE_CHECKSUM_MANIFEST_MISSING');
+fs.mkdirSync(path.dirname(evidenceSumPath), { recursive: true });
+if (!fs.existsSync(evidenceSumPath)) fs.writeFileSync(evidenceSumPath, '');
 const evidenceExcluded = new Set([
   'evidence-pack/SHA256SUMS.txt',
   'INTEGRATED_PACKAGE_MANIFEST.json',

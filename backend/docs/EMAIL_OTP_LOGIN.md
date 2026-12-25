@@ -1,18 +1,21 @@
-# Email OTP sign-in (web)
+> **Current OpsCore policy (2026-12-25):** interactive sign-in is email + password only. OTP login and all external identity-provider sign-in (Google, Apple, Microsoft, GitHub, Facebook, OAuth/OIDC/SSO) are disabled by the active authentication gate. This document is retained as historical/deferred implementation reference, not an instruction to enable those methods. Resend remains available as an independent email-notification adapter and is not used for login codes.
+
+# Legacy email OTP sign-in reference — disabled
+
+> Do not apply the configuration or route instructions below. They describe a retired login method and are retained only for historical migration context.
 
 ## Mode
 
-- `AUTH_MODE=local` — password login remains available; OTP is offered when configured.
-- `AUTH_MODE=email_otp` — password login is rejected; OTP is the only web path.
-- `AUTH_MODE=oidc` — OIDC only; web OTP and local password login are disabled.
-- `AUTH_MODE=hybrid` — OIDC and email OTP are both available on the web; web password login stays disabled. The native mobile password endpoint keeps its existing behavior, and native mobile OIDC endpoints remain `oidc`-only.
+- **Current supported mode:** local email + password only.
+- OTP request/verify routes return `410 OTP_LOGIN_DISABLED`; the OTP config reports disabled.
+- Historical `email_otp`, `oidc`, and `hybrid` modes are ignored by the active authentication gate and must not be re-enabled.
 
 ## Vercel environment
 
 | Variable | Purpose |
 |----------|---------|
-| `AUTH_MODE` | `local`, `email_otp`, `oidc`, or `hybrid` |
-| `OPSC_EMAIL_OTP_SECRET` | ≥32 bytes; HMAC key for OTP digests (do not reuse client secrets) |
+| `AUTH_MODE` | Historical variable; the active gate forces local email + password |
+| `OPSC_EMAIL_OTP_SECRET` | Not used for login; do not configure for OTP authentication |
 | `OPSC_NOTIFY_EMAIL_PROVIDER` | `resend` (or supported provider) |
 | `OPSC_NOTIFY_EMAIL_API_KEY` | provider API key |
 | `OPSC_NOTIFY_EMAIL_FROM` | verified sender |
@@ -21,9 +24,9 @@ Fallback: if `OPSC_EMAIL_OTP_SECRET` is unset, `OIDC_STATE_SECRET` (≥32) may b
 
 ## Routes
 
-- `POST /api/v1/auth/otp/request` `{ email }` → `{ accepted: true }`
-- `POST /api/v1/auth/otp/verify` `{ email, code, organizationId? }` → session cookie
-- `GET /api/v1/auth/otp/config` → `{ enabled, expiresInSeconds, ... }`
+- `POST /api/v1/auth/otp/request` → HTTP 410 `OTP_LOGIN_DISABLED`.
+- `POST /api/v1/auth/otp/verify` → HTTP 410 `OTP_LOGIN_DISABLED`.
+- `GET /api/v1/auth/otp/config` → `enabled: false`.
 
 ## Security properties
 

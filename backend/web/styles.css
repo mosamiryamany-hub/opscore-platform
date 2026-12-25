@@ -188,7 +188,7 @@ input:focus,select:focus,textarea:focus{
   outline:none; border-color:rgba(77,226,255,.65); background:rgba(255,255,255,.07);
   box-shadow:0 0 0 4px rgba(77,226,255,.13)
 }
-.field{margin-bottom:14px}
+.field,.form-field{margin-bottom:14px}
 .locale-switch{max-width:min(100%,220px); padding:7px 10px; border-radius:10px; font-size:12px}
 
 /* ---------- misc surfaces ---------- */
@@ -257,3 +257,39 @@ input:focus,select:focus,textarea:focus{
 [dir="rtl"] .eyebrow::before{order:2}
 [dir="rtl"] .table th,[dir="rtl"] .table td{text-align:start}
 [dir="rtl"] body{letter-spacing:0}
+
+/* Login/control form fields — must NOT share the decorative .field from command-fabric-v3 */
+.form-field{
+  position:static !important;
+  inset:auto !important;
+  z-index:auto !important;
+  pointer-events:auto !important;
+  overflow:visible !important;
+  display:block !important;
+  margin-bottom:14px;
+  width:100%;
+}
+.form-field label,
+.form-field > span{
+  display:block;
+  margin-bottom:6px;
+  font-size:12px;
+  color:var(--ink-2, #a8b3c7);
+}
+.form-field input,
+.form-field select,
+.form-field textarea{
+  display:block !important;
+  width:100%;
+  min-height:44px;
+  pointer-events:auto !important;
+  position:relative !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  box-sizing:border-box;
+  border-radius:12px;
+  border:1px solid var(--line-2, rgba(255,255,255,.14));
+  background:rgba(0,0,0,.28);
+  color:var(--ink-1, #e8eef9);
+  padding:10px 12px;
+}

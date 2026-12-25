@@ -120,7 +120,7 @@ jobs:
           if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
             base="$(git rev-parse "${GITHUB_SHA}^" 2>/dev/null || true)"
           fi
-          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ | grep -q .; then
+          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ ':(exclude,glob)mobile/**/*.md' | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "MOBILE_SCOPE_CHANGED=true"
           else

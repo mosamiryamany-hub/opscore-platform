@@ -1,0 +1,12 @@
+{
+  "report": "OPSCORE_NEON_PITR_RESTORE_REPORT",
+  "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+  "label": "NOT EXECUTED",
+  "restore_point": null,
+  "restore_branch": null,
+  "blocker": [
+    "NEON_API_KEY",
+    "tenantAccessorUsesVerifier"
+  ],
+  "section_verdict": "BLOCKED"
+}

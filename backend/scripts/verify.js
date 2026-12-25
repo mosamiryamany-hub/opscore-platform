@@ -10,6 +10,12 @@ function run(command, args = [], cwd = root) {
     cp.execFileSync(command, args, { stdio: 'pipe', cwd });
     return 'PASS';
   } catch (e) {
+    // Preserve the underlying release-test diagnostics in CI. The verifier remains
+    // fail-closed, but must not collapse a failing test suite into an opaque FAIL.
+    const stdout = Buffer.isBuffer(e.stdout) ? e.stdout.toString('utf8') : String(e.stdout || '');
+    const stderr = Buffer.isBuffer(e.stderr) ? e.stderr.toString('utf8') : String(e.stderr || '');
+    if (stdout.trim()) process.stdout.write(stdout.endsWith('\n') ? stdout : stdout + '\n');
+    if (stderr.trim()) process.stderr.write(stderr.endsWith('\n') ? stderr : stderr + '\n');
     return 'FAIL';
   }
 }
@@ -98,7 +104,7 @@ add('webhook status event enqueue', /work_order\.status_changed/.test(fs.readFil
 add('portal script externalized', /src="\/portal\.js"/.test(fs.readFileSync(path.join(root, 'web', 'portal.html'), 'utf8')));
 add('webhook SSRF guard present', /validateWebhookUrl|resolvePublicWebhookHost|httpsPostPinned/.test(fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8')));
 const securitySource = fs.readFileSync(path.join(root, 'src', 'security.js'), 'utf8');
-add('OIDC verifier is implemented and configuration-gated', /async function verifyOidcIdToken[\s\S]*oidcIssuerConfig\(\)/.test(securitySource) && (securitySource.includes("if (mode === 'oidc') oidcIssuerConfig();") || securitySource.includes("if (mode === 'oidc' || mode === 'hybrid') oidcIssuerConfig();")));
+add('interactive sign-in is password-only; legacy provider mode cannot enable OIDC', /function authProviderGate\(\)\s*\{[\s\S]*?return 'local';\s*\}/.test(securitySource));
 add('security regression suite exists', fs.existsSync(path.join(root, 'test', 'security_hardening.test.js')));
 add('work-order cross-tenant reference guard', /_validateWorkOrderReferences/.test(fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8')));
 add('route-plan input cap', /ids\.length\s*>\s*100/.test(fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8')));

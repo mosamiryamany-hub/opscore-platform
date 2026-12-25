@@ -142,99 +142,21 @@
   }
 
 
-  const oidcProviders = ['google', 'github', 'microsoft', 'apple', 'facebook'];
-  const oidcPanel = $('oidcLogin');
-  const oidcMessage = $('oidcMessage');
-  async function oidcConfig() {
-    const response = await request('/api/v1/auth/oidc/config');
-    if (!response || typeof response.enabled !== 'boolean') throw new Error('OIDC_CONFIG_RESPONSE_INVALID');
-    return response;
-  }
-  function showOidcUnavailable(message) {
-    oidcPanel.hidden = false;
-    $('loginForm').hidden = true;
-    $('loginTitle').textContent = 'Sign-in temporarily unavailable';
-    setMessage(oidcMessage, message, 'error');
-  }
-  async function startOidcLogin(provider, intent = 'login') {
-    if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
-    const buttons = Array.from(document.querySelectorAll('[data-oidc-provider]'));
-    buttons.forEach((button) => { button.disabled = true; });
-    setMessage(oidcMessage, 'Connecting to secure identity provider…');
-    try {
-      const config = await oidcConfig();
-      if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
-      window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent));
-    } catch (error) {
-      setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
-      buttons.forEach((button) => { button.disabled = false; });
-    }
+  function initializeOidc() {
+    const providerPanel = $('oidcLogin');
+    const otpPanel = $('otpLogin');
+    if (providerPanel) providerPanel.hidden = true;
+    if (otpPanel) otpPanel.hidden = true;
+    $('loginForm').hidden = false;
+    $('loginTitle').textContent = 'Sign in to the control plane';
+    return 'local';
   }
   async function completeOidcCallback() {
     const params = new URLSearchParams(window.location.search);
-    const approvalStatus = params.get('sso_status');
-    if (approvalStatus === 'owner_approval_required' || approvalStatus === 'owner_approval_pending') {
+    if (params.has('sso_error') || params.has('sso_status')) {
       history.replaceState(null, '', window.location.pathname + window.location.hash);
-      oidcPanel.hidden = false;
-      $('loginForm').hidden = true;
-      $('loginTitle').textContent = 'Owner approval required';
-      setMessage(oidcMessage,
-        approvalStatus === 'owner_approval_required'
-          ? 'A sign-in approval request was emailed to the OpsCore owner. No session was created. After approval, sign in again with the same provider.'
-          : 'The owner has not approved this sign-in yet. Wait for the approval decision, then sign in again with the same provider.',
-        'success');
-      return false;
     }
-    if (approvalStatus === 'access_request_sent') {
-      history.replaceState(null, '', window.location.pathname + window.location.hash);
-      oidcPanel.hidden = false;
-      $('loginForm').hidden = true;
-      $('loginTitle').textContent = 'Sign-in request submitted';
-      setMessage(oidcMessage, 'Your verified sign-in request was sent to the OpsCore owner for review. No account or access was created automatically.', 'success');
-      return false;
-    }
-    if (!params.has('sso_error')) return false;
-    const ssoError = params.get('sso_error') || '';
-    history.replaceState(null, '', window.location.pathname + window.location.hash);
-    if (ssoError.startsWith('owner_approval_')) {
-      oidcPanel.hidden = false;
-      $('loginForm').hidden = true;
-      $('loginTitle').textContent = 'Sign-in approval could not be completed';
-      setMessage(oidcMessage, 'This approval is rejected, expired, already used, or does not match the authenticated identity. Start a new sign-in request if access is still required.', 'error');
-      return false;
-    }
-    throw new Error('SSO_LOGIN_FAILED');
-  }
-  $('createAccount').addEventListener('click', () => startOidcLogin('email', 'signup'));
-  document.querySelectorAll('[data-oidc-provider]').forEach((button) => {
-    button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
-  });
-  async function initializeOidc() {
-    try {
-      const config = await oidcConfig();
-      if (config.enabled) {
-        oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
-        $('loginTitle').textContent = 'Sign in to OpsCore';
-        setMessage(oidcMessage, '', '');
-        return 'oidc';
-      }
-      if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
-        // This is the explicit server response for AUTH_MODE=local, not an IdP failure.
-        oidcPanel.hidden = true;
-        $('loginForm').hidden = false;
-        $('loginTitle').textContent = 'Sign in to the control plane';
-        setMessage(oidcMessage, '', '');
-        return 'local';
-      }
-      showOidcUnavailable(config.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED'
-        ? 'Owner approval email is not configured yet. Local password login remains disabled while OIDC mode is selected.'
-        : 'Identity configuration is incomplete or unavailable: ' + String(config.reason || 'OIDC_UNAVAILABLE'));
-      return 'unavailable';
-    } catch (error) {
-      showOidcUnavailable('Identity configuration could not be verified. Local password login is disabled until the server confirms local authentication mode. ' + error.message);
-      return 'unavailable';
-    }
+    return false;
   }
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();

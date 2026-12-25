@@ -6,7 +6,7 @@ Use this checklist to record buyer-side environment acceptance. Do not mark an i
 |---|---|---|
 | Application | Build/start succeeds in target environment | UNVERIFIED |
 | Database | PostgreSQL connection, migrations and isolation tests | UNVERIFIED |
-| Identity | OIDC/JWKS or selected authentication boundary tested | UNVERIFIED |
+| Authentication | Email/password login and session boundary tested; OTP/OAuth/OIDC/SSO disabled | UNVERIFIED |
 | TLS | Valid certificates and secure ingress configuration | UNVERIFIED |
 | Secrets | Secret injection, rotation and log review | UNVERIFIED |
 | Network | Firewall/segmentation/allowlists reviewed | UNVERIFIED |

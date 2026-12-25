@@ -10,17 +10,12 @@ const {authProviderGate,verifyOidcIdToken}=require('../src/security');
 const root=path.resolve(__dirname,'..');
 const b64=o=>Buffer.from(o).toString('base64url');
 
-test('OIDC and hybrid auth modes require issuer and audience and accept a valid configuration',()=>{
+test('legacy OIDC and hybrid AUTH_MODE values cannot enable external sign-in',()=>{
   const old={mode:process.env.AUTH_MODE,issuer:process.env.OIDC_ISSUER,aud:process.env.OIDC_AUDIENCE};
   try {
-    for (const mode of ['oidc','hybrid']) {
+    for (const mode of ['oidc','hybrid','email_otp','local']) {
       process.env.AUTH_MODE=mode;
-      delete process.env.OIDC_ISSUER;
-      delete process.env.OIDC_AUDIENCE;
-      assert.throws(()=>authProviderGate(),/OIDC_CONFIGURATION_REQUIRED/,mode+' requires OIDC issuer and audience');
-      process.env.OIDC_ISSUER='https://idp.example.test';
-      process.env.OIDC_AUDIENCE='opscore';
-      assert.equal(authProviderGate(),mode);
+      assert.equal(authProviderGate(),'local');
     }
   } finally {
     for(const[k,v]of Object.entries(old)){if(v===undefined)delete process.env[k];else process.env[k]=v;}

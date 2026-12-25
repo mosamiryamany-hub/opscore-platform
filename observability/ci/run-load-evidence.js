@@ -30,6 +30,29 @@ function log(message) {
   process.stdout.write('load-evidence: ' + message + '\n');
 }
 
+function readMilliseconds(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const milliseconds = Number(value);
+  return Number.isFinite(milliseconds) ? milliseconds : null;
+}
+
+function evaluateThresholds(input) {
+  const errorRate = input.errorRate;
+  const p95Ms = readMilliseconds(input.p95Ms);
+  const failedThresholds = Array.isArray(input.k6FailedThresholds) ? input.k6FailedThresholds : [];
+  const thresholdCount = Number(input.k6ThresholdCount);
+  return {
+    p95Ms,
+    thresholds: {
+      error_rate_below_1_percent: errorRate !== null && errorRate !== undefined &&
+        Number.isFinite(Number(errorRate)) && Number(errorRate) < 0.01,
+      p95_below_500ms: p95Ms !== null && p95Ms < 500,
+      all_k6_thresholds_met: Number.isInteger(thresholdCount) && thresholdCount > 0 &&
+        failedThresholds.length === 0,
+    },
+  };
+}
+
 async function waitForTarget() {
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
@@ -111,8 +134,8 @@ async function main() {
   const metrics = summary.metrics || {};
   const failed = metrics.http_req_failed && metrics.http_req_failed.values ? Number(metrics.http_req_failed.values.rate) : null;
   const durations = metrics.http_req_duration && metrics.http_req_duration.values ? metrics.http_req_duration.values : {};
-  const p95 = Number(durations['p(95)']);
-  const p99 = Number(durations['p(99)']);
+  const p95Ms = readMilliseconds(durations['p(95)']);
+  const p99Ms = readMilliseconds(durations['p(99)']);
   const requests = metrics.http_reqs && metrics.http_reqs.values ? Number(metrics.http_reqs.values.count) : null;
 
   const resources = {
@@ -132,18 +155,22 @@ async function main() {
   // k6 records the outcome of every threshold it evaluated; a missed threshold is
   // evidence even when it is one this script does not re-compute.
   const k6FailedThresholds = [];
+  let k6ThresholdCount = 0;
   for (const name of Object.keys(metrics)) {
     const declared = metrics[name] && metrics[name].thresholds;
     if (!declared) continue;
     for (const expression of Object.keys(declared)) {
+      k6ThresholdCount++;
       if (declared[expression] && declared[expression].ok === false) k6FailedThresholds.push(name + ':' + expression);
     }
   }
-  const thresholds = {
-    error_rate_below_1_percent: failed !== null && failed < 0.01,
-    p95_below_500ms: Number.isFinite(p95) && p95 < 500,
-    all_k6_thresholds_met: k6FailedThresholds.length === 0,
-  };
+  const verdict = evaluateThresholds({
+    errorRate: failed,
+    p95Ms,
+    k6FailedThresholds,
+    k6ThresholdCount,
+  });
+  const thresholds = verdict.thresholds;
   const evidence = {
     schemaVersion: 'opscore.load-evidence.v1',
     generatedAt: new Date().toISOString(),
@@ -154,7 +181,7 @@ async function main() {
     arrival_rate_per_second: Number(RATE),
     requests: requests,
     error_rate: failed,
-    latency_ms: { p95: p95, p99: p99 },
+    latency_ms: { p95: p95Ms, p99: p99Ms },
     resources: resources,
     telemetry: { opscore_series: opscoreSeries, metric_names: metricNames },
     thresholds: thresholds,
@@ -164,7 +191,7 @@ async function main() {
     k6_output_tail: k6.tail,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'load-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
-  log('requests=' + requests + ' error_rate=' + failed + ' p95=' + p95 + ' busy_cores=' + resources.busy_cores + ' opscore_series=' + opscoreSeries);
+  log('requests=' + requests + ' error_rate=' + failed + ' p95_ms=' + p95Ms + ' busy_cores=' + resources.busy_cores + ' opscore_series=' + opscoreSeries);
 
   const failures = Object.keys(thresholds).filter(function (key) { return thresholds[key] !== true; });
   if (failures.length) {
@@ -173,7 +200,11 @@ async function main() {
   }
 }
 
-main().catch(function (error) {
-  process.stderr.write('load-evidence: ' + String(error.message).slice(0, 600) + '\n');
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(function (error) {
+    process.stderr.write('load-evidence: ' + String(error.message).slice(0, 600) + '\n');
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { readMilliseconds, evaluateThresholds };

@@ -10,6 +10,12 @@ permissions:
   contents: read
 
 jobs:
+  client-delivery-acceptance:
+    name: client-delivery-acceptance
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/client-delivery-acceptance.yml
+    secrets: inherit
+
   twin-postgres-acceptance:
     name: digital-twin-postgres-18-postgis-acceptance
     if: >
@@ -46,6 +52,7 @@ jobs:
         || github.head_ref == 'feat/enterprise-mcp-governed-tools-20261213'
         || github.head_ref == 'replay/supply-chain-main-20261214'
         || github.head_ref == 'feat/surface-world-class-s1-s3'
+        || github.head_ref == 'integration/client-delivery-20261225'
       ))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -416,7 +423,7 @@ jobs:
           if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
             base="$(git rev-parse "${GITHUB_SHA}^" 2>/dev/null || true)"
           fi
-          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ | grep -q .; then
+          if [ -n "$base" ] && git diff --name-only "$base...$GITHUB_SHA" -- mobile/ ':(exclude,glob)mobile/**/*.md' | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "MOBILE_SCOPE_CHANGED=true"
           else
