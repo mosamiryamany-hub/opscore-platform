@@ -1,40 +1,48 @@
 # RELEASE MANIFEST — OpsCore client clean delivery
 
-- Product: OpsCore Enterprise (backend + web + mobile source)
+- Product: OpsCore Enterprise (backend + web + Android/iOS mobile source)
 - Version: 0.11.62
 - Delivery branch: `release/client-clean-delivery-20261225`
 - Source branch: `fix/login-field-css-collision-20261225` @ `7d1e541d9c9231824e8f457f5951fd7287f0d2cd`
-- Content binding: commit `cce12dbbdc4ff05f51f3c0934fa15615c569ac5e` — tree `cd00aa936692a61840d26d27af50bfdce7523c07`
-- Tracked files in this manifest's tree: 1469
+- Payload content binding (before this manifest revision): commit `a98cb4abce2794ad8a285dba8184b460690d9b3a` — tree `0f1fda837cebc9f10d3ca18a754419fda6b6fcdd`
+- Tracked files in the bound tree: 1471 (1470 payload files plus this manifest)
 - Archive format: ZIP without `.git` and without `node_modules`
 
 ## What this package contains
 
-backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, scripts), mobile (Android/iOS source), sdk, api, observability, deploy, infra, ops, install.sh, vercel.json, the six independent lockfiles, the client documentation set (installation, operation, backup, deployment) and the acceptance test suite.
+Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, scripts), complete Android/iOS Expo mobile source, SDK, API, observability, deployment and infrastructure files, Ops assets, `install.sh`, `vercel.json`, all six independent package manifests/lockfiles, client installation/operation/backup/deployment documentation, and the acceptance test suite.
 
 ## What was removed from this branch (internal only)
 
-`.github/` (internal CI), `evidence-pack/` (historical evidence), internal closure/verification records and internal backend docs — except `backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json`, which is a RUNTIME/TEST fixture required by the delivered gate test `backend/test/production-hold.test.js`.
+`.github/` (internal CI), `evidence-pack/` (historical evidence), internal closure/verification records and internal backend docs — except `backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json`, which is a runtime/test fixture required by `backend/test/production-hold.test.js`.
 
-## Verification recorded for this tree
+## Corrections made on the delivery branch
 
-| Check | Result |
+- Added `docs/self-hosted/RUNTIME_COMPOSE.md`, the missing Compose runtime guide referenced by `backend/docker-compose.self-hosted.yml`.
+- Corrected the installer and both self-hosted acceptance scripts to use the environment template that is actually shipped at `docs/env.self-hosted.example`. The previous `docs/self-hosted/env.self-hosted.example` path did not exist in the delivery tree and would prevent a fresh installer run.
+- Documented the isolated self-hosted migration-role contract: authenticate as `opscore_migrator`, then `SET ROLE neondb_owner`; the runtime account receives no elevated membership. This local Compose contract must not be copied into a managed Production database without separate privilege approval.
+
+## Verification status — evidence must be refreshed after the package-path correction
+
+| Check | Current recorded status |
 |---|---|
-| `POST /api/v1/auth/bootstrap` with the documented contract (`orgName`, `email`, `password` ≥ 12 chars) | HTTP 201, org + owner user created |
-| `POST /api/v1/auth/login` | HTTP 200, session cookie issued |
-| `GET /api/v1/me` with session | HTTP 200, user + organization + role `owner` |
-| `backend/test/production-hold.test.js` | 16 tests, 16 pass, 0 fail |
-| Secret scan of delivered tree | 0 matches (no provider keys, no private keys) |
+| Root + Backend `npm ci`, server start, `/api/health` 200 and `/api/verify/release` 200 | PASS on the prior clean source tree at `96fbe8a29a9fce9c1afe12db619fe2a842c6425e`; rerun after the delivery-branch corrections is required |
+| Mobile `npm ci` | Previously reported PASS; Android/iOS Release builds are NOT TESTED |
+| Bootstrap/login/session | Earlier successful contract run was recorded; later login attempt without a seeded user returned 401. A bootstrap payload missing `orgName` or `password` returns 422 by design. Re-run with the complete documented contract on the final delivery tree |
+| `backend/test/production-hold.test.js` | Source currently declares 17 tests. The older 16/16 manifest result is stale; execution on the final delivery tree is NOT TESTED |
+| Secret scan | Previously reported 0 credential/private-key matches; rerun after final packaging is required |
+| PostgreSQL migration chain | NOT PASSED in the reported manual environment: 0 migrations applied. Use the shipped Compose role bootstrap on a disposable PostgreSQL 18 host and verify the complete receipt/postconditions |
+| Docker self-hosted acceptance | NOT TESTED in the reported environment (Docker bridge creation lacked host network capability) |
+| Vercel deployment from this tree | NOT TESTED; no deployment was initiated |
+| Update/reinstall path | NOT TESTED |
+| Literal extraction of the final ZIP into an empty directory | NOT TESTED |
+| Android and iOS release builds/signing | NOT TESTED |
 
-Bootstrap contract note: a payload missing `orgName` or `password` is rejected with HTTP 422 `INVALID_BOOTSTRAP` by design (`backend/src/store.js`, `bootstrap()`).
+No NOT TESTED or NOT PASSED item is counted as PASS. The documentation/path corrections above have been committed, but the test suites have not been executed in this session.
 
-## Not verified in this package (do not read as passed)
+## Bootstrap contract
 
-- PostgreSQL migration chain executed against this tree
-- Docker self-hosted profile
-- Vercel deployment from this tree
-- Update / reinstall path
-- Literal extraction of the archive into an empty directory
+The bootstrap endpoint requires the complete documented contract: `orgName`, `email`, and `password` (minimum 12 characters). Missing required fields are rejected with HTTP 422 `INVALID_BOOTSTRAP` by design. A login test requires an existing owner account; an empty database is not evidence of a login regression.
 
 ## Known retained vendor deployment constants (disclosed)
 
@@ -47,4 +55,4 @@ Six delivered files still contain this vendor's own production identity values (
 - `backend/scripts/record-deployment-release-evidence.js`
 - `backend/scripts/signed-tenant-context-postgres-gate.js`
 
-A buyer self-hosting under a different origin must replace these constants (or run in self-hosted proof mode, `OPSC_RELEASE_PROOF_MODE=self-hosted`). No API key, token, password or private key is present anywhere in the delivered tree.
+A buyer self-hosting under a different origin must replace these constants (or run in self-hosted proof mode, `OPSC_RELEASE_PROOF_MODE=self-hosted`). These constants are not credentials. The secret-scan claim above is historical and must be rerun against the final archive.
