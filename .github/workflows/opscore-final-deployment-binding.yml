@@ -124,6 +124,7 @@ jobs:
           RELEASE_RUN_ID: ${{ inputs.release_run_id }}
           DEPLOY_RUN_ID: ${{ inputs.deploy_run_id }}
           EXPECTED_RELEASE_WORKFLOW_COMMIT: ${{ steps.validate_runs.outputs.release_workflow_commit }}
+          EXPECTED_SOURCE_COMMIT: ${{ steps.validate_runs.outputs.source_commit }}
           EXPECTED_RELEASE_WORKFLOW_REF: ${{ steps.validate_runs.outputs.release_workflow_ref }}
         run: |
           set -euo pipefail
@@ -597,7 +598,7 @@ jobs:
                   deploymentId: route.deploymentId,
                   classification: 'CANDIDATE_DEPLOYMENT_ONLY_NOT_FINAL_DEPLOYMENT_ACCEPTANCE'
                 },
-                signedTenantContext67Routes: {
+                signedTenantContext68Routes: {
                   status: signedTenant.status,
                   expectedRoutes: Number(signedTenant.expectedRouteCount),
                   coveredRoutes: Number(signedTenant.coveredRouteCount),
@@ -662,7 +663,5 @@ jobs:
             FINAL_DEPLOYMENT_BINDING.statement.sigstore.json
             FINAL_PUBLIC_HTTP_SMOKE.json
             SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
-            SOURCE_PINNED_ATTESTATION_VERIFICATION.json
-            SLSA_ATTESTATION_VERIFICATION.json
           if-no-files-found: error
           retention-days: 90
