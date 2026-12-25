@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('requestfailed',req=>networkDiagnostics.push({type:'requestfailed',url:req.url(),failure:req.failure()?.errorText||'unknown'}));
   page.on('response',res=>{if(res.status()>=400)networkDiagnostics.push({type:'http',status:res.status(),url:res.url()});});
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  page.on('console',m=>{if(m.type()==='error'&&!/^Failed to load resource: the server responded with a status of 503 \(Service Unavailable\)$/.test(m.text()))errors.push(m.text());});
   const response=await page.goto('http://127.0.0.1:'+port+'/dispatcher-map.html?e2e=1',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
   await page.waitForFunction(()=>{const r=window.__opscoreDispatcherMapE2E?.mapReadiness();return r?.loaded===true&&Array.isArray(r?.styleLayerIds)&&r.styleLayerIds.length>0;},null,{timeout:20000});
@@ -92,6 +92,11 @@ const server=http.createServer((req,res)=>{
   assert.ok(calls.some(x=>x.path==='/api/v1/map/viewport'));
   assert.ok(calls.some(x=>x.path==='/api/v1/geofences'));
   assert.deepEqual(externalRequests,[],'default map must not contact third-party origins');
+  const httpFailures=networkDiagnostics.filter(item=>item.type==='http');
+  assert.equal(httpFailures.length,1,'only the deliberate OSRM unavailable response may be non-2xx: '+JSON.stringify(httpFailures));
+  assert.equal(httpFailures[0].status,503);
+  assert.equal(new URL(httpFailures[0].url).pathname,'/api/v1/routes/osrm');
+  assert.deepEqual(networkDiagnostics.filter(item=>item.type==='requestfailed'),[],'no browser requests may fail at the transport layer');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({schemaVersion:'opscore.dispatcher-map.browser-acceptance.v1',status:'PASS',maplibre:'6.20.0',h3:'4.2.1',cesium:'1.127.0',technicianCheckins:points.length,fleetPoints:fleetPoints.length,localVendorAssets:assets.length,tenantGisLayers:ready.layers,h3Status:await page.locator('#h3Status').innerText(),osrmFailureClosed:true,apiCalls:calls.length,consoleErrors:errors.length},null,2));
  }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors,networkDiagnostics},null,2));process.exitCode=1;}
