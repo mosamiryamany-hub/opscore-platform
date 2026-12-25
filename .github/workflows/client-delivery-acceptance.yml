@@ -71,8 +71,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-        with:
-          fetch-depth: 0
       - name: Prepare previous client release baseline
         shell: bash
         run: |
@@ -97,9 +95,9 @@ jobs:
           echo "CLIENT_ZIP_EXTRACTION_PASS"
       - name: Run isolated real Docker acceptance from extracted ZIP
         shell: bash
-        run: |
         env:
           OPSC_RUN_FROM_CLIENT_ZIP: "1"
+        run: |
           set -o pipefail
           cd "$RUNNER_TEMP/client-extracted"
           bash tests/self-hosted-local-acceptance.sh 2>&1 | tee "$RUNNER_TEMP/self-hosted-acceptance.log"
