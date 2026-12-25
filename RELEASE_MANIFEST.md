@@ -35,3 +35,16 @@ Bootstrap contract note: a payload missing `orgName` or `password` is rejected w
 - Vercel deployment from this tree
 - Update / reinstall path
 - Literal extraction of the archive into an empty directory
+
+## Known retained vendor deployment constants (disclosed)
+
+Six delivered files still contain this vendor's own production identity values (`opscore-platform.vercel.app`, project/team/account identifiers) as hard guards, not as credentials and not as secrets:
+
+- `backend/src/production-hold.js`
+- `backend/src/release-proof.js`
+- `backend/scripts/lib/production-deployment-identity.js`
+- `backend/scripts/collect-production-session-isolation.js`
+- `backend/scripts/record-deployment-release-evidence.js`
+- `backend/scripts/signed-tenant-context-postgres-gate.js`
+
+A buyer self-hosting under a different origin must replace these constants (or run in self-hosted proof mode, `OPSC_RELEASE_PROOF_MODE=self-hosted`). No API key, token, password or private key is present anywhere in the delivered tree.
