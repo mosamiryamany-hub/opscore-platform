@@ -11,11 +11,11 @@ const { resolveBootstrapConfig, assertBootstrapDatabaseRole } = require('../src/
 const { readMigrations } = require('./apply-postgres-migrations');
 
 const EXPECTED = Object.freeze({
-  projectId: 'delicate-lake-72003710',
-  branchId: 'br-divine-pine-bci896ws',
+  projectId: 'steep-grass-96204086',
+  branchId: 'br-empty-forest-bl6pudf8',
   database: 'opscore_demo',
-  host: 'ep-hidden-fog-bci5emef.c-16.us-east-1.aws.neon.tech',
-  confirmation: 'opscore-customer-demo:br-divine-pine-bci896ws',
+  host: 'ep-young-snow-bl0gyg3e.c-17.us-east-1.aws.neon.tech',
+  confirmation: 'opscore-customer-demo:br-empty-forest-bl6pudf8',
   organizationName: 'OpsCore Customer Demo — Synthetic Workspace'
 });
 
