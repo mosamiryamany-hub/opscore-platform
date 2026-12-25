@@ -201,6 +201,31 @@ M128_GRANTS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT
 [ "$M128_GRANTS" = "1" ] || { echo "migration 128 runtime CRUD grants missing: $M128_GRANTS" >&2; exit 1; }
 M128_RUNTIME_READ=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SET ROLE opscore_runtime; SELECT count(*) >= 0 FROM public.login_throttle; RESET ROLE;" | tail -n 1)
 [ "$M128_RUNTIME_READ" = "t" ] || { echo "migration 128 runtime role cannot read its RLS-guarded system table: $M128_RUNTIME_READ" >&2; exit 1; }
+# Prove the non-superuser runtime role can perform the exact throttle-table
+# operations required by password login while FORCE ROW LEVEL SECURITY is on.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "
+  BEGIN;
+  SET ROLE opscore_runtime;
+  DO \$m128_probe\$
+  DECLARE affected integer;
+  BEGIN
+    INSERT INTO public.login_throttle(throttle_key, window_start, attempts, locked_until)
+      VALUES ('__opscore_ci_m128_runtime_probe__', 0, 0, 0);
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    IF affected <> 1 THEN RAISE EXCEPTION 'M128_RUNTIME_INSERT_FAILED'; END IF;
+    UPDATE public.login_throttle SET attempts = 1, updated_at = now()
+      WHERE throttle_key = '__opscore_ci_m128_runtime_probe__';
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    IF affected <> 1 THEN RAISE EXCEPTION 'M128_RUNTIME_UPDATE_FAILED'; END IF;
+    DELETE FROM public.login_throttle
+      WHERE throttle_key = '__opscore_ci_m128_runtime_probe__';
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    IF affected <> 1 THEN RAISE EXCEPTION 'M128_RUNTIME_DELETE_FAILED'; END IF;
+  END
+  \$m128_probe\$;
+  RESET ROLE;
+  COMMIT;
+" >/dev/null
 echo "[acceptance] MIGRATION_128_POSTGRES18_RLS_GRANTS_PASS"
 
 echo "[acceptance] create pre-backup sentinel"
