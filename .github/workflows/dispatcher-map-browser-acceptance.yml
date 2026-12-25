@@ -65,7 +65,7 @@ jobs:
         working-directory: backend
         run: |
           npm install --no-save --package-lock=false playwright@1.65.1
-          npx playwright install --with-deps chromium
+          npx --yes playwright@1.49.1 install --with-deps chromium
       - name: Run Dispatcher Map browser acceptance
         working-directory: backend
         env:
