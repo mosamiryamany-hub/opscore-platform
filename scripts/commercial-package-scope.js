@@ -5,6 +5,9 @@
 // ledgers, raw restore material, and seller operations records.
 const EXCLUDED_PREFIXES = Object.freeze([
   '.github/',
+  'backups/',
+  'dist/',
+  'evidence-pack/',
   'docs/archive/',
   'docs/architecture/',
   'docs/baseline/',
