@@ -445,12 +445,26 @@ try {
     }
     console.log('EXTRACTED_BACKEND_PG_RUNTIME=PASS');
   `], { cwd: extractedBackend, stdio: 'inherit', env: isolatedBuyerEnv });
+  // buyer:preflight writes a fresh local report into the extracted tree. Preserve the
+  // exact packaged bytes when the report is part of the signed manifest; otherwise remove
+  // only this generated test by-product before checking the extracted source tree.
+  const generatedBuyerPreflight = 'backend/docs/verification/BUYER_PREFLIGHT_RESULT.json';
+  const generatedBuyerPreflightPath = path.join(extractedRoot, generatedBuyerPreflight);
+  const buyerPreflightWasPackaged = expected.includes(generatedBuyerPreflight);
+  const packagedBuyerPreflightBytes = buyerPreflightWasPackaged
+    ? fs.readFileSync(generatedBuyerPreflightPath)
+    : null;
   cp.execFileSync('npm', ['run', 'buyer:preflight'], {
     cwd: extractedBackend,
     stdio: 'inherit',
     env: isolatedBuyerEnv
   });
   console.log('EXTRACTED_BUYER_BACKEND_INSTALL=PASS');
+  if (buyerPreflightWasPackaged) {
+    fs.writeFileSync(generatedBuyerPreflightPath, packagedBuyerPreflightBytes);
+  } else {
+    fs.rmSync(generatedBuyerPreflightPath, { force: true });
+  }
 
   console.log('RUN clean install from extracted OPSCORE.zip: mobile npm ci');
   cp.execFileSync('npm', ['ci', '--no-audit', '--no-fund'], {
