@@ -1,7 +1,8 @@
 'use strict';
-// Password login acceptance — main scope: restore migration 128 (login_throttle).
-// E2E via the same real-server spawn pattern as portal-http.test.js.
-// Scope guard: no OTP, no RLS, no signed-context files are touched here.
+// Password-login throttle behavior contract using an isolated SQLite test server.
+// The real PostgreSQL 18 migration ledger, table, forced-RLS policy and runtime grants
+// are independently verified by tests/self-hosted-local-acceptance.sh.
+// Scope guard: no OTP or signed-context files are touched here.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
