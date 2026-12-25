@@ -41,6 +41,14 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  let browser;
  try{
+  const vercel=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../vercel.json'),'utf8'));
+  const globalHeaders=vercel.headers.find(x=>x.source==='/(.*)')?.headers||[];
+  const mapHeaders=vercel.headers.find(x=>x.source==='/dispatcher-map.html')?.headers||[];
+  const workerHeaders=vercel.headers.find(x=>x.source==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')?.headers||[];
+  assert.equal(globalHeaders.find(x=>x.key==='Cross-Origin-Resource-Policy')?.value,'same-origin');
+  assert.equal(mapHeaders.find(x=>x.key==='Cross-Origin-Embedder-Policy')?.value,'credentialless');
+  assert.equal(workerHeaders.find(x=>x.key==='Cross-Origin-Embedder-Policy')?.value,'credentialless');
+  assert.equal(workerHeaders.find(x=>x.key==='Cross-Origin-Resource-Policy')?.value,'same-origin');
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
   const port=server.address().port;
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
@@ -77,7 +85,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>/not configured|unavailable/i.test(document.querySelector('#routeStatus')?.textContent||''),null,{timeout:10000});
   assert.equal(await page.evaluate(()=>window.__opscoreDispatcherMapE2E.roadRouteFeatureCount()),0);
   assert.ok(calls.some(x=>x.path==='/api/v1/routes/osrm'&&x.method==='POST'));
-  const assets=['/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs','/vendor/maplibre-gl/6.20.0/maplibre-gl.css','/vendor/h3-js/4.2.1/dist/h3-js.es.mjs','/vendor/cesium/1.127.0/Build/Cesium/Cesium.js','/vendor/cesium/1.127.0/Build/Cesium/Widgets/widgets.css','/vendor/MANIFEST.json'];
+  const assets=['/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs','/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs','/vendor/maplibre-gl/6.20.0/maplibre-gl.css','/vendor/h3-js/4.2.1/dist/h3-js.es.mjs','/vendor/cesium/1.127.0/Build/Cesium/Cesium.js','/vendor/cesium/1.127.0/Build/Cesium/Widgets/widgets.css','/vendor/MANIFEST.json'];
   for(const p of assets){const a=await page.request.get('http://127.0.0.1:'+port+p);assert.equal(a.status(),200,'missing local vendor asset '+p);}
   assert.ok(calls.some(x=>x.path==='/api/v1/map/viewport'));
   assert.ok(calls.some(x=>x.path==='/api/v1/geofences'));
