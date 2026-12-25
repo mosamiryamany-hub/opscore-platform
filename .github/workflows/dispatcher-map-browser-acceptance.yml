@@ -44,6 +44,11 @@ jobs:
       - name: Generate pinned same-origin map engines
         working-directory: backend
         run: npm run vendor:map-engines
+      - name: Run Dispatcher Map and OSRM contract tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+        run: node --test --test-force-exit test/dispatcher-map-*.test.js test/osrm-*.test.js
       - name: Install Playwright and Chromium
         working-directory: backend
         run: |
