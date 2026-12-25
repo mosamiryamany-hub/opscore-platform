@@ -61,7 +61,8 @@
     "verify:release:self-hosted": "node scripts/verify-self-hosted-release-identity.js",
     "backup:postgres:encrypted": "node scripts/backup-postgres-encrypted.js",
     "privacy:retention:run": "node scripts/privacy-retention-worker.js",
-    "start:single": "NODE_ENV=production OPSC_DISABLE_CLUSTER=true node src/server.js"
+    "start:single": "NODE_ENV=production OPSC_DISABLE_CLUSTER=true node src/server.js",
+    "postinstall": "node scripts/vendor-map-engines.js"
   },
   "bin": {
     "opscore": "bin/opscore.js"

@@ -25,7 +25,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="field" aria-hidden="true">
+<div class="form-field" aria-hidden="true">
   <div class="field__aura field__aura--a"></div>
   <div class="field__aura field__aura--b"></div>
   <div class="field__grid"></div>
@@ -54,39 +54,10 @@
       <h2 id="loginTitle">Sign in to the control plane</h2>
       <p class="muted small">Credentials are verified server-side and the session is carried in an HttpOnly cookie. This page never stores a token in local storage.</p>
 
-      <div id="otpLogin" class="otp-login" hidden>
-        <p class="muted small">Sign in with a one-time code sent to your email.</p>
-        <label class="form-field"><span>Work email</span>
-          <input id="otpEmail" type="email" autocomplete="username" required>
-        </label>
-        <button type="button" class="btn" id="otpRequestBtn">Send code</button>
-        <label class="form-field" id="otpCodeField" hidden><span>Verification code</span>
-          <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
-        </label>
-        <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
-        <p class="muted small" id="otpStatus" role="status" aria-live="polite"></p>
-      </div>
-
-      <div id="oidcLogin" hidden aria-label="Single sign-on providers">
-        <p class="muted small">Continue securely with your organization identity provider.</p>
-        <div class="sso-grid">
-          <button class="btn sso-btn" type="button" data-oidc-provider="google"><span class="sso-mark" aria-hidden="true">G</span>Continue with Google</button>
-          <button class="btn sso-btn" type="button" data-oidc-provider="apple"><span class="sso-mark" aria-hidden="true">●</span>Continue with Apple</button>
-          <button class="btn sso-btn" type="button" data-oidc-provider="microsoft"><span class="sso-mark" aria-hidden="true">▦</span>Continue with Microsoft</button>
-          <button class="btn sso-btn" type="button" data-oidc-provider="github"><span class="sso-mark" aria-hidden="true">⌘</span>Continue with GitHub</button>
-          <button class="btn sso-btn" type="button" data-oidc-provider="facebook"><span class="sso-mark" aria-hidden="true">f</span>Continue with Facebook</button>
-        </div>
-        <p class="tiny muted">Only identity providers enabled and configured for this OpsCore application will complete sign-in.</p>
-        <hr class="hr">
-      </div>
-
       <div class="account-request">
-        <button class="btn btn--primary" id="createAccount" type="button">Create an account / Request access</button>
-        <p class="tiny muted">New accounts and access remain subject to OpsCore owner approval. No self-service account or tenant is created.</p>
-        <div id="oidcMessage" class="empty" role="status" aria-live="polite"></div>
+        <p class="tiny muted">New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.</p>
       </div>
 
-      <p id="passwordLoginHint" class="tiny muted">Sign in with the operator email and password provisioned by the OpsCore owner.</p>
       <form id="loginForm" novalidate autocomplete="on">
         <div class="form-field">
           <label for="loginEmail">Operator email</label>
@@ -101,7 +72,7 @@
           <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
         </div>
         <div id="loginMessage" class="empty" role="status" aria-live="polite"></div>
-        <button class="btn btn--primary" id="loginSubmit" type="submit">Sign in with password</button>
+        <button class="btn btn--primary" id="loginSubmit" type="submit">Authenticate</button>
       </form>
 
       <hr class="hr">
@@ -221,72 +192,6 @@
 <script src="/control-plane.js" defer></script>
 <script src="/platform-language.js" defer></script>
 
-<script>
-(function () {
-  async function otpConfig() {
-    try {
-      const r = await fetch('/api/v1/auth/otp/config', { credentials: 'same-origin' });
-      return r.ok ? r.json() : { enabled: false };
-    } catch { return { enabled: false }; }
-  }
-  function show(el, on) { if (el) el.hidden = !on; }
-  document.addEventListener('DOMContentLoaded', async () => {
-    const cfg = await otpConfig();
-    const box = document.getElementById('otpLogin');
-    if (!box || !cfg.enabled) return;
-    box.hidden = false;
-    const status = document.getElementById('otpStatus');
-    const requestBtn = document.getElementById('otpRequestBtn');
-    const verifyBtn = document.getElementById('otpVerifyBtn');
-    const codeField = document.getElementById('otpCodeField');
-    requestBtn && requestBtn.addEventListener('click', async () => {
-      status.textContent = 'Sending code…';
-      const emailInput = document.getElementById('otpEmail');
-      if (!emailInput.reportValidity()) return;
-      const email = emailInput.value.trim();
-      try {
-        const r = await fetch('/api/v1/auth/otp/request', {
-          method: 'POST', credentials: 'same-origin',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ email })
-        });
-        const body = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error((body.error && body.error.code) || 'REQUEST_FAILED');
-        status.textContent = 'If an account exists for that email, a code was sent. Enter it below.';
-        show(codeField, true); show(verifyBtn, true);
-      } catch (e) {
-        const code = String(e && e.message || '').replace(/[^A-Z0-9_]/g, '').slice(0, 64);
-        const messages = {
-          OTP_EMAIL_DELIVERY_FAILED: 'The email provider could not deliver the sign-in code. Contact the OpsCore owner.',
-          OTP_SERVER_CONFIGURATION_REQUIRED: 'Email sign-in is temporarily unavailable because server configuration is incomplete.',
-          OTP_RESEND_RATE_LIMITED: 'A code was requested recently. Wait one minute before trying again.',
-          OTP_RATE_LIMITED: 'Too many code requests. Wait before trying again.',
-          OIDC_LOCAL_LOGIN_FORBIDDEN: 'Use one of the configured identity providers to sign in.'
-        };
-        status.textContent = messages[code] || ('Could not send a code. Reference: ' + (code || 'REQUEST_FAILED'));
-      }
-    });
-    verifyBtn && verifyBtn.addEventListener('click', async () => {
-      status.textContent = 'Verifying…';
-      const email = document.getElementById('otpEmail').value;
-      const code = document.getElementById('otpCode').value;
-      try {
-        const r = await fetch('/api/v1/auth/otp/verify', {
-          method: 'POST', credentials: 'same-origin',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ email, code })
-        });
-        const body = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error((body.error && body.error.code) || 'VERIFY_FAILED');
-        status.textContent = 'Signed in.';
-        location.reload();
-      } catch (e) {
-        status.textContent = 'Sign-in failed. Check the code and try again.';
-      }
-    });
-  });
-})();
-</script>
 
 </body>
 </html>

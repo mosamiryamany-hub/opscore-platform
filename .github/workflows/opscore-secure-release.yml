@@ -24,6 +24,9 @@ on:
       - 'backend/test/migration-090-supply-chain-contract.test.js'
       - 'backend/test/migration-091-ledger-reservations-contract.test.js'
       - 'backend/RELEASE_FILE_SHA256SUMS.txt'
+      - 'scripts/package-release.js'
+      - 'scripts/commercial-package-scope.js'
+      - 'scripts/test/commercial-package-scope.test.js'
       - 'backend/RELEASE_COMPONENT_SHA256SUMS.txt'
       - 'backend/SALES_PACKAGE_MANIFEST.json'
       - '.github/workflows/production-migration.yml'
@@ -184,6 +187,8 @@ jobs:
 
       - name: SBOM inventory squash-reproducibility regression tests
         run: node --test scripts/test/sbom-release-gate.test.js
+      - name: Verify commercial ZIP excludes internal-only files while preserving buyer docs
+        run: node --test scripts/test/commercial-package-scope.test.js
 
       - name: Generate deterministic SBOM
         run: node scripts/sbom-release-gate.js

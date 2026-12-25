@@ -11,9 +11,9 @@ test('webhook URL blocks SSRF targets before delivery',()=>{
   assert.equal(validateWebhookUrl('https://example.com/hook'),'https://example.com/hook');
 });
 
-test('OIDC mode fails closed when no real verifier is present',()=>{
+test('legacy OIDC AUTH_MODE is ignored and password-only mode remains selected',()=>{
   const old=process.env.AUTH_MODE;
   process.env.AUTH_MODE='oidc';
-  try { assert.throws(()=>authProviderGate(),/OIDC_CONFIGURATION_REQUIRED/); }
+  try { assert.equal(authProviderGate(),'local'); }
   finally { if(old===undefined) delete process.env.AUTH_MODE; else process.env.AUTH_MODE=old; }
 });

@@ -57,7 +57,7 @@ The existing `GET /api/verify/release` endpoint selects this proof when the mode
 
 ## 5. External dependencies
 
-Buyer-owned accounts, licences, credentials and live acceptance are required where applicable for OIDC/JWKS, email, SMS, WhatsApp, telephony/call-center, payments, webhooks, object storage, KMS/HSM, maps/road-routing and cloud. Source adapters or configuration fields do not prove that a provider is connected.
+Interactive sign-in is email address + password only. OTP and external OAuth/OIDC/SSO identity-provider login are disabled and are not a buyer integration dependency. Buyer-owned accounts, licences, credentials and live acceptance are required where applicable for notification email, SMS, WhatsApp, telephony/call-center, payments, webhooks, object storage, KMS/HSM, maps/road-routing and cloud. Source adapters or configuration fields do not prove that a provider is connected.
 
 ## 6. Mobile and translation
 
