@@ -35,6 +35,6 @@ This release includes a repeatable buyer-evaluation path. It is designed to let 
 
 ## Honest boundary
 
-A successful local buyer preflight does **not** certify a customer's production PostgreSQL/PostGIS deployment, identity provider, TLS ingress, KMS/HSM, distributed rate limiting, external messaging provider, object storage, routing provider, signed Android/iOS artifacts, or app-store approval. Those require environment-specific acceptance.
+A successful local buyer preflight does **not** certify a customer's production PostgreSQL/PostGIS deployment, TLS ingress, KMS/HSM, distributed rate limiting, external messaging provider, object storage, routing provider, signed Android/iOS artifacts, or app-store approval. Those require environment-specific acceptance.
 
 The demo credentials are intentionally non-production and must never be used for a real deployment.
