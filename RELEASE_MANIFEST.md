@@ -4,13 +4,13 @@
 - Version: 0.11.62
 - Delivery branch: `release/client-clean-delivery-20261225`
 - Source branch: `fix/login-field-css-collision-20261225` @ `7d1e541d9c9231824e8f457f5951fd7287f0d2cd`
-- Payload content binding (before this manifest revision): commit `a98cb4abce2794ad8a285dba8184b460690d9b3a` — tree `0f1fda837cebc9f10d3ca18a754419fda6b6fcdd`
-- Tracked files in the bound tree: 1471 (1470 payload files plus this manifest)
+- Payload content binding (before this manifest revision): commit `f97da58745626808eaa6093e32c2c6bf8f654d28` — tree `23d07953bc0dbf709d79db64f3d8bb58655628ae`
+- Tracked files in the bound tree: 1472 (includes the prior manifest revision)
 - Archive format: ZIP without `.git` and without `node_modules`
 
 ## What this package contains
 
-Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, scripts), complete Android/iOS Expo mobile source, SDK, API, observability, deployment and infrastructure files, Ops assets, `install.sh`, `vercel.json`, all six independent package manifests/lockfiles, client installation/operation/backup/deployment documentation, and the acceptance test suite.
+Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, scripts), complete Android/iOS Expo mobile source, buyer build handoff (`mobile/BUILD.md`), SDK, API, observability, deployment and infrastructure files, Ops assets, `install.sh`, `vercel.json`, all six independent package manifests/lockfiles, client installation/operation/backup/deployment documentation, and the acceptance test suite.
 
 ## What was removed from this branch (internal only)
 
@@ -18,6 +18,7 @@ Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, script
 
 ## Corrections made on the delivery branch
 
+- Added `mobile/BUILD.md` with buyer-side EAS/local Android and iOS build commands, signing custody boundaries and a native release acceptance checklist; linked it from `mobile/README.md`.
 - Added `docs/self-hosted/RUNTIME_COMPOSE.md`, the missing Compose runtime guide referenced by `backend/docker-compose.self-hosted.yml`.
 - Corrected the installer and both self-hosted acceptance scripts to use the environment template that is actually shipped at `docs/env.self-hosted.example`. The previous `docs/self-hosted/env.self-hosted.example` path did not exist in the delivery tree and would prevent a fresh installer run.
 - Documented the isolated self-hosted migration-role contract: authenticate as `opscore_migrator`, then `SET ROLE neondb_owner`; the runtime account receives no elevated membership. This local Compose contract must not be copied into a managed Production database without separate privilege approval.
@@ -38,7 +39,7 @@ Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, script
 | Literal extraction of the final ZIP into an empty directory | NOT TESTED |
 | Android and iOS release builds/signing | NOT TESTED |
 
-No NOT TESTED or NOT PASSED item is counted as PASS. The documentation/path corrections above have been committed, but the test suites have not been executed in this session.
+No NOT TESTED or NOT PASSED item is counted as PASS. The documentation/path corrections above have been committed, but the test suites have not been executed in this session. The mobile guide documents the build path only; no Android/iOS native build was run in this session.
 
 ## Bootstrap contract
 
