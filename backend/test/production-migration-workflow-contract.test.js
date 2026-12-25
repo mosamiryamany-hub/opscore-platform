@@ -118,6 +118,10 @@ const pins126to128 = [
 test('Production migration workflow pins, applies, and verifies auth throttle migrations 126-128', () => {
   assert.ok(workflow.includes("'" + pending126to128.join(',') + "'"));
   assert.ok(workflow.includes("'128_auth_login_throttle_repair.sql'"));
+  const pending127to128 = '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql';
+  assert.ok(workflow.includes("'" + pending127to128 + "'"));
+  assert.ok(workflow.includes("if [ \"$pending\" = '" + pending127to128 + "' ]; then"));
+  assert.ok((workflow.match(/needs\.rehearse\.outputs\.pending == '127_repair_email_login_otp_auth_plane\.sql,128_auth_login_throttle_repair\.sql'/g) || []).length >= 2);
   assert.ok(workflow.includes('Apply exact pending password-auth schema repair migrations 126-128'));
   assert.ok(workflow.includes('Verify password-auth schema migrations 126-128 and login throttle RLS'));
   assert.ok(workflow.includes('PRODUCTION_AUTH_MIGRATION_126_128_VERIFIED'));
