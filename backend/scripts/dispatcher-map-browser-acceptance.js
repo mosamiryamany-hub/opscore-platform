@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{
  if(!file.startsWith(WEB+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found');}
  const ext=path.extname(file).toLowerCase(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.wasm':'application/wasm'};
  const h={'content-type':types[ext]||'application/octet-stream','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','cache-control':'no-store'};
+ if(pathname==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')h['cross-origin-embedder-policy']='credentialless';
  if(pathname==='/dispatcher-map.html'){
   h['content-security-policy']="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob:;";
   h['cross-origin-embedder-policy']='credentialless';
