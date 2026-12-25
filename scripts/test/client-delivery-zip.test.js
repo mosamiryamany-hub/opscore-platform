@@ -9,6 +9,9 @@ test('client ZIP builder uses explicit commercial exclusions and omits dependenc
     "'node_modules'",
     "'evidence-pack'",
     'CLIENT_ZIP_SYMLINK_FORBIDDEN',
-    'CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE'
+    'CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE',
+    'scripts/generate-provenance.js',
+    'opscore-client-package-',
+    'Regenerate the backend manifest'
   ]) assert.ok(source.includes(token), token);
 });
