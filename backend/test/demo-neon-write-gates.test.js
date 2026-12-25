@@ -38,9 +38,9 @@ test('Demo migration writes remain dispatch-only and target the authorized isola
 
   assert.match(SEED_SCRIPT, /projectId: 'steep-grass-96204086'/);
   assert.match(SEED_SCRIPT, /branchId: 'br-empty-forest-bl6pudf8'/);
-  assert.match(SEED_SCRIPT, /host: 'ep-young-snow-bl0gyg3e\\.c-17\\.us-east-1\\.aws\\.neon\\.tech'/);
+  assert.match(SEED_SCRIPT, /host: 'ep-young-snow-bl0gyg3e\.c-17\.us-east-1\.aws\.neon\.tech'/);
   assert.match(SEED_SCRIPT, /confirmation: 'opscore-customer-demo:br-empty-forest-bl6pudf8'/);
-  assert.doesNotMatch(SEED_SCRIPT, /delicate-lake-72003710|br-divine-pine-bci896ws|ep-hidden-fog-bci5emef\\.c-16/,
+  assert.doesNotMatch(SEED_SCRIPT, /delicate-lake-72003710|br-divine-pine-bci896ws|ep-hidden-fog-bci5emef\.c-16/,
     'Demo seed script must not retain retired Neon project, branch or host identities');
 
   const dispatchOnlySteps = [
