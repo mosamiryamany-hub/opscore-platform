@@ -2334,13 +2334,13 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback') {
     return (async () => {
-    // Password-only policy: reject legacy callbacks, including stale provider sessions.
-    if (authProviderGate() === 'local') throw new Error('AUTH_MODE_OIDC_REQUIRED');
     const clearStateCookie = '__Host-opscore_oidc_state=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0';
     const failCallback = () => { res.writeHead(303, { location: '/control-plane.html?sso_error=identity_login_failed', 'set-cookie': clearStateCookie, 'cache-control': 'no-store' }); res.end(); };
     let pending = null;
     let verifiedIdentity = null;
     try {
+      // Password-only policy: reject legacy callbacks, including stale provider sessions.
+      if (authProviderGate() === 'local') throw new Error('AUTH_MODE_OIDC_REQUIRED');
       if (!['oidc', 'hybrid'].includes(authProviderGate())) throw new Error('AUTH_MODE_OIDC_REQUIRED');
       const code = String(url.searchParams.get('code') || '');
       const returnedState = String(url.searchParams.get('state') || '');
