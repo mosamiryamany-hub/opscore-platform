@@ -282,6 +282,7 @@ jobs:
           OUT_PATH: ${{ runner.temp }}/source-pinned-provenance.json
           EXPECTED_RELEASE_WORKFLOW_REF: ${{ github.ref }}
           EXPECTED_RELEASE_WORKFLOW_COMMIT: ${{ github.sha }}
+          EXPECTED_SOURCE_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           node scripts/synthesize-source-pinned-provenance.js \
