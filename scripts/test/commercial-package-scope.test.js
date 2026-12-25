@@ -31,6 +31,7 @@ test('commercial ZIP retains buyer handoff, install, API contract, source and re
     'backend/docs/openapi.json',
     'backend/docs/OPERATIONAL_LOOP.md',
     'backend/docs/RELEASE_DOCUMENTATION_POLICY.json',
+    'backend/docs/COMMERCIAL_HANDOFF.md',
     'backend/docs/API_INVENTORY.json',
     'backend/docs/API_INVENTORY.json',
     'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
