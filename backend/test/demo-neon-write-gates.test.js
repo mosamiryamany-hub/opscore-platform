@@ -10,7 +10,9 @@ const WORKFLOW_PATH = path.resolve(
   '../../.github/workflows/opscore-customer-demo-neon-migrations.yml'
 );
 const WORKFLOW = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-still-firefly-bcf423rm opscore_demo';
+const SEED_SCRIPT_PATH = path.resolve(__dirname, '../scripts/seed-demo-postgres.js');
+const SEED_SCRIPT = fs.readFileSync(SEED_SCRIPT_PATH, 'utf8');
+const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-empty-forest-bl6pudf8 opscore_demo';
 
 function stepBlock(name) {
   const marker = `      - name: ${name}\n`;
@@ -33,6 +35,13 @@ test('Demo migration writes remain dispatch-only and target the authorized isola
   const confirmation = stepBlock('Require explicit Demo write confirmation');
   assert.match(confirmation, /if: github\.event_name == 'workflow_dispatch'/);
   assert.ok(confirmation.includes(DEMO_CONFIRMATION), 'typed confirmation must pin the exact isolated Demo target');
+
+  assert.match(SEED_SCRIPT, /projectId: 'steep-grass-96204086'/);
+  assert.match(SEED_SCRIPT, /branchId: 'br-empty-forest-bl6pudf8'/);
+  assert.match(SEED_SCRIPT, /host: 'ep-young-snow-bl0gyg3e\\.c-17\\.us-east-1\\.aws\\.neon\\.tech'/);
+  assert.match(SEED_SCRIPT, /confirmation: 'opscore-customer-demo:br-empty-forest-bl6pudf8'/);
+  assert.doesNotMatch(SEED_SCRIPT, /delicate-lake-72003710|br-divine-pine-bci896ws|ep-hidden-fog-bci5emef\\.c-16/,
+    'Demo seed script must not retain retired Neon project, branch or host identities');
 
   const dispatchOnlySteps = [
     'Apply and verify migrations on the isolated Demo branch only',
