@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "installCommand": "npm ci --omit=dev --prefix backend && npm ci --omit=dev",
+  "installCommand": "npm ci --omit=dev --prefix backend && npm ci --omit=dev && npm run vendor:map-engines --prefix backend",
   "outputDirectory": "backend/web",
   "redirects": [
     {
