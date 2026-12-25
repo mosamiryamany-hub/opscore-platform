@@ -31,6 +31,7 @@ function log(message) {
 }
 
 function secondsToMilliseconds(value) {
+  if (value === null || value === undefined || value === '') return null;
   const seconds = Number(value);
   return Number.isFinite(seconds) ? seconds * 1000 : null;
 }
