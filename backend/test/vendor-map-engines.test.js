@@ -45,25 +45,23 @@ test('third-party licenses retain exact upstream bytes and verifiable attributio
     assert.throws(() => copyThirdPartyLicense(work, path.join(work, 'missing'), ['LICENSE']), /VENDOR_LICENSE_MISSING/);
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 });
-
-test('Vercel Dispatcher Map CSP is not shadowed by the site-wide CSP', () => {
+test('Vercel Dispatcher Map CSP overrides the site-wide CSP only for the map page', () => {
   const root = path.resolve(__dirname, '../..');
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
-  const mapRule = config.headers.find(rule => rule.source === '/dispatcher-map.html');
-  const globalRule = config.headers.find(rule => rule.source === '/((?!dispatcher-map\\.html$).*)');
+  const mapIndex = config.headers.findIndex(rule => rule.source === '/dispatcher-map.html');
+  const globalIndex = config.headers.findIndex(rule => rule.source === '/(.*)');
 
-  assert.ok(mapRule, 'Dispatcher Map must have its own scoped CSP rule');
-  assert.ok(globalRule, 'the site-wide security headers must remain configured');
+  assert.ok(globalIndex >= 0, 'the existing site-wide security header rule must remain');
+  assert.ok(mapIndex > globalIndex,
+    'the dedicated Dispatcher Map CSP must follow the wildcard so it overrides the global policy for this page only');
 
-  // Vercel header sources use path-to-regexp patterns. This equivalent matcher
-  // guards the exact path exclusion while retaining the wildcard for all others.
+  const mapRule = config.headers[mapIndex];
+  const globalRule = config.headers[globalIndex];
   const globalMatcher = new RegExp('^' + globalRule.source + '$');
-  assert.equal(globalMatcher.test('/dispatcher-map.html'), false,
-    'the restrictive global CSP must not also match Dispatcher Map');
-  for (const pathname of ['/', '/control-plane.html', '/dispatcher-map.css',
-    '/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs']) {
+  for (const pathname of ['/', '/control-plane.html', '/dispatcher-map.html',
+    '/dispatcher-map.css', '/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs']) {
     assert.equal(globalMatcher.test(pathname), true,
-      'global security headers must continue to cover ' + pathname);
+      'the existing global security rule must continue to cover ' + pathname);
   }
 
   const csp = mapRule.headers.find(header => header.key.toLowerCase() === 'content-security-policy')?.value || '';
