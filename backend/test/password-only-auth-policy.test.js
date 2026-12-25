@@ -27,7 +27,11 @@ test('OTP login endpoints are permanently disabled and the server does not wire 
   assert.match(server, /OTP_LOGIN_DISABLED/);
   assert.match(server, /enabled: false, mode: 'local', reason: 'EMAIL_PASSWORD_ONLY_AUTH'/);
   assert.doesNotMatch(server, /require\(['"]\.\/email-login-otp['"]\)/);
-  assert.doesNotMatch(server, /require\(['"]\.\/adapters\/notifications['"]\)/);
+  assert.doesNotMatch(server, /notifySendEmail/);
+  assert.match(server, /require\\(['"]\\.\\/adapters\\/notifications['"]\\)\\.sendEmail/);
+  const notifications = read('src/adapters/notifications.js');
+  assert.match(notifications, /RESEND_API_KEY/);
+  assert.match(notifications, /https:\\/\\/api\\.resend\\.com\\/emails/);
 });
 
 test('all OIDC entry, callback, exchange and config endpoints fail closed behind the local-only gate', () => {
