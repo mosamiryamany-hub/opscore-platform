@@ -114,6 +114,7 @@ const RELEASE_DOC_ALLOWLIST = new Set([
 ]);
 
 const GENERATED_BUYER_EVIDENCE_ALLOWLIST = new Set([
+  'backend/docs/API_INVENTORY.json',
   'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
   // Required by backend/src/server.js at runtime; not seller-only evidence.
   'backend/docs/API_INVENTORY.json',
