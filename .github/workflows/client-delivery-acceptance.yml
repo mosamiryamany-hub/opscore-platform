@@ -46,6 +46,16 @@ jobs:
     steps:
       - name: Checkout exact delivery commit
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare previous client release baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/opscore-previous-release"
+          git archive b8f881ec6ac4c99892e32c7180b4805b3f0a99bd | tar -x -C "$RUNNER_TEMP/opscore-previous-release"
+          echo "OPSC_PREVIOUS_RELEASE_DIR=$RUNNER_TEMP/opscore-previous-release" >> "$GITHUB_ENV"
+          echo "PREVIOUS_CLIENT_RELEASE_BASELINE_READY"
       - name: Create and extract the actual client ZIP
         shell: bash
         run: |
