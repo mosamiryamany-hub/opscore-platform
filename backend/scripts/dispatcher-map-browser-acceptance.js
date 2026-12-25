@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/v1/dispatcher-map/v2')return json(res,200,{points,fleetPoints});
   if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:false,styleUrl:'local'});
   if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[{id:'site-a',entityType:'site',featureKey:'Cairo site',geometry:{type:'Point',coordinates:[31.2357,30.0444]}}],sites:[],items:[]});
-  if(u.pathname==='/api/v1/geofences')return json(res,200,[]);
+  if(u.pathname==='/api/v1/geofences')return json(res,200,[{id:'fence-a',name:'Acceptance perimeter',enabled:true,geometry:{type:'Polygon',coordinates:[[[31.18,29.98],[31.28,29.98],[31.28,30.08],[31.18,30.08],[31.18,29.98]]]}}]);
   if(u.pathname==='/api/v1/technicians/trail.geojson')return json(res,200,{type:'FeatureCollection',features:[]});
   if(u.pathname==='/api/v1/routes/osrm')return json(res,503,{error:{code:'OSRM_NOT_CONFIGURED'}});
   return json(res,404,{error:{code:'ACCEPTANCE_API_NOT_MOCKED'}});
@@ -67,6 +67,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
+  await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.renderedGeofenceFeatureCount()>0,null,{timeout:10000});
+  assert.equal(ready.geofenceFeatureCount,1,'tenant geofence fixture must project into the map source');
   assert.equal(ready.fleetTelemetryFeatureCount,1);
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds().includes('site-a'),null,{timeout:15000});
   assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
