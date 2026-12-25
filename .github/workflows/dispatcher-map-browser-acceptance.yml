@@ -1,0 +1,56 @@
+name: Dispatcher Map Browser Acceptance
+
+on:
+  push:
+    branches:
+      - release/client-clean-delivery-20261225
+    paths:
+      - 'backend/web/dispatcher-map.*'
+      - 'backend/web/dispatcher-map-*.mjs'
+      - 'backend/web/operational-map-projection.mjs'
+      - 'backend/scripts/vendor-map-engines.js'
+      - 'backend/scripts/dispatcher-map-browser-acceptance.js'
+      - 'backend/test/dispatcher-map-*.test.js'
+      - 'backend/test/osrm-*.test.js'
+      - 'backend/src/osrm-route-contract.js'
+      - 'backend/src/2026-intelligence.js'
+      - 'backend/src/firewall.js'
+      - 'vercel.json'
+      - '.github/workflows/dispatcher-map-browser-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dispatcher-map-browser-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dispatcher-map-browser:
+    name: Dispatcher Map · Chromium · local vendor assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Generate pinned same-origin map engines
+        working-directory: backend
+        run: npm run vendor:map-engines
+      - name: Install Playwright and Chromium
+        working-directory: backend
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Run Dispatcher Map browser acceptance
+        working-directory: backend
+        env:
+          NODE_ENV: test
+        run: node scripts/dispatcher-map-browser-acceptance.js
