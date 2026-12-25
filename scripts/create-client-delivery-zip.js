@@ -68,7 +68,7 @@ try {
   collectStaged(staging);
   cp.execFileSync('zip', ['-q', '-r', output, '-@'], {
     cwd: staging,
-    input: stagedFiles.join('\\n') + '\\n',
+    input: stagedFiles.join('\n') + '\n',
     stdio: ['pipe', 'inherit', 'inherit']
   });
   cp.execFileSync('unzip', ['-tq', output], { stdio: 'inherit' });
