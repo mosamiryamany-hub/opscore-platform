@@ -5,6 +5,27 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Existing PR-triggered Docker acceptance must validate the buyer ZIP, not only
+# the source checkout. The dedicated Client Delivery Acceptance workflow already
+# starts from an extracted ZIP and sets OPSC_RUN_FROM_CLIENT_ZIP=1.
+if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
+  ZIP_TMP="$(mktemp -d)"
+  cleanup_zip() { rm -rf "$ZIP_TMP"; }
+  trap cleanup_zip EXIT
+  command -v node >/dev/null 2>&1 || { echo "Node.js is required to build the clean client ZIP" >&2; exit 2; }
+  command -v unzip >/dev/null 2>&1 || { echo "unzip is required to test the clean client ZIP" >&2; exit 2; }
+  node "$ROOT/scripts/create-client-delivery-zip.js" "$ZIP_TMP/opscore-client-delivery.zip"
+  mkdir -p "$ZIP_TMP/extracted"
+  unzip -q "$ZIP_TMP/opscore-client-delivery.zip" -d "$ZIP_TMP/extracted"
+  test -f "$ZIP_TMP/extracted/mobile/BUILD.md"
+  test -f "$ZIP_TMP/extracted/backend/docker-compose.self-hosted.yml"
+  if OPSC_RUN_FROM_CLIENT_ZIP=1 OPSC_PREVIOUS_RELEASE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}" bash "$ZIP_TMP/extracted/tests/self-hosted-local-acceptance.sh"; then
+    exit 0
+  else
+    status=$?
+    exit "$status"
+  fi
+fi
 TMP="$(mktemp -d)"
 PROJECT="opscore-local-acceptance-${GITHUB_RUN_ID:-$$}"
 export COMPOSE_PROJECT_NAME="$PROJECT"

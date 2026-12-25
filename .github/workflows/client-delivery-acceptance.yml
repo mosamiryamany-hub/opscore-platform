@@ -93,6 +93,8 @@ jobs:
       - name: Run isolated real Docker acceptance from extracted ZIP
         shell: bash
         run: |
+        env:
+          OPSC_RUN_FROM_CLIENT_ZIP: "1"
           set -o pipefail
           cd "$RUNNER_TEMP/client-extracted"
           bash tests/self-hosted-local-acceptance.sh 2>&1 | tee "$RUNNER_TEMP/self-hosted-acceptance.log"
