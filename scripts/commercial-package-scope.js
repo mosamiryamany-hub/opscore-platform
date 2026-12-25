@@ -110,6 +110,12 @@ const RELEASE_DOC_ALLOWLIST = new Set([
   'docs/release/RELEASE_SCOPE.md'
 ]);
 
+const GENERATED_BUYER_EVIDENCE_ALLOWLIST = new Set([
+  'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
+  'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json',
+  'backend/docs/verification/RELEASE_TEST_RUN_RESULT.sha256'
+]);
+
 const CONTACT_CENTER_DOC_ALLOWLIST = new Set([
   'docs/contact-center/CRM_AND_SUPERVISOR_API_CONTRACT.md'
 ]);
@@ -122,7 +128,7 @@ function isInternalCommercialPath(relativePath) {
   if (EXCLUDED_FILE_PREFIXES.some(prefix => path.startsWith(prefix))) return true;
   if (path.startsWith('docs/release/') && !RELEASE_DOC_ALLOWLIST.has(path)) return true;
   if (path.startsWith('docs/contact-center/') && !CONTACT_CENTER_DOC_ALLOWLIST.has(path)) return true;
-  if (path.startsWith('backend/docs/') && path !== 'backend/docs/openapi.json') return true;
+  if (path.startsWith('backend/docs/') && path !== 'backend/docs/openapi.json' && !GENERATED_BUYER_EVIDENCE_ALLOWLIST.has(path)) return true;
   if (path.startsWith('docs/self-hosted/') && path !== 'docs/self-hosted/RUNTIME_COMPOSE.md') return true;
   return false;
 }
