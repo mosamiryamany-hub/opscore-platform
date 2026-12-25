@@ -6,6 +6,16 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { PACKAGES, copyThirdPartyLicense } = require('../scripts/vendor-map-engines');
+
+test('Vercel installs generate the pinned same-origin map runtimes before publishing backend/web', () => {
+  const root = path.resolve(__dirname, '../..');
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const command = config.installCommand;
+  assert.match(command, /npm ci --omit=dev --prefix backend/);
+  assert.match(command, /npm ci --omit=dev/);
+  assert.match(command, /npm run vendor:map-engines --prefix backend/);
+  assert.ok(command.indexOf('npm run vendor:map-engines --prefix backend') > command.lastIndexOf('npm ci'));
+});
 test('browser map engines are pinned and served from the same-origin web root', () => {
   assert.deepEqual(PACKAGES.map(x => [x.name, x.version]), [['maplibre-gl', '6.20.0'], ['h3-js', '4.2.1'], ['cesium', '1.127.0']]);
   for (const item of PACKAGES) { assert.ok(item.target.startsWith('vendor/')); assert.ok(item.source); assert.ok(item.license.length); }
