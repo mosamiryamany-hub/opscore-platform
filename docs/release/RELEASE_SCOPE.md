@@ -6,6 +6,8 @@ The exact release identity is generated for each successful exact-head GitHub Ac
 
 A PR or integration-branch artifact is a technical candidate only. The final commercial release must be generated from the approved exact `main` commit or an approved version tag.
 
+Buyer-environment certification remains **NOT_ESTABLISHED** until independently verified against the buyer's own production environment; seller-side or CI evidence is not transferable certification.
+
 ## Seller offer and commercial rights
 
 **NO LICENSE GRANT — ALL RIGHTS RESERVED.** No buyer may install, run, modify, copy, host, distribute, resell, sublicense or receive the licensed deliverable until the rights holder and the named buyer execute a transaction-specific written License Schedule that pins the exact source commit/package SHA-256 and records the granted tier, rights and conditions. Package metadata remains `UNLICENSED`; the authoritative notice is `NO_LICENSE_GRANT_NOTICE.txt`. No first-party `LICENSE` or `LICENCE` file may be packaged while no grant exists. Technical evidence does not create or imply rights.
