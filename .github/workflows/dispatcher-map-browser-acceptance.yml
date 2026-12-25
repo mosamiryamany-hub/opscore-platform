@@ -12,6 +12,7 @@ on:
       - 'backend/scripts/dispatcher-map-browser-acceptance.js'
       - 'backend/test/dispatcher-map-*.test.js'
       - 'backend/test/osrm-*.test.js'
+      - 'backend/test/req_notify_dispatch_map.test.js'
       - 'backend/src/osrm-route-contract.js'
       - 'backend/src/2026-intelligence.js'
       - 'backend/src/firewall.js'
