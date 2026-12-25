@@ -276,7 +276,7 @@ const statusSnapshot = [
   '- Production post-deploy behavioral acceptance: NOT VERIFIED BY THIS BUILD.',
   '- PostgreSQL RLS results produced by this pipeline are test-scope evidence, not proof of every live application route.',
   '- Signed Android/iOS store artifacts, buyer-specific EAS/signing, physical-device acceptance and app-store publication remain buyer-owned.',
-  '- External identity, messaging/carrier/call-center providers, payment, webhook, storage, KMS/HSM, maps/road-routing and cloud accounts/licenses/credentials/live tests remain buyer-owned.',
+  '- External OAuth/OIDC/SSO identity login is disabled and not part of this release; email/password is the only interactive login. Notification email, messaging/carrier/call-center providers, payment, webhook, storage, KMS/HSM, maps/road-routing and cloud accounts/licenses/credentials/live tests remain environment-specific and buyer-owned.',
   '- Current mobile npm audit summary: ' + JSON.stringify(mobileAuditSummary) + '; see mobile/mobile-dependency-audit.json for the complete report.',
   '- Root PostgreSQL runtime dependency audit summary: ' + JSON.stringify(rootAuditSummary) + '; see root-dependency-audit.json for the complete report.',
   '- The final ZIP SHA-256 and byte length are recorded in external dist/COMMERCIAL_RELEASE_STATEMENT.json; a ZIP cannot reliably contain its own final digest.',
