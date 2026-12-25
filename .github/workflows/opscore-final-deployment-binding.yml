@@ -157,40 +157,11 @@ jobs:
           test -s "$archive" && test -s "$statement" && test -s "$bundle"
           # Private user-owned repos cannot emit GitHub artifact attestations; secure-release
           # signs the archive with keyless Cosign. Reconstruct the source-pinned provenance
-          # document from the commercial statement + this run's validated release identity so
-          # the binding gate can still pin subject digest, size, commit, and workflow URL.
+          # document from the commercial statement + validated release identity when absent.
           if [ -z "$provenance" ] || [ ! -s "$provenance" ]; then
             provenance="$RUNNER_TEMP/archive-artifact/source-pinned-provenance.json"
-            node - "$statement" "$archive" "$provenance" "$RELEASE_RUN_ID" <<'NODE'
-const fs = require('node:fs');
-const [statementPath, archivePath, outPath, runId] = process.argv.slice(2);
-const statement = JSON.parse(fs.readFileSync(statementPath, 'utf8'));
-const st = fs.statSync(archivePath);
-const repo = process.env.GITHUB_REPOSITORY;
-const workflow = 'https://github.com/' + repo + '/.github/workflows/opscore-secure-release.yml';
-const provenance = {
-  schemaVersion: 'opscore.source-pinned-build.v1',
-  source: {
-    repository: 'https://github.com/' + repo,
-    commit: statement.sourceCommit
-  },
-  subject: {
-    name: 'OpsCore-release.zip',
-    digest: { sha256: statement.artifact?.sha256?.value },
-    sizeBytes: st.size
-  },
-  builder: {
-    workflow,
-    workflowRef: process.env.EXPECTED_RELEASE_WORKFLOW_REF,
-    workflowCommit: process.env.EXPECTED_RELEASE_WORKFLOW_COMMIT,
-    runUrl: 'https://github.com/' + repo + '/actions/runs/' + runId
-  },
-  generatedFrom: 'cosign-keyless-secure-release',
-  note: 'Derived from COMMERCIAL_RELEASE_STATEMENT + archive bytes; authenticity is the Cosign keyless signature on the archive.'
-};
-fs.writeFileSync(outPath, JSON.stringify(provenance, null, 2) + '\n');
-console.log('SOURCE_PINNED_PROVENANCE_SYNTHESIZED_FROM_STATEMENT=PASS');
-NODE
+            node scripts/synthesize-source-pinned-provenance.js \
+              "$statement" "$archive" "$provenance" "$RELEASE_RUN_ID"
           fi
           test -s "$provenance"
           echo "ARCHIVE_PATH=$archive" >> "$GITHUB_ENV"
