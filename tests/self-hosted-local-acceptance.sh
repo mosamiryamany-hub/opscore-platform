@@ -66,7 +66,7 @@ cd "$TMP"
 # Preconfigure the disposable test target with the migration runner's explicit
 # self-hosted opt-in. Secrets are generated only inside this temporary copy.
 cd backend
-cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
+cp ../docs/env.self-hosted.example .env.self-hosted
 set_env() {
   local key="$1" value="$2"
   awk -v key="$key" -v value="$value" 'BEGIN { FS=OFS="=" } $1 == key { $2=value } { print }' .env.self-hosted > .env.self-hosted.tmp
