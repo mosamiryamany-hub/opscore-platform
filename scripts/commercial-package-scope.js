@@ -120,6 +120,8 @@ const GENERATED_BUYER_EVIDENCE_ALLOWLIST = new Set([
   'backend/docs/OPERATIONAL_LOOP.md',
   // Required by backend/scripts/verify.js to validate the current release documentation contract.
   'backend/docs/RELEASE_DOCUMENTATION_POLICY.json',
+  // Required by backend/scripts/verify.js; this current-facing buyer document must ship in the archive.
+  'backend/docs/COMMERCIAL_HANDOFF.md',
   // Required by backend/src/server.js at runtime; not seller-only evidence.
   'backend/docs/API_INVENTORY.json',
   'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json',
