@@ -33,6 +33,8 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+      - name: Verify commercial package scope excludes internal records
+        run: node --test scripts/test/commercial-package-scope.test.js
       - name: Exercise real backend password-only auth and reject OTP/OIDC session creation
         working-directory: backend
         env:
