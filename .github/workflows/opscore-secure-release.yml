@@ -1,0 +1,287 @@
+name: OpsCore secure release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+    paths:
+      - '.github/workflows/opscore-secure-release.yml'
+      - 'docs/COMMERCIAL_CERTIFICATION_REGISTER_*.md'
+      - 'docs/commercial/**'
+      - 'NO_LICENSE_GRANT_NOTICE.txt'
+      - 'backend/web/i18n/**'
+      - 'backend/test/contact_center_i18n.test.js'
+      - 'backend/test/security_scopes.test.js'
+      - 'backend/scripts/production-readiness.js'
+      - 'backend/scripts/deployment-qualification.js'
+      - 'backend/test/production-readiness-docker-contract.test.js'
+      - 'backend/sql/postgres/**'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/scripts/apply-postgres-migrations.js'
+      - 'backend/test/postgres-migration-plan.test.js'
+      - 'backend/test/migration-090-supply-chain-contract.test.js'
+      - 'backend/test/migration-091-ledger-reservations-contract.test.js'
+      - 'backend/RELEASE_FILE_SHA256SUMS.txt'
+      - 'backend/RELEASE_COMPONENT_SHA256SUMS.txt'
+      - 'backend/SALES_PACKAGE_MANIFEST.json'
+      - '.github/workflows/production-migration.yml'
+      - 'backend/test/production-migration-workflow-contract.test.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: opscore-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-release:
+    if: >-
+      (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            mobile/package-lock.json
+
+      - name: Verify release tag matches package version
+        if: github.ref_type == 'tag'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_TYPE" = "tag"
+          node - <<'NODE'
+          const version = require('./backend/package.json').version;
+          const tag = process.env.RELEASE_TAG || '';
+          const parts = version.split('.');
+          if (parts.length !== 3 || parts.some(part => !/^[0-9]+$/.test(part))) throw new Error('PACKAGE_VERSION_NOT_SEMVER: ' + version);
+          const exact = 'v' + version;
+          const commercial = new RegExp('^v' + parts.join('[.]') + '[.][0-9]+-[a-z0-9]+([.-][a-z0-9]+)*$');
+          if (tag !== exact && !commercial.test(tag)) {
+            throw new Error('RELEASE_TAG_VERSION_MISMATCH: expected ' + exact + ' or a numbered commercial closure suffix; received ' + tag);
+          }
+          console.log('RELEASE_TAG_VERSION_MATCH: ' + tag + ' -> ' + version);
+          NODE
+      - name: Verify manually dispatched source is main
+        if: github.event_name == 'workflow_dispatch'
+        run: test "$GITHUB_REF" = "refs/heads/main"
+
+      - name: Verify source commit is contained in main
+        run: git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main
+
+      - name: Install backend dependencies from lockfile
+        working-directory: backend
+        run: npm ci --ignore-scripts
+
+      - name: Install mobile dependencies from lockfile
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+
+      - name: Vendor pinned same-origin map engines for Node regression tests
+        working-directory: backend
+        run: npm run vendor:map-engines
+
+      - name: Run backend regression suite
+        working-directory: backend
+        env:
+          OPSC_BASE_REF: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha || 'origin/main' }}
+        run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
+
+      - name: Regenerate current-head forensic language evidence
+        working-directory: backend
+        run: npm run contact-center:i18n:forensic
+
+      - name: PostgreSQL schema parity gate
+        working-directory: backend
+        run: npm run db:postgres-parity
+
+      - name: Migration preflight
+        working-directory: backend
+        run: node scripts/migration-preflight.js
+
+      - name: Security transaction audit
+        working-directory: backend
+        run: npm run security:red-team
+
+      - name: Production readiness gate
+        working-directory: backend
+        run: npm run production:readiness
+
+      - name: Resilience and load gate
+        working-directory: backend
+        run: npm run resilience:gate
+
+      - name: Recovery gate
+        working-directory: backend
+        run: npm run recovery:gate
+
+      - name: Buyer installation verification (produces real evidence artifact)
+        working-directory: backend
+        run: npm run verify:installation
+
+      - name: Buyer self-validation
+        working-directory: backend
+        run: npm run buyer:self-validation
+
+      - name: Mobile release preflight
+        working-directory: mobile
+        run: node scripts/release-preflight.js
+
+      - name: Run mobile verification
+        working-directory: mobile
+        run: npm run verify
+
+      - name: Generate current mobile dependency audit
+        working-directory: mobile
+        run: |
+          set +e
+          npm audit --json > mobile-dependency-audit.json
+          audit_status=$?
+          set -e
+          if [ "$audit_status" -gt 1 ]; then
+            echo "MOBILE_NPM_AUDIT_EXECUTION_FAILED status=$audit_status"
+            exit "$audit_status"
+          fi
+          node scripts/audit-gate.js
+
+      - name: Generate current root dependency audit
+        run: |
+          set +e
+          npm audit --json > root-dependency-audit.json
+          audit_status=$?
+          set -e
+          if [ "$audit_status" -gt 1 ]; then
+            echo "ROOT_NPM_AUDIT_EXECUTION_FAILED status=$audit_status"
+            exit "$audit_status"
+          fi
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('root-dependency-audit.json', 'utf8'));
+          const v = report.metadata && report.metadata.vulnerabilities;
+          if (!v || typeof v.total !== 'number') throw new Error('ROOT_AUDIT_REPORT_INCOMPLETE');
+          console.log('ROOT_AUDIT_SUMMARY', JSON.stringify(v));
+          if ((v.high || 0) > 0 || (v.critical || 0) > 0) process.exit(1);
+          NODE
+
+      - name: SBOM inventory squash-reproducibility regression tests
+        run: node --test scripts/test/sbom-release-gate.test.js
+
+      - name: Generate deterministic SBOM
+        run: node scripts/sbom-release-gate.js
+
+
+      - name: Audit backend dependencies
+        working-directory: backend
+        run: npm audit --audit-level=high
+
+      - name: Build buyer release archive
+        env:
+          CI_COMMIT_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          CI_COMMIT_SHA: ${{ github.sha }}
+          CI_PIPELINE_ID: ${{ github.run_id }}
+          CI_PIPELINE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CI_PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}
+          CI_PROJECT_PATH: ${{ github.repository }}
+          CI_JOB_NAME: commercial-closure
+        run: node scripts/package-release.js "$RUNNER_TEMP/OpsCore-release.zip"
+
+      - name: Write external commercial archive statement
+        env:
+          CI_COMMIT_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          CI_COMMIT_SHA: ${{ github.sha }}
+          CI_PIPELINE_ID: ${{ github.run_id }}
+          CI_PIPELINE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CI_PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}
+          CI_PROJECT_PATH: ${{ github.repository }}
+          CI_JOB_NAME: commercial-closure
+        run: node scripts/write-release-attestation.js "$RUNNER_TEMP/OpsCore-release.zip" "$RUNNER_TEMP/COMMERCIAL_RELEASE_STATEMENT.json"
+
+      # GitHub artifact attestations are unavailable for this user-owned private repository
+      # on its current plan. Sign the completed archive directly with Sigstore keyless OIDC.
+      # This creates a verifiable blob signature, not an in-toto/SLSA provenance predicate.
+      # Public Sigstore transparency records expose signer/workflow identity and artifact digest,
+      # but do not publish the private source tree or archive bytes.
+      - name: Install pinned Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.4'
+
+      - name: Sign completed release archive with Sigstore keyless OIDC
+        env:
+          RELEASE_ARCHIVE: "${{ runner.temp }}/OpsCore-release.zip"
+          SIGNATURE_BUNDLE: "${{ runner.temp }}/OpsCore-release.zip.sigstore.json"
+        run: |
+          set -euo pipefail
+          test -s "$RELEASE_ARCHIVE"
+          cosign version
+          cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"
+          test -s "$SIGNATURE_BUNDLE"
+
+      - name: Verify archive signature and reject tampering or wrong signer
+        env:
+          RELEASE_ARCHIVE: "${{ runner.temp }}/OpsCore-release.zip"
+          SIGNATURE_BUNDLE: "${{ runner.temp }}/OpsCore-release.zip.sigstore.json"
+          EXPECTED_IDENTITY: "https://github.com/${{ github.repository }}/.github/workflows/opscore-secure-release.yml@${{ github.ref }}"
+        run: |
+          set -euo pipefail
+          cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+
+          tampered="$RUNNER_TEMP/OpsCore-release.tampered.zip"
+          cp "$RELEASE_ARCHIVE" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"; then
+            echo "TAMPERED_ARCHIVE_ACCEPTED"
+            exit 1
+          fi
+
+          if cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/opscore-secure-release.yml@refs/heads/main" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"; then
+            echo "UNTRUSTED_SIGNER_ACCEPTED"
+            exit 1
+          fi
+          echo "COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS"
+          echo "TAMPERED_ARCHIVE_REJECTION=PASS"
+          echo "WRONG_SIGNER_REJECTION=PASS"
+
+      - name: Upload release and exact-run evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-release-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/OpsCore-release.zip
+            ${{ runner.temp }}/COMMERCIAL_RELEASE_STATEMENT.json
+            ${{ runner.temp }}/OpsCore-release.zip.sigstore.json
+            mobile/mobile-dependency-audit.json
+            mobile/mobile-audit-gate-result.json
+            root-dependency-audit.json
+            backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json
+            backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256
+          if-no-files-found: error
+          retention-days: 14

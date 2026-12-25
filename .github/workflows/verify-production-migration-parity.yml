@@ -1,0 +1,54 @@
+name: verify-production-migration-parity
+# Read-only proof that the live production database sits at the migration tip.
+# SELECT-only: no DDL, no migration execution, no writes to application tables.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-production-migration-parity.yml'
+      - 'backend/scripts/verify-production-migration-parity.js'
+      - 'backend/src/production-migration-parity.js'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/sql/postgres/**'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-production-migration-parity
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production-neon
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install pinned backend dependencies
+        working-directory: backend
+        run: npm ci --ignore-scripts
+      - name: Measure production migration parity (read-only)
+        working-directory: backend
+        env:
+          OPSC_OWNER_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RUN_ID: ${{ github.run_id }}
+          HEAD_SHA: ${{ github.sha }}
+        run: node scripts/verify-production-migration-parity.js
+      - name: Publish evidence summary
+        run: |
+          set -euo pipefail
+          f=$(ls docs/baseline/closure/PRODUCTION_MIGRATION_PARITY_*.json | tail -n 1)
+          cat "$f"
+          { echo '## Production migration parity'; echo; echo '\`\`\`json'; cat "$f"; echo '\`\`\`'; } >> "$GITHUB_STEP_SUMMARY"
