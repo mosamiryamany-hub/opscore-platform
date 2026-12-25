@@ -123,6 +123,8 @@ jobs:
           SIGNED_TENANT_ARTIFACT_ID: ${{ inputs.signed_tenant_artifact_id }}
           RELEASE_RUN_ID: ${{ inputs.release_run_id }}
           DEPLOY_RUN_ID: ${{ inputs.deploy_run_id }}
+          EXPECTED_RELEASE_WORKFLOW_COMMIT: ${{ steps.validate_runs.outputs.release_workflow_commit }}
+          EXPECTED_RELEASE_WORKFLOW_REF: ${{ steps.validate_runs.outputs.release_workflow_ref }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/archive-artifact" "$RUNNER_TEMP/route-artifact" "$RUNNER_TEMP/signed-tenant-artifact"
@@ -179,8 +181,8 @@ const provenance = {
   },
   builder: {
     workflow,
-    workflowRef: 'refs/heads/main',
-    workflowCommit: statement.sourceCommit,
+    workflowRef: process.env.EXPECTED_RELEASE_WORKFLOW_REF,
+    workflowCommit: process.env.EXPECTED_RELEASE_WORKFLOW_COMMIT,
     runUrl: 'https://github.com/' + repo + '/actions/runs/' + runId
   },
   generatedFrom: 'cosign-keyless-secure-release',
