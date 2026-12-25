@@ -142,6 +142,73 @@
   }
 
 
+
+  const otpPanel = $('otpLogin');
+  const otpStatus = $('otpStatus');
+  async function otpConfig() {
+    const response = await request('/api/v1/auth/otp/config');
+    if (!response || typeof response.enabled !== 'boolean') throw new Error('OTP_CONFIG_RESPONSE_INVALID');
+    return response;
+  }
+  function setOtpStatus(message, kind = '') {
+    if (!otpStatus) return;
+    otpStatus.textContent = message || '';
+    otpStatus.className = 'muted small' + (kind === 'error' ? ' error' : kind === 'success' ? ' success' : '');
+  }
+  async function initializeOtp() {
+    if (!otpPanel) return 'missing';
+    try {
+      const config = await otpConfig();
+      if (!config.enabled) {
+        otpPanel.hidden = true;
+        return 'disabled';
+      }
+      otpPanel.hidden = false;
+      setOtpStatus('', '');
+      return config.mode || 'enabled';
+    } catch (error) {
+      otpPanel.hidden = true;
+      return 'unavailable';
+    }
+  }
+  if ($('otpRequestBtn')) {
+    $('otpRequestBtn').addEventListener('click', async () => {
+      const email = ($('otpEmail') && $('otpEmail').value || '').trim();
+      if (!email) { setOtpStatus('Enter a work email address.', 'error'); return; }
+      $('otpRequestBtn').disabled = true;
+      setOtpStatus('Sending one-time code…');
+      try {
+        await request('/api/v1/auth/otp/request', { method: 'POST', body: JSON.stringify({ email }) });
+        if ($('otpCodeField')) $('otpCodeField').hidden = false;
+        if ($('otpVerifyBtn')) $('otpVerifyBtn').hidden = false;
+        setOtpStatus('If this email is registered, a code was sent. Enter it below within 10 minutes.', 'success');
+      } catch (error) {
+        setOtpStatus('Could not send code: ' + error.message, 'error');
+      } finally {
+        $('otpRequestBtn').disabled = false;
+      }
+    });
+  }
+  if ($('otpVerifyBtn')) {
+    $('otpVerifyBtn').addEventListener('click', async () => {
+      const email = ($('otpEmail') && $('otpEmail').value || '').trim();
+      const code = ($('otpCode') && $('otpCode').value || '').trim();
+      if (!email || !code) { setOtpStatus('Email and verification code are required.', 'error'); return; }
+      $('otpVerifyBtn').disabled = true;
+      setOtpStatus('Verifying code…');
+      try {
+        await request('/api/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify({ email, code }) });
+        if ($('otpCode')) $('otpCode').value = '';
+        setOtpStatus('Sign-in accepted.', 'success');
+        await establishSession();
+      } catch (error) {
+        setOtpStatus('Verification failed: ' + error.message, 'error');
+      } finally {
+        $('otpVerifyBtn').disabled = false;
+      }
+    });
+  }
+
   const oidcProviders = ['google', 'github', 'microsoft', 'apple', 'facebook'];
   const oidcPanel = $('oidcLogin');
   const oidcMessage = $('oidcMessage');
@@ -212,26 +279,50 @@
   async function initializeOidc() {
     try {
       const config = await oidcConfig();
+      const otpMode = await initializeOtp();
       if (config.enabled) {
+        // Hybrid / OIDC: password login is forbidden server-side; show SSO + OTP when available.
         oidcPanel.hidden = false;
         $('loginForm').hidden = true;
         $('loginTitle').textContent = 'Sign in to OpsCore';
-        setMessage(oidcMessage, '', '');
+        setMessage(oidcMessage, otpMode && otpMode !== 'disabled' && otpMode !== 'unavailable' && otpMode !== 'missing'
+          ? 'Use single sign-on or the email one-time code below.'
+          : '', '');
         return 'oidc';
       }
       if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
-        // This is the explicit server response for AUTH_MODE=local, not an IdP failure.
+        // AUTH_MODE=local (or email_otp-only without OIDC): password and/or OTP.
         oidcPanel.hidden = true;
-        $('loginForm').hidden = false;
+        if (otpMode === 'email_otp') {
+          $('loginForm').hidden = true;
+        } else {
+          $('loginForm').hidden = false;
+        }
         $('loginTitle').textContent = 'Sign in to the control plane';
         setMessage(oidcMessage, '', '');
         return 'local';
+      }
+      // OIDC incomplete: still surface OTP when the server enables it (hybrid recovery path).
+      if (otpMode && otpMode !== 'disabled' && otpMode !== 'unavailable' && otpMode !== 'missing') {
+        oidcPanel.hidden = true;
+        $('loginForm').hidden = true;
+        $('loginTitle').textContent = 'Sign in with email code';
+        setMessage(oidcMessage, 'Single sign-on is unavailable. Use the one-time email code.', 'error');
+        return 'otp-fallback';
       }
       showOidcUnavailable(config.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED'
         ? 'Owner approval email is not configured yet. Local password login remains disabled while OIDC mode is selected.'
         : 'Identity configuration is incomplete or unavailable: ' + String(config.reason || 'OIDC_UNAVAILABLE'));
       return 'unavailable';
     } catch (error) {
+      const otpMode = await initializeOtp();
+      if (otpMode && otpMode !== 'disabled' && otpMode !== 'unavailable' && otpMode !== 'missing') {
+        oidcPanel.hidden = true;
+        $('loginForm').hidden = true;
+        $('loginTitle').textContent = 'Sign in with email code';
+        setMessage(oidcMessage, 'Identity provider could not be verified. Use the one-time email code.', 'error');
+        return 'otp-fallback';
+      }
       showOidcUnavailable('Identity configuration could not be verified. Local password login is disabled until the server confirms local authentication mode. ' + error.message);
       return 'unavailable';
     }
