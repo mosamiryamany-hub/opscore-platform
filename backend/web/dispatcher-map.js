@@ -135,6 +135,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
         layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
+        styleLayerIds: state.map?.getStyle()?.layers?.map(layer => layer.id) || [],
         trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))), geofenceLayer: Boolean(state.map?.getLayer('tenant-geofences-fill')), geofenceFeatureCount: state.geofences.features.length, fleetTelemetryLayer: Boolean(state.map?.getLayer('fleet-telemetry-points')), fleetTelemetryFeatureCount: state.fleetPoints.length,
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
