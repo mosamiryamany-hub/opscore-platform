@@ -30,15 +30,15 @@ function log(message) {
   process.stdout.write('load-evidence: ' + message + '\n');
 }
 
-function secondsToMilliseconds(value) {
+function readMilliseconds(value) {
   if (value === null || value === undefined || value === '') return null;
-  const seconds = Number(value);
-  return Number.isFinite(seconds) ? seconds * 1000 : null;
+  const milliseconds = Number(value);
+  return Number.isFinite(milliseconds) ? milliseconds : null;
 }
 
 function evaluateThresholds(input) {
   const errorRate = input.errorRate;
-  const p95Ms = secondsToMilliseconds(input.p95Seconds);
+  const p95Ms = readMilliseconds(input.p95Ms);
   const failedThresholds = Array.isArray(input.k6FailedThresholds) ? input.k6FailedThresholds : [];
   const thresholdCount = Number(input.k6ThresholdCount);
   return {
@@ -134,8 +134,8 @@ async function main() {
   const metrics = summary.metrics || {};
   const failed = metrics.http_req_failed && metrics.http_req_failed.values ? Number(metrics.http_req_failed.values.rate) : null;
   const durations = metrics.http_req_duration && metrics.http_req_duration.values ? metrics.http_req_duration.values : {};
-  const p95Seconds = Number(durations['p(95)']);
-  const p99Seconds = Number(durations['p(99)']);
+  const p95Ms = readMilliseconds(durations['p(95)']);
+  const p99Ms = readMilliseconds(durations['p(99)']);
   const requests = metrics.http_reqs && metrics.http_reqs.values ? Number(metrics.http_reqs.values.count) : null;
 
   const resources = {
@@ -166,13 +166,11 @@ async function main() {
   }
   const verdict = evaluateThresholds({
     errorRate: failed,
-    p95Seconds,
+    p95Ms,
     k6FailedThresholds,
     k6ThresholdCount,
   });
   const thresholds = verdict.thresholds;
-  const p95Ms = verdict.p95Ms;
-  const p99Ms = secondsToMilliseconds(p99Seconds);
   const evidence = {
     schemaVersion: 'opscore.load-evidence.v1',
     generatedAt: new Date().toISOString(),
@@ -209,4 +207,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { secondsToMilliseconds, evaluateThresholds };
+module.exports = { readMilliseconds, evaluateThresholds };
