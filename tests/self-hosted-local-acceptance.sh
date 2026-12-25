@@ -59,8 +59,22 @@ command -v docker >/dev/null 2>&1 || { echo "Docker is required" >&2; exit 2; }
 docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 2; }
 
 # Test only a disposable copy: installer secrets, certificates, and backup artifacts
-# are created under TMP, never in the checked-out repository.
-tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+# are created under TMP, never in the checked-out repository. When a previous
+# client release is supplied, install that release first, then overlay this ZIP
+# while preserving local secrets, certificates, backups, and Docker volumes.
+UPGRADE_BASELINE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}"
+if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+  [ -d "$UPGRADE_BASELINE_DIR" ] || { echo "[acceptance] previous release directory missing: $UPGRADE_BASELINE_DIR" >&2; exit 2; }
+  tar -C "$UPGRADE_BASELINE_DIR" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+  mkdir -p "$TMP/docs"
+  cp "$ROOT/docs/env.self-hosted.example" "$TMP/docs/env.self-hosted.example"
+  # The previous installer referenced a template path that was later corrected;
+  # normalize only that path so the baseline release can be installed.
+  sed -i 's#../docs/self-hosted/env.self-hosted.example#../docs/env.self-hosted.example#g' "$TMP/install.sh"
+  echo "[acceptance] PREVIOUS_RELEASE_BASELINE_READY"
+else
+  tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+fi
 
 cd "$TMP"
 # Preconfigure the disposable test target with the migration runner's explicit
@@ -107,8 +121,13 @@ REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
 REINSTALL_BACKUP_KEY="$(read_env OPSC_BACKUP_ENCRYPTION_KEY)"
 REINSTALL_RUNTIME_PASSWORD="$(read_env OPSCORE_RUNTIME_PASSWORD)"
 docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.reinstall_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.reinstall_acceptance_probe VALUES (1, 'must-survive-reinstall') ON CONFLICT (id) DO UPDATE SET marker=EXCLUDED.marker;" >/dev/null
+if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+  echo "[acceptance] overlay current client ZIP onto previous release; preserve runtime state"
+  tar -C "$ROOT" --exclude=.git --exclude='./backend/.env.self-hosted' --exclude='./backend/.env.app' --exclude='./backend/.secrets' --exclude='./backend/backups' -cf - . | tar -C "$TMP" -xf -
+  echo "[acceptance] CLIENT_UPGRADE_OVERLAY_READY"
+fi
 cd "$TMP"
-echo "[acceptance] reinstall existing installation without wiping data or rotating secrets"
+echo "[acceptance] reinstall/upgrade existing installation without wiping data or rotating secrets"
 if ! ./install.sh; then
   echo "[acceptance] reinstall failed; service diagnostics:" >&2
   (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
