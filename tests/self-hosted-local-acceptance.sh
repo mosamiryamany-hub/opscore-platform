@@ -169,7 +169,18 @@ DB="${DB:-opscore}"
 # Verify the real PostgreSQL catalog, migration ledger, FORCE RLS and runtime grants
 # on the disposable PostgreSQL 18 installation before proceeding with restore drills.
 echo "[acceptance] verify migration 128 login_throttle on real PostgreSQL"
-M128_LEDGER="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.schema_migrations WHERE filename='128_auth_login_throttle_repair.sql' AND sha256 ~ '^[0-9a-f]{64}
+M128_LEDGER=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.schema_migrations WHERE filename='128_auth_login_throttle_repair.sql' AND length(sha256)=64 AND sha256 !~ '[^0-9a-f]';")
+[ "$M128_LEDGER" = "1" ] || { echo "migration 128 ledger row missing or invalid: $M128_LEDGER" >&2; exit 1; }
+M128_RLS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT CASE WHEN relrowsecurity AND relforcerowsecurity THEN '1:1' ELSE '0:0' END FROM pg_class WHERE oid='public.login_throttle'::regclass;")
+[ "$M128_RLS" = "1:1" ] || { echo "migration 128 login_throttle RLS/FORCE RLS invalid: $M128_RLS" >&2; exit 1; }
+M128_POLICY=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='login_throttle' AND policyname='opscore_system_table_guard' AND cmd='ALL' AND roles @> ARRAY['opscore_runtime']::name[] AND coalesce(qual,'') IN ('true','(true)') AND coalesce(with_check,'') IN ('true','(true)');")
+[ "$M128_POLICY" = "1" ] || { echo "migration 128 runtime system-table policy missing or invalid: $M128_POLICY" >&2; exit 1; }
+M128_GRANTS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT (has_table_privilege('opscore_runtime','public.login_throttle','SELECT') AND has_table_privilege('opscore_runtime','public.login_throttle','INSERT') AND has_table_privilege('opscore_runtime','public.login_throttle','UPDATE') AND has_table_privilege('opscore_runtime','public.login_throttle','DELETE'))::int;")
+[ "$M128_GRANTS" = "1" ] || { echo "migration 128 runtime CRUD grants missing: $M128_GRANTS" >&2; exit 1; }
+M128_RUNTIME_READ=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SET ROLE opscore_runtime; SELECT count(*) >= 0 FROM public.login_throttle; RESET ROLE;" | tail -n 1)
+[ "$M128_RUNTIME_READ" = "t" ] || { echo "migration 128 runtime role cannot read its RLS-guarded system table: $M128_RUNTIME_READ" >&2; exit 1; }
+echo "[acceptance] MIGRATION_128_POSTGRES18_RLS_GRANTS_PASS"
+
 echo "[acceptance] create pre-backup sentinel"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
