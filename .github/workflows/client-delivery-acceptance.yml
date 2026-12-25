@@ -33,6 +33,12 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+      - name: Exercise real backend password-only auth and reject OTP/OIDC session creation
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          OPSC_TEST_SCRYPT_N: 32768
+        run: node scripts/control-plane-auth-server-integration-test.js
       - name: Run all 17 Production Hold cases
         working-directory: backend
         env:
