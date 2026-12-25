@@ -55,8 +55,10 @@ test('OIDC callback rejects stale provider callbacks before consuming state or i
   const end = server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')", start);
   assert.ok(start >= 0 && end > start);
   const callback = server.slice(start, end);
-  assert.ok(callback.indexOf("authProviderGate() === 'local'") >= 0);
-  assert.ok(callback.indexOf("AUTH_MODE_OIDC_REQUIRED") < callback.indexOf('const clearStateCookie'));
+  const disabledGate = callback.indexOf("authProviderGate() === 'local'");
+  const callbackWork = callback.indexOf('const code =');
+  assert.ok(disabledGate >= 0 && callbackWork > disabledGate,
+    'legacy callback must reject before reading authorization code or consuming state');
 });
 
 test('control plane exposes only the email/password login and no OTP or provider initiation', () => {
