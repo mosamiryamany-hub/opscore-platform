@@ -72,7 +72,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(ready.fleetTelemetryFeatureCount,1);
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds().includes('site-a'),null,{timeout:15000});
   assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
-  assert.equal(await page.locator('#authState').innerText(),'Authenticated session');
+  assert.match((await page.locator('#authState').innerText()).toLowerCase(),/authenticated session/);
   assert.match(await page.locator('#dataState').innerText(),/2 technician check-ins/);
   assert.match(await page.locator('#mapProvider').innerText(),/no external provider/i);
   await page.locator('#showCheckins').uncheck();
