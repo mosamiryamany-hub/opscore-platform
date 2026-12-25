@@ -10,6 +10,12 @@ function run(command, args = [], cwd = root) {
     cp.execFileSync(command, args, { stdio: 'pipe', cwd });
     return 'PASS';
   } catch (e) {
+    // Preserve the underlying release-test diagnostics in CI. The verifier remains
+    // fail-closed, but must not collapse a failing test suite into an opaque FAIL.
+    const stdout = Buffer.isBuffer(e.stdout) ? e.stdout.toString('utf8') : String(e.stdout || '');
+    const stderr = Buffer.isBuffer(e.stderr) ? e.stderr.toString('utf8') : String(e.stderr || '');
+    if (stdout.trim()) process.stdout.write(stdout.endsWith('\n') ? stdout : stdout + '\n');
+    if (stderr.trim()) process.stderr.write(stderr.endsWith('\n') ? stderr : stderr + '\n');
     return 'FAIL';
   }
 }
