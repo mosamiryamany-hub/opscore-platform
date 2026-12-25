@@ -83,6 +83,7 @@ test('password login remains active and OTP login endpoints remain disabled', ()
 
 test('Resend remains available for independent notifications and is not used for login codes', () => {
   const notifications = fs.readFileSync(path.join(root, 'src/adapters/notifications.js'), 'utf8');
+  assert.ok(server.includes("require('./adapters/notifications').sendEmail"));
   assert.match(notifications, /provider === 'resend'/);
   assert.match(notifications, /RESEND_API_KEY/);
   const login = server.slice(server.indexOf("if (req.method === 'POST' && (url.pathname === '/api/v1/auth/login'"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout')"));
