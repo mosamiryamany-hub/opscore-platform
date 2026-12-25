@@ -6,6 +6,9 @@ const { isInternalCommercialPath } = require('../commercial-package-scope');
 test('commercial ZIP excludes internal workflows, closure ledgers and raw restore artifacts', () => {
   for (const file of [
     '.github/workflows/opscore-secure-release.yml',
+    '.github/workflows/opscore-ci.yml',
+    '.github/workflows/production-migration.yml',
+    '.github/workflows/collect-production-isolation-evidence.yml',
     'docs/closure/FINAL_EXECUTION_REPORT.md',
     'docs/baseline/closure/OPSCORE_BASELINE_AUDIT.md',
     'docs/ops/NEON_BACKUP_AND_RECOVERY_TRUTH.md',
@@ -33,15 +36,24 @@ test('commercial ZIP retains buyer handoff, install, API contract, source and re
     'backend/docs/RELEASE_DOCUMENTATION_POLICY.json',
     'backend/docs/COMMERCIAL_HANDOFF.md',
     'backend/docs/API_INVENTORY.json',
-    'backend/docs/API_INVENTORY.json',
     'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
     'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json',
     'backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json'
   ]) assert.equal(isInternalCommercialPath(file), false, file);
 });
 
-test('mobile workflow allowlist remains in buyer package', () => {
-  assert.equal(isInternalCommercialPath('.github/workflows/mobile-ios-archive-validation.yml'), false);
-  assert.equal(isInternalCommercialPath('.github/workflows/mobile-android-preview-apk.yml'), false);
-  assert.equal(isInternalCommercialPath('.github/workflows/opscore-ci.yml'), true);
+test('only the five required mobile workflows are allowlisted in the buyer package', () => {
+  for (const file of [
+    '.github/workflows/mobile-ios-archive-validation.yml',
+    '.github/workflows/mobile-android-commercial-release.yml',
+    '.github/workflows/mobile-android-preview-apk.yml',
+    '.github/workflows/mobile-team3-acceptance.yml',
+    '.github/workflows/mobile-ios-commercial-release.yml'
+  ]) assert.equal(isInternalCommercialPath(file), false, file);
+  for (const file of [
+    '.github/workflows/opscore-secure-release.yml',
+    '.github/workflows/opscore-ci.yml',
+    '.github/workflows/production-migration.yml',
+    '.github/workflows/collect-production-isolation-evidence.yml'
+  ]) assert.equal(isInternalCommercialPath(file), true, file);
 });
