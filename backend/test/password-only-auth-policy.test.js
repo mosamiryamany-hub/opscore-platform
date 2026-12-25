@@ -47,7 +47,7 @@ test('all OIDC entry, callback, exchange and config endpoints fail closed behind
     '/api/v1/auth/oidc/exchange'
   ];
   for (const route of routes) {
-    const index = server.indexOf(route);
+    const index = server.indexOf("url.pathname === '" + route + "'");
     assert.notEqual(index, -1, 'legacy route retained for explicit fail-closed response: ' + route);
     const window = server.slice(index, index + 1800);
     assert.match(window, /authProviderGate\(\)/, route);
