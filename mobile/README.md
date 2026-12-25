@@ -19,7 +19,7 @@ Generate the organization QR with the existing `toServerInviteLink(origin)` help
 - API authority: the same OpsCore tenant/backend used by the web console.
 - Runtime base URL: `EXPO_PUBLIC_API_BASE_URL` must point to the buyer's real HTTPS backend in production; do not ship a localhost or plaintext HTTP production configuration.
 
-## Distribution truth boundary
+## Build handoff\n\nSee [BUILD.md](./BUILD.md) for reproducible buyer-side Android/iOS build instructions, signing boundaries and release acceptance checks.\n\n## Distribution truth boundary
 
 This directory is Expo/React Native source for Android and iOS. It does **not** contain signed APK/AAB/IPA artifacts. Store signing, physical-device validation, store submission and store approval remain buyer-environment responsibilities.
 
