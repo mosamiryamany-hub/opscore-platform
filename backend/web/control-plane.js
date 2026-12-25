@@ -158,6 +158,23 @@
     }
     return false;
   }
+  function forcePasswordFormVisible() {
+    const form = $('loginForm');
+    if (form) form.hidden = false;
+    const title = $('loginTitle');
+    if (title) title.textContent = 'Sign in to the control plane';
+    // Explicitly unhide field wrappers in case a prior path or browser tool toggled them.
+    ['loginEmail', 'loginPassword', 'loginOrganization', 'loginSubmit', 'loginMessage'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.hidden = false;
+      if (el.closest) {
+        const field = el.closest('.form-field');
+        if (field) field.hidden = false;
+      }
+    });
+  }
+  forcePasswordFormVisible();
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const submit = $('loginSubmit');

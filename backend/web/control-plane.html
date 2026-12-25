@@ -25,7 +25,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="field" aria-hidden="true">
+<div class="form-field" aria-hidden="true">
   <div class="field__aura field__aura--a"></div>
   <div class="field__aura field__aura--b"></div>
   <div class="field__grid"></div>
@@ -59,15 +59,15 @@
       </div>
 
       <form id="loginForm" novalidate autocomplete="on">
-        <div class="field">
+        <div class="form-field">
           <label for="loginEmail">Operator email</label>
           <input id="loginEmail" name="email" type="email" autocomplete="username" required placeholder="operator@example.com">
         </div>
-        <div class="field">
+        <div class="form-field">
           <label for="loginPassword">Password</label>
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••••">
         </div>
-        <div class="field">
+        <div class="form-field">
           <label for="loginOrganization">Organization ID <span class="muted">(optional)</span></label>
           <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
         </div>
@@ -141,7 +141,7 @@
               <h3>Engine and safety posture</h3>
               <p class="muted small" id="cpRuntimeSummary">—</p>
               <hr class="hr">
-              <div class="field">
+              <div class="form-field">
                 <label>Safe-mode reason</label>
                 <div class="hash" id="cpSafeModeReason">—</div>
               </div>
