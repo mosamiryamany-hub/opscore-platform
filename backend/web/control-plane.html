@@ -86,6 +86,7 @@
         <div id="oidcMessage" class="empty" role="status" aria-live="polite"></div>
       </div>
 
+      <p id="passwordLoginHint" class="tiny muted">Sign in with the operator email and password provisioned by the OpsCore owner.</p>
       <form id="loginForm" novalidate autocomplete="on">
         <div class="field">
           <label for="loginEmail">Operator email</label>
@@ -100,7 +101,7 @@
           <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
         </div>
         <div id="loginMessage" class="empty" role="status" aria-live="polite"></div>
-        <button class="btn btn--primary" id="loginSubmit" type="submit">Authenticate</button>
+        <button class="btn btn--primary" id="loginSubmit" type="submit">Sign in with password</button>
       </form>
 
       <hr class="hr">

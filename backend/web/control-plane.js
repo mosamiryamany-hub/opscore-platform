@@ -151,10 +151,43 @@
     return response;
   }
   function showOidcUnavailable(message) {
-    oidcPanel.hidden = false;
-    $('loginForm').hidden = true;
-    $('loginTitle').textContent = 'Sign-in temporarily unavailable';
-    setMessage(oidcMessage, message, 'error');
+    // Never hide local password form when SSO is unavailable.
+    if (oidcPanel) oidcPanel.hidden = true;
+    forcePasswordFormVisible();
+    setMessage(oidcMessage, message || '', message ? 'error' : '');
+  }
+  function forcePasswordFormVisible() {
+    const form = $('loginForm');
+    if (form) form.hidden = false;
+    const title = $('loginTitle');
+    if (title) title.textContent = 'Sign in to the control plane';
+    // Explicitly unhide field wrappers in case a prior path or browser tool toggled them.
+    ['loginEmail', 'loginPassword', 'loginOrganization', 'loginSubmit', 'loginMessage'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.hidden = false;
+      if (el.closest) {
+        const field = el.closest('.field');
+        if (field) field.hidden = false;
+      }
+    });
+  }
+  async function forceOtpPanelIfEnabled() {
+    const box = $('otpLogin');
+    if (!box) return;
+    try {
+      const cfg = await request('/api/v1/auth/otp/config');
+      if (cfg && cfg.enabled === true) {
+        box.hidden = false;
+        const reqBtn = $('otpRequestBtn');
+        if (reqBtn) reqBtn.hidden = false;
+      } else {
+        box.hidden = true;
+      }
+    } catch (_) {
+      // OTP optional; password remains the primary path.
+      box.hidden = true;
+    }
   }
   async function startOidcLogin(provider, intent = 'login') {
     if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
@@ -166,7 +199,16 @@
       if (!config.enabled) throw new Error(config.reason || 'OIDC_UNAVAILABLE');
       window.location.assign('/api/v1/auth/oidc/start?provider=' + encodeURIComponent(provider) + '&intent=' + encodeURIComponent(intent));
     } catch (error) {
-      setMessage(oidcMessage, 'Single sign-on is unavailable: ' + error.message, 'error');
+      const reason = String(error && error.message || 'OIDC_UNAVAILABLE');
+      // Local mode reports AUTH_MODE_OIDC_REQUIRED when SSO is intentionally off.
+      if (reason === 'AUTH_MODE_OIDC_REQUIRED') {
+        if (oidcPanel) oidcPanel.hidden = true;
+        forcePasswordFormVisible();
+        setMessage(oidcMessage, 'Use email and password below to sign in.', '');
+      } else {
+        setMessage(oidcMessage, 'Single sign-on is unavailable. Use email and password below.', 'error');
+        forcePasswordFormVisible();
+      }
       buttons.forEach((button) => { button.disabled = false; });
     }
   }
@@ -210,30 +252,29 @@
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });
   async function initializeOidc() {
+    // Password form is the primary sign-in surface. SSO is optional and only
+    // shown when the server explicitly enables OIDC/hybrid IdP connections.
+    forcePasswordFormVisible();
     try {
       const config = await oidcConfig();
-      if (config.enabled) {
-        oidcPanel.hidden = false;
-        $('loginForm').hidden = true;
-        $('loginTitle').textContent = 'Sign in to OpsCore';
+      if (config.enabled === true) {
+        if (oidcPanel) oidcPanel.hidden = false;
         setMessage(oidcMessage, '', '');
+        await forceOtpPanelIfEnabled();
         return 'oidc';
       }
-      if (config.reason === 'AUTH_MODE_OIDC_REQUIRED') {
-        // This is the explicit server response for AUTH_MODE=local, not an IdP failure.
-        oidcPanel.hidden = true;
-        $('loginForm').hidden = false;
-        $('loginTitle').textContent = 'Sign in to the control plane';
-        setMessage(oidcMessage, '', '');
-        return 'local';
-      }
-      showOidcUnavailable(config.reason === 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED'
-        ? 'Owner approval email is not configured yet. Local password login remains disabled while OIDC mode is selected.'
-        : 'Identity configuration is incomplete or unavailable: ' + String(config.reason || 'OIDC_UNAVAILABLE'));
-      return 'unavailable';
+      // AUTH_MODE=local (and any other non-OIDC mode): password form stays visible.
+      if (oidcPanel) oidcPanel.hidden = true;
+      forcePasswordFormVisible();
+      setMessage(oidcMessage, '', '');
+      await forceOtpPanelIfEnabled();
+      return 'local';
     } catch (error) {
-      showOidcUnavailable('Identity configuration could not be verified. Local password login is disabled until the server confirms local authentication mode. ' + error.message);
-      return 'unavailable';
+      if (oidcPanel) oidcPanel.hidden = true;
+      forcePasswordFormVisible();
+      setMessage(oidcMessage, '', '');
+      await forceOtpPanelIfEnabled();
+      return 'local';
     }
   }
   $('loginForm').addEventListener('submit', async (event) => {
@@ -322,11 +363,12 @@
       const completed = await completeOidcCallback();
       if (completed) { await establishSession(); return; }
     } catch (error) {
-      if (oidcPanel) oidcPanel.hidden = false;
-      $('loginForm').hidden = true;
-      setMessage(oidcMessage, 'Sign-in was not completed: ' + error.message, 'error');
+      if (oidcPanel) oidcPanel.hidden = true;
+      forcePasswordFormVisible();
+      setMessage(oidcMessage, 'Sign-in was not completed: ' + error.message + ' Use email and password below.', 'error');
     }
     await initializeOidc();
+    forcePasswordFormVisible();
     await establishSession();
   })();
 })();
