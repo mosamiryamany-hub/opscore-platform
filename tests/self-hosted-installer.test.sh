@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/backend/scripts" "$TMP/backend/.secrets" "$TMP/docs/self-hosted" "$TMP/fakebin"
+mkdir -p "$TMP/backend/scripts" "$TMP/backend/.secrets" "$TMP/docs" "$TMP/fakebin"
 cp "$ROOT/install.sh" "$TMP/install.sh"
-cp "$ROOT/docs/self-hosted/env.self-hosted.example" "$TMP/docs/self-hosted/env.self-hosted.example"
+cp "$ROOT/docs/env.self-hosted.example" "$TMP/docs/env.self-hosted.example"
 
 cat > "$TMP/backend/scripts/generate-self-hosted-db-certs.sh" <<'SH'
 #!/bin/sh
@@ -72,7 +72,7 @@ export PATH="$TMP/fakebin:$PATH"
 export CURL_ARGS_LOG="$TMP/curl-args.log"
 
 # A pre-existing template must be rejected rather than silently reused.
-cp "$TMP/docs/self-hosted/env.self-hosted.example" "$TMP/backend/.env.self-hosted"
+cp "$TMP/docs/env.self-hosted.example" "$TMP/backend/.env.self-hosted"
 if (cd "$TMP" && ./install.sh) >/dev/null 2>&1; then
   echo "FAIL: installer accepted placeholder secrets" >&2
   exit 1
