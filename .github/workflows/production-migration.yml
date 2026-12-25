@@ -180,12 +180,16 @@ jobs:
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_126_128" >> "$GITHUB_OUTPUT"
               ;;
+            '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_127_128" >> "$GITHUB_OUTPUT"
+              ;;
             '128_auth_login_throttle_repair.sql')
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_128" >> "$GITHUB_OUTPUT"
               ;;
             *)
-              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116_or_125_or_126_128" >&2
+              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116_or_125_or_126_128_or_127_128" >&2
               exit 1
               ;;
           esac
@@ -259,6 +263,19 @@ jobs:
               fi
             done
             echo "PRODUCTION_MIGRATION_PIN_OK 126_128"
+          fi
+          if [ "$pending" = '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' ]; then
+            for pair in \
+              "127_repair_email_login_otp_auth_plane.sql:d1064b6202974c44bdeefd1795d8af7f4bc3dcb364fcb8003a4e2d38aa8d510d" \
+              "128_auth_login_throttle_repair.sql:dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7"; do
+              name="${pair%%:*}"; want="${pair##*:}"
+              got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+                exit 1
+              fi
+            done
+            echo "PRODUCTION_MIGRATION_PIN_OK 127_128"
           fi
           if [ "$pending" = '128_auth_login_throttle_repair.sql' ]; then
             got=$(sha256sum sql/postgres/128_auth_login_throttle_repair.sql | awk '{print $1}')
@@ -456,7 +473,7 @@ jobs:
           fi
           echo "APPLY_OK status=$status"
       - name: Apply exact pending password-auth schema repair migrations 126-128
-        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql'
+        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql'
         working-directory: backend
         env:
           OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
@@ -806,7 +823,7 @@ jobs:
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
       - name: Verify password-auth schema migrations 126-128 and login throttle RLS
-        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql'
+        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql'
         working-directory: backend
         env:
           MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
