@@ -30,6 +30,7 @@ test('commercial ZIP retains buyer handoff, install, API contract, source and re
     'docs/release/RELEASE_SCOPE.md',
     'backend/docs/openapi.json',
     'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
-    'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json'
+    'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json',
+    'backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json'
   ]) assert.equal(isInternalCommercialPath(file), false, file);
 });
