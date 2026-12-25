@@ -562,7 +562,7 @@ async function ensureMap() {
     });
     state.operationalSourceReady = true;
     state.map.addSource('tenant-geofences', { type: 'geojson', data: state.geofences });
-    state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
+    state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
     state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
     state.map.addLayer({
       id: 'tenant-operational-clusters',
@@ -612,7 +612,7 @@ async function ensureMap() {
       id: 'tenant-spatial-lines',
       type: 'line',
       source: 'tenant-spatial-features',
-      filter: ['in', ['geometry-type'], 'LineString', 'Polygon'],
+      filter: ['in', ['geometry-type'], ['literal', ['LineString', 'Polygon']]],
       paint: { 'line-color': '#a99cff', 'line-width': 2, 'line-opacity': 0.9 }
     });
     state.map.addLayer({
