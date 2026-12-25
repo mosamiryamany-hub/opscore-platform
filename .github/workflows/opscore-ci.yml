@@ -10,6 +10,12 @@ permissions:
   contents: read
 
 jobs:
+  client-delivery-acceptance:
+    name: client-delivery-acceptance
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/client-delivery-acceptance.yml
+    secrets: inherit
+
   twin-postgres-acceptance:
     name: digital-twin-postgres-18-postgis-acceptance
     if: >
