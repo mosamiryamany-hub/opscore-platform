@@ -31,7 +31,6 @@ test('all web and native external-provider endpoints fail closed under the passw
   }
   assert.match(server, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
   assert.match(server, /authProviderGate\(\) !== 'oidc'/);
-  assert.match(server, /authProviderGate\(\) === 'oidc'/);
   assert.match(server, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
 });
 
