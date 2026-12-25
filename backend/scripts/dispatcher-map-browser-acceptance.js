@@ -5,7 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const WEB = path.resolve(__dirname, '../web');
-const calls = [], errors = [];
+const calls = [], errors = [], externalRequests = [];
 const points = [
  {technicianId:'tech-a',technicianEmail:'a@example.test',latitude:30.0444,longitude:31.2357,checkedInAt:'2026-12-25T10:00:00Z'},
  {technicianId:'tech-b',technicianEmail:'b@example.test',latitude:30.0544,longitude:31.2457,checkedInAt:'2026-12-25T10:05:00Z'}
@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/v1/me')return json(res,200,{user:{id:'acceptance-owner',role:'owner'}});
   if(u.pathname==='/api/v1/dispatcher-map/v2')return json(res,200,{points,fleetPoints});
   if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:false,styleUrl:'local'});
-  if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[],sites:[],items:[]});
+  if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[{id:'site-a',entityType:'site',featureKey:'Cairo site',geometry:{type:'Point',coordinates:[31.2357,30.0444]}}],sites:[],items:[]});
   if(u.pathname==='/api/v1/geofences')return json(res,200,[]);
   if(u.pathname==='/api/v1/technicians/trail.geojson')return json(res,200,{type:'FeatureCollection',features:[]});
   if(u.pathname==='/api/v1/routes/osrm')return json(res,503,{error:{code:'OSRM_NOT_CONFIGURED'}});
@@ -43,7 +43,9 @@ const server=http.createServer((req,res)=>{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
   const port=server.address().port;
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+  const origin='http://127.0.0.1:'+port;
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('request',req=>{try{if(new URL(req.url()).origin!==origin)externalRequests.push(req.url());}catch{externalRequests.push(req.url());}});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   const response=await page.goto('http://127.0.0.1:'+port+'/dispatcher-map.html?e2e=1',{waitUntil:'domcontentloaded'});
@@ -55,6 +57,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
   assert.equal(ready.fleetTelemetryFeatureCount,1);
+  await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds().includes('site-a'),null,{timeout:15000});
+  assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
   assert.equal(await page.locator('#authState').innerText(),'Authenticated session');
   assert.match(await page.locator('#dataState').innerText(),/2 technician check-ins/);
   assert.match(await page.locator('#mapProvider').innerText(),/no external provider/i);
@@ -74,6 +78,7 @@ const server=http.createServer((req,res)=>{
   for(const p of assets){const a=await page.request.get('http://127.0.0.1:'+port+p);assert.equal(a.status(),200,'missing local vendor asset '+p);}
   assert.ok(calls.some(x=>x.path==='/api/v1/map/viewport'));
   assert.ok(calls.some(x=>x.path==='/api/v1/geofences'));
+  assert.deepEqual(externalRequests,[],'default map must not contact third-party origins');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({schemaVersion:'opscore.dispatcher-map.browser-acceptance.v1',status:'PASS',maplibre:'6.20.0',h3:'4.2.1',cesium:'1.127.0',technicianCheckins:points.length,fleetPoints:fleetPoints.length,localVendorAssets:assets.length,tenantGisLayers:ready.layers,h3Status:await page.locator('#h3Status').innerText(),osrmFailureClosed:true,apiCalls:calls.length,consoleErrors:errors.length},null,2));
  }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors},null,2));process.exitCode=1;}
