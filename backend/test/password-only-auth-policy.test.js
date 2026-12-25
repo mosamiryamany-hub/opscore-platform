@@ -63,3 +63,32 @@ test('control-plane login UI exposes only the email/password form', () => {
   assert.match(browser, /providerPanel\.hidden = true/);
   assert.match(browser, /otpPanel\.hidden = true/);
 });
+
+test('commercial ZIP excludes internal operational records but retains buyer handoff assets', () => {
+  const { isInternalCommercialPath } = require('../../scripts/commercial-package-scope');
+  for (const file of [
+    '.github/workflows/opscore-secure-release.yml',
+    'docs/closure/FINAL_EXECUTION_REPORT.md',
+    'docs/ops/NEON_BACKUP_AND_RECOVERY_TRUTH.md',
+    'docs/backup.json',
+    'docs/commercial/COMMERCIAL_HOLD_DECISION_2026-11-12.md',
+    'backend/docs/verification/PRODUCTION_RECOVERY_POINT.json'
+  ]) assert.equal(isInternalCommercialPath(file), true, file);
+  for (const file of [
+    'mobile/BUILD.md',
+    'docs/BUYER_INSTALLATION_GUIDE.md',
+    'docs/DEPLOYMENT_HANDOFF_CHECKLIST.md',
+    'docs/self-hosted/RUNTIME_COMPOSE.md',
+    'docs/release/RELEASE_SCOPE.md',
+    'backend/docs/openapi.json',
+    'backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json'
+  ]) assert.equal(isInternalCommercialPath(file), false, file);
+});
+
+test('clean buyer ZIP builder stages and regenerates backend provenance after internal exclusions', () => {
+  const builder = fs.readFileSync(path.resolve(__dirname, '..', '..', 'scripts', 'create-client-delivery-zip.js'), 'utf8');
+  assert.match(builder, /scripts\\/generate-provenance\\.js/);
+  assert.match(builder, /opscore-client-package-/);
+  assert.match(builder, /node_modules/);
+  assert.match(builder, /isInternalCommercialPath/);
+});
