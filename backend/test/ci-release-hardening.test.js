@@ -150,3 +150,12 @@ test('secure release workflow supports version-bound tags and guarded exact-main
   assert.match(read('.github/workflows/vercel-deploy.yml'), /OPSC_RELEASE_TEST_CONCURRENCY=4/);
   assert.match(read('scripts/release-candidate-gate.js'), /OPSC_RELEASE_TEST_CONCURRENCY: process\.env\.OPSC_RELEASE_TEST_CONCURRENCY \|\| '4'/);
 });
+
+test('buyer preflight round-trip preserves its actual package-root report path', () => {
+  const packageRelease = read('scripts/package-release.js');
+  const buyerPreflight = read('backend/scripts/buyer-preflight.js');
+  assert.match(buyerPreflight, /const releaseRoot = path\.resolve\(root, '\.\.'\)/);
+  assert.match(buyerPreflight, /path\.join\(releaseRoot, 'docs', 'verification'\)/);
+  assert.match(packageRelease, /const generatedBuyerPreflight = 'docs\/verification\/BUYER_PREFLIGHT_RESULT\.json'/);
+  assert.match(packageRelease, /buyerPreflightWasPackaged = expected\.includes\(generatedBuyerPreflight\)/);
+});
