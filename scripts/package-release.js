@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const COMMIT_SHA_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const { summarizeAuditStatus, describeAuditResidual } = require('./release-audit-status');
+const { isInternalCommercialPath } = require('./commercial-package-scope');
 const root = path.resolve(__dirname, '..');
 const backend = path.join(root, 'backend');
 const version = JSON.parse(fs.readFileSync(path.join(backend, 'package.json'), 'utf8')).version;
@@ -132,7 +133,7 @@ const supersededVerificationSnapshots = new Set([
   'docs/commercial/REMAINING_GATES_AND_OWNERSHIP_2026-10-25.md'
 ]);
 for (const rel of files) {
-  if (rel.startsWith('OpsCore-FIELD-INTEGRATED-v') || rel.startsWith('docs/archive/') || supersededVerificationSnapshots.has(rel))
+  if (rel.startsWith('OpsCore-FIELD-INTEGRATED-v') || isInternalCommercialPath(rel) || supersededVerificationSnapshots.has(rel))
     continue;
   const src = path.join(root, rel), dst = path.join(releaseDir, rel);
   fs.mkdirSync(path.dirname(dst), { recursive: true });

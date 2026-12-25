@@ -184,6 +184,8 @@ jobs:
 
       - name: SBOM inventory squash-reproducibility regression tests
         run: node --test scripts/test/sbom-release-gate.test.js
+      - name: Verify commercial ZIP excludes internal-only files while preserving buyer docs
+        run: node --test scripts/test/commercial-package-scope.test.js
 
       - name: Generate deterministic SBOM
         run: node scripts/sbom-release-gate.js
