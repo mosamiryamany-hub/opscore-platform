@@ -129,6 +129,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
       state.map.jumpTo({ center: [Number(longitude), Number(latitude)], zoom: 12 });
     },
     roadRouteFeatureCount() { return state.routeFeature.features.length; },
+    renderedGeofenceFeatureCount() { return state.map ? state.map.queryRenderedFeatures().filter(feature => feature.layer?.id === 'tenant-geofences-fill').length : 0; },
     mapReadiness() {
       return {
         loaded: Boolean(state.map?.loaded()),
