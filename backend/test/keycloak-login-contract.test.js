@@ -42,7 +42,7 @@ test('all legacy OIDC entry, callback and exchange routes fail closed', () => {
     "/api/v1/auth/oidc/exchange"
   ];
   for (const route of routes) {
-    const index = server.indexOf(route);
+    const index = server.indexOf("url.pathname === '" + route + "'");
     assert.notEqual(index, -1, 'legacy route must remain explicitly guarded: ' + route);
     const window = server.slice(Math.max(0, index - 240), index + 1800);
     assert.match(window, /authProviderGate\(\)/, route);
