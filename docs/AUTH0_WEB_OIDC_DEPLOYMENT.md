@@ -1,5 +1,7 @@
 > **Current OpsCore policy (2026-12-25):** interactive sign-in is email + password only. OTP login and all external identity-provider sign-in (Google, Apple, Microsoft, GitHub, Facebook, OAuth/OIDC/SSO) are disabled by the active authentication gate. This document is retained as historical/deferred implementation reference, not an instruction to enable those methods. Resend remains available as an independent email-notification adapter and is not used for login codes.
 
+> **Do not apply any configuration, environment, provider, redirect, callback, or login setup instructions below.** The remaining content is historical reference only and is not supported by the current build.
+
 # Auth0 web OIDC deployment contract
 
 This contract enables Auth0 for the **web** login flow while preserving the existing Keycloak adapter as the default. It does not change native mobile OIDC.
