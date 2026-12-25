@@ -52,5 +52,5 @@ test('Resend remains an independent notification adapter', () => {
   assert.match(notifications, /provider === 'resend'/);
   assert.match(notifications, /function providerStatus\(/);
   assert.match(server, /notifySendEmail/);
-  assert.doesNotMatch(server.slice(server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/login')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout')")), /createEmailOtp|otp\.issue|otp\.consume/);
+  assert.doesNotMatch(server.slice(server.indexOf("if (req.method === 'POST' && (url.pathname === '/api/v1/auth/login'"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout')")), /createEmailOtp|otp\.issue|otp\.consume/);
 });
