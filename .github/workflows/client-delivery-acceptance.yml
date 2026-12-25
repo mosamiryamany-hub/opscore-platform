@@ -41,6 +41,10 @@ jobs:
         env:
           OPSC_TEST_SCRYPT_N: 32768
         run: |
+          # Vendor same-origin map engines required by H3/MapLibre performance gates.
+          # Without this step, dispatcher-map-h3-performance.test.js fails MODULE_NOT_FOUND
+          # for web/vendor/h3-js (engines are generated, not committed).
+          node scripts/vendor-map-engines.js
           node scripts/generate-provenance.js
           node scripts/verify.js
       - name: Verify commercial package scope excludes internal records
