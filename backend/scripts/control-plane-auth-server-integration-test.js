@@ -142,6 +142,18 @@ async function runMode(mode) {
     assert.equal(mobileOidcResponse.status, 400, 'native OIDC endpoints remain disabled');
     const mobileOidc = await mobileOidcResponse.json();
     assert.equal(mobileOidc?.error?.code, 'AUTH_MODE_OIDC_REQUIRED');
+    const mobileExchange = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-exchange', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.equal(mobileExchange.status, 400, 'native OIDC exchange is disabled');
+    const webExchange = await fetch(baseUrl + '/api/v1/auth/oidc/exchange', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.equal(webExchange.status, 400, 'web OIDC exchange is disabled');
 
     const mobileLoginResponse = await fetch(baseUrl + '/api/v1/auth/mobile-login', {
       method: 'POST',
