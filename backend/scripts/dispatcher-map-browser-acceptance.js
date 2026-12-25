@@ -73,14 +73,14 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds().includes('site-a'),null,{timeout:15000});
   assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
   assert.match((await page.locator('#authState').innerText()).toLowerCase(),/authenticated session/);
-  assert.match(await page.locator('#dataState').innerText(),/2 technician check-ins/);
+  assert.match((await page.locator('#dataState').innerText()).toLowerCase(),/2 technician check-ins/);
   assert.match(await page.locator('#mapProvider').innerText(),/no external provider/i);
   await page.locator('#showCheckins').uncheck();
   assert.equal((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.layerVisibility())).checkins,'none');
   await page.locator('#showCheckins').check();
   await page.locator('#showH3Grid').check();
   await page.waitForFunction(()=>/H3 cells/.test(document.querySelector('#h3Status')?.textContent||''),null,{timeout:15000});
-  assert.match(await page.locator('#h3Status').innerText(),/resolution 7/);
+  assert.match((await page.locator('#h3Status').innerText()).toLowerCase(),/resolution 7/);
   await page.locator('#routeOrigin').selectOption('0');
   await page.locator('#routeDestination').selectOption('1');
   await page.locator('#calculateRoute').click();
