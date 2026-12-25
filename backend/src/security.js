@@ -464,10 +464,10 @@ function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
   });
 }
 function authProviderGate() {
-  const mode = String(process.env.AUTH_MODE || 'local').toLowerCase();
-  if (!['local','oidc','email_otp','hybrid'].includes(mode)) throw new Error('AUTH_MODE_INVALID');
-  if (mode === 'oidc' || mode === 'hybrid') oidcIssuerConfig();
-  return mode;
+  // OpsCore policy: email + password is the only interactive sign-in method.
+  // Legacy AUTH_MODE values are intentionally ignored so stale deployment
+  // variables cannot re-enable OIDC, social login, or email OTP.
+  return 'local';
 }
 module.exports = {
   id,

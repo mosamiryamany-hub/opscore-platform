@@ -26,6 +26,8 @@ test('dispatcher geofence layer uses the authenticated same-origin API and safe 
   const source = fs.readFileSync(path.join(__dirname, '../web/dispatcher-map.js'), 'utf8');
   assert.match(source, /request\('\/api\/v1\/geofences'\)/);
   assert.match(source, /tenant-geofences-fill/);
+  assert.match(source, /\['in', \['geometry-type'\], \['literal', \['Polygon', 'MultiPolygon'\]\]\]/);
+  assert.match(source, /\['in', \['geometry-type'\], \['literal', \['LineString', 'Polygon'\]\]\]/);
   assert.match(source, /showGeofences/);
   assert.match(source, /state\.geofences = \{ type: 'FeatureCollection', features: \[\] \}/);
 });

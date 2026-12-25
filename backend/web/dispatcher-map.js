@@ -129,12 +129,14 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
       state.map.jumpTo({ center: [Number(longitude), Number(latitude)], zoom: 12 });
     },
     roadRouteFeatureCount() { return state.routeFeature.features.length; },
+    renderedGeofenceFeatureCount() { return state.map ? state.map.queryRenderedFeatures().filter(feature => feature.layer?.id === 'tenant-geofences-fill').length : 0; },
     mapReadiness() {
       return {
         loaded: Boolean(state.map?.loaded()),
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
         layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
+        styleLayerIds: state.map?.getStyle()?.layers?.map(layer => layer.id) || [],
         trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))), geofenceLayer: Boolean(state.map?.getLayer('tenant-geofences-fill')), geofenceFeatureCount: state.geofences.features.length, fleetTelemetryLayer: Boolean(state.map?.getLayer('fleet-telemetry-points')), fleetTelemetryFeatureCount: state.fleetPoints.length,
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
@@ -561,7 +563,7 @@ async function ensureMap() {
     });
     state.operationalSourceReady = true;
     state.map.addSource('tenant-geofences', { type: 'geojson', data: state.geofences });
-    state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], 'Polygon', 'MultiPolygon'], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
+    state.map.addLayer({ id: 'tenant-geofences-fill', type: 'fill', source: 'tenant-geofences', filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]], paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.10 } });
     state.map.addLayer({ id: 'tenant-geofences-outline', type: 'line', source: 'tenant-geofences', paint: { 'line-color': '#f59e0b', 'line-width': 2, 'line-dasharray': [2, 1], 'line-opacity': 0.95 } });
     state.map.addLayer({
       id: 'tenant-operational-clusters',
@@ -611,7 +613,7 @@ async function ensureMap() {
       id: 'tenant-spatial-lines',
       type: 'line',
       source: 'tenant-spatial-features',
-      filter: ['in', ['geometry-type'], 'LineString', 'Polygon'],
+      filter: ['in', ['geometry-type'], ['literal', ['LineString', 'Polygon']]],
       paint: { 'line-color': '#a99cff', 'line-width': 2, 'line-opacity': 0.9 }
     });
     state.map.addLayer({

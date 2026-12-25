@@ -10,7 +10,7 @@ Catalogue: 1 English source locale, 109 machine-assisted draft resources and 4 e
 
 ## 2. External integrations — buyer/customer responsibility
 
-The buyer provisions, licenses, secures, configures and live-tests provider accounts and services required by its deployment, including identity/OIDC/JWKS, email/SMS/WhatsApp/PSTN/SIP, external call-center/telephony services, payments, webhooks, object storage, KMS/HSM, cloud accounts, credentials, quotas, billing and provider contracts.
+The buyer provisions, licenses, secures, configures and live-tests provider accounts and services required by its deployment, including email/SMS/WhatsApp/PSTN/SIP, external call-center/telephony services, payments, webhooks, object storage, KMS/HSM, cloud accounts, credentials, quotas, billing and provider contracts.
 
 The delivered source includes only the internal interfaces, routes, adapters and integration contracts present in the package. Source presence is not proof that an external provider is connected or accepted. Credentials must remain in buyer-controlled secret management and must never be committed to source.
 

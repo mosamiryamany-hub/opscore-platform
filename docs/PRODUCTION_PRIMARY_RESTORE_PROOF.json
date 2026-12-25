@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "core_table_read": {
+      "organizationsCount": 10,
+      "status": "PASS"
+    },
+    "database_identity": {
+      "serverVersion": "18.7 (a21afb5)",
+      "status": "PASS"
+    },
+    "migration_ledger_read": {
+      "migration068Present": true,
+      "migrations063to067And069Absent": true,
+      "schemaMigrationsCount": 62,
+      "status": "PASS"
+    },
+    "public_table_inventory": {
+      "forceRlsEnabledTableCount": 134,
+      "publicTableCount": 135,
+      "rlsEnabledTableCount": 134,
+      "rowContentParityWithPrimary": true,
+      "rowContentSha256": "fe5063af3ca6cfbad6a0325f6eda972731fb80a960af471f2075f51896400341",
+      "status": "PASS"
+    },
+    "restore_branch_ready": {
+      "branchId": "br-damp-surf-bciz4n1b",
+      "currentState": "ready",
+      "status": "PASS"
+    },
+    "runtime_role_boundary": {
+      "organizationsVisibleWithoutTenantContext": 0,
+      "ownerRoleBypassRls": true,
+      "runtimeRoleBypassRls": false,
+      "runtimeRoleSuperuser": false,
+      "status": "PASS"
+    },
+    "schema_catalog_read": {
+      "definitionParityWithPrimary": true,
+      "schemaItemCount": 6096,
+      "status": "PASS"
+    },
+    "snapshot_provenance": {
+      "restoreStatus": "restored",
+      "restoredAs": "br-proud-salad-bcshhdap",
+      "status": "PASS"
+    }
+  },
+  "dataContentSha256": "fe5063af3ca6cfbad6a0325f6eda972731fb80a960af471f2075f51896400341",
+  "databaseIdentity": {
+    "databaseName": "opscore_acceptance",
+    "roleName": "neondb_owner"
+  },
+  "databaseName": "opscore_acceptance",
+  "primaryBranchId": "br-proud-salad-bcshhdap",
+  "projectId": "summer-leaf-18448271",
+  "publicTableCount": 135,
+  "restoreBranchId": "br-damp-surf-bciz4n1b",
+  "restoreBranchState": "ready",
+  "restoreSnapshotId": "snap-holy-salad-bcvyvzv9",
+  "schemaInventoryItemCount": 6096,
+  "schemaSha256": "2deab77e3b25f816c5a17aad24cebce83fbd7065dc26407898b3ebf584553fb5",
+  "schemaVersion": "opscore.neon-primary-restore-proof.v1",
+  "snapshotId": "snap-holy-salad-bcvyvzv9",
+  "snapshotSourceBranchId": "br-proud-salad-bcshhdap",
+  "status": "SUPERSEDED",
+  "tableInventorySha256": "fbe28eb39056c46866c88dcd4cd37d8da55ba58b3887f2d5503287dba80a51be",
+  "testedAt": "2026-11-17T21:55:57.867337Z",
+  "supersededAt": "2026-11-18T00:00:00Z",
+  "supersededReason": "Historical restore proof predates current Production primary state and does not include checksum-verified migrations 063–069 or signed_context_schema. It is not eligible for Production promotion."
+}

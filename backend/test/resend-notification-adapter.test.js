@@ -99,3 +99,49 @@ test('owner approval email readiness fails closed when API key or verified sende
     }
   }
 });
+
+
+test('Resend adapter preserves the RESEND_API_KEY alias for independent notifications', async () => {
+  const originalRequest = https.request;
+  const previous = {
+    provider: process.env.OPSC_NOTIFY_EMAIL_PROVIDER,
+    key: process.env.OPSC_NOTIFY_EMAIL_API_KEY,
+    resendKey: process.env.RESEND_API_KEY,
+    from: process.env.OPSC_NOTIFY_EMAIL_FROM
+  };
+  let requestOptions;
+  process.env.OPSC_NOTIFY_EMAIL_PROVIDER = 'resend';
+  delete process.env.OPSC_NOTIFY_EMAIL_API_KEY;
+  process.env.RESEND_API_KEY = 'test-resend-fallback-key';
+  process.env.OPSC_NOTIFY_EMAIL_FROM = 'OpsCore <notify@example.test>';
+  https.request = (options, callback) => {
+    requestOptions = options;
+    const req = new EventEmitter();
+    req.write = () => {};
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 202;
+      callback(response);
+      process.nextTick(() => response.emit('end'));
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    const result = await sendEmail({ to: 'owner@example.test', subject: 'Notification', text: 'Independent notification.' });
+    assert.equal(result.status, 'accepted');
+    assert.equal(requestOptions.headers.authorization, 'Bearer test-resend-fallback-key');
+    assert.equal(providerStatus().email.configured, true);
+  } finally {
+    https.request = originalRequest;
+    for (const [name, value] of Object.entries({
+      OPSC_NOTIFY_EMAIL_PROVIDER: previous.provider,
+      OPSC_NOTIFY_EMAIL_API_KEY: previous.key,
+      RESEND_API_KEY: previous.resendKey,
+      OPSC_NOTIFY_EMAIL_FROM: previous.from
+    })) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});

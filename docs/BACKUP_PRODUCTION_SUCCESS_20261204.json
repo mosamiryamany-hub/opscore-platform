@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "opscore.production-backup-evidence.v1",
+  "status": "PASS",
+  "measuredAt": "2026-12-04",
+  "sourceCommitAtRun": "c84b8ff0d94f8a4051e772899071b76adce7b3ee",
+  "workflow": "opscore-scheduled-encrypted-postgres-backup",
+  "runId": 47221894811,
+  "runUrl": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47221894811",
+  "provenSteps": [
+    "Validate required backup and B2 credentials without printing values",
+    "Verify B2 bucket versioning and Object Lock before writing",
+    "Create encrypted PostgreSQL 18 backup and validate local decrypt",
+    "Upload with immutable Governance retention, read back, decrypt"
+  ],
+  "priorSuccessRunId": 47206294733,
+  "b2CredentialsAcceptanceRuns": [47141201725, 47118924664],
+  "notProvenHere": [
+    "Full application container recreate after restore on buyer hardware",
+    "Repository-level OPSC_BACKUP_* secrets moved exclusively into production-backup environment values (environment binding exists; secret values remain in repository store until re-keyed by owner)"
+  ]
+}

@@ -142,7 +142,7 @@ validate_migration_gate() {
 write_env() {
   umask 077
   if [ ! -f .env.self-hosted ]; then
-    cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
+    cp ../docs/env.self-hosted.example .env.self-hosted
     local SUPER RUNTIME MIGRATOR WORKER BACKUP_KEY TOKEN_FP_KEY TENANT_CONTEXT_KEY
     SUPER="$(gen_secret)"; RUNTIME="$(gen_secret)"; MIGRATOR="$(gen_secret)"; WORKER="$(gen_secret)"
     BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
