@@ -23,14 +23,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: dispatcher-map-browser-acceptance-${{ github.ref }}
+  group: dispatcher-map-browser-acceptance-diagnostic-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   dispatcher-map-browser:
     name: Dispatcher Map · Chromium · local vendor assets
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
