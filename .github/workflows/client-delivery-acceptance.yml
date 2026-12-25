@@ -33,6 +33,13 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+      - name: Regenerate candidate backend manifests and run release verification
+        working-directory: backend
+        env:
+          OPSC_TEST_SCRYPT_N: 32768
+        run: |
+          node scripts/generate-provenance.js
+          node scripts/verify.js
       - name: Verify commercial package scope excludes internal records
         run: node --test scripts/test/commercial-package-scope.test.js
       - name: Verify clean client ZIP builder contract
