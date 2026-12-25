@@ -100,13 +100,9 @@ async function runMode(mode) {
     const loginResponse = await fetch(baseUrl + '/api/v1/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(mode === 'local' ? {
+      body: JSON.stringify({
         email: 'auth-fixture@example.test',
         password: 'OpsCore-Fixture-Login-2026!',
-        organizationId: 'org-auth-fixture'
-      } : {
-        email: 'auth-fixture@example.test',
-        password: 'fixture-invalid-password',
         organizationId: 'org-auth-fixture'
       })
     });
