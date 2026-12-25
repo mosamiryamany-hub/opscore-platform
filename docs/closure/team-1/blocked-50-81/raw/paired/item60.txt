@@ -1,2 +1,0 @@
-cross_snapshot_injection_detected=yes
-files_rejected=1

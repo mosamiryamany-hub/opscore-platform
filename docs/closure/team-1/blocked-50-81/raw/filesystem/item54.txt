@@ -1,3 +1,0 @@
-## item 54: empty database archive
-restored_public_tables=0
-archive_list_entries=0
