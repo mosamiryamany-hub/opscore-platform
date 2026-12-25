@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'src/server.js'), 'utf8');
-const security = fs.readFileSync(path.join(root, 'src/security.js'), 'utf8');
+const security = require('../src/security');
 const html = fs.readFileSync(path.join(root, 'web/control-plane.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
