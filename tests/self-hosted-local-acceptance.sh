@@ -169,7 +169,7 @@ DB="${DB:-opscore}"
 # Verify the real PostgreSQL catalog, migration ledger, FORCE RLS and runtime grants
 # on the disposable PostgreSQL 18 installation before proceeding with restore drills.
 echo "[acceptance] verify migration 128 login_throttle on real PostgreSQL"
-EXPECTED_M128_SHA="$(sha256sum backend/sql/postgres/128_auth_login_throttle_repair.sql | awk '{print $1}')"
+EXPECTED_M128_SHA="$(sha256sum sql/postgres/128_auth_login_throttle_repair.sql | awk '{print $1}')"
 M128_LEDGER=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT sha256 FROM public.schema_migrations WHERE filename='128_auth_login_throttle_repair.sql';")
 [ "$M128_LEDGER" = "$EXPECTED_M128_SHA" ] || { echo "migration 128 ledger digest does not match exact source: $M128_LEDGER" >&2; exit 1; }
 M128_RLS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT CASE WHEN relrowsecurity AND relforcerowsecurity THEN '1:1' ELSE '0:0' END FROM pg_class WHERE oid='public.login_throttle'::regclass;")
@@ -793,7 +793,7 @@ echo "[acceptance] item 80: restored attachment remained readable and authentica
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
 ;" )"
-[ "$M128_LEDGER" = "1" ] || { echo "migration 128 ledger row missing or invalid: $M128_LEDGER" >&2; exit 1; }
+[ "$M128_LEDGER" = "$EXPECTED_M128_SHA" ] || { echo "migration 128 ledger digest does not match exact source: $M128_LEDGER" >&2; exit 1; }
 M128_RLS="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT relrowsecurity::int || ':' || relforcerowsecurity::int FROM pg_class WHERE oid='public.login_throttle'::regclass;" )"
 [ "$M128_RLS" = "1:1" ] || { echo "migration 128 login_throttle RLS/FORCE RLS invalid: $M128_RLS" >&2; exit 1; }
 M128_POLICY="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='login_throttle' AND policyname='opscore_system_table_guard' AND cmd='ALL' AND roles @> ARRAY['opscore_runtime']::name[] AND coalesce(qual,'') IN ('true','(true)') AND coalesce(with_check,'') IN ('true','(true)');" )"
