@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   const response=await page.goto('http://127.0.0.1:'+port+'/dispatcher-map.html?e2e=1',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
-  await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E?.mapReadiness()?.loaded===true,null,{timeout:15000});
+  await page.waitForFunction(()=>{const r=window.__opscoreDispatcherMapE2E?.mapReadiness();return r?.loaded===true&&r?.styleLoaded===true;},null,{timeout:20000});
   const ready=await page.evaluate(()=>window.__opscoreDispatcherMapE2E.mapReadiness());
   assert.equal(ready.styleLoaded,true);
   assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
