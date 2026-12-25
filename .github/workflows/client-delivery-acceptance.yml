@@ -1,0 +1,61 @@
+name: Client Delivery Acceptance
+
+on:
+  push:
+    branches:
+      - release/client-clean-delivery-20261225
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-delivery-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  production-hold-tests:
+    name: Production Hold (17 tests) + installer contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact delivery commit
+        uses: actions/checkout@v4
+      - name: Set up supported Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run all 17 Production Hold cases
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          OPSC_TEST_SCRYPT_N: 32768
+        run: node --test --test-force-exit test/production-hold.test.js
+      - name: Run self-hosted installer contract tests
+        run: bash tests/self-hosted-installer.test.sh
+
+  postgres18-docker-acceptance:
+    name: PostgreSQL 18 migrations + Docker end-to-end acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Checkout exact delivery commit
+        uses: actions/checkout@v4
+      - name: Run isolated real Docker acceptance
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tests/self-hosted-local-acceptance.sh 2>&1 | tee self-hosted-acceptance.log
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-delivery-acceptance-${{ github.sha }}
+          path: self-hosted-acceptance.log
+          if-no-files-found: warn
+          retention-days: 30
