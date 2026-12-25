@@ -133,9 +133,20 @@ const CONTACT_CENTER_DOC_ALLOWLIST = new Set([
   'docs/contact-center/CRM_AND_SUPERVISOR_API_CONTRACT.md'
 ]);
 
+// Mobile CI workflows required by buyer-package mobile contract tests and native source gates.
+// Seller-only workflows remain excluded under .github/.
+const MOBILE_WORKFLOW_ALLOWLIST = new Set([
+  '.github/workflows/mobile-ios-archive-validation.yml',
+  '.github/workflows/mobile-android-commercial-release.yml',
+  '.github/workflows/mobile-android-preview-apk.yml',
+  '.github/workflows/mobile-team3-acceptance.yml',
+  '.github/workflows/mobile-ios-commercial-release.yml'
+]);
+
 function isInternalCommercialPath(relativePath) {
   const path = String(relativePath || '');
   if (!path) return false;
+  if (MOBILE_WORKFLOW_ALLOWLIST.has(path)) return false;
   if (EXCLUDED_PREFIXES.some(prefix => path.startsWith(prefix))) return true;
   if (EXCLUDED_EXACT.has(path)) return true;
   if (EXCLUDED_FILE_PREFIXES.some(prefix => path.startsWith(prefix))) return true;
