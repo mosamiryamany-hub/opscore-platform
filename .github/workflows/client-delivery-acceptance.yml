@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - release/client-clean-delivery-20261225
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -53,7 +56,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/opscore-previous-release"
-          git archive b8f881ec6ac4c99892e32c7180b4805b3f0a99bd | tar -x -C "$RUNNER_TEMP/opscore-previous-release"
+          baseline="$(git merge-base HEAD origin/main)"
+          test -n "$baseline"
+          git archive "$baseline" | tar -x -C "$RUNNER_TEMP/opscore-previous-release"
+          echo "OPSC_PREVIOUS_RELEASE_BASELINE_SHA=$baseline" >> "$GITHUB_ENV"
           echo "OPSC_PREVIOUS_RELEASE_DIR=$RUNNER_TEMP/opscore-previous-release" >> "$GITHUB_ENV"
           echo "PREVIOUS_CLIENT_RELEASE_BASELINE_READY"
       - name: Create and extract the actual client ZIP
