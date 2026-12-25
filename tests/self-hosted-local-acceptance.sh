@@ -100,7 +100,7 @@ fi
 cd "$TMP/backend"
 read_env() { sed -n "s/^$1=//p" .env.self-hosted | tail -n 1; }
 REINSTALL_DB="$(read_env POSTGRES_DB)"
-REINSTALL_DB="\${REINSTALL_DB:-opscore}"
+REINSTALL_DB="${REINSTALL_DB:-opscore}"
 REINSTALL_TOKEN_FP_KEY="$(read_env OPSC_TOKEN_FP_KEY)"
 REINSTALL_TENANT_KEY="$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)"
 REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
