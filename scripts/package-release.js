@@ -448,7 +448,7 @@ try {
   // buyer:preflight writes a fresh local report into the extracted tree. Preserve the
   // exact packaged bytes when the report is part of the signed manifest; otherwise remove
   // only this generated test by-product before checking the extracted source tree.
-  const generatedBuyerPreflight = 'backend/docs/verification/BUYER_PREFLIGHT_RESULT.json';
+  const generatedBuyerPreflight = 'docs/verification/BUYER_PREFLIGHT_RESULT.json';
   const generatedBuyerPreflightPath = path.join(extractedRoot, generatedBuyerPreflight);
   const buyerPreflightWasPackaged = expected.includes(generatedBuyerPreflight);
   const packagedBuyerPreflightBytes = buyerPreflightWasPackaged
