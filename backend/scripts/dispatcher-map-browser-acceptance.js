@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E?.mapReadiness()?.loaded===true,null,{timeout:15000});
   const ready=await page.evaluate(()=>window.__opscoreDispatcherMapE2E.mapReadiness());
   assert.equal(ready.styleLoaded,true);
-  assert.equal(ready.layers.length,3);
+  assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
   assert.equal(ready.fleetTelemetryFeatureCount,1);
