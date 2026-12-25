@@ -167,7 +167,7 @@
       if (!el) return;
       el.hidden = false;
       if (el.closest) {
-        const field = el.closest('.field');
+        const field = el.closest('.form-field');
         if (field) field.hidden = false;
       }
     });

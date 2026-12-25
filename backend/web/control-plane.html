@@ -56,11 +56,11 @@
 
       <div id="otpLogin" class="otp-login" hidden>
         <p class="muted small">Sign in with a one-time code sent to your email.</p>
-        <label class="field"><span>Work email</span>
+        <label class="form-field"><span>Work email</span>
           <input id="otpEmail" type="email" autocomplete="username" required>
         </label>
         <button type="button" class="btn" id="otpRequestBtn">Send code</button>
-        <label class="field" id="otpCodeField" hidden><span>Verification code</span>
+        <label class="form-field" id="otpCodeField" hidden><span>Verification code</span>
           <input id="otpCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
         </label>
         <button type="button" class="btn" id="otpVerifyBtn" hidden>Verify and sign in</button>
@@ -88,15 +88,15 @@
 
       <p id="passwordLoginHint" class="tiny muted">Sign in with the operator email and password provisioned by the OpsCore owner.</p>
       <form id="loginForm" novalidate autocomplete="on">
-        <div class="field">
+        <div class="form-field">
           <label for="loginEmail">Operator email</label>
           <input id="loginEmail" name="email" type="email" autocomplete="username" required placeholder="operator@example.com">
         </div>
-        <div class="field">
+        <div class="form-field">
           <label for="loginPassword">Password</label>
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••••">
         </div>
-        <div class="field">
+        <div class="form-field">
           <label for="loginOrganization">Organization ID <span class="muted">(optional)</span></label>
           <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
         </div>
@@ -170,7 +170,7 @@
               <h3>Engine and safety posture</h3>
               <p class="muted small" id="cpRuntimeSummary">—</p>
               <hr class="hr">
-              <div class="field">
+              <div class="form-field">
                 <label>Safe-mode reason</label>
                 <div class="hash" id="cpSafeModeReason">—</div>
               </div>
