@@ -5,7 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const WEB = path.resolve(__dirname, '../web');
-const calls = [], errors = [], externalRequests = [];
+const calls = [], errors = [], externalRequests = [], networkDiagnostics = [];
 const points = [
  {technicianId:'tech-a',technicianEmail:'a@example.test',latitude:30.0444,longitude:31.2357,checkedInAt:'2026-12-25T10:00:00Z'},
  {technicianId:'tech-b',technicianEmail:'b@example.test',latitude:30.0544,longitude:31.2457,checkedInAt:'2026-12-25T10:05:00Z'}
@@ -47,6 +47,8 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('request',req=>{try{if(new URL(req.url()).origin!==origin)externalRequests.push(req.url());}catch{externalRequests.push(req.url());}});
   page.on('pageerror',e=>errors.push(e.message));
+  page.on('requestfailed',req=>networkDiagnostics.push({type:'requestfailed',url:req.url(),failure:req.failure()?.errorText||'unknown'}));
+  page.on('response',res=>{if(res.status()>=400)networkDiagnostics.push({type:'http',status:res.status(),url:res.url()});});
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   const response=await page.goto('http://127.0.0.1:'+port+'/dispatcher-map.html?e2e=1',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
@@ -81,6 +83,6 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(externalRequests,[],'default map must not contact third-party origins');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({schemaVersion:'opscore.dispatcher-map.browser-acceptance.v1',status:'PASS',maplibre:'6.20.0',h3:'4.2.1',cesium:'1.127.0',technicianCheckins:points.length,fleetPoints:fleetPoints.length,localVendorAssets:assets.length,tenantGisLayers:ready.layers,h3Status:await page.locator('#h3Status').innerText(),osrmFailureClosed:true,apiCalls:calls.length,consoleErrors:errors.length},null,2));
- }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors},null,2));process.exitCode=1;}
+ }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors,networkDiagnostics},null,2));process.exitCode=1;}
  finally{if(browser)await browser.close();await new Promise(ok=>server.close(ok));}
 })();
