@@ -59,14 +59,28 @@ command -v docker >/dev/null 2>&1 || { echo "Docker is required" >&2; exit 2; }
 docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 2; }
 
 # Test only a disposable copy: installer secrets, certificates, and backup artifacts
-# are created under TMP, never in the checked-out repository.
-tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+# are created under TMP, never in the checked-out repository. When a previous
+# client release is supplied, install that release first, then overlay this ZIP
+# while preserving local secrets, certificates, backups, and Docker volumes.
+UPGRADE_BASELINE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}"
+if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+  [ -d "$UPGRADE_BASELINE_DIR" ] || { echo "[acceptance] previous release directory missing: $UPGRADE_BASELINE_DIR" >&2; exit 2; }
+  tar -C "$UPGRADE_BASELINE_DIR" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+  mkdir -p "$TMP/docs"
+  cp "$ROOT/docs/env.self-hosted.example" "$TMP/docs/env.self-hosted.example"
+  # The previous installer referenced a template path that was later corrected;
+  # normalize only that path so the baseline release can be installed.
+  sed -i 's#../docs/self-hosted/env.self-hosted.example#../docs/env.self-hosted.example#g' "$TMP/install.sh"
+  echo "[acceptance] PREVIOUS_RELEASE_BASELINE_READY"
+else
+  tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+fi
 
 cd "$TMP"
 # Preconfigure the disposable test target with the migration runner's explicit
 # self-hosted opt-in. Secrets are generated only inside this temporary copy.
 cd backend
-cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
+cp ../docs/env.self-hosted.example .env.self-hosted
 set_env() {
   local key="$1" value="$2"
   awk -v key="$key" -v value="$value" 'BEGIN { FS=OFS="=" } $1 == key { $2=value } { print }' .env.self-hosted > .env.self-hosted.tmp
@@ -94,6 +108,40 @@ if ! ./install.sh; then
   (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
   exit 1
 fi
+
+# Re-run the installer against the existing disposable installation. This proves
+# in-place reinstall preserves identity-critical keys and existing database state.
+cd "$TMP/backend"
+read_env() { sed -n "s/^$1=//p" .env.self-hosted | tail -n 1; }
+REINSTALL_DB="$(read_env POSTGRES_DB)"
+REINSTALL_DB="${REINSTALL_DB:-opscore}"
+REINSTALL_TOKEN_FP_KEY="$(read_env OPSC_TOKEN_FP_KEY)"
+REINSTALL_TENANT_KEY="$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)"
+REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
+REINSTALL_BACKUP_KEY="$(read_env OPSC_BACKUP_ENCRYPTION_KEY)"
+REINSTALL_RUNTIME_PASSWORD="$(read_env OPSCORE_RUNTIME_PASSWORD)"
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.reinstall_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.reinstall_acceptance_probe VALUES (1, 'must-survive-reinstall') ON CONFLICT (id) DO UPDATE SET marker=EXCLUDED.marker;" >/dev/null
+if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+  echo "[acceptance] overlay current client ZIP onto previous release; preserve runtime state"
+  tar -C "$ROOT" --exclude=.git --exclude='./backend/.env.self-hosted' --exclude='./backend/.env.app' --exclude='./backend/.secrets' --exclude='./backend/backups' -cf - . | tar -C "$TMP" -xf -
+  echo "[acceptance] CLIENT_UPGRADE_OVERLAY_READY"
+fi
+cd "$TMP"
+echo "[acceptance] reinstall/upgrade existing installation without wiping data or rotating secrets"
+if ! ./install.sh; then
+  echo "[acceptance] reinstall failed; service diagnostics:" >&2
+  (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
+  exit 1
+fi
+cd "$TMP/backend"
+[ "$(read_env OPSC_TOKEN_FP_KEY)" = "$REINSTALL_TOKEN_FP_KEY" ] || { echo "reinstall rotated token fingerprint key" >&2; exit 1; }
+[ "$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)" = "$REINSTALL_TENANT_KEY" ] || { echo "reinstall rotated tenant-context signing key" >&2; exit 1; }
+[ "$(read_env OPSC_TENANT_CONTEXT_KEY_ID)" = "$REINSTALL_TENANT_KID" ] || { echo "reinstall changed tenant-context key ID" >&2; exit 1; }
+[ "$(read_env OPSC_BACKUP_ENCRYPTION_KEY)" = "$REINSTALL_BACKUP_KEY" ] || { echo "reinstall rotated backup encryption key" >&2; exit 1; }
+[ "$(read_env OPSCORE_RUNTIME_PASSWORD)" = "$REINSTALL_RUNTIME_PASSWORD" ] || { echo "reinstall rotated runtime database password" >&2; exit 1; }
+REINSTALL_MARKER="$(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -Atqc "SELECT marker FROM public.reinstall_acceptance_probe WHERE id=1;")"
+[ "$REINSTALL_MARKER" = "must-survive-reinstall" ] || { echo "reinstall lost existing database state: $REINSTALL_MARKER" >&2; exit 1; }
+echo "[acceptance] REINSTALL_PRESERVATION_PASS: database sentinel and identity-critical secrets preserved"
 
 cd "$TMP/backend"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)

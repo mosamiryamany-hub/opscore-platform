@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "opscore.encrypted-postgres-backup.v1",
+  "status": "PASS",
+  "file": "opscore-2026-12-11T18-57-31-391Z-3b430f519fe9cf93.pgdump.aesgcm",
+  "bytes": 14961437,
+  "sha256": "138d5e213489db6f5a4c12feb67a52899a360fb9292a18bba0457e31d8e1c425",
+  "encryption": "AES-256-GCM",
+  "restoreListValidation": "PASS",
+  "aclMode": "strip",
+  "retentionDays": 7,
+  "warning": "pg_restore --list validates archive readability, not a full database restore. Perform scheduled isolated restore drills."
+}

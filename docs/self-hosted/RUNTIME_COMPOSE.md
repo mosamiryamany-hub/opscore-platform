@@ -1,117 +1,77 @@
-# Self-Hosted Runtime (Docker Compose + Caddy)
+# OpsCore Self-Hosted Runtime (Docker Compose)
 
-**Scope:** single-server buyer runtime. Does not modify the hosted Vercel/Neon production path.
+This guide describes the buyer-controlled, single-host Compose path shipped with this source package. It is not a Production certification and does not replace the separately managed Vercel/Neon path.
 
-## Primary entry point (recommended)
+## Requirements
 
-From the repository root, on a host with Docker Engine 24+ and Compose v2:
+- Linux host with Docker Engine 24+ and Docker Compose v2.
+- Permission to create Docker bridge networks and named volumes (the Docker daemon needs the host's normal network-administration capabilities).
+- `openssl`, `curl`, and a supported Docker build environment.
+- A DNS name and publicly trusted TLS path for a non-localhost deployment. The bundled Caddy development certificate is only for localhost evaluation.
 
-```bash
+## Install
+
+Run from the repository root:
+
+```sh
 ./install.sh
 ```
 
-On the first invocation, the installer generates secrets and then **stops before starting Compose** until the operator explicitly confirms the self-hosted migration target. In `backend/.env.self-hosted`, review the target and set:
+On first run the installer copies `docs/env.self-hosted.example` to `backend/.env.self-hosted`, generates independent secrets and local PostgreSQL TLS material, validates the Compose secret boundary, then starts the database, migration job, application and Caddy. Keep `backend/.env.self-hosted` offline and mode 0600; it contains the database passwords and cryptographic keys needed for recovery. Do not commit it or share it in support tickets.
 
-```dotenv
-OPSC_MIGRATION_ALLOW_SELF_HOSTED=1
-OPSC_MIGRATION_CONFIRM_HOST=db
-OPSC_MIGRATION_CONFIRM_DATABASE=opscore
-```
+The installer deliberately fails closed until the local migration target is explicitly confirmed in `backend/.env.self-hosted`:
 
-Use the exact values of `OPSC_MIGRATION_EXPECTED_HOST` and `POSTGRES_DB` if you changed their defaults. Keep `OPSC_PRODUCTION_HOLD=true` during smoke testing. Then rerun `./install.sh`. The installer does not silently enable this migration gate.
+- `OPSC_MIGRATION_TARGET_CLASS=self-hosted`
+- `OPSC_MIGRATION_ALLOW_SELF_HOSTED=1`
+- `OPSC_MIGRATION_EXPECTED_HOST=db` and `OPSC_MIGRATION_CONFIRM_HOST=db`
+- `OPSC_MIGRATION_EXPECTED_DATABASE=opscore` and `OPSC_MIGRATION_CONFIRM_DATABASE=opscore`
 
-What the installer does, in order:
+The expected database must match `POSTGRES_DB` if you change its default. Review the exact host and database before enabling the migration gate. Never copy these self-hosted confirmations into a Neon or other Production environment.
 
-1. Verifies Docker / Compose availability.
-2. Creates `backend/.env.self-hosted` with generated secrets (`0600`) when missing.
-3. Issues DB TLS material under `backend/.secrets` when needed.
-4. Runs `docker compose … up --build -d`.
-5. Waits for `/api/health` through Caddy and prints wall-clock timings.
+## PostgreSQL migration-role model
 
-Optional modes:
+The Compose database init script creates separate roles:
 
-```bash
-./install.sh --backup              # one authenticated AES-256-GCM DB+attachments bundle (50 GiB complete plaintext-bundle cap)
-./install.sh --restore backups/FILE.bundle.aesgcm --yes
-./install.sh --restore s3://bucket/key --yes   # download and verify off-host paired bundle first
-./install.sh --recover-restore     # reconcile an interrupted paired restore (app remains fail-closed)
-./install.sh --wipe --yes          # destroy containers and volumes (explicit confirmation required)
-```
+- `postgres`: bootstrap-only database administrator; never used by the app.
+- `opscore_migrator`: LOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOBYPASSRLS, NOINHERIT.
+- `neondb_owner`: NOLOGIN, NOSUPERUSER, NOCREATEDB, CREATEROLE, BYPASSRLS, INHERIT. It is the compatibility owner used only during migration.
+- `opscore_runtime` and `opscore_worker`: separate least-privilege service logins; neither receives elevated-role membership.
 
-Synthetic demo data (fail-closed; never for production):
+The init script grants `neondb_owner` to `opscore_migrator` with `INHERIT FALSE, SET TRUE`. The migration process authenticates as `opscore_migrator`, proves that it can `SET ROLE`, and then runs the historical migration chain as `neondb_owner`. It also provisions `opscore_auth_definer` and the explicit owner membership required by migrations 063/082.
 
-```bash
+This elevated compatibility-owner arrangement is scoped to the isolated self-hosted database. Do not grant these memberships to the application runtime, do not make the migrator a superuser, and do not reproduce this grant on a managed Neon Production database without a separate owner-approved privilege review. A manually-created database that lacks this role contract is not equivalent to the Compose-initialized environment and may fail closed with a role or membership error.
+
+## Inspect and operate
+
+```sh
 cd backend
-node scripts/seed-self-hosted.js   # requires explicit confirmation env per script contract
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml ps
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy
 ```
 
-The sections below document the **manual** Compose path for operators who prefer step-by-step control. Prefer `./install.sh` for buyer delivery smoke tests that claim B1–B3.
+The installer waits for the app health endpoint. The default production hold remains enabled; a healthy process is not proof that a commercial Production release has been certified. Create the first real organization only after reviewing the deployment and security configuration:
 
-## Prerequisites
-
-- Docker Engine 24+ and Compose v2
-- 2+ vCPU, 4+ GiB RAM recommended for smoke; size GIS workloads separately
-- Secrets: generated by `./install.sh` on first run, or filled manually from `docs/self-hosted/env.self-hosted.example`
-
-## Manual start (advanced)
-
-```bash
-cd backend
-cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
-# Edit every placeholder secret before starting. Do not commit this file.
-# OPSC_TOKEN_FP_KEY must be 64 hex characters; generate it with: openssl rand -hex 32.
-# OPSC_TENANT_CONTEXT_HMAC_KEY must be a separate 64-hex key; the installer generates it.
-# Preserve both keys across app replicas and protected offline recovery copies; never reuse one for the other.
-# OPSC_TENANT_CONTEXT_KEY_ID is a non-secret identifier shared by every app replica.
-# The template keeps OPSC_PRODUCTION_HOLD=true; set it to false only after your
-# operator preflight (TLS, credentials, admin access, backups, and monitoring) passes.
-# Before first migration, explicitly set OPSC_MIGRATION_ALLOW_SELF_HOSTED=1,
-# OPSC_MIGRATION_CONFIRM_HOST=db, and OPSC_MIGRATION_CONFIRM_DATABASE=opscore.
-# Keep the production hold enabled until release attestation and operator checks pass.
-mkdir -p .secrets
-sh ./scripts/generate-self-hosted-db-certs.sh .secrets
-# Move .secrets/postgres-ca.key to secure offline storage, then remove the local copy after issuing the server certificate.
-docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --quiet
-docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up --build -d
-# Localhost uses Caddy's local certificate; -k is only for this local smoke check.
-curl -kfsS https://localhost/api/health
+```sh
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec app node scripts/bootstrap.js
 ```
 
-**Off-host paired backup (optional):** configure `OPSC_OFFHOST_S3_PROVIDER`, `OPSC_OFFHOST_S3_BUCKET`, an HTTPS endpoint for non-AWS providers, `OPSC_OFFHOST_S3_RETENTION_DAYS`, `OPSC_OFFHOST_S3_OBJECT_LOCK_MODE`, and a dedicated writer key pair in `backend/.env.self-hosted`. Set `OPSC_OFFHOST_BACKUP_REQUIRED=true` to make the external copy mandatory. When any S3 destination setting is present, `./install.sh --backup` fails closed if the destination is incomplete or the upload/metadata/readback checks fail. The one-shot `backup-tools` maintenance image is the only Compose service that receives storage credentials and includes the pinned rclone client; app, migrator, and webhook-worker images do not. `--restore s3://bucket/key --yes` verifies the configured bucket/prefix, expected paired-bundle schema, checksum, retained Object Lock metadata, and full remote byte readback before starting the existing atomic DB+attachment restore. The downloaded encrypted artifact is retained under `backend/backups` for audit/retry. A loopback test or an unconfigured local backup is not an off-host recovery proof. Off-host copy is not scheduled by this command; no RPO/RTO or recovery-site certification is claimed.
+Do not seed demo data into a customer database.
 
-**Important:** `--env-file .env.self-hosted` is required because Compose interpolates the database passwords and ports before it starts services. The service-level `env_file` entries do not supply values for Compose-file interpolation. The generated server certificate is valid for the internal Compose DNS name `db`; the app and migrator verify it using the mounted CA certificate and `sslmode=verify-full`. Never disable database TLS in production mode.
+## Backup, restore and recovery
 
-For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, point DNS to the host, expose TCP 80/443, and verify HTTPS with the buyer's trusted certificate chain (without `-k`).
+From the repository root:
 
-## What this stack does
+```sh
+./install.sh --backup
+./install.sh --restore backend/backups/FILE.bundle.aesgcm --yes
+./install.sh --recover-restore
+```
 
-1. PostgreSQL 18 with PostGIS and pgvector, least-privilege roles, and verified TLS for app/migrator database connections. The login `opscore_migrator` is a dedicated migration identity that inherits from the non-login `neondb_owner` compatibility owner required by historical migration SQL; `opscore_runtime` is not a member.
-2. One-shot `migrate` service using `apply-postgres-migrations.js`
-3. Node app image from `docker/Dockerfile` with `/api/health` healthcheck
-4. Caddy 2 reverse proxy (HTTP/HTTPS ports published)
+Restore and wipe operations are destructive. Verify the selected archive and database target before confirming. Keep the encryption key and the backup archive in separate secure locations. Test restores on a disposable environment before relying on them for disaster recovery.
 
-## Explicitly not claimed by this compose file alone
+## Scope and qualification
 
-- pgBackRest / independent PITR
-- Multi-node HA
-- Scheduled backup execution, missed-backup alerting, lifecycle/retention governance outside the per-object lock, independently administered encryption-key custody, a customer-controlled external provider qualification, and a measured recovery-site drill/RPO/RTO. `--backup` can perform an on-demand paired off-host copy when configured, but it does not schedule itself.
-- Mobile store binaries
-- Licensed map/telephony providers
-- Full buyer handoff attestation
-
-Those remain separate gates.
-
-## Installer safety gates (current behavior)
-
-- Existing `.env.self-hosted` files are preserved but validated; placeholder/weak or short secrets fail closed and permissions are reset to `0600`.
-- The health gate reads the configured host and port from `.env.self-hosted` (unless explicitly overridden in the process environment). Certificate bypass is limited to localhost's local Caddy certificate; public buyer hostnames must pass normal certificate validation.
-- Attachments and evidence written through the local file provider are stored in the `opscore-app-files` named volume. The application resolves its data root through `/var/lib/opscore/files/.opscore/active`, a generation pointer used by the paired restore protocol; the app and optional webhook worker share the volume. Never bind the file root to the container layer.
-- `--backup` writes one `backups/opscore-<stamp>.bundle.aesgcm` artifact containing the PostgreSQL custom-format dump and a manifest-checked snapshot of the active attachment generation. The complete bundle is authenticated with AES-256-GCM before it is published.
-- The installer creates a dedicated 32-byte Base64 key in `backend/.env.self-hosted` as `OPSC_BACKUP_ENCRYPTION_KEY`. Protect an offline copy of that environment file separately from the backup volume; losing the key makes the encrypted bundles unrecoverable. Do not send the key with the bundle.
-- The installer also generates an independent 256-bit `OPSC_TOKEN_FP_KEY` (64 hex characters) for HMAC fingerprints of opaque session/API/reset/invitation/portal tokens. It is passed only to the app and optional webhook-worker services; it is not the signed-tenant-context key and must not be derived from or reused as `OPSC_TENANT_CONTEXT_HMAC_KEY`. Keep it identical across every application replica and preserve it in a protected offline copy. Changing it without a tested dual-key migration invalidates lookups for existing HMAC-fingerprinted tokens. Do not rotate it as a routine secret refresh.
-- Backup and restore enforce one limit on the **entire uncompressed bundle**: fixed plaintext framing, serialized JSON manifest, PostgreSQL dump, and every attachment file. AES-GCM envelope bytes (magic, nonce, and authentication tag) are transport overhead and excluded from this plaintext limit. The default is `OPSC_BACKUP_MAX_TOTAL_BYTES=53687091200` (50 GiB); an operator may raise it up to 1 TiB (`1099511627776` bytes) in `backend/.env.self-hosted`. The same value must be available to both backup and restore. Exact-limit bundles are accepted; one-byte-over bundles fail closed before publication or restore journaling.
-- Backup/restore scratch workspaces are private (`0700` directories and `0600` files) under `/tmp/opscore-backup-workspaces` by default. Set `OPSC_BACKUP_TMP_DIR` to an operator-managed directory owned by the runtime UID to relocate them. Normal exits remove the workspace; the next backup/restore invocation reaps workspaces whose recorded process has exited, with PID start-time checking to avoid deleting a live process's files. This is orphan cleanup, not a secure-erase guarantee: do not treat deletion as sanitization of SSD/COW storage, and apply host-level encrypted temporary-storage controls where required.
-- During backup, the app and optional webhook worker are stopped before PostgreSQL is dumped and the attachment generation is scanned. Previously running services are restarted afterward; a restart failure makes the command fail.
-- `--restore backups/FILE.bundle.aesgcm --yes` authenticates the complete bundle, validates paths/types and each file digest, stages the DB and a new attachment generation, then swaps both while writers are stopped. A durable journal and atomic active-generation pointer are used to recover interrupted transitions. The app is health-checked before the journal is finalized; the previous DB and file generation are retained afterward.
-- If the host stops during a restore, app and worker startup fail closed while an unresolved journal exists. Run `./install.sh --recover-restore` to reconcile known states. Ambiguous catalog or pointer states are not guessed and require operator investigation.
-- Legacy `.dump` plus `.tar.gz` pairs created by earlier installer versions are not accepted by this encrypted restore command. Keep the prior release and the old pair until a separately tested legacy-import migration is provided; do not delete those artifacts based on this new flow.
+- This Compose path is the included buyer-controlled deployment option; the source tree also contains Vercel configuration and a direct Node backend path.
+- The presence of configuration is not a claim that every hosting provider is supported or Production-qualified.
+- A real Docker-host acceptance run, PostgreSQL migration receipt, backup/restore drill and buyer-domain TLS verification are required before declaring a buyer installation fully qualified.
+- Mobile source is included in the delivery tree, but Android/iOS release builds and store signing require their own platform-specific toolchains and credentials.

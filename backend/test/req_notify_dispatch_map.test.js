@@ -227,3 +227,42 @@ test('REQ-04: technician GPS trails remain isolated between two tenants in the s
     close(f);
   }
 });
+
+
+test('REQ-04: dispatcher map check-ins remain tenant-isolated in the same database', () => {
+  const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    store.bootstrap({ orgName: 'Dispatcher Map Tenant A', email: 'map-owner-a@example.com', password: 'Strong-pass-2026' });
+    const ownerA = store.login('map-owner-a@example.com', 'Strong-pass-2026');
+    const workOrder = store.createWorkOrder(ownerA, { title: 'Tenant A mapped work order' });
+    const appointment = store.createAppointment(ownerA, {
+      workOrderId: workOrder.id,
+      technicianId: ownerA.userId,
+      startAt: '2030-01-02T10:00:00.000Z',
+      endAt: '2030-01-02T11:00:00.000Z'
+    });
+    const checkedInAt = '2030-01-02T10:05:00.000Z';
+    f.db.prepare("UPDATE appointments SET status='en_route',checkin_latitude=?,checkin_longitude=?,checkin_accuracy_m=?,checked_in_at=?,checked_in_by=? WHERE id=? AND organization_id=?")
+      .run(30.0444, 31.2357, 8, checkedInAt, ownerA.userId, appointment.id, ownerA.organizationId);
+
+    const organizationB = 'org_map_b_' + crypto.randomUUID().replace(/-/g, '');
+    const userB = 'usr_map_b_' + crypto.randomUUID().replace(/-/g, '');
+    const createdAt = new Date().toISOString();
+    f.db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(organizationB, 'Dispatcher Map Tenant B', createdAt);
+    f.db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(userB, 'map-owner-b@example.com', hashPassword('Strong-pass-2026'), 'active', createdAt);
+    f.db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(userB, organizationB, 'owner', createdAt);
+    const ownerB = store.login('map-owner-b@example.com', 'Strong-pass-2026');
+
+    const mapA = store.dispatcherMap(ownerA);
+    const mapB = store.dispatcherMap(ownerB);
+    assert.equal(mapA.pointCount, 1);
+    assert.equal(mapA.points[0].appointmentId, appointment.id);
+    assert.equal(mapA.points[0].technicianId, ownerA.userId);
+    assert.equal(mapB.pointCount, 0);
+    assert.deepEqual(mapB.points, []);
+    assert.equal(JSON.stringify(mapB).includes(appointment.id), false);
+    assert.equal(JSON.stringify(mapB).includes('31.2357'), false);
+  } finally {
+    close(f);
+  }
+});

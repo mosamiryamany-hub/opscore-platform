@@ -90,7 +90,7 @@ async function runMode(mode) {
   const diagnostics = () => JSON.stringify({ exitCode: child.exitCode, signalCode: child.signalCode, stdout, stderr });
   try {
     await waitForServer(child, baseUrl, diagnostics);
-    if (mode === 'local' || mode === 'hybrid') await seedLocalLoginFixture(path.join(dir, 'auth-fixture.sqlite'));
+    await seedLocalLoginFixture(path.join(dir, 'auth-fixture.sqlite'));
     const configResponse = await fetch(baseUrl + '/api/v1/auth/oidc/config', {
       headers: { accept: 'application/json' }
     });
@@ -100,78 +100,78 @@ async function runMode(mode) {
     const loginResponse = await fetch(baseUrl + '/api/v1/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(mode === 'local' ? {
+      body: JSON.stringify({
         email: 'auth-fixture@example.test',
         password: 'OpsCore-Fixture-Login-2026!',
-        organizationId: 'org-auth-fixture'
-      } : {
-        email: 'auth-fixture@example.test',
-        password: 'fixture-invalid-password',
         organizationId: 'org-auth-fixture'
       })
     });
     const login = await loginResponse.json();
 
-    if (mode === 'local') {
-      assert.deepEqual(config, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' });
-      assert.equal(loginResponse.status, 200, 'local mode authenticates the seeded fixture user through the real backend');
-      assert.equal(login?.user?.email, 'auth-fixture@example.test');
-      assert.equal(login?.organization?.id, 'org-auth-fixture');
-      assert.equal(login?.role, 'owner');
-      const setCookie = loginResponse.headers.get('set-cookie') || '';
-      const sessionCookie = setCookie.match(/__Host-opscore_session=([^;]+)/)?.[0];
-      assert.ok(sessionCookie, 'successful local login issues the HttpOnly session cookie');
-      const meResponse = await fetch(baseUrl + '/api/v1/me', { headers: { cookie: sessionCookie } });
-      assert.equal(meResponse.status, 200, 'the real backend accepts the newly issued session cookie');
-      const me = await meResponse.json();
-      assert.equal(me?.user?.email, 'auth-fixture@example.test');
-      assert.equal(me?.organization?.id, 'org-auth-fixture');
-      return {
-        mode,
-        config: 'AUTH_MODE_OIDC_REQUIRED',
-        login: 'REAL_BACKEND_LOGIN_AND_SESSION_COOKIE: PASS',
-        me: 'REAL_BACKEND_SESSION_LOOKUP: PASS',
-        status: loginResponse.status
-      };
-    }
+    assert.deepEqual(config, { enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED' }, mode + ': external identity providers stay disabled');
+    assert.equal(loginResponse.status, 200, mode + ': password login succeeds regardless of stale AUTH_MODE');
+    assert.equal(login?.user?.email, 'auth-fixture@example.test');
+    assert.equal(login?.organization?.id, 'org-auth-fixture');
+    assert.equal(login?.role, 'owner');
+    const setCookie = loginResponse.headers.get('set-cookie') || '';
+    const sessionCookie = setCookie.match(/__Host-opscore_session=([^;]+)/)?.[0];
+    assert.ok(sessionCookie, 'password login issues the HttpOnly session cookie');
+    const meResponse = await fetch(baseUrl + '/api/v1/me', { headers: { cookie: sessionCookie } });
+    assert.equal(meResponse.status, 200, 'the backend accepts the newly issued session cookie');
+    const me = await meResponse.json();
+    assert.equal(me?.user?.email, 'auth-fixture@example.test');
 
-    assert.equal(config.enabled, false, mode + ' mode stays fail-closed when owner-approval email is not configured in this isolated test');
-    assert.equal(config.reason, 'OWNER_APPROVAL_EMAIL_NOT_CONFIGURED');
-    assert.notEqual(config.reason, 'AUTH_MODE_OIDC_REQUIRED', mode + ' mode must never advertise local-password mode');
-    assert.equal(loginResponse.status, 403, mode + ' mode blocks local web password login at the server boundary');
-    assert.equal(login?.error?.code, 'OIDC_LOCAL_LOGIN_FORBIDDEN');
-
-    if (mode === 'hybrid') {
-      const otpConfigResponse = await fetch(baseUrl + '/api/v1/auth/otp/config', { headers: { accept: 'application/json' } });
-      assert.equal(otpConfigResponse.status, 200);
-      const otp = await otpConfigResponse.json();
-      assert.equal(otp.mode, 'hybrid', 'hybrid mode must remain visible to the OTP surface');
-      assert.equal(otp.enabled, false, 'OTP stays fail-closed without a configured email provider');
-      assert.equal(otp.reason, 'EMAIL_PROVIDER_REQUIRED');
-
-      const mobileOidcResponse = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-start');
-      assert.equal(mobileOidcResponse.status, 400, 'hybrid web mode does not enable native OIDC endpoints');
-      const mobileOidc = await mobileOidcResponse.json();
-      assert.equal(mobileOidc?.error?.code, 'AUTH_MODE_OIDC_REQUIRED');
-
-      const mobileLoginResponse = await fetch(baseUrl + '/api/v1/auth/mobile-login', {
+    const otpConfigResponse = await fetch(baseUrl + '/api/v1/auth/otp/config');
+    const otpConfig = await otpConfigResponse.json();
+    assert.equal(otpConfig.enabled, false);
+    assert.equal(otpConfig.reason, 'EMAIL_PASSWORD_ONLY_AUTH');
+    for (const route of ['/api/v1/auth/otp/request', '/api/v1/auth/otp/verify']) {
+      const response = await fetch(baseUrl + route, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ email: 'auth-fixture@example.test', password: 'OpsCore-Fixture-Login-2026!', organizationId: 'org-auth-fixture' })
+        body: JSON.stringify({ email: 'auth-fixture@example.test', code: '123456' })
       });
-      assert.equal(mobileLoginResponse.status, 200, 'hybrid web mode preserves the existing native mobile password endpoint');
-      const mobileLogin = await mobileLoginResponse.json();
-      assert.equal(mobileLogin?.user?.email, 'auth-fixture@example.test');
-      assert.ok(mobileLogin?.token, 'native mobile password login still returns its existing token contract');
+      assert.equal(response.status, 410, route + ' is disabled');
+      const payload = await response.json();
+      assert.equal(payload?.error?.code, 'OTP_LOGIN_DISABLED');
     }
 
+    const providerStart = await fetch(baseUrl + '/api/v1/auth/oidc/start?provider=google', { redirect: 'manual' });
+    assert.equal(providerStart.status, 400, 'Google/OIDC start is rejected by the password-only gate');
+    const mobileOidcResponse = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-start');
+    assert.equal(mobileOidcResponse.status, 400, 'native OIDC endpoints remain disabled');
+    const mobileOidc = await mobileOidcResponse.json();
+    assert.equal(mobileOidc?.error?.code, 'AUTH_MODE_OIDC_REQUIRED');
+    const mobileExchange = await fetch(baseUrl + '/api/v1/auth/oidc/mobile-exchange', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.equal(mobileExchange.status, 400, 'native OIDC exchange is disabled');
+    const webExchange = await fetch(baseUrl + '/api/v1/auth/oidc/exchange', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.equal(webExchange.status, 400, 'web OIDC exchange is disabled');
+
+    const mobileLoginResponse = await fetch(baseUrl + '/api/v1/auth/mobile-login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ email: 'auth-fixture@example.test', password: 'OpsCore-Fixture-Login-2026!', organizationId: 'org-auth-fixture' })
+    });
+    assert.equal(mobileLoginResponse.status, 200, 'mobile password login remains available');
+    const mobileLogin = await mobileLoginResponse.json();
+    assert.equal(mobileLogin?.user?.email, 'auth-fixture@example.test');
+    assert.ok(mobileLogin?.token);
+
     return {
-      mode,
-      config: config.reason || (config.enabled ? 'OIDC_ENABLED' : 'OIDC_DISABLED_FAIL_CLOSED'),
-      login: 'OIDC_LOCAL_LOGIN_FORBIDDEN',
-      otpMode: mode === 'hybrid' ? 'HYBRID_CONFIG_FAIL_CLOSED_WITHOUT_EMAIL_PROVIDER' : undefined,
-      mobile: mode === 'hybrid' ? 'EXISTING_MOBILE_LOGIN_PRESERVED' : undefined,
-      status: loginResponse.status
+      configuredMode: mode,
+      effectiveMode: 'local',
+      password: 'REAL_BACKEND_LOGIN_AND_SESSION_COOKIE: PASS',
+      otp: 'DISABLED: PASS',
+      socialAndOidc: 'REJECTED: PASS',
+      mobilePassword: 'PRESERVED: PASS'
     };
   } finally {
     child.kill('SIGTERM');

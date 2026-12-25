@@ -1,0 +1,73 @@
+name: Dispatcher Map Browser Acceptance
+
+on:
+  push:
+    branches:
+      - release/client-clean-delivery-20261225
+    paths:
+      - 'backend/web/dispatcher-map.*'
+      - 'backend/web/dispatcher-map-*.mjs'
+      - 'backend/web/operational-map-projection.mjs'
+      - 'backend/scripts/vendor-map-engines.js'
+      - 'backend/scripts/dispatcher-map-browser-acceptance.js'
+      - 'backend/test/dispatcher-map-*.test.js'
+      - 'backend/test/osrm-*.test.js'
+      - 'backend/test/req_notify_dispatch_map.test.js'
+      - 'backend/src/osrm-route-contract.js'
+      - 'backend/src/2026-intelligence.js'
+      - 'backend/src/firewall.js'
+      - 'vercel.json'
+      - '.github/workflows/dispatcher-map-browser-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dispatcher-map-browser-acceptance-diagnostic-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dispatcher-map-browser:
+    name: Dispatcher Map · Chromium · local vendor assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Generate pinned same-origin map engines
+        working-directory: backend
+        run: npm run vendor:map-engines
+      - name: Inspect generated MapLibre worker bundle
+        run: |
+          find backend/web/vendor/maplibre-gl/6.20.0 -maxdepth 2 -type f -printf '%P\\n' | sort
+      - name: Run Dispatcher Map and OSRM contract tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+        run: >-
+          node --test --test-force-exit
+          test/dispatcher-map-*.test.js test/osrm-*.test.js
+          test/fleet-telemetry.test.js test/geofence-tenant-boundary.test.js
+          test/geofence-transition-engine.test.js test/map-3dtiles-proxy.test.js
+          test/map-tile-security.test.js test/operational-map-projection.test.js
+          test/geomap.test.js test/section6_item111_map_privacy.test.js
+          test/section6_item109_111_external_map_default.test.js
+          test/req_notify_dispatch_map.test.js
+      - name: Install Playwright and Chromium
+        working-directory: backend
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Run Dispatcher Map browser acceptance
+        working-directory: backend
+        env:
+          NODE_ENV: test
+        run: node scripts/dispatcher-map-browser-acceptance.js

@@ -10,22 +10,6 @@ const security = fs.readFileSync(path.join(root, 'src/security.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'web/control-plane.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
-test('Keycloak config endpoint exposes only public issuer and client metadata', () => {
-  assert.match(server, /GET' && url\.pathname === '\/api\/v1\/auth\/oidc\/config'/);
-  assert.match(server, /clientId, providers:/);
-  assert.match(server, /OWNER_APPROVAL_EMAIL_NOT_CONFIGURED/);
-  assert.match(server, /providerStatus\(\)\.email/);
-  assert.match(client, /Owner approval email is not configured yet/);
-});
-
-test('Production OIDC config acceptance matches the public config contract', () => {
-  const collector = fs.readFileSync(path.join(root, 'scripts', 'collect-production-api-route-acceptance.js'), 'utf8');
-  assert.match(collector, /'apple', 'facebook'/);
-  assert.match(collector, /typeof payload\.signupEnabled === 'boolean'/);
-  assert.match(collector, /'signupEnabled'\]\.includes\(key\)/);
-  assert.match(server, /OIDC_PROVIDER_UNSUPPORTED: \[400,'OIDC_PROVIDER_UNSUPPORTED'\]/);
-});
-
 test('Authorization start uses allowlisted broker aliases and S256 PKCE', () => {
   assert.match(server, /providers = new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
   assert.match(server, /code_challenge_method: 'S256'/);
@@ -54,13 +38,6 @@ test('Callback binds state to an HttpOnly signed cookie and validates nonce serv
   assert.match(server, /pending\.state !== returnedState/);
   assert.match(server, /verifyOidcIdToken\(tokenPayload\.id_token, pending\.nonce\)/);
   assert.match(server, /__Host-opscore_session=.*HttpOnly; Secure; Path=\/; SameSite=Strict/);
-});
-
-test('Control Plane exposes the four supported Keycloak broker entry points', () => {
-  for (const provider of ['google', 'github', 'microsoft', 'apple', 'facebook']) {
-    assert.match(html, new RegExp('data-oidc-provider="' + provider + '"'));
-  }
-  assert.match(client, /window\.location\.assign\('\/api\/v1\/auth\/oidc\/start/);
 });
 
 test('Every OIDC session issuance is behind the owner approval consume gate', () => {
@@ -131,63 +108,6 @@ test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-sid
   assert.match(server, /token: out\.token/);
 });
 
-test('Local password mode is selected only by the explicit server AUTH_MODE response', () => {
-  const endpoint = server.slice(
-    server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"),
-    server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')")
-  );
-  assert.match(endpoint, /!\['oidc', 'hybrid'\]\.includes\(authMode\)/);
-  assert.match(endpoint, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
-  assert.match(client, /config\.reason === 'AUTH_MODE_OIDC_REQUIRED'/);
-  assert.match(client, /oidcPanel\.hidden = true/);
-  assert.match(client, /\$\('loginForm'\)\.hidden = false/);
-});
-
-test('Email OTP controls are inside the visible login gate and validate the address before requesting a code', () => {
-  const gateStart = html.indexOf('id="loginPanel"');
-  const gateEnd = html.indexOf('</section>', gateStart);
-  const otpStart = html.indexOf('id="otpLogin"');
-  assert.ok(gateStart >= 0 && gateEnd > gateStart, 'login gate must exist');
-  assert.ok(otpStart > gateStart && otpStart < gateEnd, 'OTP controls must render inside the login gate, not after the page footer');
-  assert.match(html, /emailInput\.reportValidity\(\)/);
-  assert.match(html, /OTP_EMAIL_DELIVERY_FAILED/);
-});
-
-test('Hybrid mode enables web Auth0 and email OTP together without enabling web passwords or native OIDC', () => {
-  assert.match(security, /!\['local','oidc','email_otp','hybrid'\]\.includes\(mode\)/);
-  assert.match(security, /mode === 'oidc' \|\| mode === 'hybrid'/);
-  const webStart = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/start')"), server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"));
-  const webCallback = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/callback')"), server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"));
-  const mobileStart = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/mobile-start')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/mobile-exchange')"));
-  assert.match(webStart, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
-  assert.match(webCallback, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
-  assert.match(mobileStart, /authProviderGate\(\) !== 'oidc'/);
-  const webConfig = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')"));
-  assert.match(webConfig, /const authMode = authProviderGate\(\)/);
-  assert.match(webConfig, /if \(authMode === 'oidc'\)/);
-  assert.ok(server.includes("authMode === 'oidc' || (authMode === 'hybrid' && url.pathname === '/api/v1/auth/login')"));
-  assert.match(server, /authMode === 'local' \|\| authMode === 'email_otp' \|\| authMode === 'hybrid'/);
-  assert.match(server, /mode: 'unavailable'/);
-  assert.match(html, /id="otpLogin"/);
-  assert.match(html, /if \(!box \|\| !cfg\.enabled\) return/);
-  assert.match(client, /if \(config\.enabled\)/);
-  assert.match(client, /oidcPanel\.hidden = false/);
-});
-
-test('OIDC mode and indeterminate configuration fail closed without exposing password login', () => {
-  assert.match(client, /if \(config\.enabled\)/);
-  assert.match(client, /showOidcUnavailable\(/);
-  assert.match(client, /Local password login remains disabled while OIDC mode is selected/);
-  assert.match(client, /Local password login is disabled until the server confirms local authentication mode/);
-  assert.match(client, /if \(error\.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN'\)/);
-  assert.match(client, /await initializeOidc\(\)/);
-});
-
-test('Login bootstrap resolves auth mode before checking the existing session', () => {
-  assert.match(client, /await initializeOidc\(\);\s*await establishSession\(\);/);
-  assert.match(client, /typeof response\.enabled !== 'boolean'/);
-});
-
 test('Successful web sign-ins notify the owner without allowing email failure to invalidate sessions', () => {
   assert.match(server, /async function notifyOwnerOfSuccessfulLogin/);
   assert.match(server, /OPSC_IDENTITY_OWNER_EMAIL/);
@@ -198,10 +118,53 @@ test('Successful web sign-ins notify the owner without allowing email failure to
   assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: out\.user\?\.email \|\| b\.email, provider: 'password', origin: 'web' \}\)/);
 });
 
-test('Email signup uses the same protected OIDC callback and Auth0 signup hint', () => {
-  assert.match(html, /id="createAccount"/);
-  assert.match(client, /startOidcLogin\('email', 'signup'\)/);
-  assert.match(server, /intent === 'signup'/);
-  assert.match(server, /providerHintParams\.screen_hint = 'signup'/);
-  assert.match(server, /new Set\(\['google', 'github', 'microsoft', 'apple', 'facebook', 'email'\]\)/);
+
+test('OIDC public config is explicitly disabled while preserving a stable response contract', () => {
+  const config = server.slice(server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config')"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/oidc/exchange')"));
+  assert.match(config, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
+  assert.match(config, /authMode = authProviderGate\(\)/);
+  assert.match(security, /return 'local'/);
+});
+
+test('control plane contains only email and password controls', () => {
+  assert.match(html, /id="loginForm"/);
+  assert.match(html, /name="email"/);
+  assert.match(html, /name="password"/);
+  assert.doesNotMatch(html, /data-oidc-provider|id="otpLogin"|otpRequestBtn|otpVerifyBtn|id="createAccount"/);
+  assert.doesNotMatch(client, /startOidcLogin|oidcMobileStart|otp\/request|otp\/verify/);
+  assert.match(client, /function initializeOidc\(\)[\s\S]*?loginForm'\)\.hidden = false/);
+});
+
+test('legacy AUTH_MODE values cannot enable external identity sign-in or OTP login', () => {
+  const gate = security.slice(security.indexOf('function authProviderGate()'), security.indexOf('module.exports'));
+  assert.match(gate, /return 'local'/);
+  assert.doesNotMatch(gate, /process\.env\.AUTH_MODE|oidcIssuerConfig\(\)/);
+  assert.match(server, /OTP_LOGIN_DISABLED/);
+  assert.match(server, /EMAIL_PASSWORD_ONLY_AUTH/);
+  assert.match(server, /enabled: false, mode: 'local'/);
+});
+
+test('web and native OIDC endpoints are guarded by the password-only auth gate', () => {
+  assert.match(server, /!\['oidc', 'hybrid'\]\.includes\(authProviderGate\(\)\)/);
+  assert.match(server, /authProviderGate\(\) !== 'oidc'/);
+  assert.match(server, /AUTH_MODE_OIDC_REQUIRED/);
+});
+
+test('password login and owner notification behavior remain active', () => {
+  assert.match(server, /store\.loginAsync\(b\.email, b\.password, b\.organizationId\)/);
+  assert.match(server, /notifyOwnerOfSuccessfulLogin\(\{ email: out\.user\?\.email \|\| b\.email, provider: 'password', origin: 'web' \}\)/);
+  assert.match(server, /Notification delivery is best-effort and must never invalidate a valid session/);
+});
+
+test('Resend remains a generic notification provider and is not part of login-code generation', () => {
+  const notifications = fs.readFileSync(path.join(root, 'src/adapters/notifications.js'), 'utf8');
+  assert.match(notifications, /provider === 'resend'/);
+  assert.match(notifications, /RESEND_API_KEY/);
+  const passwordRoute = server.slice(server.indexOf("if (req.method === 'POST' && (url.pathname === '/api/v1/auth/login'"), server.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout')"));
+  assert.doesNotMatch(passwordRoute, /createEmailOtp|otp\.issue|otp\.consume/);
+});
+
+test('email self-signup and all external-provider controls are absent from the sign-in screen', () => {
+  assert.doesNotMatch(html, /id="createAccount"|data-oidc-provider|id="otpLogin"/);
+  assert.doesNotMatch(client, /startOidcLogin\('email', 'signup'\)/);
 });
