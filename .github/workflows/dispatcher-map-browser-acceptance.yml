@@ -41,7 +41,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Generate pinned same-origin map engines
         working-directory: backend
         run: npm run vendor:map-engines

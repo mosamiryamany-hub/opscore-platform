@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Existing PR-triggered Docker acceptance must validate the buyer ZIP, not only
 # the source checkout. The dedicated Client Delivery Acceptance workflow already
 # starts from an extracted ZIP and sets OPSC_RUN_FROM_CLIENT_ZIP=1.
-if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
+if [[ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]]; then
   ZIP_TMP="$(mktemp -d)"
   cleanup_zip() { rm -rf "$ZIP_TMP"; }
   trap cleanup_zip EXIT
@@ -17,8 +17,8 @@ if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
   node "$ROOT/scripts/create-client-delivery-zip.js" "$ZIP_TMP/opscore-client-delivery.zip"
   mkdir -p "$ZIP_TMP/extracted"
   unzip -q "$ZIP_TMP/opscore-client-delivery.zip" -d "$ZIP_TMP/extracted"
-  test -f "$ZIP_TMP/extracted/mobile/BUILD.md"
-  test -f "$ZIP_TMP/extracted/backend/docker-compose.self-hosted.yml"
+  [[ -f "$ZIP_TMP/extracted/mobile/BUILD.md" ]]
+  [[ -f "$ZIP_TMP/extracted/backend/docker-compose.self-hosted.yml" ]]
   if OPSC_RUN_FROM_CLIENT_ZIP=1 OPSC_PREVIOUS_RELEASE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}" bash "$ZIP_TMP/extracted/tests/self-hosted-local-acceptance.sh"; then
     exit 0
   else
@@ -33,7 +33,7 @@ export COMPOSE_PROJECT_NAME="$PROJECT"
 cleanup() {
   local original_status="$?" cleanup_status=0 residual
   trap - EXIT
-  if [ -f "$TMP/backend/.env.self-hosted" ]; then
+  if [[ -f "$TMP/backend/.env.self-hosted" ]]; then
     (
       cd "$TMP/backend"
       docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans
@@ -48,7 +48,7 @@ cleanup() {
       volumes) leftover="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
       networks) leftover="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
     esac
-    [ -z "$leftover" ] && continue
+    [[ -z "$leftover" ]] && continue
     case "$resource" in
       containers) docker rm -f $leftover >/dev/null 2>&1 || true ;;
       volumes) docker volume rm $leftover >/dev/null 2>&1 || true ;;
@@ -61,13 +61,13 @@ cleanup() {
       volumes) residual="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
       networks) residual="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
     esac
-    if [ -n "$residual" ]; then
+    if [[ -n "$residual" ]]; then
       echo "[acceptance] CLEANUP_FAIL: residual $resource for project $PROJECT: $residual" >&2
       cleanup_status=1
     fi
   done
   rm -rf "$TMP"
-  if [ "$cleanup_status" -ne 0 ]; then
+  if [[ "$cleanup_status" -ne 0 ]]; then
     echo "[acceptance] CLEANUP_FAIL: disposable Docker resources were not fully removed" >&2
     exit 1
   fi
@@ -84,8 +84,8 @@ docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required"
 # client release is supplied, install that release first, then overlay this ZIP
 # while preserving local secrets, certificates, backups, and Docker volumes.
 UPGRADE_BASELINE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}"
-if [ -n "$UPGRADE_BASELINE_DIR" ]; then
-  [ -d "$UPGRADE_BASELINE_DIR" ] || { echo "[acceptance] previous release directory missing: $UPGRADE_BASELINE_DIR" >&2; exit 2; }
+if [[ -n "$UPGRADE_BASELINE_DIR" ]]; then
+  [[ -d "$UPGRADE_BASELINE_DIR" ]] || { echo "[acceptance] previous release directory missing: $UPGRADE_BASELINE_DIR" >&2; exit 2; }
   tar -C "$UPGRADE_BASELINE_DIR" --exclude=.git -cf - . | tar -C "$TMP" -xf -
   mkdir -p "$TMP/docs"
   cp "$ROOT/docs/env.self-hosted.example" "$TMP/docs/env.self-hosted.example"
@@ -142,7 +142,7 @@ REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
 REINSTALL_BACKUP_KEY="$(read_env OPSC_BACKUP_ENCRYPTION_KEY)"
 REINSTALL_RUNTIME_PASSWORD="$(read_env OPSCORE_RUNTIME_PASSWORD)"
 docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.reinstall_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.reinstall_acceptance_probe VALUES (1, 'must-survive-reinstall') ON CONFLICT (id) DO UPDATE SET marker=EXCLUDED.marker;" >/dev/null
-if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+if [[ -n "$UPGRADE_BASELINE_DIR" ]]; then
   echo "[acceptance] overlay current client ZIP onto previous release; preserve runtime state"
   tar -C "$ROOT" --exclude=.git --exclude='./backend/.env.self-hosted' --exclude='./backend/.env.app' --exclude='./backend/.secrets' --exclude='./backend/backups' -cf - . | tar -C "$TMP" -xf -
   echo "[acceptance] CLIENT_UPGRADE_OVERLAY_READY"
@@ -155,13 +155,13 @@ if ! ./install.sh; then
   exit 1
 fi
 cd "$TMP/backend"
-[ "$(read_env OPSC_TOKEN_FP_KEY)" = "$REINSTALL_TOKEN_FP_KEY" ] || { echo "reinstall rotated token fingerprint key" >&2; exit 1; }
-[ "$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)" = "$REINSTALL_TENANT_KEY" ] || { echo "reinstall rotated tenant-context signing key" >&2; exit 1; }
-[ "$(read_env OPSC_TENANT_CONTEXT_KEY_ID)" = "$REINSTALL_TENANT_KID" ] || { echo "reinstall changed tenant-context key ID" >&2; exit 1; }
-[ "$(read_env OPSC_BACKUP_ENCRYPTION_KEY)" = "$REINSTALL_BACKUP_KEY" ] || { echo "reinstall rotated backup encryption key" >&2; exit 1; }
-[ "$(read_env OPSCORE_RUNTIME_PASSWORD)" = "$REINSTALL_RUNTIME_PASSWORD" ] || { echo "reinstall rotated runtime database password" >&2; exit 1; }
+[[ "$(read_env OPSC_TOKEN_FP_KEY)" = "$REINSTALL_TOKEN_FP_KEY" ]] || { echo "reinstall rotated token fingerprint key" >&2; exit 1; }
+[[ "$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)" = "$REINSTALL_TENANT_KEY" ]] || { echo "reinstall rotated tenant-context signing key" >&2; exit 1; }
+[[ "$(read_env OPSC_TENANT_CONTEXT_KEY_ID)" = "$REINSTALL_TENANT_KID" ]] || { echo "reinstall changed tenant-context key ID" >&2; exit 1; }
+[[ "$(read_env OPSC_BACKUP_ENCRYPTION_KEY)" = "$REINSTALL_BACKUP_KEY" ]] || { echo "reinstall rotated backup encryption key" >&2; exit 1; }
+[[ "$(read_env OPSCORE_RUNTIME_PASSWORD)" = "$REINSTALL_RUNTIME_PASSWORD" ]] || { echo "reinstall rotated runtime database password" >&2; exit 1; }
 REINSTALL_MARKER="$(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -Atqc "SELECT marker FROM public.reinstall_acceptance_probe WHERE id=1;")"
-[ "$REINSTALL_MARKER" = "must-survive-reinstall" ] || { echo "reinstall lost existing database state: $REINSTALL_MARKER" >&2; exit 1; }
+[[ "$REINSTALL_MARKER" = "must-survive-reinstall" ]] || { echo "reinstall lost existing database state: $REINSTALL_MARKER" >&2; exit 1; }
 echo "[acceptance] REINSTALL_PRESERVATION_PASS: database sentinel and identity-critical secrets preserved"
 
 cd "$TMP/backend"
@@ -176,7 +176,7 @@ for attempt in $(seq 1 30); do
     echo "[acceptance] disposable app restarted with traffic gate open for authenticated restore verification"
     break
   fi
-  if [ "$attempt" -eq 30 ]; then
+  if [[ "$attempt" -eq 30 ]]; then
     echo "[acceptance] disposable app did not become healthy after the isolated hold override" >&2
     "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true
     exit 1
@@ -192,15 +192,15 @@ DB="${DB:-opscore}"
 echo "[acceptance] verify migration 128 login_throttle on real PostgreSQL"
 EXPECTED_M128_SHA="$(sha256sum sql/postgres/128_auth_login_throttle_repair.sql | awk '{print $1}')"
 M128_LEDGER=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT sha256 FROM public.schema_migrations WHERE filename='128_auth_login_throttle_repair.sql';")
-[ "$M128_LEDGER" = "$EXPECTED_M128_SHA" ] || { echo "migration 128 ledger digest does not match exact source: $M128_LEDGER" >&2; exit 1; }
+[[ "$M128_LEDGER" = "$EXPECTED_M128_SHA" ]] || { echo "migration 128 ledger digest does not match exact source: $M128_LEDGER" >&2; exit 1; }
 M128_RLS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT CASE WHEN relrowsecurity AND relforcerowsecurity THEN '1:1' ELSE '0:0' END FROM pg_class WHERE oid='public.login_throttle'::regclass;")
-[ "$M128_RLS" = "1:1" ] || { echo "migration 128 login_throttle RLS/FORCE RLS invalid: $M128_RLS" >&2; exit 1; }
+[[ "$M128_RLS" = "1:1" ]] || { echo "migration 128 login_throttle RLS/FORCE RLS invalid: $M128_RLS" >&2; exit 1; }
 M128_POLICY=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='login_throttle' AND policyname='opscore_system_table_guard' AND cmd='ALL' AND roles @> ARRAY['opscore_runtime']::name[] AND coalesce(qual,'') IN ('true','(true)') AND coalesce(with_check,'') IN ('true','(true)');")
-[ "$M128_POLICY" = "1" ] || { echo "migration 128 runtime system-table policy missing or invalid: $M128_POLICY" >&2; exit 1; }
+[[ "$M128_POLICY" = "1" ]] || { echo "migration 128 runtime system-table policy missing or invalid: $M128_POLICY" >&2; exit 1; }
 M128_GRANTS=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT (has_table_privilege('opscore_runtime','public.login_throttle','SELECT') AND has_table_privilege('opscore_runtime','public.login_throttle','INSERT') AND has_table_privilege('opscore_runtime','public.login_throttle','UPDATE') AND has_table_privilege('opscore_runtime','public.login_throttle','DELETE'))::int;")
-[ "$M128_GRANTS" = "1" ] || { echo "migration 128 runtime CRUD grants missing: $M128_GRANTS" >&2; exit 1; }
+[[ "$M128_GRANTS" = "1" ]] || { echo "migration 128 runtime CRUD grants missing: $M128_GRANTS" >&2; exit 1; }
 M128_RUNTIME_READ=$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SET ROLE opscore_runtime; SELECT count(*) >= 0 FROM public.login_throttle; RESET ROLE;" | tail -n 1)
-[ "$M128_RUNTIME_READ" = "t" ] || { echo "migration 128 runtime role cannot read its RLS-guarded system table: $M128_RUNTIME_READ" >&2; exit 1; }
+[[ "$M128_RUNTIME_READ" = "t" ]] || { echo "migration 128 runtime role cannot read its RLS-guarded system table: $M128_RUNTIME_READ" >&2; exit 1; }
 # Prove the non-superuser runtime role can perform the exact throttle-table
 # operations required by password login while FORCE ROW LEVEL SECURITY is on.
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "
@@ -242,7 +242,7 @@ echo "[acceptance] seed one real attachment so the paired bundle carries its fil
 echo "[acceptance] create and verify backup"
 ./../install.sh --backup
 BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
-[ -n "$BACKUP" ] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
+[[ -n "$BACKUP" ]] && [[ -s "$BACKUP" ]] || { echo "backup artifact missing/empty" >&2; exit 1; }
 
 echo "[acceptance] mutate DB after backup"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
@@ -257,14 +257,14 @@ fi
 
 COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
-[ "$COUNT" = "1" ] || { echo "restore did not recover the backup sentinel (count=$COUNT)" >&2; exit 1; }
+[[ "$COUNT" = "1" ]] || { echo "restore did not recover the backup sentinel (count=$COUNT)" >&2; exit 1; }
 EXTRA="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
-[ "$EXTRA" = "0" ] || { echo "restore unexpectedly retained post-backup mutation (count=$EXTRA)" >&2; exit 1; }
+[[ "$EXTRA" = "0" ]] || { echo "restore unexpectedly retained post-backup mutation (count=$EXTRA)" >&2; exit 1; }
 
 ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
-[ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
+[[ "$ROLLBACK_COUNT" -ge 1 ]] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
 
 # --- Attachment durability: the file root must survive container recreation ---
 # The app container is disposable; a filesystem write inside the container layer is
@@ -285,17 +285,17 @@ for _attempt in $(seq 1 60); do
   fi
   sleep 2
 done
-[ "$recreated_healthy" = "1" ] || { echo "recreated app container never became healthy" >&2; exit 1; }
+[[ "$recreated_healthy" = "1" ]] || { echo "recreated app container never became healthy" >&2; exit 1; }
 SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
-[ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
+[[ "$SURVIVOR" = "sentinel-before-recreate" ]] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
 
 echo "[acceptance] attachment volume: file component is included in backup and restored"
 ./../install.sh --backup
 FILES_BUNDLE="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
-[ -n "$FILES_BUNDLE" ] && [ -s "$FILES_BUNDLE" ] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
+[[ -n "$FILES_BUNDLE" ]] && [[ -s "$FILES_BUNDLE" ]] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
 ./../install.sh --restore "$FILES_BUNDLE" --yes
 RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
-[ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
+[[ "$RESTORED" = "sentinel-before-recreate" ]] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
 
 
 # --- Interrupted compensation recovery: crash after candidate DB is moved back to staging ---
@@ -324,7 +324,7 @@ if ! cat "$FILES_BUNDLE" |
 fi
 STAGE_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$RECOVERY_STAGE" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3;")"
-[ "$STAGE_LIVE_MARKER" = "0" ] || { echo "fault-injection stage unexpectedly contains post-backup DB marker" >&2; exit 1; }
+[[ "$STAGE_LIVE_MARKER" = "0" ]] || { echo "fault-injection stage unexpectedly contains post-backup DB marker" >&2; exit 1; }
 "${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
   "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP\";" >/dev/null
 "${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
@@ -343,14 +343,14 @@ echo "[acceptance] recovery fault injection: resume ROLLING_BACK from database c
 ./../install.sh --recover-restore
 RECOVERED_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3 AND marker='live-before-recovery';")"
-[ "$RECOVERED_LIVE_MARKER" = "1" ] || { echo "recovery did not restore pre-restore database after injected interruption" >&2; exit 1; }
+[[ "$RECOVERED_LIVE_MARKER" = "1" ]] || { echo "recovery did not restore pre-restore database after injected interruption" >&2; exit 1; }
 RECOVERED_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-live-attachment.txt' | tr -d '\r')"
-[ "$RECOVERED_ATTACHMENT" = "live-before-recovery" ] || { echo "recovery did not restore pre-restore attachment generation" >&2; exit 1; }
+[[ "$RECOVERED_ATTACHMENT" = "live-before-recovery" ]] || { echo "recovery did not restore pre-restore attachment generation" >&2; exit 1; }
 RECOVERY_JOURNAL="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
-[ "$RECOVERY_JOURNAL" = "NO_RESTORE_PENDING" ] || { echo "recovery journal was not durably finalized" >&2; exit 1; }
+[[ "$RECOVERY_JOURNAL" = "NO_RESTORE_PENDING" ]] || { echo "recovery journal was not durably finalized" >&2; exit 1; }
 RECOVERY_DB_RESIDUE="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE','$RECOVERY_BACKUP');")"
-[ "$RECOVERY_DB_RESIDUE" = "0" ] || { echo "recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE)" >&2; exit 1; }
+[[ "$RECOVERY_DB_RESIDUE" = "0" ]] || { echo "recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE)" >&2; exit 1; }
 
 # Second retry boundary: the old DB is already live again, while its journal and
 # candidate staging DB still exist. Recovery must recognize this as an idempotent
@@ -395,14 +395,14 @@ fi
 ./../install.sh --recover-restore
 RECOVERED_SECOND_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='live-before-second-recovery';")"
-[ "$RECOVERED_SECOND_MARKER" = "1" ] || { echo "retry lost pre-restore DB after the old DB was already restored" >&2; exit 1; }
+[[ "$RECOVERED_SECOND_MARKER" = "1" ]] || { echo "retry lost pre-restore DB after the old DB was already restored" >&2; exit 1; }
 RECOVERED_SECOND_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-second-attachment.txt' | tr -d '\r')"
-[ "$RECOVERED_SECOND_ATTACHMENT" = "live-before-second-recovery" ] || { echo "retry did not restore the previous attachment generation at the second boundary" >&2; exit 1; }
+[[ "$RECOVERED_SECOND_ATTACHMENT" = "live-before-second-recovery" ]] || { echo "retry did not restore the previous attachment generation at the second boundary" >&2; exit 1; }
 RECOVERY_JOURNAL_2="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
-[ "$RECOVERY_JOURNAL_2" = "NO_RESTORE_PENDING" ] || { echo "second recovery journal remains pending" >&2; exit 1; }
+[[ "$RECOVERY_JOURNAL_2" = "NO_RESTORE_PENDING" ]] || { echo "second recovery journal remains pending" >&2; exit 1; }
 RECOVERY_DB_RESIDUE_2="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_2','$RECOVERY_BACKUP_2');")"
-[ "$RECOVERY_DB_RESIDUE_2" = "0" ] || { echo "second recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_2)" >&2; exit 1; }
+[[ "$RECOVERY_DB_RESIDUE_2" = "0" ]] || { echo "second recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_2)" >&2; exit 1; }
 
 
 # Third retry boundary: the candidate DB is live and previous DB is under its
@@ -445,14 +445,14 @@ fi
 ./../install.sh --recover-restore
 RECOVERED_THIRD_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=5 AND marker='live-before-third-recovery';")"
-[ "$RECOVERED_THIRD_MARKER" = "1" ] || { echo "first rollback compensation lost pre-restore DB" >&2; exit 1; }
+[[ "$RECOVERED_THIRD_MARKER" = "1" ]] || { echo "first rollback compensation lost pre-restore DB" >&2; exit 1; }
 RECOVERED_THIRD_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-third-attachment.txt' | tr -d '\r')"
-[ "$RECOVERED_THIRD_ATTACHMENT" = "live-before-third-recovery" ] || { echo "first rollback compensation did not restore previous attachments" >&2; exit 1; }
+[[ "$RECOVERED_THIRD_ATTACHMENT" = "live-before-third-recovery" ]] || { echo "first rollback compensation did not restore previous attachments" >&2; exit 1; }
 RECOVERY_JOURNAL_3="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
-[ "$RECOVERY_JOURNAL_3" = "NO_RESTORE_PENDING" ] || { echo "third recovery journal remains pending" >&2; exit 1; }
+[[ "$RECOVERY_JOURNAL_3" = "NO_RESTORE_PENDING" ]] || { echo "third recovery journal remains pending" >&2; exit 1; }
 RECOVERY_DB_RESIDUE_3="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_3','$RECOVERY_BACKUP_3');")"
-[ "$RECOVERY_DB_RESIDUE_3" = "0" ] || { echo "third recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_3)" >&2; exit 1; }
+[[ "$RECOVERY_DB_RESIDUE_3" = "0" ]] || { echo "third recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_3)" >&2; exit 1; }
 
 
 # --- Item 86: recreate the database container without losing data ---
@@ -462,26 +462,26 @@ echo "[acceptance] db container recreate: record a marker before replacement"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "INSERT INTO public.local_acceptance_probe VALUES (6, 'survives-db-recreate');" >/dev/null
 DB_CID="$("${COMPOSE[@]}" ps -q db)"
-[ -n "$DB_CID" ] || { echo "database container is not running before the recreate test" >&2; exit 1; }
+[[ -n "$DB_CID" ]] || { echo "database container is not running before the recreate test" >&2; exit 1; }
 DB_MOUNT="$(docker inspect -f '{{range .Mounts}}{{.Name}}{{end}}' "$DB_CID")"
-[ -n "$DB_MOUNT" ] || { echo "database container has no named volume; data could not survive replacement" >&2; exit 1; }
+[[ -n "$DB_MOUNT" ]] || { echo "database container has no named volume; data could not survive replacement" >&2; exit 1; }
 "${COMPOSE[@]}" up -d --force-recreate --no-deps db >/dev/null
 db_ready=0
 for _ in $(seq 1 60); do
   if "${COMPOSE[@]}" exec -T db pg_isready -U postgres >/dev/null 2>&1; then db_ready=1; break; fi
   sleep 2
 done
-[ "$db_ready" = "1" ] || { echo "recreated database container never became ready" >&2; exit 1; }
+[[ "$db_ready" = "1" ]] || { echo "recreated database container never became ready" >&2; exit 1; }
 DB_RECREATE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';")"
-[ "$DB_RECREATE_MARKER" = "1" ] || { echo "database data did not survive db container recreation (got: $DB_RECREATE_MARKER)" >&2; exit 1; }
+[[ "$DB_RECREATE_MARKER" = "1" ]] || { echo "database data did not survive db container recreation (got: $DB_RECREATE_MARKER)" >&2; exit 1; }
 "${COMPOSE[@]}" up -d --no-deps app webhook-worker >/dev/null
 app_ready=0
 for _ in $(seq 1 60); do
   if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then app_ready=1; break; fi
   sleep 2
 done
-[ "$app_ready" = "1" ] || { echo "application did not return to health after db container recreation" >&2; exit 1; }
+[[ "$app_ready" = "1" ]] || { echo "application did not return to health after db container recreation" >&2; exit 1; }
 echo "[acceptance] db container recreate: data ($DB_MOUNT) and application health preserved"
 
 # --- Item 84 proxy: every long-lived service must declare a restart policy ---
@@ -491,7 +491,7 @@ echo "[acceptance] db container recreate: data ($DB_MOUNT) and application healt
 echo "[acceptance] restart policy declaration"
 for svc in app db caddy; do
   cid="$("${COMPOSE[@]}" ps -q "$svc")"
-  [ -n "$cid" ] || { echo "service $svc has no running container" >&2; exit 1; }
+  [[ -n "$cid" ]] || { echo "service $svc has no running container" >&2; exit 1; }
   policy="$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$cid")"
   case "$policy" in
     always|unless-stopped|on-failure) echo "  $svc restart=$policy (survives daemon restart)" ;;
@@ -499,7 +499,7 @@ for svc in app db caddy; do
   esac
 done
 
-if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
+if [[ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]]; then
   echo "[acceptance] daemon restart proxy: restarting Docker and expecting the declared policies to recover the stack"
   sudo systemctl restart docker || { echo "docker daemon restart failed" >&2; exit 1; }
   for _ in $(seq 1 60); do
@@ -512,10 +512,10 @@ if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
     if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then daemon_ready=1; break; fi
     sleep 2
   done
-  [ "$daemon_ready" = "1" ] || { echo "stack did not recover after docker daemon restart" >&2; exit 1; }
+  [[ "$daemon_ready" = "1" ]] || { echo "stack did not recover after docker daemon restart" >&2; exit 1; }
   DAEMON_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
     "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6;")"
-  [ "$DAEMON_MARKER" = "1" ] || { echo "data was lost across the daemon restart" >&2; exit 1; }
+  [[ "$DAEMON_MARKER" = "1" ]] || { echo "data was lost across the daemon restart" >&2; exit 1; }
   echo "[acceptance] daemon restart proxy: stack healthy again with data intact"
 fi
 
@@ -526,7 +526,7 @@ fi
 # is touched. Each failure must be bounded and the stack must recover intact.
 echo "[acceptance] item 89: isolated ENOSPC fault injection"
 FAULT_IMAGE="$(docker compose images -q app | head -n 1)"
-[ -n "$FAULT_IMAGE" ] || { echo "fault test app image is unavailable" >&2; exit 1; }
+[[ -n "$FAULT_IMAGE" ]] || { echo "fault test app image is unavailable" >&2; exit 1; }
 docker run --rm --network none --tmpfs /fault:size=1m "$FAULT_IMAGE" node -e "
 const fs=require('node:fs');
 try {
@@ -562,7 +562,7 @@ DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
     console.log(address)
   })
 " | tr -d '\r')"
-[[ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
+[[ "$DB_PROBE_IP" =~ ^[0-9]]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
 "${COMPOSE[@]}" stop db >/dev/null
 # Refusal or bounded timeout proves the captured database endpoint is down;
 # successful TCP connect is a hard failure.
@@ -595,13 +595,13 @@ for _ in $(seq 1 60); do
   if "${COMPOSE[@]}" exec -T db pg_isready -U postgres -d "$DB" >/dev/null 2>&1; then db_recovered=1; break; fi
   sleep 2
 done
-[ "$db_recovered" = "1" ] || { echo "database did not recover after injected outage" >&2; exit 1; }
+[[ "$db_recovered" = "1" ]] || { echo "database did not recover after injected outage" >&2; exit 1; }
 FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
-[ "$FAULT_DATA" = "1" ] || { echo "database integrity marker missing after outage recovery" >&2; exit 1; }
+[[ "$FAULT_DATA" = "1" ]] || { echo "database integrity marker missing after outage recovery" >&2; exit 1; }
 echo "[acceptance] item 89: isolated app network disconnect and recovery"
 APP_CID="$("${COMPOSE[@]}" ps -q app)"
 APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
-[ -n "$APP_CID" ] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
+[[ -n "$APP_CID" ]] && [[ -n "$APP_NETWORK" ]] || { echo "app container/network identity unavailable" >&2; exit 1; }
 docker network disconnect "$APP_NETWORK" "$APP_CID"
 NETWORK_PROBE="$(docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
   const net=require('node:net');
@@ -635,17 +635,17 @@ docker network connect --alias app "$APP_NETWORK" "$APP_CID"
 # boundary can produce a false recovery failure even when the current endpoint is
 # healthy. Also assert that app and db are attached to the same Compose network.
 DB_CID_AFTER_RECONNECT="$("${COMPOSE[@]}" ps -q db)"
-[ -n "$DB_CID_AFTER_RECONNECT" ] || { echo "database container is missing after network reconnect" >&2; exit 1; }
+[[ -n "$DB_CID_AFTER_RECONNECT" ]] || { echo "database container is missing after network reconnect" >&2; exit 1; }
 DB_NETWORK_AFTER_RECONNECT="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
 DB_RECONNECTED_IP="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"
 APP_NETWORK_AFTER_RECONNECT="$(docker inspect "$APP_CID" --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}}={{$net.IPAddress}} {{end}}')"
 echo "[acceptance] app network after reconnect: $APP_NETWORK_AFTER_RECONNECT"
 echo "[acceptance] database network/IP after reconnect: $DB_NETWORK_AFTER_RECONNECT / $DB_RECONNECTED_IP"
-[ "$DB_NETWORK_AFTER_RECONNECT" = "$APP_NETWORK" ] || {
+[[ "$DB_NETWORK_AFTER_RECONNECT" = "$APP_NETWORK" ]] || {
   echo "app and database are no longer attached to the same network" >&2
   exit 1
 }
-[[ "$DB_RECONNECTED_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+[[ "$DB_RECONNECTED_IP" =~ ^[0-9]]+(\.[0-9]+){3}$ ]] || {
   echo "database has no valid IPv4 address after network reconnect: $DB_RECONNECTED_IP" >&2
   exit 1
 }
@@ -669,12 +669,12 @@ for _attempt in $(seq 1 30); do
   fi
   sleep 2
 done
-[ "$network_recovered" = "1" ] || {
+[[ "$network_recovered" = "1" ]] || {
   echo "app network did not recover after reconnect; last probe: $last_network_probe" >&2
   exit 1
 }
 FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
-[ "$FAULT_DATA" = "1" ] || { echo "database marker missing after network recovery" >&2; exit 1; }
+[[ "$FAULT_DATA" = "1" ]] || { echo "database marker missing after network recovery" >&2; exit 1; }
 echo "[acceptance] item 89: app network interruption recovered and database marker remained intact"
 
 echo "[acceptance] item 89: ENOSPC, DNS, network and DB-down injections recovered with data intact"
@@ -685,7 +685,7 @@ echo "[acceptance] item 89: ENOSPC, DNS, network and DB-down injections recovere
 # workload or production SLO certification; buyer percentiles and production limits remain open.
 echo "[acceptance] item 91: isolated cgroup resource limits"
 APP_IMAGE="$(docker compose images -q app | head -n 1)"
-[ -n "$APP_IMAGE" ] || { echo "app image is unavailable for resource acceptance" >&2; exit 1; }
+[[ -n "$APP_IMAGE" ]] || { echo "app image is unavailable for resource acceptance" >&2; exit 1; }
 docker run --rm --network none --cpus=0.50 --memory=192m --memory-swap=192m --pids-limit=48 --tmpfs /pressure:size=8m "$APP_IMAGE" node -e "
 const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8').trim();
@@ -754,12 +754,12 @@ for attempt in $(seq 1 30); do
   fi
   sleep 2
 done
-[ "$app_restarted_healthy" -eq 1 ] || { echo "POST_RESTORE_APP_RESTART_FAILED" >&2; "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true; exit 1; }
+[[ "$app_restarted_healthy" -eq 1 ]] || { echo "POST_RESTORE_APP_RESTART_FAILED" >&2; "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true; exit 1; }
 echo "[acceptance] post-fault app restart and health gate passed"
 
 echo "[acceptance] item 80: post-restore authenticated business transaction"
 USERS_BEFORE="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.users;")"
-[ "$USERS_BEFORE" = "0" ] || { echo "business acceptance requires a virgin restored identity store (users=$USERS_BEFORE)" >&2; exit 1; }
+[[ "$USERS_BEFORE" = "0" ]] || { echo "business acceptance requires a virgin restored identity store (users=$USERS_BEFORE)" >&2; exit 1; }
 BOOTSTRAP_DB_PASSWORD="$(openssl rand -hex 24)"
 BOOTSTRAP_OWNER_PASSWORD="$(openssl rand -hex 24)"
 BOOTSTRAP_OWNER_EMAIL="restore-acceptance-${GITHUB_RUN_ID:-local}@example.invalid"
@@ -834,7 +834,7 @@ SQL
   exit 1
 }
 RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
-[ "$RESTORED_ATTACHMENT" = "sentinel-before-recreate" ] || { echo "attachment changed during post-restore business transaction" >&2; exit 1; }
+[[ "$RESTORED_ATTACHMENT" = "sentinel-before-recreate" ]] || { echo "attachment changed during post-restore business transaction" >&2; exit 1; }
 echo "[acceptance] item 80: restored attachment remained readable and authenticated customer/work-order transaction passed"
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"

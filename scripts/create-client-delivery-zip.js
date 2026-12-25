@@ -7,12 +7,20 @@ const { isInternalCommercialPath } = require('./commercial-package-scope');
 
 const root = path.resolve(__dirname, '..');
 const requested = process.argv[2];
-if (!requested) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
-const output = path.resolve(requested);
-if (output === root || output.startsWith(root + path.sep)) {
+if (!requested || typeof requested !== 'string') throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
+// Reject null bytes and require a concrete output path outside the source tree.
+if (requested.includes('\0')) throw new Error('CLIENT_ZIP_OUTPUT_INVALID');
+const output = path.resolve(process.cwd(), requested);
+const rootWithSep = root.endsWith(path.sep) ? root : root + path.sep;
+if (output === root || output.startsWith(rootWithSep)) {
   throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
 }
-fs.mkdirSync(path.dirname(output), { recursive: true });
+// Ensure parent directory stays outside the source tree as well.
+const outDir = path.dirname(output);
+if (outDir === root || outDir.startsWith(rootWithSep)) {
+  throw new Error('CLIENT_ZIP_OUTPUT_DIR_MUST_BE_OUTSIDE_SOURCE_TREE');
+}
+fs.mkdirSync(outDir, { recursive: true });
 fs.rmSync(output, { force: true });
 
 const files = [];
@@ -20,7 +28,9 @@ function walk(dir, relative = '') {
   const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
     const rel = relative ? relative + '/' + entry.name : entry.name;
-    const absolute = path.join(dir, entry.name);
+    if (entry.name === '.' || entry.name === '..' || entry.name.includes('/') || entry.name.includes('\\') || entry.name.includes('\0')) continue;
+      const absolute = path.join(dir, entry.name);
+      if (!absolute.startsWith(dir.endsWith(path.sep) ? dir : dir + path.sep) && absolute !== dir) continue;
     if (entry.isSymbolicLink()) throw new Error('CLIENT_ZIP_SYMLINK_FORBIDDEN:' + rel);
     if (entry.isDirectory()) {
       if (['.git', 'node_modules', 'data', 'backups', 'dist', 'evidence-pack'].includes(entry.name) ||
@@ -57,8 +67,11 @@ try {
   function collectStaged(dir, relative = '') {
     const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
+      if (entry.name === '.' || entry.name === '..' || entry.name.includes('/') || entry.name.includes('\\') || entry.name.includes('\0')) continue;
       const rel = relative ? relative + '/' + entry.name : entry.name;
+      if (entry.name === '.' || entry.name === '..' || entry.name.includes('/') || entry.name.includes('\\') || entry.name.includes('\0')) continue;
       const absolute = path.join(dir, entry.name);
+      if (!absolute.startsWith(dir.endsWith(path.sep) ? dir : dir + path.sep) && absolute !== dir) continue;
       if (entry.isDirectory()) {
         if (['.git', 'node_modules', 'data', 'backups', 'dist', 'evidence-pack'].includes(entry.name)) continue;
         collectStaged(absolute, rel);

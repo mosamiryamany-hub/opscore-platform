@@ -36,7 +36,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         working-directory: backend
-        run: npm ci
+        # ignore-scripts: supply-chain gate (Sonar); vendor engines explicitly below
+        run: npm ci --ignore-scripts
       - name: Regenerate candidate backend manifests and run release verification
         working-directory: backend
         env:

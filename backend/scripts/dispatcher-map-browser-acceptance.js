@@ -27,8 +27,14 @@ const server=http.createServer((req,res)=>{
  }
  let pathname;try{pathname=decodeURIComponent(u.pathname);}catch{res.writeHead(400);return res.end();}
  if(pathname==='/')pathname='/dispatcher-map.html';
- const file=path.resolve(WEB,'.'+pathname);
- if(!file.startsWith(WEB+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found');}
+ // Reject absolute paths, null bytes, and parent-segment traversal before resolve.
+ const rel=String(pathname||'').replace(/^\/+/, '');
+ if(!rel || rel.includes('\0') || rel.split('/').some((p)=>p==='..') || path.isAbsolute(rel)){
+  res.writeHead(400);return res.end('bad path');
+ }
+ const root=path.resolve(WEB)+path.sep;
+ const file=path.resolve(WEB, rel);
+ if(!file.startsWith(root)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found');}
  const ext=path.extname(file).toLowerCase(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.wasm':'application/wasm'};
  const h={'content-type':types[ext]||'application/octet-stream','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','cache-control':'no-store'};
  if(pathname==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')h['cross-origin-embedder-policy']='credentialless';
@@ -107,4 +113,4 @@ const server=http.createServer((req,res)=>{
   await new Promise(ok=>{server.close(ok);server.closeAllConnections?.();});
   if(forcedExit)clearTimeout(forcedExit);
  }
-})();
+})().catch((err) => { console.error(err); process.exitCode = 1; });
