@@ -65,6 +65,9 @@ jobs:
           cd backend
           npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
 
+      - name: Verify load evidence latency units and fail-closed thresholds
+        run: node --test observability/ci/test-run-load-evidence.js
+
       - name: Prepare scrape credentials
         run: |
           set -euo pipefail
