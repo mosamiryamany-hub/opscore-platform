@@ -95,6 +95,35 @@ if ! ./install.sh; then
   exit 1
 fi
 
+# Re-run the installer against the existing disposable installation. This proves
+# in-place reinstall preserves identity-critical keys and existing database state.
+cd "$TMP/backend"
+read_env() { sed -n "s/^$1=//p" .env.self-hosted | tail -n 1; }
+REINSTALL_DB="$(read_env POSTGRES_DB)"
+REINSTALL_DB="\${REINSTALL_DB:-opscore}"
+REINSTALL_TOKEN_FP_KEY="$(read_env OPSC_TOKEN_FP_KEY)"
+REINSTALL_TENANT_KEY="$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)"
+REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
+REINSTALL_BACKUP_KEY="$(read_env OPSC_BACKUP_ENCRYPTION_KEY)"
+REINSTALL_RUNTIME_PASSWORD="$(read_env OPSCORE_RUNTIME_PASSWORD)"
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.reinstall_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.reinstall_acceptance_probe VALUES (1, 'must-survive-reinstall') ON CONFLICT (id) DO UPDATE SET marker=EXCLUDED.marker;" >/dev/null
+cd "$TMP"
+echo "[acceptance] reinstall existing installation without wiping data or rotating secrets"
+if ! ./install.sh; then
+  echo "[acceptance] reinstall failed; service diagnostics:" >&2
+  (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
+  exit 1
+fi
+cd "$TMP/backend"
+[ "$(read_env OPSC_TOKEN_FP_KEY)" = "$REINSTALL_TOKEN_FP_KEY" ] || { echo "reinstall rotated token fingerprint key" >&2; exit 1; }
+[ "$(read_env OPSC_TENANT_CONTEXT_HMAC_KEY)" = "$REINSTALL_TENANT_KEY" ] || { echo "reinstall rotated tenant-context signing key" >&2; exit 1; }
+[ "$(read_env OPSC_TENANT_CONTEXT_KEY_ID)" = "$REINSTALL_TENANT_KID" ] || { echo "reinstall changed tenant-context key ID" >&2; exit 1; }
+[ "$(read_env OPSC_BACKUP_ENCRYPTION_KEY)" = "$REINSTALL_BACKUP_KEY" ] || { echo "reinstall rotated backup encryption key" >&2; exit 1; }
+[ "$(read_env OPSCORE_RUNTIME_PASSWORD)" = "$REINSTALL_RUNTIME_PASSWORD" ] || { echo "reinstall rotated runtime database password" >&2; exit 1; }
+REINSTALL_MARKER="$(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -Atqc "SELECT marker FROM public.reinstall_acceptance_probe WHERE id=1;")"
+[ "$REINSTALL_MARKER" = "must-survive-reinstall" ] || { echo "reinstall lost existing database state: $REINSTALL_MARKER" >&2; exit 1; }
+echo "[acceptance] REINSTALL_PRESERVATION_PASS: database sentinel and identity-critical secrets preserved"
+
 cd "$TMP/backend"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
 # This is a disposable acceptance project, never a Production deployment. Open
