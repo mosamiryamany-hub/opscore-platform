@@ -59,7 +59,7 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!dispatcher-map\\.html$).*)",
       "headers": [
         {
           "key": "X-Frame-Options",

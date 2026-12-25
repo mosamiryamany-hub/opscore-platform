@@ -45,3 +45,30 @@ test('third-party licenses retain exact upstream bytes and verifiable attributio
     assert.throws(() => copyThirdPartyLicense(work, path.join(work, 'missing'), ['LICENSE']), /VENDOR_LICENSE_MISSING/);
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 });
+
+test('Vercel Dispatcher Map CSP is not shadowed by the site-wide CSP', () => {
+  const root = path.resolve(__dirname, '../..');
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const mapRule = config.headers.find(rule => rule.source === '/dispatcher-map.html');
+  const globalRule = config.headers.find(rule => rule.source === '/((?!dispatcher-map\\.html$).*)');
+
+  assert.ok(mapRule, 'Dispatcher Map must have its own scoped CSP rule');
+  assert.ok(globalRule, 'the site-wide security headers must remain configured');
+
+  // Vercel header sources use path-to-regexp patterns. This equivalent matcher
+  // guards the exact path exclusion while retaining the wildcard for all others.
+  const globalMatcher = new RegExp('^' + globalRule.source + '$');
+  assert.equal(globalMatcher.test('/dispatcher-map.html'), false,
+    'the restrictive global CSP must not also match Dispatcher Map');
+  for (const pathname of ['/', '/control-plane.html', '/dispatcher-map.css',
+    '/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs']) {
+    assert.equal(globalMatcher.test(pathname), true,
+      'global security headers must continue to cover ' + pathname);
+  }
+
+  const csp = mapRule.headers.find(header => header.key.toLowerCase() === 'content-security-policy')?.value || '';
+  assert.match(csp, /img-src 'self' data: blob: https:\/\/api\.maptiler\.com/);
+  assert.match(csp, /font-src 'self' data: https:\/\/api\.maptiler\.com/);
+  assert.match(csp, /connect-src 'self' https:\/\/api\.maptiler\.com/);
+  assert.match(csp, /worker-src 'self' blob:/);
+});
