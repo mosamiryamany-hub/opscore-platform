@@ -451,6 +451,13 @@ try {
     env: isolatedBuyerEnv
   });
   console.log('EXTRACTED_BUYER_BACKEND_INSTALL=PASS');
+  // buyer:preflight writes a fresh local report into the extracted tree. Keep it only
+  // when it was part of the signed archive manifest; otherwise remove this test by-product
+  // before asserting that installation left the packaged source file set unchanged.
+  const generatedBuyerPreflight = 'backend/docs/verification/BUYER_PREFLIGHT_RESULT.json';
+  if (!expected.includes(generatedBuyerPreflight)) {
+    fs.rmSync(path.join(extractedRoot, generatedBuyerPreflight), { force: true });
+  }
 
   console.log('RUN clean install from extracted OPSCORE.zip: mobile npm ci');
   cp.execFileSync('npm', ['ci', '--no-audit', '--no-fund'], {
