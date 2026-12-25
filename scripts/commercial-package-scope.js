@@ -118,6 +118,8 @@ const GENERATED_BUYER_EVIDENCE_ALLOWLIST = new Set([
   'backend/docs/BUYER_INSTALLATION_VERIFICATION.json',
   // Required by backend/scripts/verify.js for the buyer package operational loop contract.
   'backend/docs/OPERATIONAL_LOOP.md',
+  // Required by backend/scripts/verify.js to validate the current release documentation contract.
+  'backend/docs/RELEASE_DOCUMENTATION_POLICY.json',
   // Required by backend/src/server.js at runtime; not seller-only evidence.
   'backend/docs/API_INVENTORY.json',
   'backend/docs/verification/RELEASE_TEST_RUN_RESULT.json',
