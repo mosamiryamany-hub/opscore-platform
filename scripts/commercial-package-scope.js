@@ -67,10 +67,40 @@ const EXCLUDED_EXACT = new Set([
   'docs/restored-fingerprint.txt'
 ]);
 
-const EXCLUDED_PATTERNS = Object.freeze([
-  /^docs\\/(?:OPSCORE_|PRODUCTION_|SECTION|TEAM|ITEMS_|RESTORE|RESTORED|NEON_|BACKUP_)/i,
-  /^docs\\/commercial\\/(?:BOUNDED_ACCEPTANCE_STATUS|BUYER_EVIDENCE_INDEX|BUYER_FINAL_VERIFICATION|COMMERCIAL_CLOSEOUT_FINAL|COMMERCIAL_CLOSURE_RESIDUALS|COMMERCIAL_HOLD_DECISION|COMMERCIAL_TRANSFER_CHECKLIST|GIS_MOBILE_ENGINEERING_CLOSURE|NEON_PLAN_LIMITS_NOTE|REMAINING_CLOSEOUT_CHECKLIST|SELLER_CODE_ONLY_CLOSEOUT|SELLER_COMMERCIAL_MODEL)\\./i,
-  /^docs\\/release\\/(?:FINAL_DEPLOYMENT_BINDING_PLAN|LIVE_RELEASE_STATEMENT|MANIFEST_ERRATA|OPSCORE_COMMERCIAL_STATUS|POST_V6_LIVE_EVIDENCE|SOURCE_TO_RELEASE_PROVENANCE_MATRIX|SUPPLY_CHAIN_SELECTIVE_HARVEST|UNIFIED_RELEASE|WEB_FINAL_PRODUCTION|WEB_MOBILE_FEATURE_PARITY|WEB_PRODUCTION_EVIDENCE|WS03_DATABASE_SECURITY_STATUS)\\./i
+const EXCLUDED_FILE_PREFIXES = Object.freeze([
+  'docs/OPSCORE_',
+  'docs/PRODUCTION_',
+  'docs/SECTION',
+  'docs/TEAM',
+  'docs/ITEMS_',
+  'docs/RESTORE',
+  'docs/RESTORED',
+  'docs/NEON_',
+  'docs/BACKUP_',
+  'docs/commercial/BOUNDED_ACCEPTANCE_STATUS',
+  'docs/commercial/BUYER_EVIDENCE_INDEX',
+  'docs/commercial/BUYER_FINAL_VERIFICATION',
+  'docs/commercial/COMMERCIAL_CLOSEOUT_FINAL',
+  'docs/commercial/COMMERCIAL_CLOSURE_RESIDUALS',
+  'docs/commercial/COMMERCIAL_HOLD_DECISION',
+  'docs/commercial/COMMERCIAL_TRANSFER_CHECKLIST',
+  'docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE',
+  'docs/commercial/NEON_PLAN_LIMITS_NOTE',
+  'docs/commercial/REMAINING_CLOSEOUT_CHECKLIST',
+  'docs/commercial/SELLER_CODE_ONLY_CLOSEOUT',
+  'docs/commercial/SELLER_COMMERCIAL_MODEL',
+  'docs/release/FINAL_DEPLOYMENT_BINDING_PLAN',
+  'docs/release/LIVE_RELEASE_STATEMENT',
+  'docs/release/MANIFEST_ERRATA',
+  'docs/release/OPSCORE_COMMERCIAL_STATUS',
+  'docs/release/POST_V6_LIVE_EVIDENCE',
+  'docs/release/SOURCE_TO_RELEASE_PROVENANCE_MATRIX',
+  'docs/release/SUPPLY_CHAIN_SELECTIVE_HARVEST',
+  'docs/release/UNIFIED_RELEASE',
+  'docs/release/WEB_FINAL_PRODUCTION',
+  'docs/release/WEB_MOBILE_FEATURE_PARITY',
+  'docs/release/WEB_PRODUCTION_EVIDENCE',
+  'docs/release/WS03_DATABASE_SECURITY_STATUS'
 ]);
 
 const RELEASE_DOC_ALLOWLIST = new Set([
@@ -85,11 +115,11 @@ const CONTACT_CENTER_DOC_ALLOWLIST = new Set([
 ]);
 
 function isInternalCommercialPath(relativePath) {
-  const path = String(relativePath || '').replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  const path = String(relativePath || '');
   if (!path) return false;
   if (EXCLUDED_PREFIXES.some(prefix => path.startsWith(prefix))) return true;
   if (EXCLUDED_EXACT.has(path)) return true;
-  if (EXCLUDED_PATTERNS.some(pattern => pattern.test(path))) return true;
+  if (EXCLUDED_FILE_PREFIXES.some(prefix => path.startsWith(prefix))) return true;
   if (path.startsWith('docs/release/') && !RELEASE_DOC_ALLOWLIST.has(path)) return true;
   if (path.startsWith('docs/contact-center/') && !CONTACT_CENTER_DOC_ALLOWLIST.has(path)) return true;
   if (path.startsWith('backend/docs/') && path !== 'backend/docs/openapi.json') return true;
