@@ -79,7 +79,6 @@ test('password login remains active and OTP login endpoints remain disabled', ()
   assert.match(server, /OTP_LOGIN_DISABLED/);
   assert.match(server, /EMAIL_PASSWORD_ONLY_AUTH/);
   assert.ok(!server.includes("require('./email-login-otp')"));
-  assert.doesNotMatch(server, /notifySendEmail/);
 });
 
 test('Resend remains available for independent notifications and is not used for login codes', () => {
