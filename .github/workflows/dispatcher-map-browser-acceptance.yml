@@ -44,6 +44,9 @@ jobs:
       - name: Generate pinned same-origin map engines
         working-directory: backend
         run: npm run vendor:map-engines
+      - name: Inspect generated MapLibre worker bundle
+        run: |
+          find backend/web/vendor/maplibre-gl/6.20.0 -maxdepth 2 -type f -printf '%P\\n' | sort
       - name: Run Dispatcher Map and OSRM contract tests
         working-directory: backend
         env:
