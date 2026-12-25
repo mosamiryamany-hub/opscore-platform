@@ -40,13 +40,15 @@ function evaluateThresholds(input) {
   const errorRate = input.errorRate;
   const p95Ms = secondsToMilliseconds(input.p95Seconds);
   const failedThresholds = Array.isArray(input.k6FailedThresholds) ? input.k6FailedThresholds : [];
+  const thresholdCount = Number(input.k6ThresholdCount);
   return {
     p95Ms,
     thresholds: {
       error_rate_below_1_percent: errorRate !== null && errorRate !== undefined &&
         Number.isFinite(Number(errorRate)) && Number(errorRate) < 0.01,
       p95_below_500ms: p95Ms !== null && p95Ms < 500,
-      all_k6_thresholds_met: failedThresholds.length === 0,
+      all_k6_thresholds_met: Number.isInteger(thresholdCount) && thresholdCount > 0 &&
+        failedThresholds.length === 0,
     },
   };
 }
@@ -153,10 +155,12 @@ async function main() {
   // k6 records the outcome of every threshold it evaluated; a missed threshold is
   // evidence even when it is one this script does not re-compute.
   const k6FailedThresholds = [];
+  let k6ThresholdCount = 0;
   for (const name of Object.keys(metrics)) {
     const declared = metrics[name] && metrics[name].thresholds;
     if (!declared) continue;
     for (const expression of Object.keys(declared)) {
+      k6ThresholdCount++;
       if (declared[expression] && declared[expression].ok === false) k6FailedThresholds.push(name + ':' + expression);
     }
   }
@@ -164,6 +168,7 @@ async function main() {
     errorRate: failed,
     p95Seconds,
     k6FailedThresholds,
+    k6ThresholdCount,
   });
   const thresholds = verdict.thresholds;
   const p95Ms = verdict.p95Ms;
