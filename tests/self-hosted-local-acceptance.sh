@@ -813,7 +813,6 @@ RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/fil
 echo "[acceptance] item 80: restored attachment remained readable and authenticated customer/work-order transaction passed"
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
-;" )"
 [ "$M128_LEDGER" = "$EXPECTED_M128_SHA" ] || { echo "migration 128 ledger digest does not match exact source: $M128_LEDGER" >&2; exit 1; }
 M128_RLS="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT relrowsecurity::int || ':' || relforcerowsecurity::int FROM pg_class WHERE oid='public.login_throttle'::regclass;" )"
 [ "$M128_RLS" = "1:1" ] || { echo "migration 128 login_throttle RLS/FORCE RLS invalid: $M128_RLS" >&2; exit 1; }
