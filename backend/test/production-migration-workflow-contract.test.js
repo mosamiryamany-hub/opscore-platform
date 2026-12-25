@@ -104,6 +104,37 @@ test('Production migration workflow pins, applies, and verifies the exact 117-12
   assert.ok(workflow.includes('backend/docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json'));
 });
 
+const pending126to128 = [
+  '126_email_login_otp.sql',
+  '127_repair_email_login_otp_auth_plane.sql',
+  '128_auth_login_throttle_repair.sql'
+];
+const pins126to128 = [
+  ['126_email_login_otp.sql','7d58c466f4ef2e7818570f09cfd9f6e1ed92474189a8f7e88559ddc835c11345'],
+  ['127_repair_email_login_otp_auth_plane.sql','d1064b6202974c44bdeefd1795d8af7f4bc3dcb364fcb8003a4e2d38aa8d510d'],
+  ['128_auth_login_throttle_repair.sql','dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7']
+];
+
+test('Production migration workflow pins, applies, and verifies auth throttle migrations 126-128', () => {
+  assert.ok(workflow.includes("'" + pending126to128.join(',') + "'"));
+  assert.ok(workflow.includes("'128_auth_login_throttle_repair.sql'"));
+  const pending127to128 = '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql';
+  assert.ok(workflow.includes("'" + pending127to128 + "'"));
+  assert.ok(workflow.includes("if [ \"$pending\" = '" + pending127to128 + "' ]; then"));
+  assert.ok((workflow.match(/needs\.rehearse\.outputs\.pending == '127_repair_email_login_otp_auth_plane\.sql,128_auth_login_throttle_repair\.sql'/g) || []).length >= 2);
+  assert.ok(workflow.includes('Apply exact pending password-auth schema repair migrations 126-128'));
+  assert.ok(workflow.includes('Verify password-auth schema migrations 126-128 and login throttle RLS'));
+  assert.ok(workflow.includes('PRODUCTION_AUTH_MIGRATION_126_128_VERIFIED'));
+  assert.ok(workflow.includes('PRODUCTION_LOGIN_THROTTLE_RLS_ACL_FAILED'));
+  assert.ok(workflow.includes('PRODUCTION_DORMANT_OTP_TABLE_RLS_ACL_FAILED'));
+  assert.ok(workflow.includes("dormantOtpSchemaApplied:need.some(([name])=>name==='127_repair_email_login_otp_auth_plane.sql')"));
+  assert.ok(workflow.includes("need.some(([name])=>name==='127_repair_email_login_otp_auth_plane.sql')"));
+  assert.ok(workflow.includes('rollbackPointId:process.env.ROLLBACK_POINT_ID'));
+  for (const [name, hash] of pins126to128) {
+    assert.ok(workflow.includes('"' + name + ':' + hash + '"'), 'missing pinned SHA-256 for ' + name);
+  }
+});
+
 test('Commerce/WMS migration path preserves Production approval, rollback, and HMAC key boundaries', () => {
   const header = workflow.slice(0, workflow.indexOf('permissions:'));
   assert.ok(header.includes('workflow_dispatch:'));

@@ -176,8 +176,20 @@ jobs:
               echo "PRODUCTION_PENDING_SET_OK=$pending"
               echo "PRODUCTION_PENDING_SET_KIND=inventory_acl_125" >> "$GITHUB_OUTPUT"
               ;;
+            '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_126_128" >> "$GITHUB_OUTPUT"
+              ;;
+            '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_127_128" >> "$GITHUB_OUTPUT"
+              ;;
+            '128_auth_login_throttle_repair.sql')
+              echo "PRODUCTION_PENDING_SET_OK=$pending"
+              echo "PRODUCTION_PENDING_SET_KIND=auth_throttle_128" >> "$GITHUB_OUTPUT"
+              ;;
             *)
-              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116_or_125" >&2
+              echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=099_or_100_or_101_104_or_105_116_or_125_or_126_128_or_127_128" >&2
               exit 1
               ;;
           esac
@@ -237,6 +249,38 @@ jobs:
               fi
             done
             echo "PRODUCTION_MIGRATION_PIN_OK 117_125"
+          fi
+          if [ "$pending" = '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' ]; then
+            for pair in \
+              "126_email_login_otp.sql:7d58c466f4ef2e7818570f09cfd9f6e1ed92474189a8f7e88559ddc835c11345" \
+              "127_repair_email_login_otp_auth_plane.sql:d1064b6202974c44bdeefd1795d8af7f4bc3dcb364fcb8003a4e2d38aa8d510d" \
+              "128_auth_login_throttle_repair.sql:dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7"; do
+              name="${pair%%:*}"; want="${pair##*:}"
+              got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+                exit 1
+              fi
+            done
+            echo "PRODUCTION_MIGRATION_PIN_OK 126_128"
+          fi
+          if [ "$pending" = '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' ]; then
+            for pair in \
+              "127_repair_email_login_otp_auth_plane.sql:d1064b6202974c44bdeefd1795d8af7f4bc3dcb364fcb8003a4e2d38aa8d510d" \
+              "128_auth_login_throttle_repair.sql:dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7"; do
+              name="${pair%%:*}"; want="${pair##*:}"
+              got=$(sha256sum "sql/postgres/${name}" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "PRODUCTION_MIGRATION_PIN_MISMATCH name=${name} got=${got} want=${want}" >&2
+                exit 1
+              fi
+            done
+            echo "PRODUCTION_MIGRATION_PIN_OK 127_128"
+          fi
+          if [ "$pending" = '128_auth_login_throttle_repair.sql' ]; then
+            got=$(sha256sum sql/postgres/128_auth_login_throttle_repair.sql | awk '{print $1}')
+            test "$got" = "dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7"
+            echo "PRODUCTION_MIGRATION_PIN_OK 128"
           fi
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
@@ -401,6 +445,35 @@ jobs:
           echo "APPLY_OK status=$status"
       - name: Apply exact pending World Room, owner approval and inventory ACL migrations 117-125
         if: needs.rehearse.outputs.pending == '117_consent_bound_technician_tracking_sessions.sql,118_delivery_operations.sql,119_fleet_telemetry.sql,120_geofence_event_retention.sql,121_privacy_purge_receipt_runtime_grant.sql,122_delivery_fleet_fk_covering_indexes.sql,123_owner_approval_login_gate.sql,124_owner_approval_definer_boundary.sql,125_restore_inventory_immutable_runtime_acl.sql'
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          OPSC_MIGRATION_TARGET_CLASS: production
+          OPSC_MIGRATION_ALLOW_PRODUCTION: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_EXPECTED_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_CONFIRM_DATABASE: ${{ inputs.database }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ steps.uri.outputs.host }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: ${{ inputs.expected_project_id }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ inputs.expected_branch_id }}
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ inputs.expected_branch_id }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/apply-postgres-migrations.js --apply > /tmp/apply.json
+          rc=$?
+          set -e
+          cat /tmp/apply.json || true
+          status=$(node -e "let d={};try{d=JSON.parse(require('fs').readFileSync('/tmp/apply.json','utf8'))}catch{};console.log(d.status||'')")
+          if [ "$rc" -ne 0 ] || [ "$status" != "APPLIED_AND_VERIFIED" ]; then
+            echo "APPLY_FAILED status=$status rc=$rc"
+            exit 1
+          fi
+          echo "APPLY_OK status=$status"
+      - name: Apply exact pending password-auth schema repair migrations 126-128
+        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql'
         working-directory: backend
         env:
           OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
@@ -746,6 +819,103 @@ jobs:
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_117_125_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\\n');
             console.log('PRODUCTION_MIGRATION_117_125_VERIFIED',rows.length,'migrations',acl.length,'RLS/ACL tables');
+            await c.end();
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          EOF
+      - name: Verify password-auth schema migrations 126-128 and login throttle RLS
+        if: needs.rehearse.outputs.pending == '126_email_login_otp.sql,127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '128_auth_login_throttle_repair.sql' || needs.rehearse.outputs.pending == '127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql'
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
+          ROLLBACK_POINT_ID: ${{ needs.rehearse.outputs.snapshot_id }}
+          PENDING_MIGRATIONS: ${{ needs.rehearse.outputs.pending }}
+        run: |
+          set -euo pipefail
+          node <<'EOF'
+          const fs=require('fs');
+          const crypto=require('crypto');
+          const {Client}=require('pg');
+          const all=[
+            ['126_email_login_otp.sql','7d58c466f4ef2e7818570f09cfd9f6e1ed92474189a8f7e88559ddc835c11345'],
+            ['127_repair_email_login_otp_auth_plane.sql','d1064b6202974c44bdeefd1795d8af7f4bc3dcb364fcb8003a4e2d38aa8d510d'],
+            ['128_auth_login_throttle_repair.sql','dd2999eb4e52ed0a9fc325b854dd25c5862df28be536722a007b2b95f5186ca7']
+          ];
+          (async()=>{
+            const pending=process.env.PENDING_MIGRATIONS;
+            const need=pending==='128_auth_login_throttle_repair.sql'?[all[2]]:pending==='127_repair_email_login_otp_auth_plane.sql,128_auth_login_throttle_repair.sql'?[all[1],all[2]]:all;
+            for(const [name,want] of need){
+              const actual=crypto.createHash('sha256').update(fs.readFileSync('sql/postgres/'+name)).digest('hex');
+              if(actual!==want)throw new Error('SOURCE_PIN_MISMATCH '+name);
+            }
+            const manifest=JSON.parse(fs.readFileSync('SALES_PACKAGE_MANIFEST.json','utf8'));
+            for(const [name,want] of need){
+              const entry=(manifest.files||[]).find(x=>x.path==='sql/postgres/'+name);
+              if(!entry||entry.sha256!==want)throw new Error('MANIFEST_PIN_MISMATCH '+name);
+            }
+            const c=new Client({connectionString:process.env.MIGRATION_DATABASE_URL,ssl:{rejectUnauthorized:true}});
+            await c.connect();
+            const names=need.map(x=>x[0]);
+            const rows=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[names])).rows;
+            if(rows.length!==need.length)throw new Error('PRODUCTION_AUTH_MIGRATION_LEDGER_COUNT '+rows.length);
+            for(const [name,want] of need){
+              const row=rows.find(x=>x.filename===name);
+              if(!row||row.sha256!==want)throw new Error('PRODUCTION_AUTH_MIGRATION_LEDGER_MISMATCH '+name);
+            }
+            const throttle=(await c.query(`
+              SELECT c.relrowsecurity,c.relforcerowsecurity,
+                has_table_privilege('opscore_runtime',c.oid,'SELECT') AS can_select,
+                has_table_privilege('opscore_runtime',c.oid,'INSERT') AS can_insert,
+                has_table_privilege('opscore_runtime',c.oid,'UPDATE') AS can_update,
+                has_table_privilege('opscore_runtime',c.oid,'DELETE') AS can_delete,
+                EXISTS(
+                  SELECT 1 FROM aclexplode(COALESCE(c.relacl,acldefault('r',c.relowner))) a
+                  WHERE a.grantee=0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')
+                ) AS public_data_access
+              FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+              WHERE n.nspname='public' AND c.relname='login_throttle'
+            `)).rows;
+            if(throttle.length!==1||!throttle[0].relrowsecurity||!throttle[0].relforcerowsecurity
+              ||!throttle[0].can_select||!throttle[0].can_insert||!throttle[0].can_update||!throttle[0].can_delete
+              ||throttle[0].public_data_access)throw new Error('PRODUCTION_LOGIN_THROTTLE_RLS_ACL_FAILED');
+            const policy=(await c.query(`
+              SELECT policyname,cmd,roles,qual,with_check
+              FROM pg_catalog.pg_policies
+              WHERE schemaname='public' AND tablename='login_throttle' AND policyname='opscore_system_table_guard'
+            `)).rows;
+            if(policy.length!==1||policy[0].cmd!=='ALL'||!policy[0].roles.includes('opscore_runtime')
+              ||policy[0].qual!=='true'||policy[0].with_check!=='true')throw new Error('PRODUCTION_LOGIN_THROTTLE_POLICY_FAILED');
+            if(need.some(([name])=>name==='127_repair_email_login_otp_auth_plane.sql')){
+              const otp=(await c.query(`
+                SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,
+                  EXISTS(
+                    SELECT 1 FROM aclexplode(COALESCE(c.relacl,acldefault('r',c.relowner))) a
+                    WHERE a.grantee=0 AND a.privilege_type IN ('SELECT','INSERT','UPDATE','DELETE')
+                  ) AS public_data_access
+                FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname='public' AND c.relname=ANY($1::text[])
+                ORDER BY c.relname
+              `,[['email_login_otps','email_login_otp_rate']])).rows;
+              if(otp.length!==2||otp.some(x=>!x.relrowsecurity||!x.relforcerowsecurity||x.public_data_access))
+                throw new Error('PRODUCTION_DORMANT_OTP_TABLE_RLS_ACL_FAILED');
+              const otpPolicies=(await c.query(`
+                SELECT tablename,policyname,qual,with_check
+                FROM pg_catalog.pg_policies
+                WHERE schemaname='public' AND tablename=ANY($1::text[])
+              `,[['email_login_otps','email_login_otp_rate']])).rows;
+              if(otpPolicies.length!==2||otpPolicies.some(x=>x.policyname.endsWith('_auth_plane')!==true
+                ||x.qual!=="(current_setting('app.access_mode'::text, true) = 'auth'::text)"
+                ||x.with_check!=="(current_setting('app.access_mode'::text, true) = 'auth'::text)"))
+                throw new Error('PRODUCTION_DORMANT_OTP_AUTH_PLANE_POLICY_FAILED');
+            }
+            const evidence={schemaVersion:'opscore.production-auth-migrations.v1',generatedAt:new Date().toISOString(),
+              rollbackPointId:process.env.ROLLBACK_POINT_ID,migrations:rows,loginThrottle:throttle[0],
+              dormantOtpSchemaApplied:need.some(([name])=>name==='127_repair_email_login_otp_auth_plane.sql'),verified:true};
+            const bytes=Buffer.from(JSON.stringify(evidence,null,2)+'\\n');
+            fs.mkdirSync('docs/verification',{recursive:true});
+            fs.writeFileSync('docs/verification/PRODUCTION_AUTH_MIGRATION_126_128_EVIDENCE.json',bytes);
+            fs.writeFileSync('docs/verification/PRODUCTION_AUTH_MIGRATION_126_128_EVIDENCE.json.sha256',
+              crypto.createHash('sha256').update(bytes).digest('hex')+'  PRODUCTION_AUTH_MIGRATION_126_128_EVIDENCE.json\\n');
+            console.log('PRODUCTION_AUTH_MIGRATION_126_128_VERIFIED',rows.length,'login throttle RLS=FORCED public ACL=DENIED');
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
           EOF
