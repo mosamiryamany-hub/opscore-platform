@@ -39,3 +39,9 @@ test('commercial ZIP retains buyer handoff, install, API contract, source and re
     'backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json'
   ]) assert.equal(isInternalCommercialPath(file), false, file);
 });
+
+test('mobile workflow allowlist remains in buyer package', () => {
+  assert.equal(isInternalCommercialPath('.github/workflows/mobile-ios-archive-validation.yml'), false);
+  assert.equal(isInternalCommercialPath('.github/workflows/mobile-android-preview-apk.yml'), false);
+  assert.equal(isInternalCommercialPath('.github/workflows/opscore-ci.yml'), true);
+});
