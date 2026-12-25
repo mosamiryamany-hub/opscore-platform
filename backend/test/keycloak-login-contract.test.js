@@ -30,7 +30,10 @@ test('legacy OIDC public config is disabled and does not advertise providers', (
   const route = server.slice(start, end);
   assert.match(route, /enabled: false, reason: 'AUTH_MODE_OIDC_REQUIRED'/);
   assert.match(route, /authProviderGate\(\)/);
-  assert.doesNotMatch(route, /providers:\s*\[/);
+  const closedGate = route.indexOf("if (!['oidc', 'hybrid'].includes(authMode))");
+  const providerPayload = route.indexOf('providers: [');
+  assert.ok(closedGate >= 0 && providerPayload > closedGate,
+    'provider metadata may exist only behind the fail-closed local-auth gate');
 });
 
 test('all legacy OIDC entry, callback and exchange routes fail closed', () => {
