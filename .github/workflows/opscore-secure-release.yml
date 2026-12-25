@@ -275,6 +275,38 @@ jobs:
           echo "TAMPERED_ARCHIVE_REJECTION=PASS"
           echo "WRONG_SIGNER_REJECTION=PASS"
 
+      - name: Write source-pinned provenance document for final binding
+        env:
+          STATEMENT_PATH: ${{ runner.temp }}/COMMERCIAL_RELEASE_STATEMENT.json
+          ARCHIVE_PATH: ${{ runner.temp }}/OpsCore-release.zip
+          OUT_PATH: ${{ runner.temp }}/source-pinned-provenance.json
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const statement = JSON.parse(fs.readFileSync(process.env.STATEMENT_PATH, 'utf8'));
+          const st = fs.statSync(process.env.ARCHIVE_PATH);
+          const repo = process.env.GITHUB_REPOSITORY;
+          const workflow = 'https://github.com/' + repo + '/.github/workflows/opscore-secure-release.yml';
+          const provenance = {
+            schemaVersion: 'opscore.source-pinned-build.v1',
+            source: { repository: 'https://github.com/' + repo, commit: statement.sourceCommit },
+            subject: {
+              name: 'OpsCore-release.zip',
+              digest: { sha256: statement.artifact?.sha256?.value },
+              sizeBytes: st.size
+            },
+            builder: {
+              workflow,
+              workflowRef: process.env.GITHUB_REF,
+              workflowCommit: process.env.GITHUB_SHA,
+              runUrl: 'https://github.com/' + repo + '/actions/runs/' + process.env.GITHUB_RUN_ID
+            }
+          };
+          fs.writeFileSync(process.env.OUT_PATH, JSON.stringify(provenance, null, 2) + '\n');
+          console.log('SOURCE_PINNED_PROVENANCE_WRITTEN=PASS');
+          NODE
+
       - name: Upload release and exact-run evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -283,6 +315,7 @@ jobs:
             ${{ runner.temp }}/OpsCore-release.zip
             ${{ runner.temp }}/COMMERCIAL_RELEASE_STATEMENT.json
             ${{ runner.temp }}/OpsCore-release.zip.sigstore.json
+            ${{ runner.temp }}/source-pinned-provenance.json
             mobile/mobile-dependency-audit.json
             mobile/mobile-audit-gate-result.json
             root-dependency-audit.json
