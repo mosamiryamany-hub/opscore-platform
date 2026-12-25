@@ -23,15 +23,18 @@ test('the active authentication provider is always local email/password regardle
   }
 });
 
-test('OTP login endpoints are permanently disabled and the server does not wire OTP to the notification adapter', () => {
+test('OTP login endpoints are permanently disabled and OTP is not wired to Resend', () => {
   assert.match(server, /OTP_LOGIN_DISABLED/);
   assert.match(server, /enabled: false, mode: 'local', reason: 'EMAIL_PASSWORD_ONLY_AUTH'/);
   assert.doesNotMatch(server, /require\(['"]\.\/email-login-otp['"]\)/);
   assert.doesNotMatch(server, /notifySendEmail/);
-  assert.match(server, /require\\(['"]\\.\\/adapters\\/notifications['"]\\)\\.sendEmail/);
+});
+
+test('Resend remains available for non-login notification integrations', () => {
   const notifications = read('src/adapters/notifications.js');
-  assert.match(notifications, /RESEND_API_KEY/);
-  assert.match(notifications, /https:\\/\\/api\\.resend\\.com\\/emails/);
+  assert.ok(server.includes("require('./adapters/notifications').sendEmail"));
+  assert.ok(notifications.includes('RESEND_API_KEY'));
+  assert.ok(notifications.includes('https://api.resend.com/emails'));
 });
 
 test('all OIDC entry, callback, exchange and config endpoints fail closed behind the local-only gate', () => {
