@@ -68,7 +68,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.renderedGeofenceFeatureCount()>0,null,{timeout:10000});
-  assert.equal(ready.geofenceFeatureCount,1,'tenant geofence fixture must project into the map source');
+  assert.equal((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.mapReadiness())).geofenceFeatureCount,1,'tenant geofence fixture must project into the map source');
   assert.equal(ready.fleetTelemetryFeatureCount,1);
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds().includes('site-a'),null,{timeout:15000});
   assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
