@@ -87,7 +87,7 @@ test('commercial ZIP excludes internal operational records but retains buyer han
 
 test('clean buyer ZIP builder stages and regenerates backend provenance after internal exclusions', () => {
   const builder = fs.readFileSync(path.resolve(__dirname, '..', '..', 'scripts', 'create-client-delivery-zip.js'), 'utf8');
-  assert.match(builder, /scripts\\/generate-provenance\\.js/);
+  assert.ok(builder.includes('scripts/generate-provenance.js'));
   assert.match(builder, /opscore-client-package-/);
   assert.match(builder, /node_modules/);
   assert.match(builder, /isInternalCommercialPath/);
