@@ -34,7 +34,7 @@ test('Resend remains available for non-login notification integrations', () => {
   const notifications = read('src/adapters/notifications.js');
   assert.ok(server.includes("require('./adapters/notifications').sendEmail"));
   assert.ok(notifications.includes('RESEND_API_KEY'));
-  assert.ok(notifications.includes('https://api.resend.com/emails'));
+  assert.match(notifications, /postJson\(\s*'https:\/\/api\.resend\.com\/emails',/);
 });
 
 test('all OIDC entry, callback, exchange and config endpoints fail closed behind the local-only gate', () => {
