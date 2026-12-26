@@ -17,7 +17,7 @@ function resolveTool(name) {
 }
 // Output location is supplied by the runner, never by command-line input.
 // The archive name is a fixed constant so argv cannot influence filesystem paths.
-const outputDirectory = process.env.RUNNER_TEMP || process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR;
+const outputDirectory = process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR || process.env.RUNNER_TEMP;
 if (typeof outputDirectory !== 'string' || outputDirectory.length === 0) {
   throw new Error('CLIENT_ZIP_OUTPUT_DIRECTORY_REQUIRED');
 }
