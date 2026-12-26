@@ -22,7 +22,7 @@ test('version and native permission declarations are explicit', () => {
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(app.version, pkg.version);
   assert.equal(app.ios.buildNumber, pkg.version);
-  assert.equal(app.android.versionCode, Number(pkg.version.split('.')[0]) * 1000000 + Number(pkg.version.split('.')[1]) * 1000 + Number(pkg.version.split('.')[2]) + 10000);
+  assert.equal(app.android.versionCode, Number(pkg.version.split('.')[0]) * 1000000 + Number(pkg.version.split('.')[1]) * 10000 + Number(pkg.version.split('.')[2]));
   for (const permission of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA']) {
     assert.ok(app.android.permissions.includes(permission));
   }
