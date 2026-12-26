@@ -2,14 +2,14 @@
   "expo": {
     "name": "OpsCore Mobile",
     "slug": "opscore-mobile",
-    "version": "0.1.17",
+    "version": "0.1.18",
     "orientation": "portrait",
     "scheme": "opscore",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.opscore.mobile",
-      "buildNumber": "0.1.17",
+      "buildNumber": "0.1.18",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "OpsCore uses your location to support technician check-in and field operations.",
         "NSCameraUsageDescription": "OpsCore uses the camera to capture work-order evidence and scan server, asset and material QR/barcodes.",
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "com.opscore.mobile",
-      "versionCode": 10017,
+      "versionCode": 10018,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
