@@ -10,17 +10,10 @@ const security = require('../src/security');
 const html = fs.readFileSync(path.join(root, 'web/control-plane.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
+const { assertLegacyModesResolveToLocal } = require('./helpers/legacy-auth-mode-gate.js');
+
 test('authentication remains local email/password for every legacy deployment mode', () => {
-  const original = process.env.AUTH_MODE;
-  try {
-    for (const mode of ['local', 'email_otp', 'oidc', 'hybrid', 'google', 'sso']) {
-      process.env.AUTH_MODE = mode;
-      assert.equal(security.authProviderGate(), 'local', mode);
-    }
-  } finally {
-    if (original === undefined) delete process.env.AUTH_MODE;
-    else process.env.AUTH_MODE = original;
-  }
+  assertLegacyModesResolveToLocal(security);
 });
 
 test('legacy OIDC public config is disabled and does not advertise providers', () => {
