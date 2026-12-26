@@ -68,8 +68,11 @@ test('Expo Crypto lock integrity and committed CycloneDX provenance match exact 
   assert.equal(headBlob,gitBlobSha,'current mainline must contain the exact SBOM blob');
   // Squash-merging the SBOM repair preserves the content-addressed provenance, not its original commit ancestry.
   // If the historical source commit is present in this checkout, verify its blob; otherwise HEAD binding is authoritative.
-  const sourceBlobResult=require('node:child_process').spawnSync('git',['rev-parse',inventory.source.commit+':docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'});
-  if(sourceBlobResult.status===0)assert.equal(sourceBlobResult.stdout.trim(),gitBlobSha,'historical source commit must contain the exact SBOM blob');
+  assert.match(inventory.source.commit,/^[a-f0-9]{40}$/,'lockfile source commit must be recorded');
+  assert.match(inventory.source.sbomCommit,/^[a-f0-9]{40}$/,'SBOM content commit must be recorded separately');
+  const sourceBlobResult=require('node:child_process').spawnSync('git',['rev-parse',inventory.source.sbomCommit+':docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'});
+  assert.equal(sourceBlobResult.status,0,'recorded SBOM content commit must exist in fetched history');
+  assert.equal(sourceBlobResult.stdout.trim(),gitBlobSha,'recorded SBOM content commit must contain the exact SBOM blob');
  }else{
   // Customer archives intentionally omit .git. Their source provenance remains verifiable
   // against the content-addressed Git blob recorded in the signed-off inventory, while the
