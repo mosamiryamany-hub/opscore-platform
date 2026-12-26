@@ -304,7 +304,7 @@ test('operational signed routes pass the required-context gate only when their P
   );
 });
 
-test('global session autobind remains Preview-only and satisfies the route requirement only when enabled', () => {
+test('global session autobind works in Preview and in unheld Production when explicitly enabled', () => {
   const enabled = {
     VERCEL_ENV: 'preview',
     OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true',
@@ -312,11 +312,23 @@ test('global session autobind remains Preview-only and satisfies the route requi
   };
   assert.equal(policy.signedSessionAutobindEnabled(enabled), true);
   assert.equal(policy.signedTenantContextRouteError({ method: 'GET', url: '/api/v1/assets' }, enabled), null);
-  const production = { ...enabled, VERCEL_ENV: 'production' };
-  assert.equal(policy.signedSessionAutobindEnabled(production), false);
+  const productionHeld = {
+    ...enabled,
+    VERCEL_ENV: 'production',
+    OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true',
+    OPSC_PRODUCTION_HOLD: 'true'
+  };
+  assert.equal(policy.signedSessionAutobindEnabled(productionHeld), false);
+  const productionOpen = {
+    ...enabled,
+    VERCEL_ENV: 'production',
+    OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true',
+    OPSC_PRODUCTION_HOLD: 'false'
+  };
+  assert.equal(policy.signedSessionAutobindEnabled(productionOpen), true);
   assert.equal(
-    policy.signedTenantContextRouteError({ method: 'GET', url: '/api/v1/assets' }, production),
-    'SIGNED_TENANT_CONTEXT_ROUTE_NOT_ENABLED'
+    policy.signedTenantContextRouteError({ method: 'GET', url: '/api/v1/me' }, productionOpen),
+    null
   );
 });
 
@@ -354,10 +366,11 @@ test('Production signed context remains disabled when the immutable release proo
   assert.equal(policy.signedWorkOrdersWriteEnabled(
     { method: 'POST', url: '/api/v1/customers' }, productionRead
   ), false);
-  assert.equal(policy.signedSessionAutobindEnabled(productionRead), false);
+  // Explicit session autobind is allowed on unheld Production even when proof lags.
+  assert.equal(policy.signedSessionAutobindEnabled(productionRead), true);
   assert.equal(policy.signedTenantContextRouteError(
     { method: 'GET', url: '/api/v1/customers' }, productionRead
-  ), 'SIGNED_TENANT_CONTEXT_ROUTE_NOT_ENABLED');
+  ), null);
 });
 
 test('Production signed context requires the independent Production flag, hold=false, and exact release proof', () => {
