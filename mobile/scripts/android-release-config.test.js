@@ -52,11 +52,12 @@ test('HTTPS-only origin validation and the OpsCore custom scheme are defined', (
   assert.match(api, /API_BASE_URL_MUST_USE_HTTPS/);
 });
 
-test('server QR scanner, manual HTTPS origin and invite deep links are wired into the app', () => {
+test('operational QR scanner, manual HTTPS origin and invite deep links are wired into the app', () => {
   const login = fs.readFileSync(path.join(root, 'src', 'components', 'LoginGate.js'), 'utf8');
-  assert.match(login, /CameraView/);
-  assert.match(login, /barcodeTypes:\s*\[['"]qr['"]\]/);
-  assert.match(login, /setServerBaseUrl\(data\)/);
+  const scanner = fs.readFileSync(path.join(root, 'src', 'components', 'AssetScanner.js'), 'utf8');
+  assert.match(scanner, /CameraView/);
+  assert.match(scanner, /barcodeTypes/);
+  assert.doesNotMatch(login, /CameraView|barcodeTypes|setServerBaseUrl\(data\)/);
   assert.match(login, /api\.login\(email\.trim\(\), password, organizationId\)/);
   assert.match(login, /placeholder=["']https:/);
   assert.match(login, /setServerBaseUrl\(serverUrl\.trim\(\)\)/);
