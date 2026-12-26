@@ -36,7 +36,7 @@ test('item109: external map assets are opt-in and the default policy is same-ori
   const end = server.indexOf('}', server.indexOf('content-security-policy', start));
   assert.ok(start >= 0 && end > start);
   const policy = server.slice(start, end);
-  assert.match(policy, /externalDispatcherMapAssetsEnabled\(\)/, 'the CSP must depend on the opt-in');
+  assert.match(policy, /browserDirectMapAssetsEnabled\(\)/, 'the CSP must depend on the safe browser-direct policy');
   assert.match(policy, /script-src 'self';/, 'the default policy may not allow a CDN script');
   // The third-party origins may only appear in the enabled branch.
   const disabledBranch = policy.slice(policy.lastIndexOf(': "default-src'));
