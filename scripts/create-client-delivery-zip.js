@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const cp = require('node:child_process');
-const SAFE_PATH = ['/usr/local/bin', '/usr/bin', '/bin'].join(path.delimiter);
+const SAFE_PATH = ['/usr/bin', '/bin'].join(path.delimiter);
 const childEnv = { ...process.env, PATH: SAFE_PATH };
 const { isInternalCommercialPath } = require('./commercial-package-scope');
 
@@ -79,6 +79,7 @@ try {
   cp.execFileSync('zip', ['-q', '-r', output, '-@'], {
     cwd: staging,
     input: stagedFiles.join('\n') + '\n',
+    env: childEnv,
     stdio: ['pipe', 'inherit', 'inherit']
   });
   cp.execFileSync('unzip', ['-tq', output], { env: childEnv, stdio: 'inherit' });
