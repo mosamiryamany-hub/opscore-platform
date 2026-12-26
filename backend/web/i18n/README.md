@@ -19,10 +19,10 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 - 99 locales contain machine-assisted draft translations (English is the source locale).
 - No locale falls back to English; `din`, `nus`, `pau` and `ch` were removed per the PR #567 decision.
 - English (`en`) is the source locale.
-- Native-speaker linguistic review completed: **0/100**.
+- Native-speaker linguistic review completed: **0/99 machine-draft translations**.
 - Production-qualified locales: **0/100** until native-speaker/domain review and required voice/provider tests are independently completed.
 
-A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 101-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
+A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 100-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
 
 Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from the runtime catalogue and locale resource directory pending complete linguistic remediation and native-speaker review. Their source history remains in Git; they are not selectable by the runtime.
 
