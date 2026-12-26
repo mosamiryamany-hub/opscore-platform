@@ -24,7 +24,7 @@ const BUYER_RESIDUALS = Object.freeze([
   {
     id: 'nativeTranslationReview',
     status: 'REMAINING_BUYER',
-    scope: 'Native-speaker review remains 0/100 machine-draft locale entries; production language qualification remains 0/101 selectable runtime locales. The four English-fallback locale codes (din, nus, pau, ch) and nine withdrawn codes (ms, sw, hy, uz, my, ml, es, sr, te) are excluded from the selectable runtime catalogue.'
+    scope: 'Native-speaker review remains outstanding for the 99 machine-draft Contact Center locale resources; production language qualification remains pending for all 100 selectable Contact Center locales and all 23 website locales. Structural file integrity does not establish linguistic approval or voice-provider quality.'
   },
   {
     id: 'licensedStreetMap',
