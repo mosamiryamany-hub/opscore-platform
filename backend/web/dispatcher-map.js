@@ -450,10 +450,8 @@ function resolveMapStyleFromContainer(container, remote) {
   try {
     const parsed = new URL(styleUrl, window.location.origin);
     const sameOrigin = parsed.origin === window.location.origin;
-    const allowedDirectProvider = parsed.protocol === 'https:' &&
-      ['api.maptiler.com', 'tiles.openfreemap.org'].includes(parsed.hostname);
-    if (!sameOrigin && !allowedDirectProvider) {
-      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · unapproved style origin rejected', attribution: '' };
+    if (!sameOrigin) {
+      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · non-local style origin rejected', attribution: '' };
     }
     return { style: parsed.href, external: true, label, attribution };
   } catch {
