@@ -152,44 +152,40 @@ function mapProxyModeEnabled() {
   return String(process.env.OPSCORE_MAP_BROWSER_DIRECT || '').trim().toLowerCase() !== 'true';
 }
 
+function browserDirectMapAssetsEnabled() {
+  return config.nodeEnv !== 'production' &&
+    externalDispatcherMapAssetsEnabled() &&
+    !mapProxyModeEnabled();
+}
+
+function buildDispatcherStreetLayers() {
+  return [
+    { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
+    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
+    { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
+    { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
+    { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
+    { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
+    { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
+  ];
+}
+
 function buildSameOriginBasemapStyle() {
   const key = dispatcherStreetMapKey();
-  // Relative URLs are resolved against the document origin. Do not trust Host or
-  // X-Forwarded-Host when generating browser-facing resource URLs.
-  if (key) {
-    return {
-      version: 8,
-      name: 'OpsCore Streets (same-origin proxy)',
-      sources: { openmaptiles: { type: 'vector', url: '/api/v1/map/upstream/tiles.json?provider=maptiler' } },
-      glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=maptiler',
-      sprite: '/api/v1/map/upstream/sprite/sprite?provider=maptiler',
-      layers: [
-        { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
-        { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
-        { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
-        { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
-        { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
-        { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
-        { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
-      ],
-      metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': 'maptiler' }
-    };
-  }
+  const provider = key ? 'maptiler' : 'openfreemap';
   return {
     version: 8,
-    name: 'OpsCore Streets (same-origin OpenFreeMap proxy)',
-    sources: { openmaptiles: { type: 'vector', url: '/api/v1/map/upstream/tiles.json?provider=openfreemap' } },
-    glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',
-    sprite: '/api/v1/map/upstream/sprite/sprite?provider=openfreemap',
-    layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
-      { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
-      { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
-      { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
-      { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
-      { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
-    ],
-    metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': 'openfreemap' }
+    name: key ? 'OpsCore Streets (same-origin MapTiler proxy)' : 'OpsCore Streets (same-origin OpenFreeMap proxy)',
+    sources: {
+      openmaptiles: {
+        type: 'vector',
+        url: '/api/v1/map/upstream/tiles.json?provider=' + provider
+      }
+    },
+    glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=' + provider,
+    sprite: '/api/v1/map/upstream/sprite/sprite?provider=' + provider,
+    layers: buildDispatcherStreetLayers(),
+    metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': provider }
   };
 }
 
@@ -1876,7 +1872,7 @@ function sendFile(res, file, download) {
     // ADR-006: no third-party map origin is reachable unless the deployment turns
     // external map assets on explicitly. The default document policy is same-origin
     // only, and the page body is rewritten below to match.
-    if (externalDispatcherMapAssetsEnabled()) {
+    if (browserDirectMapAssetsEnabled()) {
       const extra = dispatcherExternalCspExtras();
       headers['content-security-policy'] =
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" +
@@ -1908,7 +1904,7 @@ function sendFile(res, file, download) {
     let html = fs.readFileSync(file, 'utf8')
       .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
       .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
-    if (externalDispatcherMapAssetsEnabled()) {
+    if (browserDirectMapAssetsEnabled()) {
       const styleUrl = dispatcherExternalStyleUrl();
       const attr = dispatcherStreetMapKey()
         ? '© MapTiler © OpenStreetMap contributors'
@@ -2580,7 +2576,7 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config') {
     // Prefer same-origin proxy so the browser never contacts a tile vendor (view privacy).
-    const browserDirect = config.nodeEnv !== 'production' && externalDispatcherMapAssetsEnabled() && !mapProxyModeEnabled();
+    const browserDirect = browserDirectMapAssetsEnabled();
     const key = dispatcherStreetMapKey();
     if (browserDirect) {
       const styleUrl = dispatcherExternalStyleUrl();
