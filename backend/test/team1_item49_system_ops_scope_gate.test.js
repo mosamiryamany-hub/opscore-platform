@@ -183,6 +183,8 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/technicians/tracking-sessions/{id}/stop',
     // PR map basemap: public street-style opt-in config for static CDN hosts
     'GET /api/v1/map/basemap-config',
+    // PR #1294: public same-origin style document; no tenant context or signed-route scope is exposed.
+    'GET /api/v1/map/basemap-style',
     'POST /api/v1/auth/otp/request',
     'POST /api/v1/auth/otp/verify',
     'GET /api/v1/auth/otp/config'
