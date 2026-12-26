@@ -9,7 +9,9 @@
   const isContactCenterPage = (() => {
     try {
       const pathname = typeof location.pathname === 'string' ? location.pathname : new URL(location.href).pathname;
-      const base = pathname.replace(/\/+$/, '') || '/';
+      let base = pathname;
+      while (base.length > 1 && base.endsWith('/')) base = base.slice(0, -1);
+      if (!base) base = '/';
       return (
         base.endsWith('/contact-center.html')
         || base.endsWith('/contact-center')

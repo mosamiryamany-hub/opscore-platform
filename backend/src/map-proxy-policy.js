@@ -44,7 +44,7 @@ function validGlyphPath(rest) {
 }
 
 function validSpriteSuffix(suffix) {
-  return /^(?:|\.json|\.png|@2x\.json|@2x\.png)$/.test(suffix);
+  return /^(?:\.json|\.png|@2x\.json|@2x\.png)?$/.test(suffix);
 }
 
 function resolveMapUpstreamTarget(reqUrl, apiKey = '') {

@@ -32,7 +32,7 @@ function pageFiles() {
     }
   }
   walk(WEB);
-  return pages.sort();
+  return pages.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 const strings = Object.entries(visibleMap.strings)
