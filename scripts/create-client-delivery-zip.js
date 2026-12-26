@@ -50,8 +50,8 @@ if (!files.includes('docs/env.self-hosted.example')) throw new Error('SELF_HOSTE
 if (!files.includes('docs/self-hosted/RUNTIME_COMPOSE.md')) throw new Error('SELF_HOSTED_RUNTIME_GUIDE_MISSING');
 
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-client-package-'));
+let stagedBytes = 0;
 try {
-  let stagedBytes = 0;
   for (const rel of files) {
     const source = path.join(root, rel);
     const target = path.join(staging, rel);
