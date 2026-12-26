@@ -6,8 +6,20 @@ const cp = require('node:child_process');
 const { isInternalCommercialPath } = require('./commercial-package-scope');
 
 const root = path.resolve(__dirname, '..');
+const FIXED_TOOL_DIRS = ['/usr/local/sbin', '/usr/local/bin', '/usr/sbin', '/usr/bin', '/sbin', '/bin'];
+const FIXED_TOOL_ENV = { ...process.env, PATH: FIXED_TOOL_DIRS.join(':') };
+function resolveTool(name) {
+  for (const dir of FIXED_TOOL_DIRS) {
+    const candidate = path.join(dir, name);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return name;
+}
 const requested = process.argv[2];
 if (!requested) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
+if (!/^[A-Za-z0-9._/-]+\.zip$/.test(requested) || requested.split('/').includes('..')) {
+  throw new Error('CLIENT_ZIP_OUTPUT_PATH_INVALID');
+}
 const output = path.resolve(requested);
 if (output === root || output.startsWith(root + path.sep)) {
   throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
@@ -66,12 +78,13 @@ try {
     }
   }
   collectStaged(staging);
-  cp.execFileSync('zip', ['-q', '-r', output, '-@'], {
+  cp.execFileSync(resolveTool('zip'), ['-q', '-r', output, '-@'], {
     cwd: staging,
     input: stagedFiles.join('\n') + '\n',
-    stdio: ['pipe', 'inherit', 'inherit']
+    stdio: ['pipe', 'inherit', 'inherit'],
+    env: FIXED_TOOL_ENV
   });
-  cp.execFileSync('unzip', ['-tq', output], { stdio: 'inherit' });
+  cp.execFileSync(resolveTool('unzip'), ['-tq', output], { stdio: 'inherit', env: FIXED_TOOL_ENV });
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }

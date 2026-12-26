@@ -41,17 +41,21 @@ async function stopServer(child) {
   });
 }
 
+function makeRequester(base) {
+  return async (p, opts = {}) => {
+    const r = await fetch(base + p, { ...opts, headers: { origin: base, ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(opts.headers || {}) } });
+    const data = await r.json().catch(() => null);
+    return { r, data };
+  };
+}
+
 test('password login happy path: 200 + __Host-opscore_session cookie + protected GET 200', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pwlogin-ok-'));
   const { child, port } = startServer(dir);
   try {
     await waitForServer(child);
     const base = 'http://127.0.0.1:' + port;
-    const req = async (p, opts = {}) => {
-      const r = await fetch(base + p, { ...opts, headers: { origin: base, ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(opts.headers || {}) } });
-      const data = await r.json().catch(() => null);
-      return { r, data };
-    };
+    const req = makeRequester(base);
     let x = await req('/api/v1/auth/bootstrap', { method: 'POST', body: JSON.stringify({ orgName: 'Login E2E', email: 'owner@example.com', password: 'Strong-pass-2026' }) });
     assert.equal(x.r.status, 201);
     x = await req('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email: 'owner@example.com', password: 'Strong-pass-2026' }) });
@@ -69,11 +73,7 @@ test('wrong password: 401 INVALID_CREDENTIALS and login_throttle attempts increm
   try {
     await waitForServer(child);
     const base = 'http://127.0.0.1:' + port;
-    const req = async (p, opts = {}) => {
-      const r = await fetch(base + p, { ...opts, headers: { origin: base, ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(opts.headers || {}) } });
-      const data = await r.json().catch(() => null);
-      return { r, data };
-    };
+    const req = makeRequester(base);
     let x = await req('/api/v1/auth/bootstrap', { method: 'POST', body: JSON.stringify({ orgName: 'Login E2E Bad', email: 'owner@example.com', password: 'Strong-pass-2026' }) });
     assert.equal(x.r.status, 201);
     for (let i = 0; i < 2; i++) {

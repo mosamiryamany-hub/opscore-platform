@@ -12,6 +12,17 @@ const points = [
 ];
 const fleetPoints = [{vehicleId:'vehicle-a',vehicleCode:'V-01',latitude:30.0644,longitude:31.2557,observedAt:'2026-12-25T10:06:00Z',receivedAt:'2026-12-25T10:06:01Z',accuracyMeters:8,speedKph:24,sourceProvenance:'registered_device'}];
 function json(res,status,value){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(value));}
+const STATIC_PATH_PATTERN=/^\/[A-Za-z0-9._/-]+$/;
+function resolveStaticFile(pathname){
+ if(typeof pathname!=='string'||!STATIC_PATH_PATTERN.test(pathname))return null;
+ const segments=pathname.split('/').filter(Boolean);
+ if(!segments.length||segments.some(segment=>segment==='.'||segment==='..'))return null;
+ const resolved=path.resolve(path.join(WEB,...segments));
+ if(!resolved.startsWith(WEB+path.sep))return null;
+ let stats;try{stats=fs.statSync(resolved);}catch{return null;}
+ if(!stats.isFile())return null;
+ return resolved;
+}
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://127.0.0.1');
  if(u.pathname.startsWith('/api/')){
@@ -27,8 +38,8 @@ const server=http.createServer((req,res)=>{
  }
  let pathname;try{pathname=decodeURIComponent(u.pathname);}catch{res.writeHead(400);return res.end();}
  if(pathname==='/')pathname='/dispatcher-map.html';
- const file=path.resolve(WEB,'.'+pathname);
- if(!file.startsWith(WEB+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found');}
+ const file=resolveStaticFile(pathname);
+ if(!file){res.writeHead(404);return res.end('not found');}
  const ext=path.extname(file).toLowerCase(),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.wasm':'application/wasm'};
  const h={'content-type':types[ext]||'application/octet-stream','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','cache-control':'no-store'};
  if(pathname==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')h['cross-origin-embedder-policy']='credentialless';
@@ -107,4 +118,4 @@ const server=http.createServer((req,res)=>{
   await new Promise(ok=>{server.close(ok);server.closeAllConnections?.();});
   if(forcedExit)clearTimeout(forcedExit);
  }
-})();
+})().catch(error=>{console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_HARNESS_FAILED');console.error(error&&error.stack?error.stack:error);process.exitCode=1;});
