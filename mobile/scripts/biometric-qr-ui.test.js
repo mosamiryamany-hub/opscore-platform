@@ -27,15 +27,17 @@ test('server origin cannot change while a protected session exists, even while b
  assert.match(api,/hasStoredAuth/);
  assert.match(api,/assertServerOriginChangeAllowed\(currentOrigin, origin, authenticated\)/);
 });
-test('QR scanner only configures HTTPS server; email/password remain required for identity',()=>{
+test('login screen has no QR or camera authentication path; email/password remain required for identity',()=>{
  const login=read('src/components/LoginGate.js');
- assert.match(login,/CameraView/);
- assert.match(login,/barcodeTypes:\s*\['qr'\]/);
- assert.match(login,/setServerBaseUrl\(data\)/);
+ assert.doesNotMatch(login,/CameraView|barcodeTypes|startScan|onBarcodeScanned/);
+ assert.match(login,/SERVER HTTPS ORIGIN/);
+ assert.match(login,/setServerBaseUrl\(serverUrl\.trim\(\)\)/);
  assert.match(login,/api\.login\(email\.trim\(\), password, organizationId\)/);
- assert.match(login,/This QR configures the trusted HTTPS server only/);
  assert.match(login,/WORK EMAIL/);
  assert.match(login,/PASSWORD/);
+ const operations=read('src/components/AssetScanner.js');
+ assert.match(operations,/CameraView/);
+ assert.match(operations,/barcodeTypes/);
 });
 test('app identity assets and native biometrics/camera permissions are configured',()=>{
  const config=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')).expo;

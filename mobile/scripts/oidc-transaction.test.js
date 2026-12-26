@@ -29,10 +29,8 @@ test('actual client event code prefers Expo randomUUID and uses CSPRNG-only fall
  assert.throws(()=>eventId({}),/SECURE_RANDOM_GENERATOR_UNAVAILABLE/);
  assert.throws(()=>eventId({getRandomValues:()=>{throw new Error('native RNG failed')}}),/native RNG failed/);
 });
-test('callback origin/expiry checks precede token exchange; no token logging or plaintext transaction storage',()=>{
+test('Mobile login does not expose OIDC callback, token exchange or transaction storage',()=>{
  const s=fs.readFileSync(path.resolve(__dirname,'../src/components/LoginGate.js'),'utf8');
- assert.ok(s.indexOf('assertOidcTransaction(pending,')<s.indexOf('const result = await api.oidcMobileExchange('));
+ assert.doesNotMatch(s,/assertOidcTransaction|oidcMobileExchange|oidcMobileStart|OIDC_PENDING_KEY|Linking\.addEventListener/);
  assert.doesNotMatch(s,/console\.(?:log|debug|info|warn|error)\(|AsyncStorage/);
- assert.match(s,/SecureStore\.WHEN_UNLOCKED_THIS_DEVICE_ONLY/);
- assert.match(s,/SecureStore\.deleteItemAsync\(OIDC_PENDING_KEY/);
 });

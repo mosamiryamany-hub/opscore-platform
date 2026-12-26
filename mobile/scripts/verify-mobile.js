@@ -88,7 +88,8 @@ check('authenticated server switching requires sign-out',serverConfigSource.incl
 check('offline sync scope binds server origin and tenant identity',syncScopeSource.includes('serverOrigin: origin')&&syncScopeSource.includes('userId: user')&&syncScopeSource.includes('organizationId: organization')&&app.includes('createServerScopedSyncScope(apiBase(),a.userId,a.organizationId)'));
 check('other-server offline work remains preserved and blocks false all-synced claim',dbSource.includes('export async function getOtherSyncScopeCounts(')&&dbSource.includes('scope <> ?')&&app.includes('Offline work saved under another server or account')&&app.includes('&&!legacyTotal&&'));
 check('QR/deep-link server invite is validated and persisted',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('setServerBaseUrl(raw)'));
-check('login exposes validated server URL configuration',fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('SERVER HTTPS ORIGIN')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('Scan organization QR')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('WORK EMAIL')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('PASSWORD'));
+const loginSource=fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8');
+check('login exposes validated HTTPS origin configuration without QR/provider login',loginSource.includes('SERVER HTTPS ORIGIN')&&loginSource.includes('setServerBaseUrl(serverUrl.trim())')&&loginSource.includes('WORK EMAIL')&&loginSource.includes('PASSWORD')&&!/CameraView|Scan organization QR|oidcMobile(Start|Exchange)/i.test(loginSource));
 
 
 
