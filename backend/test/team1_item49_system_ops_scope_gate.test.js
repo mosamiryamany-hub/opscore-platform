@@ -185,6 +185,8 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'GET /api/v1/map/basemap-config',
     // PR #1294: public same-origin style document; no tenant context or signed-route scope is exposed.
     'GET /api/v1/map/basemap-style',
+    // PR #1294: public tile/font/sprite proxy with strict fixed-host and resource-path allowlists; no tenant data.
+    'GET /api/v1/map/upstream/{resource}',
     'POST /api/v1/auth/otp/request',
     'POST /api/v1/auth/otp/verify',
     'GET /api/v1/auth/otp/config'
