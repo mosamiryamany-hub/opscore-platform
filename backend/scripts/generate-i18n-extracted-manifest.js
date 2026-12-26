@@ -54,6 +54,6 @@ const manifest = {
 };
 
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'EXTRACTED_STRING_MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\\n');
+fs.writeFileSync(path.join(OUT, 'EXTRACTED_STRING_MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\n');
 process.stdout.write('I18N_EXTRACTED_MANIFEST_GENERATED pages=' + pages.length +
-  ' uniqueStrings=' + manifest.totals.uniqueStrings + ' sourceEntries=' + strings.length + '\\n');
+  ' uniqueStrings=' + manifest.totals.uniqueStrings + ' sourceEntries=' + strings.length + '\n');
