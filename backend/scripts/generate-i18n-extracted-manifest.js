@@ -41,7 +41,6 @@ const strings = Object.entries(visibleMap.strings)
 const pages = pageFiles().map(page => ({ page }));
 const manifest = {
   schemaVersion: 'opscore.extracted-visible-string-manifest.v1',
-  generatedAt: new Date().toISOString(),
   sourceCommit: visibleMap.sourceCommit,
   baseLocale: localeManifest.baseLocale || 'en',
   totals: {
