@@ -230,7 +230,7 @@
     const visit = (node) => {
       if (!node || node.nodeType !== 3) return;
       const parent = node.parentElement;
-      if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
+      if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-machine-notice]')) return;
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
       const source = record && current === record.rendered ? record.source : current;
@@ -325,10 +325,35 @@
     return init(canonical, { emit: true });
   }
 
+  const WEB_MACHINE_NOTICE = Object.freeze({
+    en: 'Machine translation',
+    ar: 'ترجمة آلية',
+    pt: 'Tradução automática',
+    yue: '機器翻譯',
+    zh: '机器翻译',
+    zu: 'Ukuhumusha komshini',
+    fr: 'Traduction automatique',
+    de: 'Maschinelle Übersetzung',
+    it: 'Traduzione automatica',
+    hi: 'मशीन अनुवाद',
+    ru: 'Машинный перевод',
+    ja: '機械翻訳',
+    tr: 'Makine çevirisi',
+    ko: '기계 번역',
+    id: 'Terjemahan mesin',
+    nl: 'Machinevertaling',
+    pl: 'Tłumaczenie maszynowe',
+    bn: 'মেশিন অনুবাদ',
+    ur: 'مشینی ترجمہ',
+    vi: 'Bản dịch máy',
+    th: 'การแปลด้วยเครื่อง',
+    uk: 'Машинний переклад',
+    el: 'Μηχανική μετάφραση'
+  });
   function machineNotice(code) {
-    // Website switcher shows the fixed two-word operator notice.
-    // Contact Center keeps the longer per-locale MACHINE_NOTICE strings.
-    if (!isContactCenterPage) return 'ترجمة آلية';
+    // The full Contact Center catalogue retains its detailed per-locale notice.
+    // The 23 approved website locales show the concise localized machine-translation label.
+    if (!isContactCenterPage) return WEB_MACHINE_NOTICE[code] || WEB_MACHINE_NOTICE.en;
     return MACHINE_NOTICE[code] || MACHINE_NOTICE.en;
   }
   function applyNotice() {
