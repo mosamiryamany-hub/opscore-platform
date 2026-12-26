@@ -527,7 +527,7 @@ jobs:
       - name: Third-party license filename matcher regression tests
         run: node --test scripts/__tests__/license-file-pattern.test.mjs
       - name: Same-origin map proxy and CSP contract tests
-        run: node --test backend/test/map-proxy-policy.test.js backend/test/vendor-map-engines.test.js
+        run: node --test backend/test/map-proxy-policy.test.js backend/test/vendor-map-engines.test.js backend/test/section6_item109_111_external_map_default.test.js backend/test/section6_item111_map_privacy.test.js
       - name: Production deployment smoke contract tests
         run: node --test backend/test/production-deployment-smoke.test.js
       - name: Commercial pricing and browser voice policy regression tests
