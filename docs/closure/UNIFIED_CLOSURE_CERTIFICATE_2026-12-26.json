@@ -134,5 +134,61 @@
       "path": "docs/closure/UNIFIED_CLOSURE_CERTIFICATE_2026-12-26.md",
       "sha256": "c458f91167b97ec624de46e43d318e7bbeb4a08c85a3e2ca023861eb3df33a4e"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-26T15:00:00Z",
+  "authPolicy": {
+    "mode": "email_password_only",
+    "liveProbes": {
+      "oidcConfig": "enabled:false AUTH_MODE_OIDC_REQUIRED",
+      "otpConfig": "enabled:false EMAIL_PASSWORD_ONLY_AUTH",
+      "otpRequestVerify": "410 OTP_LOGIN_DISABLED",
+      "oidcStart": "400 AUTH_MODE_OIDC_REQUIRED",
+      "loginWrongCreds": "401 INVALID_CREDENTIALS (no Set-Cookie)",
+      "meWithoutSession": "401 UNAUTHENTICATED",
+      "registerSignupProviders": "401 UNAUTHENTICATED",
+      "controlPlaneRendered": "only password field; no google/apple/facebook/microsoft/github/otp/oidc/auth0"
+    },
+    "mainCode": "backend/src/server.js:2521 EMAIL_PASSWORD_ONLY_AUTH; backend/test/password-only-auth-policy.test.js present",
+    "testsOnMainThisSession": {
+      "suites": 6,
+      "tests": 39,
+      "pass": 39,
+      "fail": 0
+    },
+    "pr1260": {
+      "state": "open",
+      "merged": false,
+      "head": "bb963020f532",
+      "mergeable_state": "dirty",
+      "note": "content already present on main"
+    },
+    "legacyOidcMigrations": "kept (hash-pinned in schema_migrations and referenced by tests); disabled by provider gate"
+  },
+  "signing": {
+    "android": "BLOCKED_OWNER: ANDROID_RELEASE_* secrets absent; ANDROID_RELEASE_CERT_SHA256 var absent; android-production env secrets []",
+    "ios": "BLOCKED_OWNER: ios-distribution env secrets []",
+    "iosDeviceTest": "NOT_PERFORMED",
+    "androidReleaseTag": "opscore-mobile-v0.1.18 NOT created"
+  },
+  "runsOnFinalMain": {
+    "sha": "7499c15d48f8e1c3ec71ece88b5c8c71c261d6ae",
+    "success": [
+      "OpsCore CI 51961321524",
+      "CodeQL 51961321451",
+      "Closure Gates 51961321582",
+      "Push on main 51961320652",
+      "vercel-deploy 51961321453"
+    ],
+    "in_progress": [
+      "Android Commercial Release 51961321404",
+      "iOS Native Archive Validation 51961321413"
+    ]
+  },
+  "openAnomaly": {
+    "productionSourceCommit": "50e025d203ad1d77d48dc2ba947e3ef2b56b593c",
+    "deployment": "dpl_577pgQYiJgPbYosWfL56ZWp3dFkt",
+    "githubMain": "7499c15d48f8e1c3ec71ece88b5c8c71c261d6ae",
+    "verifyStatus": "UNVERIFIED",
+    "note": "production deployment built from 50e025d2 (ref main) does not match live GitHub main ref"
+  }
 }
