@@ -495,10 +495,9 @@ async function ensureMap() {
   const resolved = resolveMapStyleFromContainer(container, remoteConfig);
   const attribution = $('mapAttribution');
   if (attribution) {
-    attribution.hidden = !resolved.external;
-    if (resolved.external) {
-      attribution.textContent = resolved.attribution || String(container?.dataset?.attribution || 'Street map basemap · see provider attribution');
-    }
+    const attributionText = String(resolved.attribution || container?.dataset?.attribution || '').trim();
+    attribution.hidden = attributionText.length === 0;
+    if (attributionText) attribution.textContent = attributionText;
   }
   const provider = $('mapProvider');
   if (provider) provider.textContent = resolved.label;
