@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{
   const workerHeaders=vercel.headers.find(x=>x.source==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')?.headers||[];
   const mapCsp=mapHeaders.find(x=>x.key==='Content-Security-Policy')?.value||'';
   assert.match(mapCsp,/connect-src 'self'(?:;|$)/);
-  assert.doesNotMatch(mapCsp,/https:\\/\\/(?:api\\.maptiler\\.com|tiles\\.openfreemap\\.org|assets\\.openfreemap\\.com)/);
+  assert.equal(['https://api.maptiler.com','https://tiles.openfreemap.org','https://assets.openfreemap.com'].some(origin=>mapCsp.includes(origin)),false);
   assert.equal(globalHeaders.find(x=>x.key==='Cross-Origin-Resource-Policy')?.value,'same-origin');
   assert.equal(mapHeaders.find(x=>x.key==='Cross-Origin-Embedder-Policy')?.value,'credentialless');
   assert.equal(workerHeaders.find(x=>x.key==='Cross-Origin-Embedder-Policy')?.value,'credentialless');
