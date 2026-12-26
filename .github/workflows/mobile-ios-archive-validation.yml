@@ -15,11 +15,11 @@ permissions:
 
 concurrency:
   group: mobile-ios-archive-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   ios-unsigned-archive:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 75
     env:
       OPSC_IOS_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
