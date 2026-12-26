@@ -526,6 +526,8 @@ jobs:
         run: node --test scripts/__tests__/license-file-pattern.test.mjs
       - name: Commercial buyer package scope regression tests
         run: node --test scripts/test/commercial-package-scope.test.js
+      - name: Source-pinned release provenance generator contract tests
+        run: node --test scripts/test/synthesize-source-pinned-provenance.test.js
       - name: Unified closure ledger JSON/Markdown parity
         run: node --test backend/test/unified-closure-ledger-parity.test.js
       - name: Production deployment smoke contract tests
