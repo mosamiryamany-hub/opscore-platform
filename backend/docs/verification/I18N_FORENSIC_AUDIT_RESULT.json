@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.i18n-forensic-audit.v1",
-  "generatedAt": "2026-12-21T04:54:41.200Z",
+  "generatedAt": "2026-12-26T18:47:36.577Z",
   "release": "0.11.62",
   "auditScope": "locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring",
   "explicitNonClaims": [
@@ -9,9 +9,9 @@
     "This report is not a production certification."
   ],
   "totalRounds": 4,
-  "passedRounds": 4,
-  "failedRounds": 0,
-  "status": "PASS",
+  "passedRounds": 2,
+  "failedRounds": 2,
+  "status": "FAIL",
   "localeFiles": 100,
   "productionQualifiedLocales": 0,
   "rounds": [
@@ -29,27 +29,14 @@
     {
       "id": "02_KEY_AND_PLACEHOLDER_PARITY",
       "title": "All locale keys, values, and placeholders are structurally complete",
-      "status": "PASS",
-      "detail": {
-        "keysPerLocale": 89,
-        "localesChecked": 100,
-        "keySetMismatches": 0,
-        "emptyOrNonStringValues": 0,
-        "placeholderMismatches": 0
-      }
+      "status": "FAIL",
+      "error": "ENGLISH_KEY_COUNT=106"
     },
     {
       "id": "03_REGISTRY_AND_PROVENANCE_ALIGNMENT",
       "title": "Server catalogue, loader, manifest and review register agree",
-      "status": "PASS",
-      "detail": {
-        "catalogueCodes": 100,
-        "manifestCodes": 100,
-        "sourceLocales": 1,
-        "machineDrafts": 99,
-        "nativeSpeakerReviewedLocales": 0,
-        "productionQualifiedLocales": 0
-      }
+      "status": "FAIL",
+      "error": "MANIFEST_KEY_COUNT=89"
     },
     {
       "id": "04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION",
