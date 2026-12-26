@@ -1,3 +1,9 @@
+OpsCore i18n
+
+- Website UI: **23** locales (`SITE_SUPPORTED`).
+- Contact Center: **100** locales (`SUPPORTED`).
+- Machine-translation notice is localized per active language.
+
 # Contact Center localization — current integrated scope
 
 **Release:** OpsCore v0.11.62  

@@ -9,8 +9,17 @@
   const isContactCenterPage = (() => {
     try {
       const pathname = typeof location.pathname === 'string' ? location.pathname : new URL(location.href).pathname;
-      return pathname.endsWith('/contact-center.html') || pathname.endsWith('/contact-center') || pathname.endsWith('/contact-center-room.html');
-    } catch { return false; }
+      const base = pathname.replace(/\/+$/, '') || '/';
+      return (
+        base.endsWith('/contact-center.html')
+        || base.endsWith('/contact-center')
+        || base.endsWith('/contact-center-room.html')
+        || base.endsWith('/contact-center-room')
+        || /\/contact-center(?:-room)?(?:\.html)?$/i.test(base)
+      );
+    } catch {
+      return false;
+    }
   })();
   const ACTIVE_SUPPORTED = isContactCenterPage ? SUPPORTED : SITE_SUPPORTED;
   const RTL = new Set(['ar','fa','ur','ks','dv','ps']);
@@ -253,9 +262,11 @@
     if (!manifestPromise) {
       manifestPromise = fetchJson('locales/manifest.json').then(data => {
         if (!data || !Array.isArray(data.locales)) throw new Error('I18N_MANIFEST_INVALID');
-        const entries = data.locales.filter(item => item && typeof item.code === 'string' && SUPPORTED.includes(item.code) && typeof item.nativeName === 'string' && item.nativeName.trim());
+        const allow = isContactCenterPage ? SUPPORTED : SITE_SUPPORTED;
+        const entries = data.locales.filter(item => item && typeof item.code === 'string' && allow.includes(item.code) && typeof item.nativeName === 'string' && item.nativeName.trim());
         const unique = new Map(entries.map(item => [item.code, item.nativeName.trim()]));
-        if (unique.size !== SUPPORTED.length) throw new Error('I18N_MANIFEST_INCOMPLETE');
+        const expected = isContactCenterPage ? SUPPORTED.length : SITE_SUPPORTED.length;
+        if (unique.size < expected) throw new Error('I18N_MANIFEST_INCOMPLETE');
         return unique;
       }).catch(() => null);
     }
@@ -326,10 +337,13 @@
   }
 
   function machineNotice(code) {
-    // Website switcher shows the fixed two-word operator notice.
-    // Contact Center keeps the longer per-locale MACHINE_NOTICE strings.
-    if (!isContactCenterPage) return 'ترجمة آلية';
-    return MACHINE_NOTICE[code] || MACHINE_NOTICE.en;
+    const selected = String(code || locale || 'en').trim().toLowerCase();
+    // Always localize the provenance notice to the active UI language.
+    // Never force Arabic (or any fixed language) on non-contact-center pages.
+    if (MACHINE_NOTICE[selected]) return MACHINE_NOTICE[selected];
+    const base = selected.split('-')[0];
+    if (MACHINE_NOTICE[base]) return MACHINE_NOTICE[base];
+    return MACHINE_NOTICE.en || 'Machine translation — not yet reviewed by a native speaker.';
   }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {

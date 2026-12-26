@@ -29,7 +29,8 @@ const server=http.createServer((req,res)=>{
   calls.push({method:req.method,path:u.pathname});
   if(u.pathname==='/api/v1/me')return json(res,200,{user:{id:'acceptance-owner',role:'owner'}});
   if(u.pathname==='/api/v1/dispatcher-map/v2')return json(res,200,{points,fleetPoints});
-  if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:false,styleUrl:'local'});
+  if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:true,mode:'same-origin-proxy',styleUrl:'/api/v1/map/basemap-style',providerLabel:'OpsCore test streets',attribution:''});
+  if(u.pathname==='/api/v1/map/basemap-style')return json(res,200,{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}],metadata:{'opscore:mode':'same-origin-proxy'}});
   if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[{id:'site-a',entityType:'site',featureKey:'Cairo site',geometry:{type:'Point',coordinates:[31.2357,30.0444]}}],sites:[],items:[]});
   if(u.pathname==='/api/v1/geofences')return json(res,200,[{id:'fence-a',name:'Acceptance perimeter',enabled:true,geometry:{type:'Polygon',coordinates:[[[31.18,29.98],[31.28,29.98],[31.28,30.08],[31.18,30.08],[31.18,29.98]]]}}]);
   if(u.pathname==='/api/v1/technicians/trail.geojson')return json(res,200,{type:'FeatureCollection',features:[]});

@@ -140,6 +140,113 @@ function dispatcherExternalCspExtras() {
 }
 
 
+
+function mapUpstreamHostsAllowed() {
+  // Browser never talks to these hosts when same-origin proxy mode is active.
+  return new Set(['api.maptiler.com', 'tiles.openfreemap.org', 'assets.openfreemap.com']);
+}
+
+function mapProxyModeEnabled() {
+  // Prefer same-origin basemap so view coordinates and tile requests stay on OpsCore.
+  // Operators can force classic browser-direct external assets with OPSCORE_MAP_BROWSER_DIRECT=true.
+  return String(process.env.OPSCORE_MAP_BROWSER_DIRECT || '').trim().toLowerCase() !== 'true';
+}
+
+function buildSameOriginBasemapStyle(req) {
+  const key = dispatcherStreetMapKey();
+  const origin = (() => {
+    try {
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+      const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
+      if (!host) return '';
+      return proto + '://' + host;
+    } catch { return ''; }
+  })();
+  const self = origin || '';
+  // OpenFreeMap liberty vector style structure, rewritten to same-origin proxy paths.
+  // When a MapTiler key exists, prefer MapTiler streets via proxy.
+  if (key) {
+    return {
+      version: 8,
+      name: 'OpsCore Streets (same-origin proxy)',
+      sources: {
+        openmaptiles: {
+          type: 'vector',
+          url: self + '/api/v1/map/upstream/tiles.json?provider=maptiler'
+        }
+      },
+      glyphs: self + '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=maptiler',
+      sprite: self + '/api/v1/map/upstream/sprite/sprite?provider=maptiler',
+      layers: [
+        { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
+        { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
+        { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
+        { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
+        { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
+        { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
+        { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
+      ],
+      metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': 'maptiler' }
+    };
+  }
+  return {
+    version: 8,
+    name: 'OpsCore Streets (same-origin OpenFreeMap proxy)',
+    sources: {
+      openmaptiles: {
+        type: 'vector',
+        url: self + '/api/v1/map/upstream/tiles.json?provider=openfreemap'
+      }
+    },
+    glyphs: self + '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',
+    sprite: self + '/api/v1/map/upstream/sprite/sprite?provider=openfreemap',
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
+      { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
+      { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
+      { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
+      { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
+      { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
+    ],
+    metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': 'openfreemap' }
+  };
+}
+
+function resolveMapUpstreamTarget(reqUrl) {
+  const provider = String(reqUrl.searchParams.get('provider') || '').trim().toLowerCase();
+  const key = dispatcherStreetMapKey();
+  const pathPart = reqUrl.pathname.replace(/^\/api\/v1\/map\/upstream\//, '');
+  if (!pathPart || pathPart.includes('..')) return null;
+  if (provider === 'maptiler' || (!provider && key)) {
+    if (!key) return null;
+    if (pathPart === 'tiles.json') {
+      return 'https://api.maptiler.com/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
+    }
+    if (pathPart.startsWith('glyphs/')) {
+      return 'https://api.maptiler.com/fonts/' + pathPart.slice('glyphs/'.length) + (pathPart.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+    }
+    if (pathPart.startsWith('sprite/')) {
+      return 'https://api.maptiler.com/maps/streets-v2/' + pathPart.slice('sprite/'.length) + (pathPart.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+    }
+    // vector tiles z/x/y
+    if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
+      return 'https://api.maptiler.com/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
+    }
+    return null;
+  }
+  if (provider === 'openfreemap' || !key) {
+    if (pathPart === 'tiles.json') return 'https://tiles.openfreemap.org/planet';
+    if (pathPart.startsWith('glyphs/')) return 'https://tiles.openfreemap.org/fonts/' + pathPart.slice('glyphs/'.length);
+    if (pathPart.startsWith('sprite/')) return 'https://tiles.openfreemap.org/sprites/ofm_f384/sprite' + pathPart.slice('sprite/sprite'.length);
+    if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
+      return 'https://tiles.openfreemap.org/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
+    }
+    return null;
+  }
+  return null;
+}
+
+
 function mobileOidcRedirectUri() {
   const redirectUri = String(process.env.OIDC_MOBILE_REDIRECT_URI || '').trim();
   if (!redirectUri) throw new Error('OIDC_MOBILE_REDIRECT_URI_REQUIRED');
@@ -2442,24 +2549,76 @@ function route(req, res) {
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config') {
-    // Public basemap opt-in for static CDN deployments (Vercel). Same ADR-006 gate as HTML injection.
-    const enabled = externalDispatcherMapAssetsEnabled();
-    if (!enabled) {
+    // Prefer same-origin proxy so the browser never contacts a tile vendor (view privacy).
+    const browserDirect = externalDispatcherMapAssetsEnabled() && !mapProxyModeEnabled();
+    const key = dispatcherStreetMapKey();
+    if (browserDirect) {
+      const styleUrl = dispatcherExternalStyleUrl();
       return json(res, 200, {
-        enabled: false,
-        styleUrl: 'local',
-        providerLabel: 'OpsCore local GIS · no external provider',
-        attribution: ''
+        enabled: true,
+        mode: 'browser-direct',
+        styleUrl,
+        providerLabel: key ? 'Licensed street map (MapTiler Streets)' : 'External street map (OpenFreeMap Liberty)',
+        attribution: key ? '© MapTiler © OpenStreetMap contributors' : '© OpenFreeMap © OpenStreetMap contributors'
       });
     }
-    const styleUrl = dispatcherExternalStyleUrl();
-    const key = dispatcherStreetMapKey();
     return json(res, 200, {
       enabled: true,
-      styleUrl,
-      providerLabel: key ? 'Licensed street map (MapTiler Streets)' : 'External street map (OpenFreeMap Liberty)',
+      mode: 'same-origin-proxy',
+      styleUrl: '/api/v1/map/basemap-style',
+      providerLabel: key ? 'OpsCore streets · same-origin MapTiler proxy' : 'OpsCore streets · same-origin OpenFreeMap proxy',
       attribution: key ? '© MapTiler © OpenStreetMap contributors' : '© OpenFreeMap © OpenStreetMap contributors'
     });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-style') {
+    const style = buildSameOriginBasemapStyle(req);
+    return json(res, 200, style, {
+      'cache-control': 'public, max-age=300',
+      'content-type': 'application/json; charset=utf-8'
+    });
+  }
+
+  if (req.method === 'GET' && url.pathname.startsWith('/api/v1/map/upstream/')) {
+    const target = resolveMapUpstreamTarget(url);
+    if (!target) return json(res, 404, { error: { code: 'MAP_UPSTREAM_NOT_FOUND' } });
+    let parsed;
+    try { parsed = new URL(target); } catch { return json(res, 400, { error: { code: 'MAP_UPSTREAM_INVALID' } }); }
+    if (parsed.protocol !== 'https:' || !mapUpstreamHostsAllowed().has(parsed.hostname)) {
+      return json(res, 403, { error: { code: 'MAP_UPSTREAM_HOST_FORBIDDEN' } });
+    }
+    return (async () => {
+      try {
+        const upstream = await fetch(parsed.href, {
+          method: 'GET',
+          headers: { 'user-agent': 'OpsCoreMapProxy/1.0', accept: req.headers.accept || '*/*' }
+        });
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+        // Rewrite absolute vendor URLs inside TileJSON / style fragments to same-origin proxy paths.
+        let body = buf;
+        if (/json|javascript|text/i.test(contentType)) {
+          let text = buf.toString('utf8');
+          const key = dispatcherStreetMapKey();
+          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\/tiles\.json[^"\s]*/g, '/api/v1/map/upstream/tiles.json?provider=maptiler');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\//g, '/api/v1/map/upstream/');
+          text = text.replace(/https:\/\/tiles\.openfreemap\.org\/planet/g, '/api/v1/map/upstream');
+          text = text.replace(/https:\/\/tiles\.openfreemap\.org\/fonts\//g, '/api/v1/map/upstream/glyphs/');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/fonts\//g, '/api/v1/map/upstream/glyphs/');
+          if (key) text = text.replace(new RegExp('[?&]key=' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '');
+          body = Buffer.from(text, 'utf8');
+        }
+        res.writeHead(upstream.status, {
+          'content-type': contentType,
+          'cache-control': 'public, max-age=300',
+          'access-control-allow-origin': req.headers.origin || '*',
+          'x-opscore-map-proxy': '1'
+        });
+        res.end(body);
+      } catch (e) {
+        return json(res, 502, { error: { code: 'MAP_UPSTREAM_FETCH_FAILED' } });
+      }
+    })();
   }
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
