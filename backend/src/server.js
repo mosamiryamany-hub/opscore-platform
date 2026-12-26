@@ -213,33 +213,48 @@ function buildSameOriginBasemapStyle(req) {
 }
 
 function resolveMapUpstreamTarget(reqUrl) {
+  // SSRF-closed: only fixed vendor hostnames and tightly validated path patterns.
   const provider = String(reqUrl.searchParams.get('provider') || '').trim().toLowerCase();
   const key = dispatcherStreetMapKey();
   const pathPart = reqUrl.pathname.replace(/^\/api\/v1\/map\/upstream\//, '');
-  if (!pathPart || pathPart.includes('..')) return null;
+  if (!pathPart || pathPart.includes('..') || pathPart.includes('//') || pathPart.includes('@')) return null;
+  if (!/^[A-Za-z0-9._\/-]+$/.test(pathPart)) return null;
+  const MAPTILER_HOST = 'api.maptiler.com';
+  const OPENFREEMAP_HOST = 'tiles.openfreemap.org';
   if (provider === 'maptiler' || (!provider && key)) {
     if (!key) return null;
     if (pathPart === 'tiles.json') {
-      return 'https://api.maptiler.com/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
+      return 'https://' + MAPTILER_HOST + '/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
     }
     if (pathPart.startsWith('glyphs/')) {
-      return 'https://api.maptiler.com/fonts/' + pathPart.slice('glyphs/'.length) + (pathPart.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+      const rest = pathPart.slice('glyphs/'.length);
+      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
+      return 'https://' + MAPTILER_HOST + '/fonts/' + rest + '?key=' + encodeURIComponent(key);
     }
     if (pathPart.startsWith('sprite/')) {
-      return 'https://api.maptiler.com/maps/streets-v2/' + pathPart.slice('sprite/'.length) + (pathPart.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+      const rest = pathPart.slice('sprite/'.length);
+      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
+      return 'https://' + MAPTILER_HOST + '/maps/streets-v2/' + rest + '?key=' + encodeURIComponent(key);
     }
-    // vector tiles z/x/y
     if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://api.maptiler.com/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
+      return 'https://' + MAPTILER_HOST + '/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
     }
     return null;
   }
   if (provider === 'openfreemap' || !key) {
-    if (pathPart === 'tiles.json') return 'https://tiles.openfreemap.org/planet';
-    if (pathPart.startsWith('glyphs/')) return 'https://tiles.openfreemap.org/fonts/' + pathPart.slice('glyphs/'.length);
-    if (pathPart.startsWith('sprite/')) return 'https://tiles.openfreemap.org/sprites/ofm_f384/sprite' + pathPart.slice('sprite/sprite'.length);
+    if (pathPart === 'tiles.json') return 'https://' + OPENFREEMAP_HOST + '/planet';
+    if (pathPart.startsWith('glyphs/')) {
+      const rest = pathPart.slice('glyphs/'.length);
+      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
+      return 'https://' + OPENFREEMAP_HOST + '/fonts/' + rest;
+    }
+    if (pathPart.startsWith('sprite/')) {
+      const rest = pathPart.slice('sprite/sprite'.length);
+      if (rest && !/^[A-Za-z0-9._\/-]*$/.test(rest)) return null;
+      return 'https://' + OPENFREEMAP_HOST + '/sprites/ofm_f384/sprite' + rest;
+    }
     if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://tiles.openfreemap.org/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
+      return 'https://' + OPENFREEMAP_HOST + '/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
     }
     return null;
   }
