@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Existing PR-triggered Docker acceptance must validate the buyer ZIP, not only
 # the source checkout. The dedicated Client Delivery Acceptance workflow already
 # starts from an extracted ZIP and sets OPSC_RUN_FROM_CLIENT_ZIP=1.
-if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
+if [[ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]]; then
   ZIP_TMP="$(mktemp -d)"
   cleanup_zip() { rm -rf "$ZIP_TMP"; }
   trap cleanup_zip EXIT
@@ -33,7 +33,7 @@ export COMPOSE_PROJECT_NAME="$PROJECT"
 cleanup() {
   local original_status="$?" cleanup_status=0 residual
   trap - EXIT
-  if [ -f "$TMP/backend/.env.self-hosted" ]; then
+  if [[ -f "$TMP/backend/.env.self-hosted" ]]; then
     (
       cd "$TMP/backend"
       docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans
@@ -61,13 +61,13 @@ cleanup() {
       volumes) residual="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
       networks) residual="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
     esac
-    if [ -n "$residual" ]; then
+    if [[ -n "$residual" ]]; then
       echo "[acceptance] CLEANUP_FAIL: residual $resource for project $PROJECT: $residual" >&2
       cleanup_status=1
     fi
   done
   rm -rf "$TMP"
-  if [ "$cleanup_status" -ne 0 ]; then
+  if [[ "$cleanup_status" -ne 0 ]]; then
     echo "[acceptance] CLEANUP_FAIL: disposable Docker resources were not fully removed" >&2
     exit 1
   fi
@@ -84,7 +84,7 @@ docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required"
 # client release is supplied, install that release first, then overlay this ZIP
 # while preserving local secrets, certificates, backups, and Docker volumes.
 UPGRADE_BASELINE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}"
-if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+if [[ -n "$UPGRADE_BASELINE_DIR" ]]; then
   [[ -d "$UPGRADE_BASELINE_DIR" ]] || { echo "[acceptance] previous release directory missing: $UPGRADE_BASELINE_DIR" >&2; exit 2; }
   tar -C "$UPGRADE_BASELINE_DIR" --exclude=.git -cf - . | tar -C "$TMP" -xf -
   mkdir -p "$TMP/docs"
@@ -142,7 +142,7 @@ REINSTALL_TENANT_KID="$(read_env OPSC_TENANT_CONTEXT_KEY_ID)"
 REINSTALL_BACKUP_KEY="$(read_env OPSC_BACKUP_ENCRYPTION_KEY)"
 REINSTALL_RUNTIME_PASSWORD="$(read_env OPSCORE_RUNTIME_PASSWORD)"
 docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T db psql -U postgres -d "$REINSTALL_DB" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.reinstall_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.reinstall_acceptance_probe VALUES (1, 'must-survive-reinstall') ON CONFLICT (id) DO UPDATE SET marker=EXCLUDED.marker;" >/dev/null
-if [ -n "$UPGRADE_BASELINE_DIR" ]; then
+if [[ -n "$UPGRADE_BASELINE_DIR" ]]; then
   echo "[acceptance] overlay current client ZIP onto previous release; preserve runtime state"
   tar -C "$ROOT" --exclude=.git --exclude='./backend/.env.self-hosted' --exclude='./backend/.env.app' --exclude='./backend/.secrets' --exclude='./backend/backups' -cf - . | tar -C "$TMP" -xf -
   echo "[acceptance] CLIENT_UPGRADE_OVERLAY_READY"
@@ -176,7 +176,7 @@ for attempt in $(seq 1 30); do
     echo "[acceptance] disposable app restarted with traffic gate open for authenticated restore verification"
     break
   fi
-  if [ "$attempt" -eq 30 ]; then
+  if [[ "$attempt" -eq 30 ]]; then
     echo "[acceptance] disposable app did not become healthy after the isolated hold override" >&2
     "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true
     exit 1
@@ -217,7 +217,7 @@ echo "[acceptance] seed one real attachment so the paired bundle carries its fil
 echo "[acceptance] create and verify backup"
 ./../install.sh --backup
 BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
-[[ -n "$BACKUP" ]] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
+[[ -n "$BACKUP" ]] && [[ -s "$BACKUP" ]] || { echo "backup artifact missing/empty" >&2; exit 1; }
 
 echo "[acceptance] mutate DB after backup"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
@@ -267,7 +267,7 @@ SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opsco
 echo "[acceptance] attachment volume: file component is included in backup and restored"
 ./../install.sh --backup
 FILES_BUNDLE="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
-[[ -n "$FILES_BUNDLE" ]] && [ -s "$FILES_BUNDLE" ] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
+[[ -n "$FILES_BUNDLE" ]] && [[ -s "$FILES_BUNDLE" ]] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
 ./../install.sh --restore "$FILES_BUNDLE" --yes
 RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [[ "$RESTORED" = "sentinel-before-recreate" ]] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
@@ -474,7 +474,7 @@ for svc in app db caddy; do
   esac
 done
 
-if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
+if [[ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]]; then
   echo "[acceptance] daemon restart proxy: restarting Docker and expecting the declared policies to recover the stack"
   sudo systemctl restart docker || { echo "docker daemon restart failed" >&2; exit 1; }
   for _ in $(seq 1 60); do
@@ -576,7 +576,7 @@ FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELEC
 echo "[acceptance] item 89: isolated app network disconnect and recovery"
 APP_CID="$("${COMPOSE[@]}" ps -q app)"
 APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
-[[ -n "$APP_CID" ]] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
+[[ -n "$APP_CID" ]] && [[ -n "$APP_NETWORK" ]] || { echo "app container/network identity unavailable" >&2; exit 1; }
 docker network disconnect "$APP_NETWORK" "$APP_CID"
 NETWORK_PROBE="$(docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
   const net=require('node:net');
