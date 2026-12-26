@@ -1200,6 +1200,8 @@
     "0996": "Notifikasi SMS",
     "0997": "Kesegaran potret",
     "0998": "Riwayat cuplikan",
-    "0999": "Urutkan antrian"
+    "0999": "Urutkan antrian",
+    "1194": "Akun dan akses baru tetap memerlukan persetujuan pemilik OpsCore. Minta undangan kepada pemilik OpsCore; tidak ada penyedia identitas eksternal atau pembuatan akun mandiri yang digunakan.",
+    "1195": "Organisasi"
   }
 }

@@ -519,5 +519,27 @@
     "statusOverdue": "Overdue",
     "statusPaid": "Paid",
     "statusVoid": "Void"
+  },
+  "pages": {
+    "brand": "Decision Simulation Studio",
+    "hero1": "Test the consequence.",
+    "hero2": "Before the operation.",
+    "lede": "Run a tenant-scoped operational scenario against the current application state. The default execution uses transaction rollback, returning detector results and a result digest without retaining simulated operational records.",
+    "boundaryTitle": "Rollback by default",
+    "boundaryBody": "Every run from this room sends rollback: true. It is an application simulation, not a physical-world digital twin, production load test or external provider acceptance.",
+    "choose": "Choose an operational stressor",
+    "run": "Run rollback simulation",
+    "awaiting": "Awaiting execution",
+    "coverage": "Expected detector coverage",
+    "refresh": "Refresh registry",
+    "definitions": "Definitions",
+    "previewTitle": "Work-order transition preview",
+    "evaluate": "Evaluate transition",
+    "workflowBrand": "Workflow Command",
+    "workflowHero1": "Workflow command.",
+    "workflowHero2": "Predict before transition.",
+    "workflowLede": "Inspect tenant-scoped workflow definitions, allowed state transitions and version history. Preview an individual work-order transition without changing the record.",
+    "workflowBoundaryTitle": "Preview is not execution",
+    "workflowBoundaryBody": "All transition previews are no-write evaluations. A successful preview does not mutate a work order, trigger downstream integrations or certify a workflow in production."
   }
 }

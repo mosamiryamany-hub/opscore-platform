@@ -4,8 +4,8 @@
   "baseLocale": "en",
   "totals": {
     "pageCount": 27,
-    "uniqueStrings": 1193,
-    "sourceEntries": 1194
+    "uniqueStrings": 1195,
+    "sourceEntries": 1196
   },
   "pages": [
     {
@@ -4866,6 +4866,14 @@
     {
       "key": "visible.1193",
       "sourceText": "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية."
+    },
+    {
+      "key": "visible.1194",
+      "sourceText": "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used."
+    },
+    {
+      "key": "visible.1195",
+      "sourceText": "Organization"
     }
   ]
 }

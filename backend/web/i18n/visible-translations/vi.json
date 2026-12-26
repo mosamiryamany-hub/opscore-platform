@@ -1200,6 +1200,8 @@
     "0996": "Thông báo qua SMS",
     "0997": "Ảnh chụp nhanh",
     "0998": "Lịch sử ảnh chụp nhanh",
-    "0999": "Sắp xếp hàng đợi"
+    "0999": "Sắp xếp hàng đợi",
+    "1194": "Tài khoản và quyền truy cập mới vẫn cần sự chấp thuận của chủ sở hữu OpsCore. Hãy yêu cầu chủ sở hữu OpsCore gửi lời mời; không dùng nhà cung cấp danh tính bên ngoài hay tự tạo tài khoản.",
+    "1195": "Tổ chức"
   }
 }

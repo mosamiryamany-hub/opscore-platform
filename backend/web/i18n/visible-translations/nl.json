@@ -1200,6 +1200,8 @@
     "0996": "SMS-meldingen",
     "0997": "Momentopname van frisheid",
     "0998": "Geschiedenis van momentopnamen",
-    "0999": "Sorteer wachtrij"
+    "0999": "Sorteer wachtrij",
+    "1194": "Nieuwe accounts en toegang blijven onderworpen aan goedkeuring door de OpsCore-eigenaar. Vraag de OpsCore-eigenaar om een uitnodiging; er wordt geen externe identiteitsprovider of zelfservice-accountcreatie gebruikt.",
+    "1195": "Organisatie"
   }
 }

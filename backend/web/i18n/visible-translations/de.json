@@ -1200,6 +1200,8 @@
     "0996": "SMS-Benachrichtigungen",
     "0997": "Aktualität der Momentaufnahme",
     "0998": "Verlauf der Momentaufnahmen",
-    "0999": "Warteschlange sortieren"
+    "0999": "Warteschlange sortieren",
+    "1194": "Neue Konten und Zugriffe bedürfen der Zustimmung des OpsCore-Eigentümers. Fordern Sie eine Einladung beim OpsCore-Eigentümer an; es wird kein externer Identitätsanbieter und keine Selbstbedienungs-Kontoerstellung verwendet.",
+    "1195": "Organisation"
   }
 }

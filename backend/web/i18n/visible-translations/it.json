@@ -1200,6 +1200,8 @@
     "0996": "Notifiche via SMS",
     "0997": "Freschezza dell'istantanea",
     "0998": "Cronologia delle istantanee",
-    "0999": "Ordina la coda"
+    "0999": "Ordina la coda",
+    "1194": "I nuovi account e accessi restano soggetti all'approvazione del proprietario OpsCore. Chiedi un invito al proprietario OpsCore; non vengono usati provider di identità esterni né creazione di account in autonomia.",
+    "1195": "Organizzazione"
   }
 }

@@ -1200,6 +1200,8 @@
     "0996": "Powiadomienia SMS",
     "0997": "Świeżość migawki",
     "0998": "Historia migawki",
-    "0999": "Sortuj kolejkę"
+    "0999": "Sortuj kolejkę",
+    "1194": "Nowe konta i dostęp wymagają zatwierdzenia właściciela OpsCore. Poproś właściciela OpsCore o zaproszenie; nie używa się zewnętrznego dostawcy tożsamości ani samodzielnej rejestracji kont.",
+    "1195": "Organizacja"
   }
 }

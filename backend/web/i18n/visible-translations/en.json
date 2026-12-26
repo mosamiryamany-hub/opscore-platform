@@ -1199,7 +1199,9 @@
     "0996": "SMS notifications",
     "0997": "Snapshot freshness",
     "0998": "Snapshot history",
-    "0999": "Sort queue"
+    "0999": "Sort queue",
+    "1194": "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.",
+    "1195": "Organization"
   },
   "totalKeys": 1193
 }

@@ -1200,6 +1200,8 @@
     "0996": "SMS bildirimleri",
     "0997": "Anlık görüntü tazeliği",
     "0998": "Anlık görüntü geçmişi",
-    "0999": "Sırayı sırala"
+    "0999": "Sırayı sırala",
+    "1194": "Yeni hesaplar ve erişim, OpsCore sahibinin onayına tabidir. OpsCore sahibinden davet isteyin; harici kimlik sağlayıcı veya kendi kendine hesap oluşturma kullanılmaz.",
+    "1195": "Kuruluş"
   }
 }
