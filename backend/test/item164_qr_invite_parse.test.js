@@ -10,11 +10,19 @@ test('item164: mobile parses opscore://server invite and rejects non-HTTPS origi
   assert.match(cfg, /https/i);
 });
 
-test('item164: LoginGate supports QR barcode scan path for invites', () => {
+test('item164: LoginGate is email/password only; operational QR lives in AssetScanner', () => {
   const gate = fs.readFileSync(path.resolve(__dirname, '../../mobile/src/components/LoginGate.js'), 'utf8');
-  assert.match(gate, /barcodeTypes:\s*\[['"]qr['"]\]/);
-  assert.match(gate, /Invalid server QR|invite/i);
+  assert.doesNotMatch(gate, /barcodeTypes:\s*\[['"]qr['"]\]/);
+  assert.doesNotMatch(gate, /CameraView|BarcodeScanner|onBarcodeScanned/);
+  assert.match(gate, /api\.login\(/);
   assert.match(gate, /acceptInvitation/);
+  assert.match(gate, /INVITATION TOKEN|invitation token/i);
+
+  const scanner = fs.readFileSync(path.resolve(__dirname, '../../mobile/src/components/AssetScanner.js'), 'utf8');
+  assert.match(scanner, /barcodeTypes|BARCODE_TYPES/);
+  assert.match(scanner, /['"]qr['"]/);
+  assert.match(scanner, /CameraView|onBarcodeScanned/);
+  assert.match(scanner, /operational code|asset QR|material/i);
 });
 
 test('item164: team3 contract covers per-customer mobile origin and invite roundtrip', () => {

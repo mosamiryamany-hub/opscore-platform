@@ -144,5 +144,6 @@ const S = StyleSheet.create({
   securityFoot:{color:'#718097',fontSize:9,lineHeight:15,marginTop:15,textAlign:'center'},orgPicker:{marginTop:17,gap:8},
   orgRow:{minHeight:48,minWidth:48,padding:12,borderWidth:1,borderColor:T.line,borderRadius:10,flexDirection:'row',justifyContent:'space-between'},orgName:{color:T.text,fontSize:12,fontWeight:'800'},orgRole:{color:T.cyan,fontSize:10,fontWeight:'800'},
   footer:{marginTop:26,alignItems:'center',gap:4},footerBrand:{color:'#70809A',fontSize:9,fontWeight:'900',letterSpacing:2.5},footerCopy:{color:'#59677C',fontSize:9},
+  closeButton:{alignItems:'center',justifyContent:'center',minHeight:48,minWidth:48,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:T.line,backgroundColor:'rgba(11,19,36,.9)'},closeText:{color:T.muted,fontSize:22,fontWeight:'800',lineHeight:24},
   signupLink:{alignItems:'center',justifyContent:'center',minHeight:48,minWidth:48,paddingVertical:14},signupLinkText:{color:T.cyan,fontSize:11,fontWeight:'800'},backLink:{alignItems:'center',justifyContent:'center',minHeight:48,minWidth:48,paddingVertical:15},backLinkText:{color:T.muted,fontSize:11,fontWeight:'800'},
 });
