@@ -15,28 +15,18 @@ function resolveTool(name) {
   }
   return name;
 }
-const OUTPUT_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
-// Never widen the allow-list to a world-writable root such as os.tmpdir() (Sonar javascript:S5443).
-// Callers opt in explicitly: GitHub runners export RUNNER_TEMP; local runs export
-// OPSC_CLIENT_ZIP_OUTPUT_DIR pointing at a directory they created with mktemp -d.
-const ALLOWED_OUTPUT_BASES = [process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR, process.env.RUNNER_TEMP]
-  .filter(value => typeof value === 'string' && value.length > 0)
-  .map(dir => path.resolve(dir));
-function resolveOutputPath(requested) {
-  if (typeof requested !== 'string' || requested.length === 0) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
-  const name = path.basename(requested);
-  if (!OUTPUT_NAME_PATTERN.test(name) || name.includes('..')) throw new Error('CLIENT_ZIP_OUTPUT_PATH_INVALID');
-  const resolved = path.resolve(requested);
-  const base = ALLOWED_OUTPUT_BASES.find(candidate => resolved.startsWith(candidate + path.sep));
-  if (!base) throw new Error('CLIENT_ZIP_OUTPUT_OUTSIDE_TEMPORARY_DIRECTORY');
-  if (resolved === root || resolved.startsWith(root + path.sep)) {
-    throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
-  }
-  return resolved;
+// Output location is supplied by the runner, never by command-line input.
+// The archive name is a fixed constant so argv cannot influence filesystem paths.
+const outputDirectory = process.env.RUNNER_TEMP || process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR;
+if (typeof outputDirectory !== 'string' || outputDirectory.length === 0) {
+  throw new Error('CLIENT_ZIP_OUTPUT_DIRECTORY_REQUIRED');
 }
-const output = resolveOutputPath(process.argv[2]);
-fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.rmSync(output, { force: true });
+const resolvedOutputDirectory = path.resolve(outputDirectory);
+if (resolvedOutputDirectory === root || resolvedOutputDirectory.startsWith(root + path.sep)) {
+  throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
+}
+const output = path.join(resolvedOutputDirectory, 'opscore-client-delivery.zip');
+if (fs.existsSync(output)) throw new Error('CLIENT_ZIP_OUTPUT_ALREADY_EXISTS');
 
 const files = [];
 function walk(dir, relative = '') {
@@ -61,12 +51,15 @@ if (!files.includes('docs/self-hosted/RUNTIME_COMPOSE.md')) throw new Error('SEL
 
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-client-package-'));
 try {
+  let stagedBytes = 0;
   for (const rel of files) {
     const source = path.join(root, rel);
     const target = path.join(staging, rel);
     fs.mkdirSync(path.dirname(target), { recursive: true });
+    const sourceMetadata = fs.statSync(source);
     fs.copyFileSync(source, target);
-    fs.chmodSync(target, fs.statSync(source).mode & 0o777);
+    fs.chmodSync(target, sourceMetadata.mode & 0o777);
+    stagedBytes += sourceMetadata.size;
   }
 
   // Regenerate the backend manifest and both SHA-256 lists against the actual
@@ -99,4 +92,4 @@ try {
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }
-console.log('CLIENT_COMMERCIAL_ZIP_SCOPE_PASS files=' + files.length + ' bytes=' + fs.statSync(output).size);
+console.log('CLIENT_COMMERCIAL_ZIP_SCOPE_PASS files=' + files.length + ' stagedBytes=' + stagedBytes);
