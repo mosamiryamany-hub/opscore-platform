@@ -229,10 +229,10 @@ function resolveMapUpstreamTarget(reqUrl) {
       if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
       return 'https://' + openFreeMapHost + '/fonts/' + safePath(rest);
     }
-    if (pathPart.startsWith('sprite/')) {
-      const rest = pathPart.slice('sprite/'.length);
-      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
-      return 'https://' + openFreeMapHost + '/sprites/ofm_f384/' + safePath(rest);
+    if (pathPart.startsWith('sprite/sprite')) {
+      const rest = pathPart.slice('sprite/sprite'.length);
+      if (rest && !/^[A-Za-z0-9._@+-]+$/.test(rest)) return null;
+      return 'https://' + openFreeMapHost + '/sprites/ofm_f384/sprite' + rest;
     }
     if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
       return 'https://' + openFreeMapHost + '/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
@@ -2632,6 +2632,15 @@ function route(req, res) {
         }
         const buf = await readMapProxyBody(upstream, 8 * 1024 * 1024);
         const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+        const contentTypeBase = contentType.split(';', 1)[0].trim().toLowerCase();
+        const allowedMapContentTypes = new Set([
+          'application/json', 'application/x-protobuf', 'application/vnd.mapbox-vector-tile',
+          'application/octet-stream', 'image/png', 'image/jpeg', 'image/webp',
+          'font/woff', 'font/woff2', 'application/x-font-ttf', 'application/x-font-opentype'
+        ]);
+        if (!allowedMapContentTypes.has(contentTypeBase)) {
+          return json(res, 502, { error: { code: 'MAP_UPSTREAM_CONTENT_TYPE_FORBIDDEN' } });
+        }
         let body = buf;
         if (/json|javascript|text/i.test(contentType)) {
           let text = buf.toString('utf8');
@@ -2647,7 +2656,9 @@ function route(req, res) {
         res.writeHead(upstream.status, {
           'content-type': contentType,
           'cache-control': 'public, max-age=300',
-          'x-opscore-map-proxy': '1'
+          'x-opscore-map-proxy': '1',
+          'x-content-type-options': 'nosniff',
+          'cross-origin-resource-policy': 'same-origin'
         });
         res.end(body);
       } catch (e) {
