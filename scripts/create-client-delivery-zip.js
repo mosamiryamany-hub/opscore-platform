@@ -16,8 +16,11 @@ function resolveTool(name) {
   return name;
 }
 const OUTPUT_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
-const ALLOWED_OUTPUT_BASES = [os.tmpdir(), process.env.RUNNER_TEMP, process.env.TMPDIR]
-  .filter(Boolean)
+// Never widen the allow-list to a world-writable root such as os.tmpdir() (Sonar javascript:S5443).
+// Callers opt in explicitly: GitHub runners export RUNNER_TEMP; local runs export
+// OPSC_CLIENT_ZIP_OUTPUT_DIR pointing at a directory they created with mktemp -d.
+const ALLOWED_OUTPUT_BASES = [process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR, process.env.RUNNER_TEMP]
+  .filter(value => typeof value === 'string' && value.length > 0)
   .map(dir => path.resolve(dir));
 function resolveOutputPath(requested) {
   if (typeof requested !== 'string' || requested.length === 0) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');

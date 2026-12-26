@@ -14,7 +14,7 @@ if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
   trap cleanup_zip EXIT
   command -v node >/dev/null 2>&1 || { echo "Node.js is required to build the clean client ZIP" >&2; exit 2; }
   command -v unzip >/dev/null 2>&1 || { echo "unzip is required to test the clean client ZIP" >&2; exit 2; }
-  node "$ROOT/scripts/create-client-delivery-zip.js" "$ZIP_TMP/opscore-client-delivery.zip"
+  OPSC_CLIENT_ZIP_OUTPUT_DIR="$ZIP_TMP" node "$ROOT/scripts/create-client-delivery-zip.js" "$ZIP_TMP/opscore-client-delivery.zip"
   mkdir -p "$ZIP_TMP/extracted"
   unzip -q "$ZIP_TMP/opscore-client-delivery.zip" -d "$ZIP_TMP/extracted"
   test -f "$ZIP_TMP/extracted/mobile/BUILD.md"

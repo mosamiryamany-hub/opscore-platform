@@ -29,6 +29,8 @@ test('client delivery ZIP builder rejects unvalidated output paths and resolves 
   assert.ok(source.includes('resolveOutputPath'));
   assert.ok(source.includes('CLIENT_ZIP_OUTPUT_PATH_INVALID'));
   assert.ok(source.includes('CLIENT_ZIP_OUTPUT_OUTSIDE_TEMPORARY_DIRECTORY'));
+  assert.ok(source.includes('OPSC_CLIENT_ZIP_OUTPUT_DIR'));
+  assert.ok(!source.includes('os.tmpdir(), process.env.RUNNER_TEMP'));
   assert.ok(source.includes('FIXED_TOOL_DIRS'));
   assert.ok(source.includes("resolveTool('zip')"));
 });
