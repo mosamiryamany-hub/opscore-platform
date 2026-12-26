@@ -109,6 +109,34 @@ test('non-Contact-Center web pages expose only the approved website language set
   assert.equal(await harness.window.OpsCoreI18n.setLocale('fa'),'en');
   assert.equal(harness.html.lang,'en');
 });
+test('all 23 website locales show a concise localized machine-translation notice', async () => {
+  const expected = {
+    en:'Machine translation', ar:'ترجمة آلية', pt:'Tradução automática',
+    yue:'機器翻譯', zh:'机器翻译', zu:'Ukuhumusha komshini',
+    fr:'Traduction automatique', de:'Maschinelle Übersetzung',
+    it:'Traduzione automatica', hi:'मशीन अनुवाद', ru:'Машинный перевод',
+    ja:'機械翻訳', tr:'Makine çevirisi', ko:'기계 번역',
+    id:'Terjemahan mesin', nl:'Machinevertaling', pl:'Tłumaczenie maszynowe',
+    bn:'মেশিন অনুবাদ', ur:'مشینی ترجمہ', vi:'Bản dịch máy',
+    th:'การแปลด้วยเครื่อง', uk:'Машинний переклад', el:'Μηχανική μετάφραση'
+  };
+  const harness = makeHarness({languages:['en-US'],pagePath:'/store.html'});
+  await harness.window.OpsCoreI18n.ready;
+  assert.equal(harness.window.OpsCoreI18n.supported.length, 23);
+  for (const [code, label] of Object.entries(expected)) {
+    assert.equal(await harness.window.OpsCoreI18n.setLocale(code), code);
+    assert.equal(harness.window.OpsCoreI18n.machineNotice(code), label, code);
+  }
+});
+
+test('Contact Center room route retains all 100 languages and its detailed notice', async () => {
+  const harness = makeHarness({languages:['en-US'],pagePath:'/contact-center-room.html'});
+  await harness.window.OpsCoreI18n.ready;
+  assert.equal(harness.window.OpsCoreI18n.supported.length, 100);
+  assert.equal(harness.picker.children.length, 100);
+  assert.match(harness.window.OpsCoreI18n.machineNotice('ar'), /لم تُراجع بعد من متحدث أصلي/);
+});
+
 
 test('manual locale selection persists and updates static UI, direction and a11y label', async () => {
   const harness = makeHarness({languages:['en-US']});
