@@ -933,16 +933,27 @@ class Store {
     return s;
   }
 
+
+  _resolveMembershipForLogin(memberships, requestedOrganizationId = null) {
+    const requestedOrg = String(requestedOrganizationId || '').trim();
+    if (!memberships.length) throw new Error('NO_ORGANIZATION');
+    if (requestedOrg) {
+      // Accept organization id or exact organization name within the caller's memberships only.
+      const membership = memberships.find(m => m.organization_id === requestedOrg)
+        || memberships.find(m => String(m.org_name || '').trim().toLowerCase() === requestedOrg.toLowerCase());
+      if (!membership) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
+      return membership;
+    }
+    if (memberships.length === 1) return memberships[0];
+    const e = new Error('MULTIPLE_ORGANIZATIONS');
+    e.details = { organizations: memberships.map(m => ({ id: m.organization_id, name: m.org_name, role: m.role })) };
+    throw e;
+  }
+
   _createSessionForUser(user, requestedOrganizationId = null, auditMetadata = {}) {
     const memberships = this._listMembershipsForUser(user.id);
     if (!memberships.length) throw new Error('NO_ORGANIZATION');
-    const requestedOrg = String(requestedOrganizationId || '').trim();
-    let membership;
-    if (requestedOrg) {
-      membership = memberships.find(m => m.organization_id === requestedOrg);
-      if (!membership) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
-    } else if (memberships.length === 1) membership = memberships[0];
-    else { const e = new Error('MULTIPLE_ORGANIZATIONS'); e.details = { organizations: memberships.map(m => ({ id:m.organization_id,name:m.org_name,role:m.role })) }; throw e; }
+    const membership = this._resolveMembershipForLogin(memberships, requestedOrganizationId);
     const token=randomToken(), expires=new Date(Date.now()+this.config.sessionTtlHours*3600000).toISOString(), sessionId=id('ses');
     // Bind tenant before session/audit writes so FORCE RLS WITH CHECK accepts the rows.
     this._bindAuthContext(membership.organization_id, user.id);
@@ -1002,19 +1013,7 @@ class Store {
     const memberships = this._listMembershipsForUser(user.id);
     if (!memberships.length)
       throw new Error('NO_ORGANIZATION');
-    const requestedOrg = String(requestedOrganizationId || '').trim();
-    let membership;
-    if (requestedOrg) {
-      membership = memberships.find(m => m.organization_id === requestedOrg);
-      if (!membership)
-        throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
-    } else if (memberships.length === 1) {
-      membership = memberships[0];
-    } else {
-      const e = new Error('MULTIPLE_ORGANIZATIONS');
-      e.details = { organizations: memberships.map(m => ({ id: m.organization_id, name: m.org_name, role: m.role })) };
-      throw e;
-    }
+    const membership = this._resolveMembershipForLogin(memberships, requestedOrganizationId);
     const token = randomToken(), expires = new Date(Date.now() + this.config.sessionTtlHours * 3600000).toISOString();
     const sessionId = id('ses');
     this._bindAuthContext(membership.organization_id, user.id);
@@ -1065,19 +1064,7 @@ class Store {
     const memberships = this._listMembershipsForUser(user.id);
     if (!memberships.length)
       throw new Error('NO_ORGANIZATION');
-    const requestedOrg = String(requestedOrganizationId || '').trim();
-    let membership;
-    if (requestedOrg) {
-      membership = memberships.find(m => m.organization_id === requestedOrg);
-      if (!membership)
-        throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
-    } else if (memberships.length === 1) {
-      membership = memberships[0];
-    } else {
-      const e = new Error('MULTIPLE_ORGANIZATIONS');
-      e.details = { organizations: memberships.map(m => ({ id: m.organization_id, name: m.org_name, role: m.role })) };
-      throw e;
-    }
+    const membership = this._resolveMembershipForLogin(memberships, requestedOrganizationId);
     const token = randomToken(), expires = new Date(Date.now() + this.config.sessionTtlHours * 3600000).toISOString();
     const sessionId = id('ses');
     this._bindAuthContext(membership.organization_id, user.id);
@@ -1119,18 +1106,7 @@ class Store {
     if (!user || user.status !== 'active') throw new Error('INVALID_CREDENTIALS');
     const memberships = this._listMembershipsForUser(user.id);
     if (!memberships.length) throw new Error('NO_ORGANIZATION');
-    const requestedOrg = String(requestedOrganizationId || '').trim();
-    let membership;
-    if (requestedOrg) {
-      membership = memberships.find(m => m.organization_id === requestedOrg);
-      if (!membership) throw new Error('ORGANIZATION_ACCESS_FORBIDDEN');
-    } else if (memberships.length === 1) {
-      membership = memberships[0];
-    } else {
-      const e = new Error('MULTIPLE_ORGANIZATIONS');
-      e.details = { organizations: memberships.map(m => ({ id: m.organization_id, name: m.org_name, role: m.role })) };
-      throw e;
-    }
+    const membership = this._resolveMembershipForLogin(memberships, requestedOrganizationId);
     const token = randomToken(), expires = new Date(Date.now() + this.config.sessionTtlHours * 3600000).toISOString();
     const sessionId = id('ses');
     this._bindAuthContext(membership.organization_id, user.id);

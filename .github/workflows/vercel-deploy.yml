@@ -1401,7 +1401,7 @@ jobs:
           OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
           OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
           OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
-          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true'
           OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
           OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
           OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}
@@ -1477,7 +1477,7 @@ jobs:
           OPSC_PRODUCTION_NEON_BRANCH_ID: br-proud-salad-bcshhdap
           OPSC_PRODUCTION_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
           OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'true'
-          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+          OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true'
           OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true'
           OPSC_RELEASE_PACKAGE_COMMIT: ${{ github.sha }}
           OPSC_PRODUCTION_ISOLATION_CERTIFICATION: ${{ steps.isolation_cert.outputs.certified }}

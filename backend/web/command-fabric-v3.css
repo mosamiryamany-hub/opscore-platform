@@ -2,7 +2,7 @@
    Aurora fields, radar, gauges, heat lattice, room cards, wall mode. */
 
 /* ---------------- aurora + grid backdrop ---------------- */
-.field{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.field{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; max-width:100vw; max-height:100vh; contain:strict}
 .field__aura{
   position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; mix-blend-mode:screen;
   animation:drift 26s var(--ease) infinite alternate

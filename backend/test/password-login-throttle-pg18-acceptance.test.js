@@ -108,6 +108,9 @@ test('source contract: login gates on throttle before password verification and 
   assert.ok(iThrottle >= 0, 'login must consult login_throttle');
   assert.ok(iVerify > iThrottle, 'throttle check must precede password verification');
   assert.match(seg, /NO_ORGANIZATION/);
-  assert.match(seg, /MULTIPLE_ORGANIZATIONS/);
-  assert.match(seg, /ORGANIZATION_ACCESS_FORBIDDEN/);
+  assert.match(seg, /_resolveMembershipForLogin/);
+  // Membership multi-org and access-denied errors live in the shared resolver.
+  assert.match(src, /MULTIPLE_ORGANIZATIONS/);
+  assert.match(src, /ORGANIZATION_ACCESS_FORBIDDEN/);
+  assert.match(src, /org_name/);
 });

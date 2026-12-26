@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>html,body{max-width:100%;overflow-x:hidden}.shell{max-width:100%;box-sizing:border-box}</style>
   <meta name="description" content="OpsCore Control Plane — authenticated safe-mode state, anomaly ledger, feature flags and recovery bundle.">
   <meta name="theme-color" content="#04060f">
   <meta name="color-scheme" content="dark">
@@ -25,7 +26,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="form-field" aria-hidden="true">
+<div class="field" aria-hidden="true">
   <div class="field__aura field__aura--a"></div>
   <div class="field__aura field__aura--b"></div>
   <div class="field__grid"></div>
@@ -68,8 +69,9 @@
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••••">
         </div>
         <div class="form-field">
-          <label for="loginOrganization">Organization ID <span class="muted">(optional)</span></label>
-          <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
+          <label for="loginOrganization">Organization <span class="muted">(optional)</span></label>
+          <input id="loginOrganization" name="organizationId" type="text" autocomplete="organization" list="loginOrganizationOptions" placeholder="org_… or organization name">
+          <datalist id="loginOrganizationOptions"></datalist>
         </div>
         <div id="loginMessage" class="empty" role="status" aria-live="polite"></div>
         <button class="btn btn--primary" id="loginSubmit" type="submit">Authenticate</button>
