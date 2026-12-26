@@ -2613,7 +2613,12 @@ function route(req, res) {
         });
         res.end(body);
       } catch (e) {
-        return json(res, 502, { error: { code: 'MAP_UPSTREAM_FETCH_FAILED' } });
+        const code = e && e.message === 'MAP_UPSTREAM_RESPONSE_TOO_LARGE'
+          ? 'MAP_UPSTREAM_RESPONSE_TOO_LARGE'
+          : e && (e.name === 'TimeoutError' || e.name === 'AbortError')
+            ? 'MAP_UPSTREAM_TIMEOUT'
+            : 'MAP_UPSTREAM_FETCH_FAILED';
+        return json(res, 502, { error: { code } });
       }
     })();
   }
