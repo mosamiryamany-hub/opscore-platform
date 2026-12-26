@@ -12,7 +12,7 @@
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 540,
-    "sbomCommit": "52f6f51853d0dd235bea9b57f123b67d62a0cdb5"
+    "sbomCommit": "144a6a8f885851916ac5779591bdea3be6d86c7c"
   },
   "totals": {
     "components": 540,
