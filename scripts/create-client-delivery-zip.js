@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const cp = require('node:child_process');
+const SAFE_PATH = ['/usr/local/bin', '/usr/bin', '/bin'].join(path.delimiter);
+const childEnv = { ...process.env, PATH: SAFE_PATH };
 const { isInternalCommercialPath } = require('./commercial-package-scope');
 
 const root = path.resolve(__dirname, '..');
@@ -57,6 +59,7 @@ try {
   // buyer ZIP contents, after internal-only files have been excluded.
   cp.execFileSync(process.execPath, ['scripts/generate-provenance.js'], {
     cwd: path.join(staging, 'backend'),
+    env: childEnv,
     stdio: 'inherit'
   });
 
@@ -78,7 +81,7 @@ try {
     input: stagedFiles.join('\n') + '\n',
     stdio: ['pipe', 'inherit', 'inherit']
   });
-  cp.execFileSync('unzip', ['-tq', output], { stdio: 'inherit' });
+  cp.execFileSync('unzip', ['-tq', output], { env: childEnv, stdio: 'inherit' });
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }
