@@ -1,6 +1,6 @@
 {
   "name": "opscore-mobile",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "license": "UNLICENSED",
   "private": true,
   "main": "expo/AppEntry.js",
