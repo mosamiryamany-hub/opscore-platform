@@ -1860,9 +1860,8 @@ function sendFile(res, file, download) {
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
   }
   if (path.basename(file) === 'dispatcher-map.html') {
-    // ADR-006: no third-party map origin is reachable unless the deployment turns
-    // external map assets on explicitly. The default document policy is same-origin
-    // only, and the page body is rewritten below to match.
+    // ADR-006: browser map resources are same-origin only. Approved tile vendors
+    // are reached server-to-server through the fixed-host proxy, never by the browser.
     if (browserDirectMapAssetsEnabled()) {
       const extra = dispatcherExternalCspExtras();
       headers['content-security-policy'] =
@@ -1875,8 +1874,8 @@ function sendFile(res, file, download) {
     }
   }
   // Item 196/197 (team 4): documents served by the app itself carry an explicit
-  // COEP. `credentialless` keeps the cross-origin map tiles on the dispatcher map
-  // loading while still isolating the document from credentialed subresources.
+  // COEP. `credentialless` preserves worker and local asset compatibility while
+  // keeping the map document isolated from credentialed subresources.
   // The Vercel edge headers for the static frontend are a deployment-config
   // change owned by team 2 (docs/closure/team-1/TEAM2_CHANGE_REQUESTS_2026-12-11.md).
   headers['cross-origin-embedder-policy'] = 'credentialless';
@@ -1887,11 +1886,9 @@ function sendFile(res, file, download) {
     headers['content-disposition'] = `attachment; filename="${ path.basename(file).replace(/[^\w.-]/g, '_') }"`;
   res.writeHead(200, headers);
   if (path.basename(file) === 'dispatcher-map.html') {
-    // ADR-006: external street basemap is off by default. When the operator sets
-    // OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=enabled (and optionally MAPTILER_API_KEY
-    // for licensed streets), inject the style URL and CSP-compatible markers.
-    // Coordinates still leave only as map-tile viewport requests to the configured
-    // provider; no tenant identifiers are added to tile URLs.
+    // ADR-006: keep the static document free of provider URLs. The browser obtains
+    // a same-origin style document; the backend proxies only fixed, allowlisted
+    // provider resources and never forwards tenant or worker coordinates.
     let html = fs.readFileSync(file, 'utf8')
       .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
       .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
