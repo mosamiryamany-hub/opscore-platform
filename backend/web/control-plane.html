@@ -68,8 +68,9 @@
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••••">
         </div>
         <div class="form-field">
-          <label for="loginOrganization">Organization ID <span class="muted">(optional)</span></label>
-          <input id="loginOrganization" name="organizationId" type="text" autocomplete="off" placeholder="org-slug">
+          <label for="loginOrganization">Organization <span class="muted">(ID or exact name, optional)</span></label>
+          <input id="loginOrganization" name="organizationId" type="text" autocomplete="organization" list="loginOrganizationOptions" placeholder="org_… or organization name">
+          <datalist id="loginOrganizationOptions"></datalist>
         </div>
         <div id="loginMessage" class="empty" role="status" aria-live="polite"></div>
         <button class="btn btn--primary" id="loginSubmit" type="submit">Authenticate</button>

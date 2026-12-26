@@ -191,9 +191,34 @@
       setMessage(loginMessage, 'Sign-in request accepted.', 'success');
       await establishSession();
     } catch (error) {
-      if (error.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN') {
+      const orgs = error?.data?.error?.details?.organizations || error?.details?.organizations || [];
+      if (error.message === 'MULTIPLE_ORGANIZATIONS' || orgs.length) {
+        const field = $('loginOrganization');
+        if (field && orgs.length) {
+          // Convert free-text org field into a selectable list of authorized org IDs.
+          const datalistId = 'loginOrganizationOptions';
+          let list = document.getElementById(datalistId);
+          if (!list) {
+            list = document.createElement('datalist');
+            list.id = datalistId;
+            document.body.appendChild(list);
+          }
+          list.replaceChildren(...orgs.map((o) => {
+            const opt = document.createElement('option');
+            opt.value = o.id;
+            opt.label = (o.name || o.id) + (o.role ? ' (' + o.role + ')' : '');
+            return opt;
+          }));
+          field.setAttribute('list', datalistId);
+          field.placeholder = 'Select organization ID';
+          if (!field.value && orgs[0]?.id) field.value = orgs[0].id;
+        }
+        setMessage(loginMessage, 'This account belongs to multiple organizations. Choose an organization ID from the list, then sign in again.', 'error');
+      } else if (error.message === 'OIDC_LOCAL_LOGIN_FORBIDDEN') {
         await initializeOidc();
         setMessage(loginMessage, 'Authentication mode changed on the server. Use the sign-in method currently enabled for this organization.', 'error');
+      } else if (error.message === 'ORGANIZATION_ACCESS_FORBIDDEN') {
+        setMessage(loginMessage, 'Organization access denied. Use the organization ID (for example org_…), not only the display name, or leave the field empty to choose from authorized organizations.', 'error');
       } else {
         setMessage(loginMessage, 'Sign-in failed: ' + error.message, 'error');
       }
