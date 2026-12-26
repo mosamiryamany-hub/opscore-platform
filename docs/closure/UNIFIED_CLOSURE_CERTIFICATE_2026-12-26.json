@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "opscore.unified.closure.certificate.v1",
+  "generatedAt": "2026-12-26T00:00:00Z",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "mainHead": "4d2ec0a519e488ebfe9cddcb9fc5d93f7c67df58",
+  "previousMainHead": "bc73eb02d80d10961ee2d1d2048827cccba0fd8e",
+  "mergedPullRequest": {
+    "number": 1282,
+    "headSha": "1a8b6703edaa60f891ccd029ceb79ce0816260d9",
+    "mergeSha": "4d2ec0a519e488ebfe9cddcb9fc5d93f7c67df58",
+    "merged": true,
+    "requiredChecks": {
+      "verify": "success",
+      "vercel-contract-verify": "success",
+      "isolated-postgres-rls-and-http-acceptance": "success"
+    }
+  },
+  "mobileRelease": {
+    "packageVersion": "0.1.18",
+    "androidVersionCode": 10018
+  },
+  "workflowRunsOnMain": [
+    {
+      "id": 51958558093,
+      "name": "OpsCore CI",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557902,
+      "name": "OpsCore secure release",
+      "conclusion": "success",
+      "artifact": "opscore-release-51958557902",
+      "bytes": 19134170,
+      "digestPrefix": "sha256:7bafc81dc0599b3"
+    },
+    {
+      "id": 51958557934,
+      "name": "CodeQL",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557882,
+      "name": "OpsCore Closure Security and Observability Gates",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557906,
+      "name": "OpsCore Disaster Recovery Operational Acceptance",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557886,
+      "name": "OpsCore Observability Runtime Evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557878,
+      "name": "OpsCore Android Commercial Release",
+      "conclusion": "success",
+      "artifact": "opscore-android-ci-test-51958557878-4d2ec0a519e488ebfe9cddcb9fc5d93f7c",
+      "bytes": 167610971,
+      "truthBoundary": "test-certificate candidate validation only"
+    },
+    {
+      "id": 51958557883,
+      "name": "OpsCore Android Preview APK",
+      "conclusion": "success",
+      "artifact": "opscore-mobile-android-preview",
+      "bytes": 66397262
+    },
+    {
+      "id": 51958556954,
+      "name": "Push on main",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958558119,
+      "name": "vercel-deploy",
+      "conclusion": "success"
+    },
+    {
+      "id": 51958557942,
+      "name": "OpsCore iOS Native Archive Validation",
+      "conclusion": "in_progress_at_certificate_time"
+    }
+  ],
+  "android": {
+    "state": "ENGINEERING_BUILD_SUCCESS_WITH_TEST_CERT",
+    "commercialSigning": "BLOCKED_OWNER",
+    "missingOwnerInputs": [
+      "vars.ANDROID_RELEASE_CERT_SHA256",
+      "secrets.ANDROID_RELEASE_KEYSTORE_BASE64",
+      "secrets.ANDROID_RELEASE_STORE_PASSWORD",
+      "secrets.ANDROID_RELEASE_KEY_ALIAS",
+      "secrets.ANDROID_RELEASE_KEY_PASSWORD"
+    ],
+    "releaseTag": "opscore-mobile-v0.1.18-not-created"
+  },
+  "ios": {
+    "unsignedArchiveOnPrHead": "success (run 51955917751, 30,671,687 bytes)",
+    "mainRun51958557942": "in_progress_at_certificate_time",
+    "distributionSigning": "BLOCKED_OWNER",
+    "deviceTest": "NOT_PERFORMED"
+  },
+  "closedSections": [
+    "Production Core",
+    "Maps",
+    "SonarCloud",
+    "Tenant isolation & 68/68 routes",
+    "PITR & B2 restore",
+    "Release Attestation & Cosign"
+  ],
+  "clientResponsibilities": [
+    "Google Play & Apple Developer accounts",
+    "Commercial signing certificates & store distribution certificates",
+    "Store upload & publishing",
+    "Commercial licenses for maps/telephony/third-party components",
+    "Final legal license review"
+  ],
+  "authOtp": {
+    "status": "OPEN",
+    "lastKnown": "acceptance ledger at 058; migration 059 failed: 42501 permission denied for table users; PR #1258 unmerged; real OTP delivery and session lifecycle unproven"
+  },
+  "judgment": "OPEN — NOT CLOSED",
+  "openReasons": [
+    "iOS main run 51958557942 incomplete at certificate time",
+    "iOS physical device test not performed",
+    "commercial signing blocked on owner-held secrets (Android & iOS)",
+    "certificate PR not yet merged",
+    "Auth0/OTP section still open"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/closure/UNIFIED_CLOSURE_CERTIFICATE_2026-12-26.md",
+      "sha256": "c458f91167b97ec624de46e43d318e7bbeb4a08c85a3e2ca023861eb3df33a4e"
+    }
+  ]
+}
