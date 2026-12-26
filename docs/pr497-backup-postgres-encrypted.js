@@ -21,10 +21,15 @@ function parseDatabaseUrl(raw) {
   }
   return url;
 }
+function stripBase64Padding(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 61) end--;
+  return value.slice(0, end);
+}
 function readKey(value) {
   let key;
   try { key = Buffer.from(String(value || ''), 'base64'); } catch { throw new Error('BACKUP_KEY_INVALID'); }
-  if (key.length !== 32 || key.toString('base64').replace(/=+$/, '') !== String(value || '').replace(/=+$/, '')) {
+  if (key.length !== 32 || stripBase64Padding(key.toString('base64')) !== stripBase64Padding(String(value || ''))) {
     throw new Error('BACKUP_KEY_MUST_BE_BASE64_32_BYTES');
   }
   return key;
