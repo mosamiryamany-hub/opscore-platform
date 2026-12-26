@@ -22,6 +22,13 @@ test('item109: external map assets are opt-in and the default policy is same-ori
   assert.match(server, /function externalDispatcherMapAssetsEnabled\(\)/, 'the opt-in must be an explicit server-side decision');
   assert.match(server, /OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS/, 'the opt-in must be a named deployment setting');
   assert.match(server, /'enabled'/, 'only the explicit value enables external assets');
+  assert.match(server, /config\\.nodeEnv === 'production'\\) return true/, 'Production must force the same-origin proxy regardless of browser-direct flags');
+  assert.match(server, /redirect: 'manual'/, 'upstream redirects must never be followed');
+  assert.match(server, /AbortSignal\\.timeout\\(10000\\)/, 'upstream requests must have a bounded timeout');
+  assert.match(server, /readMapProxyBody\\(upstream, 8 \\* 1024 \\* 1024\\)/, 'upstream bodies must be size bounded');
+  assert.match(server, /MAP_UPSTREAM_REDIRECT_BLOCKED/, 'redirects must fail closed');
+  assert.match(server, /function buildSameOriginBasemapStyle\\(\\)/, 'basemap style must use relative same-origin URLs');
+  assert.doesNotMatch(server.slice(server.indexOf('function buildSameOriginBasemapStyle'), server.indexOf('function resolveMapUpstreamTarget')), /x-forwarded-host|x-forwarded-proto/, 'style URL must not trust forwarded host headers');
 
   const start = server.indexOf("if (path.basename(file) === 'dispatcher-map.html') {");
   const end = server.indexOf('}', server.indexOf('content-security-policy', start));
