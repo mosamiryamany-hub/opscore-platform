@@ -186,9 +186,8 @@ function dispatcherExternalCspExtras() {
 
 
 function mapProxyModeEnabled() {
-  // Production is always same-origin; no environment flag may expose viewport requests.
-  if (config.nodeEnv === 'production') return true;
-  return String(process.env.OPSCORE_MAP_BROWSER_DIRECT || '').trim().toLowerCase() !== 'true';
+  // Every environment uses the same-origin proxy; the browser never contacts tile vendors.
+  return true;
 }
 
 function browserDirectMapAssetsEnabled() {
