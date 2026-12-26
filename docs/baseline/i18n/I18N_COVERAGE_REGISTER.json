@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:49:15.878Z",
+  "generatedAt": "2026-12-26T18:49:28.720Z",
   "totals": {
     "pages": 27,
     "wiredPages": 27,
@@ -348,23 +348,10 @@
       "switcher": true,
       "keyedStrings": 13,
       "hardcodedStrings": 55,
-      "keysMissingFromEn": 13,
-      "localLanguageCopy": "incomplete",
-      "localCopyMissing": [
-        "search",
-        "workOrder",
-        "targetStatus"
-      ],
-      "sampleMissing": [
-        "brand",
-        "refresh",
-        "hero1",
-        "hero2",
-        "lede",
-        "boundaryTitle",
-        "boundaryBody",
-        "definitions"
-      ],
+      "keysMissingFromEn": 0,
+      "localLanguageCopy": "complete",
+      "localCopyMissing": [],
+      "sampleMissing": [],
       "rtlAware": false
     },
     {
