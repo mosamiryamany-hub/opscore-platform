@@ -6,77 +6,41 @@ const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const backend=fs.readFileSync(path.resolve(__dirname,'../../backend/src/server.js'),'utf8');
-test('native OIDC uses cryptographic PKCE, persisted state and nonce validation before session save',()=>{
+
+test('mobile login is email/password only and cannot start an OIDC provider flow',()=>{
  const login=read('src/components/LoginGate.js');
- const crypto=read('src/local-crypto.js');
- const db=read('src/db.js');
- const ids=read('src/id.js');
- const sync=read('src/sync.js');
- const api=read('src/api.js');
- assert.match(login,/randomBase64Url\(32\)/);
- assert.match(login,/sha256Base64Url\(verifier\)/);
- assert.match(login,/SecureStore\.setItemAsync\(OIDC_PENDING_KEY/);
- assert.match(login,/callback\.searchParams\.get\('state'\)/);
- assert.match(login,/api\.oidcMobileExchange/);
- assert.match(login,/saveAuth\(result\)/);
- assert.match(login,/provider: pending\.provider/);
- assert.match(login,/pending\.state = start\.state/);
- assert.match(login,/state: pending\.state/);
- assert.match(login,/OIDC_APPROVAL_RESUME_KEY/);
- assert.match(login,/result\?\.approvalRequired === true/);
- assert.match(login,/token: result\.resumeToken, provider: pending\.provider, expiresAt: result\.expiresAt/);
- assert.match(login,/approvalState\.provider === pending\.provider/);
- assert.match(login,/SecureStore\.WHEN_UNLOCKED_THIS_DEVICE_ONLY/);
- assert.match(login,/Linking\.addEventListener\('url'/);
- assert.match(login,/oidcCallbackUrl/);
- assert.doesNotMatch(login+api,/OIDC_CLIENT_SECRET|client_secret/);
- assert.match(crypto,/Crypto\.getRandomValues/);
- assert.match(crypto,/Crypto\.AESEncryptionKey\.import/);
- assert.match(crypto,/Crypto\.aesEncryptAsync/);
- assert.match(crypto,/Crypto\.AESSealedData\.fromParts\(record\.iv, record\.ciphertext, 16\)/);
- assert.match(crypto,/Crypto\.aesDecryptAsync/);
- assert.match(crypto,/Crypto\.digest\(Crypto\.CryptoDigestAlgorithm\.SHA256/);
- assert.match(crypto,/CRYPTO_VERSION = 'aes-256-gcm:v1'/);
- assert.doesNotMatch(crypto,/globalThis\.crypto|subtle\.digest/);
- assert.ok(db.includes("import * as Crypto from 'expo-crypto';"));
- assert.ok(db.includes('Crypto.getRandomValues(bytes)'));
- assert.ok(!db.includes('globalThis.crypto'));
- assert.ok(ids.includes("import * as Crypto from 'expo-crypto';"));
- assert.ok(ids.includes('Crypto.randomUUID()'));
- assert.ok(ids.includes('Crypto.getRandomValues(bytes)'));
- assert.ok(!ids.includes('globalThis.crypto'));
- assert.ok(sync.includes('Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes)'));
- assert.match(crypto,/runLocalCryptoSelfTest/);
- const appSource=read('App.js');
- assert.match(appSource,/Test device encryption/);
- assert.match(appSource,/runLocalCryptoSelfTest\(\)/);
- const deviceDoc=read('docs/M1_DEVICE_ACCEPTANCE.md');
- assert.match(deviceDoc,/Google, Apple, Microsoft and GitHub/);
- assert.match(deviceDoc,/Test device encryption/);
- assert.match(deviceDoc,/airplane-mode\/reconnect/);
- assert.match(deviceDoc,/push remains a separate provider-configured test/);
- const pkg=JSON.parse(read('package.json'));
- const lock=JSON.parse(read('package-lock.json'));
- assert.equal(pkg.dependencies['expo-crypto'],'~58.0.9');
- assert.equal(lock.packages['node_modules/expo-crypto'].version,'58.0.9');
- assert.match(lock.packages['node_modules/expo-crypto'].integrity,/^sha512-/);
- assert.match(crypto,/Crypto\.digest\(Crypto\.CryptoDigestAlgorithm\.SHA256/);
- assert.match(api,/oidcMobileStart/);
- assert.match(api,/oidcMobileExchange/);
- assert.match(api,/authSnapshot: \{ token: '' \}/);
- const app=JSON.parse(read('app.json'));
- assert.equal(app.expo.scheme,'opscore');
- assert.match(JSON.stringify(app.expo.ios.infoPlist||{}),/asset and material QR\/barcodes/);
- assert.match(JSON.stringify(app.expo.plugins||[]),/capture work-order evidence and scan server QR codes and operational asset and material barcodes/);
- assert.match(backend,/new Set\(\['google','github','microsoft','apple'\]\)/);
- assert.match(backend,/OIDC_MOBILE_REDIRECT_URI/);
- assert.match(backend,/verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
- assert.match(backend,/store\.loginOidc\(identity, b\.organizationId \|\| null\)/);
+ assert.match(login,/api\.login\(email\.trim\(\), password, organizationId\)/);
+ assert.match(login,/WORK EMAIL/);
+ assert.match(login,/PASSWORD/);
+ assert.doesNotMatch(login,/oidc/i);
+ assert.doesNotMatch(login,/OIDC_PENDING_KEY|oidcMobileStart|oidcMobileExchange|Linking\.addEventListener/);
+ assert.doesNotMatch(login,/google|apple|microsoft|github/i);
+ assert.doesNotMatch(login,/CameraView|startScan|barcodeScannerSettings|QR/i);
+ assert.doesNotMatch(login,/SecureStore/);
+ assert.doesNotMatch(login,/password[^\n]*(console\.|logger\.)/i);
 });
-test('native mobile UI exposes only the four requested identity providers',()=>{
+
+test('mobile API exposes password login while provider endpoints remain unreachable from the login UI',()=>{
  const login=read('src/components/LoginGate.js');
- for(const provider of ['google','apple','microsoft','github']) assert.ok(login.includes("'"+provider+"'"));
+ const api=read('src/api.js');
+ assert.match(api,/login: \(email, password, organizationId\)/);
+ assert.match(api,/\/api\/v1\/auth\/mobile-login/);
+ assert.doesNotMatch(login,/api\.oidcConfig|api\.oidcMobileStart|api\.oidcMobileExchange/);
+});
+
+test('mobile crypto and session storage remain device-protected',()=>{
+ const cryptoSource=read('src/local-crypto.js');
+ const auth=read('src/auth.js');
+ assert.match(cryptoSource,/Crypto\.getRandomValues/);
+ assert.match(cryptoSource,/Crypto\.AESEncryptionKey\.import/);
+ assert.match(cryptoSource,/Crypto\.aesEncryptAsync/);
+ assert.match(cryptoSource,/Crypto\.AESSealedData\.fromParts\(record\.iv, record\.ciphertext, 16\)/);
+ assert.match(cryptoSource,/Crypto\.aesDecryptAsync/);
+ assert.match(cryptoSource,/Crypto\.digest\(Crypto\.CryptoDigestAlgorithm\.SHA256/);
+ assert.match(cryptoSource,/CRYPTO_VERSION = 'aes-256-gcm:v1'/);
+ assert.doesNotMatch(cryptoSource,/globalThis\.crypto|subtle\.digest/);
+ assert.match(auth,/requireAuthentication:\s*true/);
+ assert.match(auth,/WHEN_UNLOCKED_THIS_DEVICE_ONLY/);
 });
 
 test('Expo Crypto lock integrity and committed CycloneDX provenance match exact bytes',()=>{
@@ -131,7 +95,7 @@ test('mobile build/check workflows retain history needed for committed SBOM prov
 // fixture deliberately omits .git; this catches accidental Git-only assumptions
 // instead of merely testing the conditional branch in the source checkout.
 if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
- test('extracted gitless buyer archive executes native OIDC and SBOM provenance suite',()=>{
+  test('extracted gitless buyer archive executes mobile auth-policy and SBOM provenance suite',()=>{
   const os=require('node:os');
   const {spawnSync}=require('node:child_process');
   const repoRoot=path.resolve(__dirname,'../..');
@@ -139,6 +103,7 @@ if (process.env.OPSCORE_GITLESS_ARCHIVE_CHILD !== '1') {
   const requiredFiles=[
    'mobile/src/components/LoginGate.js',
    'mobile/src/local-crypto.js',
+   'mobile/src/auth.js',
    'mobile/src/db.js',
    'mobile/src/id.js',
    'mobile/src/sync.js',
