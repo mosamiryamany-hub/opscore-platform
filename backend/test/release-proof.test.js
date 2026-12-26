@@ -204,8 +204,9 @@ test('release proof rejects environment-only CI/package claims without embedded 
       'mobileStoreArtifacts', 'nativeTranslationReview', 'licensedStreetMap', 'licensedTelephony'
     ]);
     const languageResidual = proof.buyerResiduals.items.find(item => item.id === 'nativeTranslationReview');
-    assert.match(languageResidual.scope, /0\/100 machine-draft locale entries/);
-    assert.match(languageResidual.scope, /0\/101 selectable runtime locales/);
+    assert.match(languageResidual.scope, /99 machine-draft Contact Center locale resources/);
+    assert.match(languageResidual.scope, /100 selectable Contact Center locales/);
+    assert.match(languageResidual.scope, /23 website locales/);
     assert.match(proof.note, /REMAINING_BUYER/);
     assert.equal(proof.productionAcceptance.evidenceSha256, null);
 
