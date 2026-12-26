@@ -46,8 +46,18 @@ try {
   const committed = read(path.join(root, sbomRelative));
   check('SBOM generation is deterministic', Boolean(a) && Boolean(b) && a.equals(b),
     a && b ? `${a.toString('hex', 0, 4)}…${a.length}B vs ${b.toString('hex', 0, 4)}…${b.length}B` : 'generation failed');
-  check('committed SBOM equals regenerated SBOM', Boolean(a) && Boolean(committed) && a.equals(committed),
-    `committed=${committed ? committed.length : 0}B regenerated=${a ? a.length : 0}B`);
+  const sameSbom = Boolean(a) && Boolean(committed) && a.equals(committed);
+  let diffDetail = `committed=${committed ? committed.length : 0}B regenerated=${a ? a.length : 0}B`;
+  if (a && committed && !sameSbom) {
+    const limit = Math.min(a.length, committed.length);
+    let offset = 0;
+    while (offset < limit && a[offset] === committed[offset]) offset++;
+    const from = Math.max(0, offset - 48);
+    const to = Math.min(limit, offset + 96);
+    const sha = require('node:crypto');
+    diffDetail += `; firstDiff=${offset}; committedSha256=${sha.createHash('sha256').update(committed).digest('hex')}; regeneratedSha256=${sha.createHash('sha256').update(a).digest('hex')}; committedContext=${JSON.stringify(committed.subarray(from, to).toString('utf8'))}; regeneratedContext=${JSON.stringify(a.subarray(from, to).toString('utf8'))}`;
+  }
+  check('committed SBOM equals regenerated SBOM', sameSbom, diffDetail);
   if (fail) throw new Error('SBOM_BYTES_NOT_REPRODUCIBLE');
 
   run('verify-sbom.js', {});
