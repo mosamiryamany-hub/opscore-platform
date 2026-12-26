@@ -131,6 +131,29 @@ const catalogFlats = Object.fromEntries(Object.entries(catalogs).map(([code, cat
 const enFlat = catalogFlats.en || {};
 const enKeys = Object.keys(enFlat);
 
+
+function localLanguageCopyFor(pageFile) {
+  const jsPath = pageFile.replace(/\.html$/, '.js');
+  if (jsPath === pageFile || !fs.existsSync(jsPath)) return null;
+  const src = fs.readFileSync(jsPath, 'utf8');
+  const m = src.match(/const languageCopy=(\{[\s\S]*?\});\s*\n/);
+  if (!m) return null;
+  try { return new Function(`return (${m[1]})`)(); } catch { return null; }
+}
+function completeLocalCopy(pageFile, keys) {
+  const copy = localLanguageCopyFor(pageFile);
+  if (!copy || !copy.en || typeof copy.en !== 'object') return null;
+  const enKeys = new Set(Object.keys(copy.en).filter((k) => typeof copy.en[k] === 'string' && copy.en[k].trim() !== ''));
+  const missing = [...keys].filter((k) => !enKeys.has(k));
+  if (missing.length) return { status: 'incomplete', missing };
+  if (copy.ar && typeof copy.ar === 'object') {
+    const arKeys = new Set(Object.keys(copy.ar).filter((k) => typeof copy.ar[k] === 'string' && copy.ar[k].trim() !== ''));
+    const arGap = [...keys].filter((k) => !arKeys.has(k));
+    if (arGap.length) return { status: 'incomplete', missing: arGap };
+  }
+  return { status: 'complete', missing: [] };
+}
+
 const rows = [];
 for (const file of pageFiles()) {
   const html = fs.readFileSync(file, 'utf8');
@@ -139,7 +162,10 @@ for (const file of pageFiles()) {
   const hardcoded = visibleStrings(html);
   const wiredLoader = html.includes('i18n-loader.js');
   const wiredSwitcher = html.includes('platform-language.js');
-  const missingInEn = [...keys].filter((k) => !(k in enFlat));
+  const localCopyResolution = completeLocalCopy(file, keys);
+  const missingInEn = localCopyResolution && localCopyResolution.status === 'complete'
+    ? []
+    : [...keys].filter((k) => !(k in enFlat));
   const rtlAware = /dir\s*=\s*["']rtl|setAttribute\(\s*['"]dir['"]/.test(html) || wiredLoader;
   rows.push({
     page: rel,
@@ -149,6 +175,8 @@ for (const file of pageFiles()) {
     keyedStrings: keys.size,
     hardcodedStrings: hardcoded.length,
     keysMissingFromEn: missingInEn.length,
+    localLanguageCopy: localCopyResolution ? localCopyResolution.status : 'none',
+    localCopyMissing: localCopyResolution ? localCopyResolution.missing.slice(0, 8) : [],
     sampleMissing: missingInEn.slice(0, 8),
     rtlAware
   });
@@ -352,6 +380,7 @@ if (strict) {
   for (const r of rows) {
     if (!r.wired) problems.push(`UNWIRED_PAGE:${r.page}`);
     if (r.keysMissingFromEn > 0) problems.push(`KEY_NOT_IN_EN:${r.page}:${r.sampleMissing.join(',')}`);
+    if (r.localLanguageCopy === 'incomplete') problems.push(`LOCAL_LANGUAGE_COPY_INCOMPLETE:${r.page}:${r.localCopyMissing.join(',')}`);
     const html = fs.readFileSync(path.join(WEB, r.page), 'utf8');
     for (const sourceText of visibleStrings(html)) {
       if (!visibleStringMap?.strings?.[sourceText]) problems.push(`VISIBLE_TEXT_NOT_IN_MANIFEST:${r.page}:${sourceText.slice(0, 100)}`);

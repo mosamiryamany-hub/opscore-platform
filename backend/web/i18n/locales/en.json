@@ -519,22 +519,5 @@
     "statusOverdue": "Overdue",
     "statusPaid": "Paid",
     "statusVoid": "Void"
-  },
-  "brand": "Decision Simulation Studio",
-  "hero1": "Test the consequence.",
-  "hero2": "Before the operation.",
-  "lede": "Run a tenant-scoped operational scenario against the current application state. The default execution uses transaction rollback, returning detector results and a result digest without retaining simulated operational records.",
-  "boundaryTitle": "Rollback by default",
-  "boundaryBody": "Every run from this room sends rollback: true. It is an application simulation, not a physical-world digital twin, production load test or external provider acceptance.",
-  "choose": "Choose an operational stressor",
-  "run": "Run rollback simulation",
-  "awaiting": "Awaiting execution",
-  "coverage": "Expected detector coverage",
-  "refresh": "Refresh registry",
-  "definitions": "Definitions",
-  "previewTitle": "Work-order transition preview",
-  "evaluate": "Evaluate transition",
-  "search": "Search workflow name or entity",
-  "workOrder": "Exact work-order identifier",
-  "targetStatus": "Target status"
+  }
 }

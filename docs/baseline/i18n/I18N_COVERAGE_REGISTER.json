@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:47:35.968Z",
+  "generatedAt": "2026-12-26T18:49:15.878Z",
   "totals": {
     "pages": 27,
     "wiredPages": 27,
@@ -8,7 +8,7 @@
     "keyedStrings": 335,
     "locales": 100,
     "localesParsed": 100,
-    "englishCatalogKeys": 516,
+    "englishCatalogKeys": 499,
     "machineNoticeLocales": 22,
     "sourceNoticeLocales": 1,
     "localesMissingMachineNotice": 77,
@@ -24,6 +24,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 173,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -35,6 +37,8 @@
       "keyedStrings": 48,
       "hardcodedStrings": 68,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -46,6 +50,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 55,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -57,6 +63,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 66,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -68,6 +76,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 90,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -79,6 +89,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 35,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -90,6 +102,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 34,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -101,6 +115,8 @@
       "keyedStrings": 10,
       "hardcodedStrings": 65,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "complete",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -112,6 +128,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 60,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -123,6 +141,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 54,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -134,6 +154,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 99,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -145,6 +167,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 82,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -156,6 +180,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 32,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -167,6 +193,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 5,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -178,6 +206,8 @@
       "keyedStrings": 45,
       "hardcodedStrings": 47,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -189,6 +219,8 @@
       "keyedStrings": 62,
       "hardcodedStrings": 63,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -200,6 +232,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 32,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -211,6 +245,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 32,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -222,6 +258,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 32,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -233,6 +271,8 @@
       "keyedStrings": 29,
       "hardcodedStrings": 26,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -244,6 +284,8 @@
       "keyedStrings": 128,
       "hardcodedStrings": 173,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     },
@@ -255,6 +297,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 32,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -266,6 +310,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 19,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -277,6 +323,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 22,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -288,6 +336,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 97,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
     },
@@ -298,8 +348,23 @@
       "switcher": true,
       "keyedStrings": 13,
       "hardcodedStrings": 55,
-      "keysMissingFromEn": 0,
-      "sampleMissing": [],
+      "keysMissingFromEn": 13,
+      "localLanguageCopy": "incomplete",
+      "localCopyMissing": [
+        "search",
+        "workOrder",
+        "targetStatus"
+      ],
+      "sampleMissing": [
+        "brand",
+        "refresh",
+        "hero1",
+        "hero2",
+        "lede",
+        "boundaryTitle",
+        "boundaryBody",
+        "definitions"
+      ],
       "rtlAware": false
     },
     {
@@ -310,6 +375,8 @@
       "keyedStrings": 0,
       "hardcodedStrings": 42,
       "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": true
     }
@@ -409,7 +476,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -513,7 +580,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1027,7 +1094,7 @@
         "surfaces.statusPaid",
         "surfaces.statusVoid"
       ],
-      "coverageOfEnglish": 96.7,
+      "coverageOfEnglish": 100,
       "nonEmpty": 499,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1131,7 +1198,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1235,7 +1302,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1339,7 +1406,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1443,7 +1510,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1547,7 +1614,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1651,7 +1718,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1755,7 +1822,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1859,7 +1926,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -1963,7 +2030,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2067,7 +2134,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2171,7 +2238,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2275,7 +2342,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2379,7 +2446,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2483,7 +2550,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -2995,28 +3062,11 @@
         "surfaces.statusPartiallyPaid",
         "surfaces.statusOverdue",
         "surfaces.statusPaid",
-        "surfaces.statusVoid",
-        "brand",
-        "hero1",
-        "hero2",
-        "lede",
-        "boundaryTitle",
-        "boundaryBody",
-        "choose",
-        "run",
-        "awaiting",
-        "coverage",
-        "refresh",
-        "definitions",
-        "previewTitle",
-        "evaluate",
-        "search",
-        "workOrder",
-        "targetStatus"
+        "surfaces.statusVoid"
       ],
       "coverageOfEnglish": 100,
-      "nonEmpty": 516,
-      "identicalToEnglish": 516,
+      "nonEmpty": 499,
+      "identicalToEnglish": 499,
       "provenance": "source",
       "nativeReviewStatus": "not_native_reviewed",
       "machineNotice": true,
@@ -3118,7 +3168,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3222,7 +3272,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3326,7 +3376,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3430,7 +3480,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3534,7 +3584,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3638,7 +3688,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3742,7 +3792,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3846,7 +3896,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -3950,7 +4000,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4054,7 +4104,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4158,7 +4208,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4262,7 +4312,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4366,7 +4416,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4470,7 +4520,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4574,7 +4624,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4678,7 +4728,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4782,7 +4832,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4886,7 +4936,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -4990,7 +5040,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5094,7 +5144,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5198,7 +5248,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5302,7 +5352,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5406,7 +5456,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5510,7 +5560,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5614,7 +5664,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5718,7 +5768,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5822,7 +5872,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -5926,7 +5976,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6030,7 +6080,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6134,7 +6184,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6238,7 +6288,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6342,7 +6392,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6446,7 +6496,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6550,7 +6600,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6654,7 +6704,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6758,7 +6808,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6862,7 +6912,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -6966,7 +7016,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7070,7 +7120,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7174,7 +7224,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7278,7 +7328,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7382,7 +7432,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7486,7 +7536,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7590,7 +7640,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7694,7 +7744,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7798,7 +7848,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -7902,7 +7952,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8006,7 +8056,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8110,7 +8160,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8214,7 +8264,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8318,7 +8368,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8422,7 +8472,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8526,7 +8576,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8630,7 +8680,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8734,7 +8784,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8838,7 +8888,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -8942,7 +8992,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9046,7 +9096,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9150,7 +9200,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9254,7 +9304,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9358,7 +9408,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9462,7 +9512,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9566,7 +9616,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9670,7 +9720,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9774,7 +9824,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9878,7 +9928,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -9982,7 +10032,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10086,7 +10136,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10190,7 +10240,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10294,7 +10344,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10398,7 +10448,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10502,7 +10552,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10606,7 +10656,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10710,7 +10760,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10814,7 +10864,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -10918,7 +10968,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11022,7 +11072,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11126,7 +11176,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11230,7 +11280,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11334,7 +11384,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11438,7 +11488,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
@@ -11542,7 +11592,7 @@
         "errors.HANDOFF_NOT_CLAIMED",
         "errors.CONTACT_CENTER_DUPLICATE_MESSAGE"
       ],
-      "coverageOfEnglish": 17.2,
+      "coverageOfEnglish": 17.8,
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
