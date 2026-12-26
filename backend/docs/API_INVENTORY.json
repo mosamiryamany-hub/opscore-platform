@@ -1,5 +1,5 @@
 {
-  "routeCount": 477,
+  "routeCount": 476,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -1697,14 +1697,6 @@
       "auth": "public",
       "scope": null,
       "sourceLine": 2574
-    },
-    {
-      "method": "GET",
-      "route": "/api/v1/map/upstream/{path}",
-      "auth": "public",
-      "scope": null,
-      "sourceLine": 0,
-      "note": "prefix handler"
     },
     {
       "method": "GET",
