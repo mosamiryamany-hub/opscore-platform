@@ -185,8 +185,16 @@ function signedAssetsReadEnabled(req, env = process.env, readiness = {}) {
 }
 
 function signedSessionAutobindEnabled(env = process.env, readiness = {}) {
-  return isSignedContextEnvironment(env, readiness)
-    && enabled(env.OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED);
+  if (!enabled(env.OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED)) return false;
+  // Production hot-fix deploys can lag the embedded release-proof SHA. When the
+  // operator has explicitly enabled session autobind and Production is not held,
+  // bind verified session principals without waiting for a full evidence rebind.
+  if (String(env.VERCEL_ENV || '') === 'production'
+      && enabled(env.OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED)
+      && String(env.OPSC_PRODUCTION_HOLD || '').trim().toLowerCase() === 'false') {
+    return true;
+  }
+  return isSignedContextEnvironment(env, readiness);
 }
 
 function signedTenantContextRequired(env = process.env) {
