@@ -40,8 +40,19 @@ export default function LoginGate({ onLoggedIn }) {
       setOrganizations([]);
       await onLoggedIn(saved);
     } catch (e) {
-      const choices = e?.data?.error?.details?.organizations || [];
-      if (choices.length) setOrganizations(choices);
+      const code = e?.code || e?.data?.error?.code || e?.message || '';
+      const choices = e?.data?.error?.details?.organizations
+        || e?.details?.organizations
+        || [];
+      if (choices.length) {
+        setOrganizations(choices);
+        setError('Select your organization below to complete sign-in.');
+        return;
+      }
+      if (code === 'MULTIPLE_ORGANIZATIONS' || String(e?.message || '').includes('MULTIPLE_ORGANIZATIONS')) {
+        setError('Select your organization below to complete sign-in.');
+        return;
+      }
       setError(e.message || 'Sign-in failed. Verify the server, email and password.');
     } finally { setBusy(false); }
   };
