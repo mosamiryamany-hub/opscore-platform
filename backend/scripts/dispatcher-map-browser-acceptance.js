@@ -30,7 +30,9 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/v1/me')return json(res,200,{user:{id:'acceptance-owner',role:'owner'}});
   if(u.pathname==='/api/v1/dispatcher-map/v2')return json(res,200,{points,fleetPoints});
   if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:true,mode:'same-origin-proxy',styleUrl:'/api/v1/map/basemap-style',providerLabel:'OpsCore test streets',attribution:''});
-  if(u.pathname==='/api/v1/map/basemap-style')return json(res,200,{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}],metadata:{'opscore:mode':'same-origin-proxy'}});
+  if(u.pathname==='/api/v1/map/basemap-style')return json(res,200,{version:8,sources:{openmaptiles:{type:'vector',url:'/api/v1/map/upstream/tiles.json?provider=openfreemap'}},glyphs:'/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',sprite:'/api/v1/map/upstream/sprite/sprite?provider=openfreemap',layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}},{id:'roads',type:'line',source:'openmaptiles','source-layer':'transportation',paint:{'line-color':'#3d5a73','line-width':1.2}},{id:'water',type:'fill',source:'openmaptiles','source-layer':'water',paint:{'fill-color':'#0b2a3d'}},{id:'buildings',type:'fill',source:'openmaptiles','source-layer':'building',paint:{'fill-color':'#152536'}}],metadata:{'opscore:mode':'same-origin-proxy'}});
+  if(u.pathname==='/api/v1/map/upstream/tiles.json')return json(res,200,{tilejson:'2.2.0',minzoom:0,maxzoom:1,tiles:['/api/v1/map/upstream/1/0/0.pbf?provider=openfreemap'],vector_layers:[{id:'transportation'},{id:'water'},{id:'building'}]});
+  if(u.pathname==='/api/v1/map/upstream/1/0/0.pbf'){res.writeHead(200,{'content-type':'application/x-protobuf','cache-control':'public, max-age=60'});return res.end(Buffer.alloc(0));}
   if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[{id:'site-a',entityType:'site',featureKey:'Cairo site',geometry:{type:'Point',coordinates:[31.2357,30.0444]}}],sites:[],items:[]});
   if(u.pathname==='/api/v1/geofences')return json(res,200,[{id:'fence-a',name:'Acceptance perimeter',enabled:true,geometry:{type:'Polygon',coordinates:[[[31.18,29.98],[31.28,29.98],[31.28,30.08],[31.18,30.08],[31.18,29.98]]]}}]);
   if(u.pathname==='/api/v1/technicians/trail.geojson')return json(res,200,{type:'FeatureCollection',features:[]});
@@ -45,7 +47,7 @@ const server=http.createServer((req,res)=>{
  const h={'content-type':types[ext]||'application/octet-stream','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','cache-control':'no-store'};
  if(pathname==='/vendor/maplibre-gl/6.20.0/maplibre-gl-worker.mjs')h['cross-origin-embedder-policy']='credentialless';
  if(pathname==='/dispatcher-map.html'){
-  h['content-security-policy']="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://api.maptiler.com https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob:;";
+  h['content-security-policy']="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
   h['cross-origin-embedder-policy']='credentialless';
  }
  res.writeHead(200,h);fs.createReadStream(file).pipe(res);
@@ -75,7 +77,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(response.status(),200);
   await page.waitForFunction(()=>{const r=window.__opscoreDispatcherMapE2E?.mapReadiness();return r?.loaded===true&&Array.isArray(r?.styleLayerIds)&&r.styleLayerIds.length>0;},null,{timeout:20000});
   const ready=await page.evaluate(()=>window.__opscoreDispatcherMapE2E.mapReadiness());
-  assert.ok(ready.styleLayerIds.length>0,'MapLibre style must be parsed and contain renderable layers');
+  assert.ok(ready.styleLayerIds.includes('roads'),'real vector street layer must be present in the active style: '+JSON.stringify(ready.styleLayerIds));
+  assert.ok(ready.styleLayerIds.includes('water'),'real water layer must be present in the active style');
+  assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/tiles.json'),'MapLibre must request TileJSON through the same-origin proxy');
+  assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/1/0/0.pbf'),'MapLibre must request a vector tile through the same-origin proxy');
   assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
@@ -86,7 +91,7 @@ const server=http.createServer((req,res)=>{
   assert.ok((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.displayedSpatialFeatureIds())).includes('site-a'),'tenant GIS feature must reach the rendered source');
   assert.match((await page.locator('#authState').innerText()).toLowerCase(),/authenticated session/);
   assert.match((await page.locator('#dataState').innerText()).toLowerCase(),/2 technician check-ins/);
-  assert.match(await page.locator('#mapProvider').innerText(),/no external provider/i);
+  assert.match(await page.locator('#mapProvider').innerText(),/OpsCore test streets/i);
   await page.locator('#showCheckins').uncheck();
   assert.equal((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.layerVisibility())).checkins,'none');
   await page.locator('#showCheckins').check();
