@@ -128,7 +128,6 @@ function main() {
     status: 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE',
     source: {
       commit: source,
-      sbomCommit,
       path: sbomRelative,
       gitBlobSha: blobSha,
       committedSbomBlobSha,
@@ -136,7 +135,8 @@ function main() {
       uncommittedSbom,
       format: bom.bomFormat,
       specVersion: bom.specVersion,
-      components: components.length
+      components: components.length,
+      sbomCommit
     },
     totals: {
       components: components.length,
