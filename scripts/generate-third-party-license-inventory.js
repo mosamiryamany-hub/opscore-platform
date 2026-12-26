@@ -120,7 +120,8 @@ function main() {
   }).sort((a, b) => a.purl.localeCompare(b.purl));
 
   const source = sourceCommit();
-  const blobSha = sourceBlobSha(source);
+  const sbomCommit = sbomContentCommit();
+  const blobSha = sourceBlobSha(sbomCommit);
   const generated = {
     schemaVersion: 'opscore.third-party-license-inventory.v1',
     generatedAt: String(bom.metadata?.timestamp || '').slice(0, 10),
