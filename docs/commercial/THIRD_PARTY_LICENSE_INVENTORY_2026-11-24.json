@@ -5,9 +5,9 @@
   "source": {
     "commit": "e655da1c8c9fe8c1992db67f0717bd3d6d11cb3a",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "43d61c535bdc232ad35a89e7429d7da652637218",
-    "committedSbomBlobSha": "43d61c535bdc232ad35a89e7429d7da652637218",
-    "workingTreeBlobSha": "43d61c535bdc232ad35a89e7429d7da652637218",
+    "gitBlobSha": "d4b6daae4cfa4694b2169d3804fca6d040bf0b23",
+    "committedSbomBlobSha": "d4b6daae4cfa4694b2169d3804fca6d040bf0b23",
+    "workingTreeBlobSha": "d4b6daae4cfa4694b2169d3804fca6d040bf0b23",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
