@@ -83,32 +83,37 @@ async function installApi(page, scenario) {
       await page.close();
     }
 
-    // OIDC mode: never expose the local password form.
+    // Approved policy: even when the server reports an OIDC/idP configuration,
+    // the web login screen offers email + password only and never switches to SSO or OTP.
     {
       const scenario = { mode: 'oidc', authenticated: false };
       const page = await browser.newPage();
       await installApi(page, scenario);
       await page.goto(new URL('control-plane.html', baseURL + '/').toString(), { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('#loginForm').isVisible(), false, 'local password form is hidden in OIDC mode');
-      assert.equal(await page.locator('#oidcLogin').isVisible(), true, 'OIDC providers are visible in OIDC mode');
-      results.push('oidc-mode-hides-local-password-form: PASS');
+      assert.equal(await page.locator('#loginForm').isVisible(), true, 'password form stays visible when an identity provider is configured');
+      assert.equal(await page.locator('#oidcLogin').isVisible(), false, 'OIDC providers are never offered');
+      assert.equal(await page.locator('#otpLogin').isVisible(), false, 'OTP panel is never offered');
+      results.push('password-only-policy-ignores-idp-configuration: PASS');
       await page.close();
     }
 
-    // Unknown/unavailable configuration: fail closed.
+    // Identity configuration unavailable: the approved policy does not depend on
+    // an IdP, so the password form must remain visible and SSO/OTP stay hidden.
     {
       const scenario = { mode: 'local', authenticated: false, configUnavailable: true };
       const page = await browser.newPage();
       await installApi(page, scenario);
       await page.goto(new URL('control-plane.html', baseURL + '/').toString(), { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('#loginForm').isVisible(), false, 'local password form stays hidden when auth mode is indeterminate');
-      assert.equal(await page.locator('#oidcLogin').isVisible(), true, 'unavailable identity state remains visible');
-      assert.match(await page.locator('#oidcMessage').textContent(), /Local password login is disabled until the server confirms local authentication mode/);
-      results.push('indeterminate-config-fails-closed: PASS');
+      assert.equal(await page.locator('#loginForm').isVisible(), true, 'password form stays visible when identity configuration is unavailable');
+      assert.equal(await page.locator('#oidcLogin').isVisible(), false, 'SSO panel stays hidden when identity configuration is unavailable');
+      assert.equal(await page.locator('#otpLogin').isVisible(), false, 'OTP panel stays hidden when identity configuration is unavailable');
+      results.push('password-only-policy-independent-of-idp-config: PASS');
       await page.close();
     }
 
-    // Server-side mode changes between bootstrap and submit: refresh the auth mode.
+    // Server-side mode changes between bootstrap and submit: the UI must not
+    // reveal an SSO surface (policy forbids OIDC/SSO login on the web screen) and
+    // must keep the password form visible while reporting the server decision.
     {
       const scenario = { mode: 'local', authenticated: false, modeSwitchOnLogin: true };
       const page = await browser.newPage();
@@ -118,10 +123,11 @@ async function installApi(page, scenario) {
       await page.locator('#loginEmail').fill('operator@example.test');
       await page.locator('#loginPassword').fill('browser-fixture-password');
       await page.locator('#loginSubmit').click();
-      await page.locator('#oidcLogin').waitFor({ state: 'visible' });
-      assert.equal(await page.locator('#loginForm').isVisible(), false, 'server mode switch re-hides local password form');
-      assert.match(await page.locator('#loginMessage').textContent(), /Authentication mode changed on the server/);
-      results.push('local-to-oidc-mode-switch-refreshes-ui: PASS');
+      await page.waitForFunction(() => /Authentication mode changed on the server/.test(document.getElementById('loginMessage').textContent || ''), null, { timeout: 8000 });
+      assert.equal(await page.locator('#loginForm').isVisible(), true, 'password form stays visible after a server-mode change');
+      assert.equal(await page.locator('#oidcLogin').isVisible(), false, 'SSO panel stays hidden after a server-mode change');
+      assert.equal(await page.locator('#otpLogin').isVisible(), false, 'OTP panel stays hidden after a server-mode change');
+      results.push('server-mode-change-reports-without-exposing-sso: PASS');
       await page.close();
     }
   } finally {

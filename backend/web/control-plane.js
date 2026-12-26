@@ -173,21 +173,13 @@
     });
   }
   async function forceOtpPanelIfEnabled() {
+    // Approved OpsCore login policy: email + password only. No OTP surface is
+    // offered on the web login screen, whatever the server reports.
     const box = $('otpLogin');
-    if (!box) return;
-    try {
-      const cfg = await request('/api/v1/auth/otp/config');
-      if (cfg && cfg.enabled === true) {
-        box.hidden = false;
-        const reqBtn = $('otpRequestBtn');
-        if (reqBtn) reqBtn.hidden = false;
-      } else {
-        box.hidden = true;
-      }
-    } catch (_) {
-      // OTP optional; password remains the primary path.
-      box.hidden = true;
-    }
+    if (box) box.hidden = true;
+    const reqBtn = $('otpRequestBtn');
+    if (reqBtn) reqBtn.hidden = true;
+    return false;
   }
   async function startOidcLogin(provider, intent = 'login') {
     if (!oidcProviders.includes(provider) && !(provider === 'email' && intent === 'signup')) return;
@@ -252,30 +244,14 @@
     button.addEventListener('click', () => startOidcLogin(button.dataset.oidcProvider));
   });
   async function initializeOidc() {
-    // Password form is the primary sign-in surface. SSO is optional and only
-    // shown when the server explicitly enables OIDC/hybrid IdP connections.
+    // Approved OpsCore login policy: email + password only, no OTP, no Google,
+    // no OAuth/OIDC/SSO. The password form is therefore always the visible
+    // sign-in surface and the SSO/OTP panels are never revealed.
+    if (oidcPanel) oidcPanel.hidden = true;
     forcePasswordFormVisible();
-    try {
-      const config = await oidcConfig();
-      if (config.enabled === true) {
-        if (oidcPanel) oidcPanel.hidden = false;
-        setMessage(oidcMessage, '', '');
-        await forceOtpPanelIfEnabled();
-        return 'oidc';
-      }
-      // AUTH_MODE=local (and any other non-OIDC mode): password form stays visible.
-      if (oidcPanel) oidcPanel.hidden = true;
-      forcePasswordFormVisible();
-      setMessage(oidcMessage, '', '');
-      await forceOtpPanelIfEnabled();
-      return 'local';
-    } catch (error) {
-      if (oidcPanel) oidcPanel.hidden = true;
-      forcePasswordFormVisible();
-      setMessage(oidcMessage, '', '');
-      await forceOtpPanelIfEnabled();
-      return 'local';
-    }
+    setMessage(oidcMessage, '', '');
+    await forceOtpPanelIfEnabled();
+    return 'local';
   }
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();

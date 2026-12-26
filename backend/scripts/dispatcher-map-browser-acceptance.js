@@ -113,4 +113,4 @@ const server=http.createServer((req,res)=>{
   await new Promise(ok=>{server.close(ok);server.closeAllConnections?.();});
   if(forcedExit)clearTimeout(forcedExit);
  }
-})();
+})().catch((e)=>{console.error('DISPATCHER_MAP_ACCEPTANCE_UNHANDLED',(e&&e.stack)||e);process.exitCode=1;});
