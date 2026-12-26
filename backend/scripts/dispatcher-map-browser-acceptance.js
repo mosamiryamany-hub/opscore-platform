@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
   calls.push({method:req.method,path:u.pathname});
   if(u.pathname==='/api/v1/me')return json(res,200,{user:{id:'acceptance-owner',role:'owner'}});
   if(u.pathname==='/api/v1/dispatcher-map/v2')return json(res,200,{points,fleetPoints});
-  if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:true,mode:'same-origin-proxy',styleUrl:'/api/v1/map/basemap-style',providerLabel:'OpsCore test streets',attribution:''});
+  if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:true,mode:'same-origin-proxy',styleUrl:'/api/v1/map/basemap-style',providerLabel:'OpsCore test streets',attribution:'© OpenFreeMap © OpenStreetMap contributors'});
   if(u.pathname==='/api/v1/map/basemap-style')return json(res,200,{version:8,sources:{openmaptiles:{type:'vector',url:'/api/v1/map/upstream/tiles.json?provider=openfreemap'}},glyphs:'/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',sprite:'/api/v1/map/upstream/sprite/sprite?provider=openfreemap',layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}},{id:'roads',type:'line',source:'openmaptiles','source-layer':'transportation',paint:{'line-color':'#3d5a73','line-width':1.2}},{id:'water',type:'fill',source:'openmaptiles','source-layer':'water',paint:{'fill-color':'#0b2a3d'}},{id:'buildings',type:'fill',source:'openmaptiles','source-layer':'building',paint:{'fill-color':'#152536'}}],metadata:{'opscore:mode':'same-origin-proxy'}});
   if(u.pathname==='/api/v1/map/upstream/tiles.json')return json(res,200,{tilejson:'2.2.0',minzoom:0,maxzoom:1,tiles:['/api/v1/map/upstream/1/0/0.pbf?provider=openfreemap'],vector_layers:[{id:'transportation'},{id:'water'},{id:'building'}]});
   if(u.pathname==='/api/v1/map/upstream/1/0/0.pbf'){res.writeHead(200,{'content-type':'application/x-protobuf','cache-control':'public, max-age=60'});return res.end(Buffer.alloc(0));}
@@ -92,6 +92,8 @@ const server=http.createServer((req,res)=>{
   assert.match((await page.locator('#authState').innerText()).toLowerCase(),/authenticated session/);
   assert.match((await page.locator('#dataState').innerText()).toLowerCase(),/2 technician check-ins/);
   assert.match(await page.locator('#mapProvider').innerText(),/OpsCore test streets/i);
+  assert.equal(await page.locator('#mapAttribution').isVisible(),true,'provider attribution must remain visible in same-origin proxy mode');
+  assert.match(await page.locator('#mapAttribution').innerText(),/OpenStreetMap contributors/);
   await page.locator('#showCheckins').uncheck();
   assert.equal((await page.evaluate(()=>window.__opscoreDispatcherMapE2E.layerVisibility())).checkins,'none');
   await page.locator('#showCheckins').check();
