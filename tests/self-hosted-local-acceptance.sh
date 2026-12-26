@@ -17,8 +17,8 @@ if [ "${OPSC_RUN_FROM_CLIENT_ZIP:-0}" != "1" ]; then
   node "$ROOT/scripts/create-client-delivery-zip.js" "$ZIP_TMP/opscore-client-delivery.zip"
   mkdir -p "$ZIP_TMP/extracted"
   unzip -q "$ZIP_TMP/opscore-client-delivery.zip" -d "$ZIP_TMP/extracted"
-  [[ [ -f "$ZIP_TMP/extracted/mobile/BUILD.md" ] ]]
-  [[ [ -f "$ZIP_TMP/extracted/backend/docker-compose.self-hosted.yml" ] ]]
+  [[ -f "$ZIP_TMP/extracted/mobile/BUILD.md" ]]
+  [[ -f "$ZIP_TMP/extracted/backend/docker-compose.self-hosted.yml" ]]
   if OPSC_RUN_FROM_CLIENT_ZIP=1 OPSC_PREVIOUS_RELEASE_DIR="${OPSC_PREVIOUS_RELEASE_DIR:-}" bash "$ZIP_TMP/extracted/tests/self-hosted-local-acceptance.sh"; then
     exit 0
   else
@@ -537,7 +537,7 @@ DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
     console.log(address)
   })
 " | tr -d '\r')"
-[[ [ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ] ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
+[[ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
 "${COMPOSE[@]}" stop db >/dev/null
 # Refusal or bounded timeout proves the captured database endpoint is down;
 # successful TCP connect is a hard failure.
@@ -620,7 +620,7 @@ echo "[acceptance] database network/IP after reconnect: $DB_NETWORK_AFTER_RECONN
   echo "app and database are no longer attached to the same network" >&2
   exit 1
 }
-[[ [ "$DB_RECONNECTED_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ] ]] || {
+[[ "$DB_RECONNECTED_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
   echo "database has no valid IPv4 address after network reconnect: $DB_RECONNECTED_IP" >&2
   exit 1
 }
