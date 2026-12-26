@@ -2,7 +2,7 @@ import { loadAuth, hasStoredAuth, notifyAuthExpired } from './auth';
 import { clientEventId } from './id';
 import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink } from './server-config';
-export const MOBILE_VERSION = '0.1.17';
+export const MOBILE_VERSION = '0.1.18';
 const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
 let runtimeServerUrl = '';
 // Dynamic Base URL (no rebuild): persist an https-origin override in the OS
