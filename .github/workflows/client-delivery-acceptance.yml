@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Regenerate candidate backend manifests and run release verification
         working-directory: backend
         env:
