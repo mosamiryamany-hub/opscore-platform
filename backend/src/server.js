@@ -7,6 +7,7 @@ const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
 const DeliveryOperations = require('./delivery-operations');
 const FleetTelemetry = require('./fleet-telemetry');
 const { resolveMapTileOrigin } = require('./map-tile-security');
+const { isAllowedMapUpstreamHost, resolveMapUpstreamTarget: resolveMapProxyTarget } = require('./map-proxy-policy');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
 const {assertRuntimeConfiguration} = require('./runtime-contract');
@@ -141,10 +142,7 @@ function dispatcherExternalCspExtras() {
 
 
 
-function mapUpstreamHostsAllowed() {
-  // Browser never talks to these hosts when same-origin proxy mode is active.
-  return new Set(['api.maptiler.com', 'tiles.openfreemap.org', 'assets.openfreemap.com']);
-}
+
 
 function mapProxyModeEnabled() {
   // Production is always same-origin; no environment flag may expose viewport requests.
@@ -190,56 +188,9 @@ function buildSameOriginBasemapStyle() {
 }
 
 function resolveMapUpstreamTarget(reqUrl) {
-  const provider = String(reqUrl.searchParams.get('provider') || '').trim().toLowerCase();
-  const key = dispatcherStreetMapKey();
-  const rawPath = reqUrl.pathname.replace(/^\/api\/v1\/map\/upstream\//, '');
-  let pathPart;
-  try { pathPart = rawPath.split('/').map(segment => decodeURIComponent(segment)).join('/'); }
-  catch { return null; }
-  if (!pathPart || pathPart.includes('..') || pathPart.includes('\\') ||
-      pathPart.includes('//') || /[\u0000-\u001f\u007f]/.test(pathPart)) return null;
-  // Font stacks may contain spaces/commas and sprites may contain @2x; these are
-  // path segments only. Re-encode them before joining to a fixed HTTPS host.
-  if (!/^[A-Za-z0-9._/ ,+@-]+$/.test(pathPart)) return null;
-  const safePath = value => value.split('/').map(segment => encodeURIComponent(segment)).join('/');
-  const mapTilerHost = 'api.maptiler.com';
-  const openFreeMapHost = 'tiles.openfreemap.org';
-  if (provider === 'maptiler' || (!provider && key)) {
-    if (!key) return null;
-    if (pathPart === 'tiles.json') return 'https://' + mapTilerHost + '/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
-    if (pathPart.startsWith('glyphs/')) {
-      const rest = pathPart.slice('glyphs/'.length);
-      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
-      return 'https://' + mapTilerHost + '/fonts/' + safePath(rest) + '?key=' + encodeURIComponent(key);
-    }
-    if (pathPart.startsWith('sprite/')) {
-      const rest = pathPart.slice('sprite/'.length);
-      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
-      return 'https://' + mapTilerHost + '/maps/streets-v2/' + safePath(rest) + '?key=' + encodeURIComponent(key);
-    }
-    if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://' + mapTilerHost + '/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
-    }
-    return null;
-  }
-  if (provider === 'openfreemap' || !provider) {
-    if (pathPart === 'tiles.json') return 'https://' + openFreeMapHost + '/planet';
-    if (pathPart.startsWith('glyphs/')) {
-      const rest = pathPart.slice('glyphs/'.length);
-      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
-      return 'https://' + openFreeMapHost + '/fonts/' + safePath(rest);
-    }
-    if (pathPart.startsWith('sprite/sprite')) {
-      const rest = pathPart.slice('sprite/sprite'.length);
-      if (rest && !/^[A-Za-z0-9._@+-]+$/.test(rest)) return null;
-      return 'https://' + openFreeMapHost + '/sprites/ofm_f384/sprite' + rest;
-    }
-    if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://' + openFreeMapHost + '/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
-    }
-  }
-  return null;
+  return resolveMapProxyTarget(reqUrl, dispatcherStreetMapKey());
 }
+
 
 async function readMapProxyBody(response, maxBytes) {
   const declaredLength = Number(response.headers.get('content-length'));
@@ -2610,7 +2561,7 @@ function route(req, res) {
     if (!target) return json(res, 404, { error: { code: 'MAP_UPSTREAM_NOT_FOUND' } });
     let parsed;
     try { parsed = new URL(target); } catch { return json(res, 400, { error: { code: 'MAP_UPSTREAM_INVALID' } }); }
-    if (parsed.protocol !== 'https:' || !mapUpstreamHostsAllowed().has(parsed.hostname)) {
+    if (parsed.protocol !== 'https:' || !isAllowedMapUpstreamHost(parsed.hostname)) {
       return json(res, 403, { error: { code: 'MAP_UPSTREAM_HOST_FORBIDDEN' } });
     }
     return (async () => {
