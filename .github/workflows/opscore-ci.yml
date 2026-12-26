@@ -434,6 +434,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
@@ -551,6 +552,8 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Deterministic SBOM and third-party license inventory release gate
+        run: node scripts/sbom-release-gate.js
       - name: Backend release regression suite
         working-directory: backend
         env:

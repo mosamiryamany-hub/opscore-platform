@@ -1,17 +1,18 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-26",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "774328412e751022dd27f43190b145c174c95607",
+    "commit": "7caadfb733c6fd0acdf2afec2918f53e25c9ae83",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "e870d22243b55d7167ea5d0d362881c045e53d93",
-    "committedSbomBlobSha": "e870d22243b55d7167ea5d0d362881c045e53d93",
-    "workingTreeBlobSha": "e870d22243b55d7167ea5d0d362881c045e53d93",
+    "gitBlobSha": "fd5cf863b4b171c3efe4d273a3b7e527fd9f7e9c",
+    "committedSbomBlobSha": "fd5cf863b4b171c3efe4d273a3b7e527fd9f7e9c",
+    "workingTreeBlobSha": "fd5cf863b4b171c3efe4d273a3b7e527fd9f7e9c",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 540
+    "components": 540,
+    "sbomCommit": "144a6a8f885851916ac5779591bdea3be6d86c7c"
   },
   "totals": {
     "components": 540,
@@ -5334,8 +5335,8 @@
     },
     {
       "name": "opscore-mobile",
-      "version": "0.1.17",
-      "purl": "pkg:npm/opscore-mobile@0.1.17",
+      "version": "0.1.18",
+      "purl": "pkg:npm/opscore-mobile@0.1.18",
       "licenses": [
         {
           "id": null,

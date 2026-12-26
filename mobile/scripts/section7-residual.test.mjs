@@ -19,10 +19,10 @@ function has(text, fragment, message) {
 }
 
 test('version and native permission declarations are explicit', () => {
-  assert.equal(pkg.version, '0.1.17');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(app.version, pkg.version);
   assert.equal(app.ios.buildNumber, pkg.version);
-  assert.equal(app.android.versionCode, 10017);
+  assert.equal(app.android.versionCode, Number(pkg.version.split('.')[0]) * 1000000 + Number(pkg.version.split('.')[1]) * 10000 + Number(pkg.version.split('.')[2]));
   for (const permission of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA']) {
     assert.ok(app.android.permissions.includes(permission));
   }
