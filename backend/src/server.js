@@ -147,36 +147,22 @@ function mapUpstreamHostsAllowed() {
 }
 
 function mapProxyModeEnabled() {
-  // Prefer same-origin basemap so view coordinates and tile requests stay on OpsCore.
-  // Operators can force classic browser-direct external assets with OPSCORE_MAP_BROWSER_DIRECT=true.
+  // Production is always same-origin; no environment flag may expose viewport requests.
+  if (config.nodeEnv === 'production') return true;
   return String(process.env.OPSCORE_MAP_BROWSER_DIRECT || '').trim().toLowerCase() !== 'true';
 }
 
-function buildSameOriginBasemapStyle(req) {
+function buildSameOriginBasemapStyle() {
   const key = dispatcherStreetMapKey();
-  const origin = (() => {
-    try {
-      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-      const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
-      if (!host) return '';
-      return proto + '://' + host;
-    } catch { return ''; }
-  })();
-  const self = origin || '';
-  // OpenFreeMap liberty vector style structure, rewritten to same-origin proxy paths.
-  // When a MapTiler key exists, prefer MapTiler streets via proxy.
+  // Relative URLs are resolved against the document origin. Do not trust Host or
+  // X-Forwarded-Host when generating browser-facing resource URLs.
   if (key) {
     return {
       version: 8,
       name: 'OpsCore Streets (same-origin proxy)',
-      sources: {
-        openmaptiles: {
-          type: 'vector',
-          url: self + '/api/v1/map/upstream/tiles.json?provider=maptiler'
-        }
-      },
-      glyphs: self + '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=maptiler',
-      sprite: self + '/api/v1/map/upstream/sprite/sprite?provider=maptiler',
+      sources: { openmaptiles: { type: 'vector', url: '/api/v1/map/upstream/tiles.json?provider=maptiler' } },
+      glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=maptiler',
+      sprite: '/api/v1/map/upstream/sprite/sprite?provider=maptiler',
       layers: [
         { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
         { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
@@ -192,14 +178,9 @@ function buildSameOriginBasemapStyle(req) {
   return {
     version: 8,
     name: 'OpsCore Streets (same-origin OpenFreeMap proxy)',
-    sources: {
-      openmaptiles: {
-        type: 'vector',
-        url: self + '/api/v1/map/upstream/tiles.json?provider=openfreemap'
-      }
-    },
-    glyphs: self + '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',
-    sprite: self + '/api/v1/map/upstream/sprite/sprite?provider=openfreemap',
+    sources: { openmaptiles: { type: 'vector', url: '/api/v1/map/upstream/tiles.json?provider=openfreemap' } },
+    glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',
+    sprite: '/api/v1/map/upstream/sprite/sprite?provider=openfreemap',
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
       { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
@@ -213,52 +194,86 @@ function buildSameOriginBasemapStyle(req) {
 }
 
 function resolveMapUpstreamTarget(reqUrl) {
-  // SSRF-closed: only fixed vendor hostnames and tightly validated path patterns.
   const provider = String(reqUrl.searchParams.get('provider') || '').trim().toLowerCase();
   const key = dispatcherStreetMapKey();
-  const pathPart = reqUrl.pathname.replace(/^\/api\/v1\/map\/upstream\//, '');
-  if (!pathPart || pathPart.includes('..') || pathPart.includes('//') || pathPart.includes('@')) return null;
-  if (!/^[A-Za-z0-9._\/-]+$/.test(pathPart)) return null;
-  const MAPTILER_HOST = 'api.maptiler.com';
-  const OPENFREEMAP_HOST = 'tiles.openfreemap.org';
+  const rawPath = reqUrl.pathname.replace(/^\/api\/v1\/map\/upstream\//, '');
+  let pathPart;
+  try { pathPart = rawPath.split('/').map(segment => decodeURIComponent(segment)).join('/'); }
+  catch { return null; }
+  if (!pathPart || pathPart.includes('..') || pathPart.includes('\\') ||
+      pathPart.includes('//') || /[\u0000-\u001f\u007f]/.test(pathPart)) return null;
+  // Font stacks may contain spaces/commas and sprites may contain @2x; these are
+  // path segments only. Re-encode them before joining to a fixed HTTPS host.
+  if (!/^[A-Za-z0-9._/ ,+@-]+$/.test(pathPart)) return null;
+  const safePath = value => value.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  const mapTilerHost = 'api.maptiler.com';
+  const openFreeMapHost = 'tiles.openfreemap.org';
   if (provider === 'maptiler' || (!provider && key)) {
     if (!key) return null;
-    if (pathPart === 'tiles.json') {
-      return 'https://' + MAPTILER_HOST + '/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
-    }
+    if (pathPart === 'tiles.json') return 'https://' + mapTilerHost + '/tiles/v3/tiles.json?key=' + encodeURIComponent(key);
     if (pathPart.startsWith('glyphs/')) {
       const rest = pathPart.slice('glyphs/'.length);
-      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
-      return 'https://' + MAPTILER_HOST + '/fonts/' + rest + '?key=' + encodeURIComponent(key);
+      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
+      return 'https://' + mapTilerHost + '/fonts/' + safePath(rest) + '?key=' + encodeURIComponent(key);
     }
     if (pathPart.startsWith('sprite/')) {
       const rest = pathPart.slice('sprite/'.length);
-      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
-      return 'https://' + MAPTILER_HOST + '/maps/streets-v2/' + rest + '?key=' + encodeURIComponent(key);
+      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
+      return 'https://' + mapTilerHost + '/maps/streets-v2/' + safePath(rest) + '?key=' + encodeURIComponent(key);
     }
     if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://' + MAPTILER_HOST + '/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
+      return 'https://' + mapTilerHost + '/tiles/v3/' + pathPart.replace(/\.pbf$/, '') + '.pbf?key=' + encodeURIComponent(key);
     }
     return null;
   }
-  if (provider === 'openfreemap' || !key) {
-    if (pathPart === 'tiles.json') return 'https://' + OPENFREEMAP_HOST + '/planet';
+  if (provider === 'openfreemap' || !provider) {
+    if (pathPart === 'tiles.json') return 'https://' + openFreeMapHost + '/planet';
     if (pathPart.startsWith('glyphs/')) {
       const rest = pathPart.slice('glyphs/'.length);
-      if (!/^[A-Za-z0-9._\/-]+$/.test(rest)) return null;
-      return 'https://' + OPENFREEMAP_HOST + '/fonts/' + rest;
+      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
+      return 'https://' + openFreeMapHost + '/fonts/' + safePath(rest);
     }
     if (pathPart.startsWith('sprite/')) {
-      const rest = pathPart.slice('sprite/sprite'.length);
-      if (rest && !/^[A-Za-z0-9._\/-]*$/.test(rest)) return null;
-      return 'https://' + OPENFREEMAP_HOST + '/sprites/ofm_f384/sprite' + rest;
+      const rest = pathPart.slice('sprite/'.length);
+      if (!rest || rest.split('/').some(segment => !segment || segment === '.' || segment === '..')) return null;
+      return 'https://' + openFreeMapHost + '/sprites/ofm_f384/' + safePath(rest);
     }
     if (/^\d+\/\d+\/\d+(\.pbf)?$/.test(pathPart)) {
-      return 'https://' + OPENFREEMAP_HOST + '/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
+      return 'https://' + openFreeMapHost + '/planet/' + pathPart.replace(/\.pbf$/, '') + '.pbf';
     }
-    return null;
   }
   return null;
+}
+
+async function readMapProxyBody(response, maxBytes) {
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+  }
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    const body = Buffer.from(await response.arrayBuffer());
+    if (body.length > maxBytes) throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+    return body;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      total += item.value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+      }
+      chunks.push(Buffer.from(item.value));
+    }
+  } finally {
+    try { reader.releaseLock(); } catch { /* stream already cancelled */ }
+  }
+  return Buffer.concat(chunks, total);
 }
 
 
@@ -2565,7 +2580,7 @@ function route(req, res) {
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config') {
     // Prefer same-origin proxy so the browser never contacts a tile vendor (view privacy).
-    const browserDirect = externalDispatcherMapAssetsEnabled() && !mapProxyModeEnabled();
+    const browserDirect = config.nodeEnv !== 'production' && externalDispatcherMapAssetsEnabled() && !mapProxyModeEnabled();
     const key = dispatcherStreetMapKey();
     if (browserDirect) {
       const styleUrl = dispatcherExternalStyleUrl();
@@ -2587,7 +2602,7 @@ function route(req, res) {
   }
 
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-style') {
-    const style = buildSameOriginBasemapStyle(req);
+    const style = buildSameOriginBasemapStyle();
     return json(res, 200, style, {
       'cache-control': 'public, max-age=300',
       'content-type': 'application/json; charset=utf-8'
@@ -2606,27 +2621,36 @@ function route(req, res) {
       try {
         const upstream = await fetch(parsed.href, {
           method: 'GET',
-          headers: { 'user-agent': 'OpsCoreMapProxy/1.0', accept: req.headers.accept || '*/*' }
+          redirect: 'manual',
+          signal: AbortSignal.timeout(10000),
+          headers: {
+            'user-agent': 'OpsCoreMapProxy/1.0',
+            accept: 'application/json, application/x-protobuf, application/vnd.mapbox-vector-tile, image/png, image/webp, font/woff2, */*;q=0.5'
+          }
         });
-        const buf = Buffer.from(await upstream.arrayBuffer());
+        // Never follow vendor redirects: a redirect target is outside the allow-list
+        // check above and could turn this proxy into an SSRF hop.
+        if (upstream.status >= 300 && upstream.status < 400) {
+          await upstream.body?.cancel().catch(() => {});
+          return json(res, 502, { error: { code: 'MAP_UPSTREAM_REDIRECT_BLOCKED' } });
+        }
+        const buf = await readMapProxyBody(upstream, 8 * 1024 * 1024);
         const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
-        // Rewrite absolute vendor URLs inside TileJSON / style fragments to same-origin proxy paths.
         let body = buf;
         if (/json|javascript|text/i.test(contentType)) {
           let text = buf.toString('utf8');
-          const key = dispatcherStreetMapKey();
-          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\/tiles\.json[^"\s]*/g, '/api/v1/map/upstream/tiles.json?provider=maptiler');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\/tiles\.json(?:\?[^"\s]*)?/g, '/api/v1/map/upstream/tiles.json?provider=maptiler');
           text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\//g, '/api/v1/map/upstream/');
           text = text.replace(/https:\/\/tiles\.openfreemap\.org\/planet/g, '/api/v1/map/upstream');
           text = text.replace(/https:\/\/tiles\.openfreemap\.org\/fonts\//g, '/api/v1/map/upstream/glyphs/');
           text = text.replace(/https:\/\/api\.maptiler\.com\/fonts\//g, '/api/v1/map/upstream/glyphs/');
-          if (key) text = text.replace(new RegExp('[?&]key=' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '');
+          text = text.replace(/([?&])key=[^&"\s]*/g, '');
           body = Buffer.from(text, 'utf8');
+          if (body.length > 8 * 1024 * 1024) return json(res, 502, { error: { code: 'MAP_UPSTREAM_RESPONSE_TOO_LARGE' } });
         }
         res.writeHead(upstream.status, {
           'content-type': contentType,
           'cache-control': 'public, max-age=300',
-          'access-control-allow-origin': req.headers.origin || '*',
           'x-opscore-map-proxy': '1'
         });
         res.end(body);
