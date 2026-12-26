@@ -551,6 +551,8 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Deterministic SBOM and third-party license inventory release gate
+        run: node scripts/sbom-release-gate.js
       - name: Backend release regression suite
         working-directory: backend
         env:
