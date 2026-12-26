@@ -15,15 +15,26 @@ function resolveTool(name) {
   }
   return name;
 }
-const requested = process.argv[2];
-if (!requested) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
-if (!/^[A-Za-z0-9._/-]+\.zip$/.test(requested) || requested.split('/').includes('..')) {
-  throw new Error('CLIENT_ZIP_OUTPUT_PATH_INVALID');
+const OUTPUT_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
+// Never widen the allow-list to a world-writable root such as os.tmpdir() (Sonar javascript:S5443).
+// Callers opt in explicitly: GitHub runners export RUNNER_TEMP; local runs export
+// OPSC_CLIENT_ZIP_OUTPUT_DIR pointing at a directory they created with mktemp -d.
+const ALLOWED_OUTPUT_BASES = [process.env.OPSC_CLIENT_ZIP_OUTPUT_DIR, process.env.RUNNER_TEMP]
+  .filter(value => typeof value === 'string' && value.length > 0)
+  .map(dir => path.resolve(dir));
+function resolveOutputPath(requested) {
+  if (typeof requested !== 'string' || requested.length === 0) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
+  const name = path.basename(requested);
+  if (!OUTPUT_NAME_PATTERN.test(name) || name.includes('..')) throw new Error('CLIENT_ZIP_OUTPUT_PATH_INVALID');
+  const resolved = path.resolve(requested);
+  const base = ALLOWED_OUTPUT_BASES.find(candidate => resolved.startsWith(candidate + path.sep));
+  if (!base) throw new Error('CLIENT_ZIP_OUTPUT_OUTSIDE_TEMPORARY_DIRECTORY');
+  if (resolved === root || resolved.startsWith(root + path.sep)) {
+    throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
+  }
+  return resolved;
 }
-const output = path.resolve(requested);
-if (output === root || output.startsWith(root + path.sep)) {
-  throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
-}
+const output = resolveOutputPath(process.argv[2]);
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.rmSync(output, { force: true });
 
