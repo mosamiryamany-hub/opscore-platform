@@ -31,6 +31,8 @@ test('OTP login request and verification endpoints are disabled with no session 
   assert.match(routes, /status[^\n]*410|json\(res, 410/);
   assert.match(routes, /enabled: false, mode: 'local', reason: 'EMAIL_PASSWORD_ONLY_AUTH'/);
   assert.doesNotMatch(routes, /getEmailOtp|\.issue\(|\.consume\(|loginWithVerifiedEmail/);
+  assert.doesNotMatch(server, /require\(['"]\.\/email-login-otp['"]\)/);
+  assert.doesNotMatch(server, /notifySendEmail/);
 });
 
 test('all legacy OIDC entry, callback and exchange routes fail closed in local-only mode', () => {
