@@ -23,9 +23,20 @@ export default function AssetScanner({onClose}) {
     if(busy||locked.current)return;
     setError('');setResult(null);setImageUri('');
     try{
-    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset or material label.');return;}}
-    locked.current=false;setScanning(true);
-    }catch{setError('Camera permission could not be requested. Check device privacy settings.');setScanning(false);}
+      let granted = permission;
+      if(!granted?.granted){
+        granted = await requestPermission();
+      }
+      if(!granted.granted){
+        setError('Camera permission is required to scan an asset or material label. Enable Camera for OpsCore in device settings, then tap CAMERA SCAN again.');
+        return;
+      }
+      locked.current=false;
+      setScanning(true);
+    }catch{
+      setError('Camera permission could not be requested. Check device privacy settings for OpsCore.');
+      setScanning(false);
+    }
   };
 
   const lookupCode=async data=>{
@@ -46,6 +57,8 @@ export default function AssetScanner({onClose}) {
     locked.current=true;
     setError('');setResult(null);setImageUri('');
     try{
+      const media=await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if(media.status!=='granted'){setError('Photo library permission is required to scan a barcode from an image. Enable it in device settings and try again.');return;}
       const selection=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:1});
       if(selection.canceled)return;
       const uri=selection.assets?.[0]?.uri;
