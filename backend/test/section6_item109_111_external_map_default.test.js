@@ -27,7 +27,7 @@ test('item109: external map assets are opt-in and the default policy is same-ori
   const end = server.indexOf('}', server.indexOf('content-security-policy', start));
   assert.ok(start >= 0 && end > start);
   const policy = server.slice(start, end);
-  assert.match(policy, /externalDispatcherMapAssetsEnabled\(\)/, 'the CSP must depend on the opt-in');
+  assert.match(policy, /browserDirectMapAssetsEnabled\(\)/, 'the CSP may widen only when browser-direct mode is explicitly enabled');
   assert.match(policy, /script-src 'self';/, 'the default policy may not allow a CDN script');
   // The third-party origins may only appear in the enabled branch.
   const disabledBranch = policy.slice(policy.lastIndexOf(': "default-src'));
@@ -39,6 +39,8 @@ test('item109: the client refuses to import MapLibre without the server marker',
   // Same-origin vendor MapLibre is required; no third-party CDN import.
   assert.match(client, /\/vendor\/maplibre-gl\/6\.20\.0\/maplibre-gl\.mjs/, 'MapLibre must load from same-origin vendor path');
   assert.doesNotMatch(client, /unpkg\.com|cdn\.jsdelivr|maplibre-gl@/, 'no third-party MapLibre CDN');
+  assert.match(client, /parsed\.origin === window\.location\.origin/, 'basemap styles must be same-origin only');
+  assert.doesNotMatch(client, /api\.maptiler\.com|tiles\.openfreemap\.org|assets\.openfreemap\.com/, 'client source must not contain direct tile-provider origins');
   const start = client.indexOf('async function ensureMap()');
   const dynamicImport = client.indexOf("await import('/vendor/maplibre-gl/6.20.0/maplibre-gl.mjs')", start);
   assert.ok(start >= 0 && dynamicImport > start, 'ensureMap must load MapLibre from the same-origin vendor path');
