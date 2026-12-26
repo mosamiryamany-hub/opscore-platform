@@ -266,7 +266,7 @@
         const entries = data.locales.filter(item => item && typeof item.code === 'string' && allow.includes(item.code) && typeof item.nativeName === 'string' && item.nativeName.trim());
         const unique = new Map(entries.map(item => [item.code, item.nativeName.trim()]));
         const expected = isContactCenterPage ? SUPPORTED.length : SITE_SUPPORTED.length;
-        if (unique.size < expected) throw new Error('I18N_MANIFEST_INCOMPLETE');
+        if (entries.length !== expected || unique.size !== expected) throw new Error('I18N_MANIFEST_INCOMPLETE');
         return unique;
       }).catch(() => null);
     }
