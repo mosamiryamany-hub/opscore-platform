@@ -10,17 +10,10 @@ const security = require('../src/security');
 const html = read('web/control-plane.html');
 const browser = read('web/control-plane.js');
 
+const { assertLegacyModesResolveToLocal } = require('./helpers/legacy-auth-mode-gate.js');
+
 test('the active authentication provider is always local email/password regardless of legacy deployment mode', () => {
-  const original = process.env.AUTH_MODE;
-  try {
-    for (const mode of ['local', 'email_otp', 'oidc', 'hybrid', 'google', 'sso']) {
-      process.env.AUTH_MODE = mode;
-      assert.equal(security.authProviderGate(), 'local', mode);
-    }
-  } finally {
-    if (original === undefined) delete process.env.AUTH_MODE;
-    else process.env.AUTH_MODE = original;
-  }
+  assertLegacyModesResolveToLocal(security);
 });
 
 test('OTP login endpoints are permanently disabled and OTP is not wired to Resend', () => {

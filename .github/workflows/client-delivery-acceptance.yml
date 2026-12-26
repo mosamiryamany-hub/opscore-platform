@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Regenerate candidate backend manifests and run release verification
         working-directory: backend
         env:
@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/client-extracted"
-          node scripts/create-client-delivery-zip.js "$RUNNER_TEMP/opscore-client-delivery.zip"
+          node scripts/create-client-delivery-zip.js
           unzip -q "$RUNNER_TEMP/opscore-client-delivery.zip" -d "$RUNNER_TEMP/client-extracted"
           test -f "$RUNNER_TEMP/client-extracted/mobile/BUILD.md"
           test -f "$RUNNER_TEMP/client-extracted/backend/docker-compose.self-hosted.yml"
