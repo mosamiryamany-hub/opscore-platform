@@ -19,7 +19,9 @@ for (const row of [
   {method:'POST',route:'/api/v1/work-order-parts/{id}/consume',auth:'required',scope:'write'},
   {method:'POST',route:'/api/v1/work-order-parts/{id}/release',auth:'required',scope:'write'},
   {method:'POST',route:'/api/v1/work-order-parts/{id}/return',auth:'required',scope:'write'},
-  {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'}
+  {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'},
+  // Public basemap resource proxy: constrained paths and fixed upstream hosts only; it carries no tenant data.
+  {method:'GET',route:'/api/v1/map/upstream/{resource}',auth:'public',scope:null}
 ]) routes.push(row);
 
 function classifyAuth(route) {
