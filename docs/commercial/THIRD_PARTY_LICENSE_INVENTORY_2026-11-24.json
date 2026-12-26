@@ -11,7 +11,8 @@
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 540
+    "components": 540,
+    "sbomCommit": "52f6f51853d0dd235bea9b57f123b67d62a0cdb5"
   },
   "totals": {
     "components": 540,
