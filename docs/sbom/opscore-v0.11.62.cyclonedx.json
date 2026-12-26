@@ -21914,7 +21914,7 @@
         "value": "0.1.18"
       }
     ],
-    "timestamp": "2026-12-22T14:33:48.000Z",
+    "timestamp": "2026-12-26T09:27:30.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21923,7 +21923,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:a2454078-8880-4480-9e35-678ee10eba22",
+  "serialNumber": "urn:uuid:79338150-bd52-4d59-b7c2-60420f209cee",
   "specVersion": "1.6",
   "version": 1
 }

@@ -20,11 +20,7 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function sourceCommit() {
-  // Deterministic on purpose: the commit that last modified the SBOM path.
-  // Never HEAD — HEAD moves when this very inventory is committed, which made the
-  // inventory change bytes on every run. A shallow clone cannot resolve that
-  // commit, so it fails closed instead of silently binding to HEAD.
+function assertFullHistory() {
   let shallow = 'false';
   try {
     shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim();
@@ -32,17 +28,31 @@ function sourceCommit() {
     shallow = 'unknown';
   }
   if (shallow === 'true') throw new Error('SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE');
+}
+
+function lastCommitForPaths(paths, unavailableCode) {
+  assertFullHistory();
   try {
-    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
+    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', ...paths], {
       cwd: root,
       encoding: 'utf8'
     }).trim();
     if (!commit) throw new Error('empty');
     return commit;
-  } catch (error) {
-    if (String(error.message) === 'SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE') throw error;
-    throw new Error('SBOM_SOURCE_COMMIT_UNAVAILABLE');
+  } catch {
+    throw new Error(unavailableCode);
   }
+}
+
+// Keep dependency provenance and SBOM content provenance distinct:
+// source.commit tracks lockfile inputs; source.sbomCommit tracks the commit
+// that introduced the exact SBOM blob referenced by gitBlobSha.
+function sourceCommit() {
+  return lastCommitForPaths(['backend/package-lock.json', 'mobile/package-lock.json'], 'SBOM_LOCKFILE_SOURCE_COMMIT_UNAVAILABLE');
+}
+
+function sbomContentCommit() {
+  return lastCommitForPaths([sbomRelative], 'SBOM_CONTENT_COMMIT_UNAVAILABLE');
 }
 
 function sourceBlobSha(commit) {
@@ -110,7 +120,8 @@ function main() {
   }).sort((a, b) => a.purl.localeCompare(b.purl));
 
   const source = sourceCommit();
-  const blobSha = sourceBlobSha(source);
+  const sbomCommit = sbomContentCommit();
+  const blobSha = sourceBlobSha(sbomCommit);
   const generated = {
     schemaVersion: 'opscore.third-party-license-inventory.v1',
     generatedAt: String(bom.metadata?.timestamp || '').slice(0, 10),
@@ -124,7 +135,8 @@ function main() {
       uncommittedSbom,
       format: bom.bomFormat,
       specVersion: bom.specVersion,
-      components: components.length
+      components: components.length,
+      sbomCommit
     },
     totals: {
       components: components.length,
