@@ -9,11 +9,18 @@ const root = path.resolve(__dirname, '..');
 const requested = process.argv[2];
 if (!requested) throw new Error('CLIENT_ZIP_OUTPUT_REQUIRED');
 const output = path.resolve(requested);
-if (output === root || output.startsWith(root + path.sep)) {
-  throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_OUTSIDE_SOURCE_TREE');
+if (!output.toLowerCase().endsWith('.zip') || output === root || output.startsWith(root + path.sep)) {
+  throw new Error('CLIENT_ZIP_OUTPUT_PATH_INVALID');
 }
-fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.rmSync(output, { force: true });
+const outputParent = fs.realpathSync(path.dirname(output));
+const allowedOutputRoots = [os.tmpdir(), process.env.RUNNER_TEMP].filter(Boolean)
+  .map(value => fs.realpathSync(value));
+const outputAllowed = allowedOutputRoots.some(base => {
+  const relative = path.relative(base, outputParent);
+  return relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative));
+});
+if (!outputAllowed) throw new Error('CLIENT_ZIP_OUTPUT_MUST_BE_IN_TEMP_DIRECTORY');
+if (fs.existsSync(output)) throw new Error('CLIENT_ZIP_OUTPUT_ALREADY_EXISTS');
 
 const files = [];
 function walk(dir, relative = '') {
