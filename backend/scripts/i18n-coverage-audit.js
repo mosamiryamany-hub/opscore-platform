@@ -261,7 +261,7 @@ if (strict) {
   const expectedLocaleSet = new Set(expectedLocales);
   const approvedWebLocales = (localeManifest.locales || []).filter((locale) => locale.webSelectable === true).map((locale) => locale.code);
   const approvedWebLocaleSet = new Set(approvedWebLocales);
-  const expectedApprovedWebLocales = ['ar','de','en','fr','hi','it','ja','pt','ru','yue','zh','zu'];
+  const expectedApprovedWebLocales = ['ar','bn','de','el','en','fr','hi','id','it','ja','ko','nl','pl','pt','ru','th','tr','uk','ur','vi','yue','zh','zu'];
   if (approvedWebLocales.slice().sort().join('|') !== expectedApprovedWebLocales.join('|')) {
     problems.push('APPROVED_WEB_LOCALE_SCOPE_INVALID');
   }
