@@ -25,7 +25,7 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
         self.addCleanup(__import__("shutil").rmtree, sdk_root, ignore_errors=True)
         aapt = sdk_root / "build-tools" / "35.0.0" / "aapt"
         aapt.parent.mkdir(parents=True)
-        aapt.write_text("#!/bin/sh\\nexit 0\\n")
+        aapt.write_text("#!/bin/sh\nexit 0\n")
         aapt.chmod(0o755)
         apk = sdk_root / "app.apk"
         apk.write_bytes(b"apk")
@@ -33,7 +33,7 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
 
     def test_apk_manifest_identity_must_match_expected_package_and_version(self):
         sdk_root, aapt, apk = self.make_aapt_fixture()
-        output = "package: name='com.opscore.mobile' versionCode='10017' versionName='0.1.17' platformBuildVersionName='16'\\n"
+        output = "package: name='com.opscore.mobile' versionCode='10017' versionName='0.1.17' platformBuildVersionName='16'\n"
         completed = type("Completed", (), {"returncode": 0, "stdout": output})()
         with patch.dict(MODULE.os.environ, {"ANDROID_SDK_ROOT": str(sdk_root)}):
             with patch.object(MODULE.subprocess, "run", return_value=completed) as run:
@@ -46,7 +46,7 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
         self.assertEqual(result["manifestVersionCode"], 10017)
 
     def test_rejects_apk_package_identity_mismatch(self):
-        output = "package: name='com.example.old' versionCode='10017' versionName='0.1.17'\\n"
+        output = "package: name='com.example.old' versionCode='10017' versionName='0.1.17'\n"
         completed = type("Completed", (), {"returncode": 0, "stdout": output})()
         sdk_root, aapt, apk = self.make_aapt_fixture()
         with patch.dict(MODULE.os.environ, {"ANDROID_SDK_ROOT": str(sdk_root)}):
@@ -57,7 +57,7 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
                     )
 
     def test_rejects_apk_version_code_mismatch(self):
-        output = "package: name='com.opscore.mobile' versionCode='10016' versionName='0.1.17'\\n"
+        output = "package: name='com.opscore.mobile' versionCode='10016' versionName='0.1.17'\n"
         completed = type("Completed", (), {"returncode": 0, "stdout": output})()
         sdk_root, aapt, apk = self.make_aapt_fixture()
         with patch.dict(MODULE.os.environ, {"ANDROID_SDK_ROOT": str(sdk_root)}):
@@ -72,7 +72,7 @@ class VerifyAndroidApkBundleTests(unittest.TestCase):
         rogue_dir = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(__import__("shutil").rmtree, rogue_dir, ignore_errors=True)
         rogue = rogue_dir / "aapt"
-        rogue.write_text("#!/bin/sh\\nexit 0\\n")
+        rogue.write_text("#!/bin/sh\nexit 0\n")
         rogue.chmod(0o755)
         with patch.dict(MODULE.os.environ, {"ANDROID_SDK_ROOT": str(sdk_root)}):
             with self.assertRaisesRegex(ValueError, "ANDROID_AAPT_EXECUTABLE_INVALID"):
