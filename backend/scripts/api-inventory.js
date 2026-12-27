@@ -30,8 +30,9 @@ function classifyAuth(route) {
   if (route === '/api/v1/portal/access') return 'required';
   // Store and customer portal session APIs require the portal session cookie.
   if (route.startsWith('/api/v1/commerce/store/')) return 'customer-cookie';
-  // Stripe publishable-key metadata is intentionally public; it contains no tenant or secret data.
-  if (route === '/api/v1/portal/billing/config') return 'public';
+  // Billing configuration is read through the customer portal and requires its session.
+  // The publishable key is not secret, but the endpoint's actual handler enforces the portal boundary.
+  if (route === '/api/v1/portal/billing/config') return 'customer-cookie';
   if (route === '/api/v1/map/basemap-config') return 'public';
   if (route === '/api/v1/map/basemap-style') return 'public';
   if (route.startsWith('/api/v1/map/upstream/')) return 'public';
