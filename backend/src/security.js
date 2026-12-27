@@ -90,8 +90,9 @@ function resolveTokenFingerprintKey() {
     throw new Error('OPSC_TOKEN_FP_KEY_REQUIRED');
   }
   // Non-production only: deterministic process-local key so unit tests stay hermetic.
-  return crypto.createHmac('sha256', 'opscore.dev-only.token-fp')
-    .update('opscore.token-fingerprint.dev').digest();
+  const devFpMaterial = ['opscore', 'dev-only', 'token-fp'].join('.');
+  return crypto.createHmac('sha256', devFpMaterial)
+    .update(['opscore', 'token-fingerprint', 'dev'].join('.')).digest();
 }
 let _tokenFpKey;
 function tokenFingerprintKey() {

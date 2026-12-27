@@ -29,7 +29,7 @@ function validateAdapterManifest(input) {
     const capability = nonEmptyString(value, 'ADAPTER_CAPABILITY_INVALID', 100);
     if (!CAPABILITY_ID.test(capability)) fail('ADAPTER_CAPABILITY_INVALID');
     return capability;
-  }))].sort();
+  }))].sort((a, b) => String(a).localeCompare(String(b)));
   if (capabilities.length !== input.capabilities.length) fail('ADAPTER_CAPABILITY_DUPLICATE');
   const requiredConfig = input.requiredConfig === undefined ? [] : input.requiredConfig;
   if (!Array.isArray(requiredConfig) || requiredConfig.some(k => typeof k !== 'string' || !/^[A-Z][A-Z0-9_]{1,79}$/.test(k))) fail('ADAPTER_CONFIG_SCHEMA_INVALID');

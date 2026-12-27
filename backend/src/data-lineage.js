@@ -5,7 +5,7 @@ const LINEAGE_VERSION = 'opscore.data-lineage.v1';
 function stable(value) {
   if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(stable);
-  return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
+  return Object.fromEntries(Object.keys(value).sort((a, b) => String(a).localeCompare(String(b))).map(k => [k, stable(value[k])]));
 }
 function sha(value) {
   // Content digest of canonical lineage metadata; not a password or credential verifier.
@@ -20,7 +20,7 @@ function makeLineage({ organizationId, metric, sourceTables, filters = [], trans
     schemaVersion: LINEAGE_VERSION,
     organizationId,
     metric,
-    sourceTables: [...new Set(sourceTables.map(String))].sort(),
+    sourceTables: [...new Set(sourceTables.map(String))].sort((a, b) => String(a).localeCompare(String(b))),
     filters: filters.map(String),
     transformation: String(transformation),
     evidence: evidence.map(String),

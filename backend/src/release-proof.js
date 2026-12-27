@@ -340,7 +340,7 @@ function readProductionRecoveryPointEvidence(filePath = embeddedEvidencePath('PR
     && HASH_RE.test(String(contentIntegrity.recoveryManifestSha256 || ''))
     && String(contentIntegrity.sourceManifestSha256).toLowerCase() === String(contentIntegrity.recoveryManifestSha256).toLowerCase();
   const recoveryRlsExceptionTables = Array.isArray(contentIntegrity.rlsExceptionTables)
-    ? contentIntegrity.rlsExceptionTables.map(value => String(value)).sort()
+    ? contentIntegrity.rlsExceptionTables.map(value => String(value)).sort((a, b) => String(a).localeCompare(String(b)))
     : [];
   const recoveryRlsExceptionsExact = JSON.stringify(recoveryRlsExceptionTables) === JSON.stringify(['spatial_ref_sys']);
   const requiredCoreRecoveryTables = ['organizations','users','memberships','sessions','assets','sites','work_orders','customers'];
@@ -460,7 +460,7 @@ function readProductionNativePitrEvidence(filePath = embeddedEvidencePath('PRODU
       && Number(row.sourceRowCount) === Number(row.restoredRowCount))
   );
   const pitrRlsExceptionTables = Array.isArray(contentIntegrity.rlsExceptionTables)
-    ? contentIntegrity.rlsExceptionTables.map(value => String(value)).sort()
+    ? contentIntegrity.rlsExceptionTables.map(value => String(value)).sort((a, b) => String(a).localeCompare(String(b)))
     : [];
   const pitrRlsExceptionsExact = JSON.stringify(pitrRlsExceptionTables) === JSON.stringify(['spatial_ref_sys']);
   const contentIntegrityValid = Boolean(

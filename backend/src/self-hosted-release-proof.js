@@ -51,7 +51,7 @@ function canonicalJson(value) {
   if (value && typeof value === 'object') {
     return '{' + Object.keys(value)
       .filter(key => value[key] !== undefined)
-      .sort()
+      .sort((a, b) => String(a).localeCompare(String(b)))
       .map(key => JSON.stringify(key) + ':' + canonicalJson(value[key]))
       .join(',') + '}';
   }

@@ -59,7 +59,7 @@ function normalizeJson(value, code = 'TWIN_JSON_VALUE_INVALID', limits = {}) {
       }
     } else {
       result = {};
-      for (const key of Object.keys(descriptors).sort()) {
+      for (const key of Object.keys(descriptors).sort((a, b) => String(a).localeCompare(String(b)))) {
         const descriptor = descriptors[key];
         if (key === '__proto__' || key === 'prototype' || key === 'constructor' || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) fail(code);
         result[key] = visit(descriptor.value, depth + 1);
@@ -74,7 +74,7 @@ function canonical(value) {
   // All public entry points normalize first; this function canonicalizes valid JSON values.
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-  return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;
+  return `{${Object.keys(value).sort((a, b) => String(a).localeCompare(String(b))).map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;
 }
 function sha256(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function deepFreeze(value) {
@@ -191,7 +191,7 @@ class TwinEventChain {
 /** Explainable policy evaluation. Missing telemetry/rules are UNKNOWN, never silently healthy. */
 function evaluateThresholds(values, thresholds) {
   if (!values || typeof values !== 'object' || Array.isArray(values) || !thresholds || typeof thresholds !== 'object' || Array.isArray(thresholds)) fail('TWIN_THRESHOLDS_INVALID');
-  const keys = Object.keys(thresholds).sort();
+  const keys = Object.keys(thresholds).sort((a, b) => String(a).localeCompare(String(b)));
   if (keys.length === 0) return { schemaVersion: 'opscore.digital-twin.policy.v1', status: 'UNKNOWN', reason: 'NO_THRESHOLDS_DEFINED', results: [] };
   const results = keys.map(key => {
     const rule = thresholds[key];

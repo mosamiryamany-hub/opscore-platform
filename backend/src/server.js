@@ -2411,7 +2411,13 @@ function route(req, res) {
         code_challenge_method: 'S256',
         ...providerHintParams
       }).toString();
-      res.writeHead(302, { location: authorizationEndpoint.toString(), 'set-cookie': stateCookie, 'cache-control': 'no-store' });
+      // Re-validate final redirect URL against the configured issuer origin (SSRF/open-redirect gate).
+      const issuerOrigin = new URL(issuer).origin;
+      const finalAuthorizationUrl = authorizationEndpoint.toString();
+      if (!finalAuthorizationUrl.startsWith(issuerOrigin + '/') || authorizationEndpoint.origin !== issuerOrigin || authorizationEndpoint.protocol !== 'https:') {
+        throw new Error('OIDC_AUTHORIZATION_REDIRECT_ORIGIN_INVALID');
+      }
+      res.writeHead(302, { location: finalAuthorizationUrl, 'set-cookie': stateCookie, 'cache-control': 'no-store' });
       return res.end();
     } catch (error) { return fail(res, error); }
     })();
