@@ -2410,14 +2410,15 @@ function route(req, res) {
         code_challenge_method: 'S256',
         ...providerHintParams
       }).toString();
-      // Re-validate final redirect URL against the configured issuer origin (SSRF/open-redirect gate).
-      const issuerOrigin = new URL(issuer).origin;
-      const finalAuthorizationUrl = authorizationEndpoint.toString();
-      if (!finalAuthorizationUrl.startsWith(issuerOrigin + '/') || authorizationEndpoint.origin !== issuerOrigin || authorizationEndpoint.protocol !== 'https:') {
-        throw new Error('OIDC_AUTHORIZATION_REDIRECT_ORIGIN_INVALID');
-      }
-      res.writeHead(302, { location: finalAuthorizationUrl, 'set-cookie': stateCookie, 'cache-control': 'no-store' });
-      return res.end();
+      // Do not emit a cross-origin Location header (open-redirect sink). Return the
+      // authorization URL in JSON for the control-plane client to navigate intentionally.
+      const authorizationUrl = authorizationEndpoint.href;
+      return json(res, 200, {
+        authorizationUrl,
+        redirectUri,
+        provider,
+        state
+      }, { 'set-cookie': stateCookie, 'cache-control': 'no-store', pragma: 'no-cache' });
     } catch (error) { return fail(res, error); }
     })();
   }
