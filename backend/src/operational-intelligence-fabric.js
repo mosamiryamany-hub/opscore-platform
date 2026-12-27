@@ -9,7 +9,7 @@ const { warn } = require('./observability');
 function stable(v) {
   if (v === null || typeof v !== 'object') return v;
   if (Array.isArray(v)) return v.map(stable);
-  return Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])]));
+  return Object.fromEntries(Object.keys(v).sort((a, b) => String(a).localeCompare(String(b))).map(k => [k, stable(v[k])]));
 }
 function sha(v) {
   return crypto.createHash('sha256').update(JSON.stringify(stable(v))).digest('hex');

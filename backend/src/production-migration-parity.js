@@ -37,7 +37,7 @@ function reconcileMigrationLedger(sourceMigrations, ledgerRows, verifiedLegacyMi
     pendingMigrations: plan.pending.map(({ filename, sha256 }) => ({ filename, sha256 })),
     blockers: plan.blockers,
     skipped: plan.skipped,
-    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort()
+    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort((a, b) => String(a).localeCompare(String(b)))
   };
 }
 

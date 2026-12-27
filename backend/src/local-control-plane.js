@@ -6,7 +6,7 @@ const { id, now } = require('./security');
 function canonical(value) {
   if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(canonical);
-  return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
+  return Object.fromEntries(Object.keys(value).sort((a, b) => String(a).localeCompare(String(b))).map(k => [k, canonical(value[k])]));
 }
 function sha(value) {
   return crypto.createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');

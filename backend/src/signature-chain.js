@@ -1,6 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
-function canonical(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(a=>[a,x[a]])):x);}
+function canonical(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort((a, b) => String(a).localeCompare(String(b))).map(a=>[a,x[a]])):x);}
 function appendChain(previousHash, payload) {
   const prev = String(previousHash || '0'.repeat(64));
   const payloadHash = crypto.createHash('sha256').update(

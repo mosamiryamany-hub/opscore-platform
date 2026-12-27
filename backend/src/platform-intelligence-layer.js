@@ -2,7 +2,7 @@
 const crypto = require('node:crypto');
 const {requireRole}=require('./rbac');
 const {id,now}=require('./security');
-function stable(value){if(value===null||typeof value!=='object')return value;if(Array.isArray(value))return value.map(stable);return Object.fromEntries(Object.keys(value).sort().map(k=>[k,stable(value[k])]));}
+function stable(value){if(value===null||typeof value!=='object')return value;if(Array.isArray(value))return value.map(stable);return Object.fromEntries(Object.keys(value).sort((a, b) => String(a).localeCompare(String(b))).map(k=>[k,stable(value[k])]));}
 function sha(value){return crypto.createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');}
 function parse(v,fallback){try{return JSON.parse(v)}catch{return fallback}}
 function positiveInt(v,fallback=0){const n=Number(v);return Number.isInteger(n)&&n>=0?n:fallback;}

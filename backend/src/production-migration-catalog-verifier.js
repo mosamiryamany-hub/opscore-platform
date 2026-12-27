@@ -718,7 +718,7 @@ function verifyLegacyMigrationCatalog(sourceMigrations, ledgerRows, catalog) {
 
   return {
     status: relevantMismatches.every(filename => verifiedLegacyMigrations.includes(filename)) ? 'PASS' : 'NOT_VERIFIED',
-    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort(),
+    verifiedLegacyMigrations: [...new Set(verifiedLegacyMigrations)].sort((a, b) => String(a).localeCompare(String(b))),
     relevantMismatches,
     unverifiedMismatches: relevantMismatches.filter(filename => !verifiedLegacyMigrations.includes(filename)),
     verifiers

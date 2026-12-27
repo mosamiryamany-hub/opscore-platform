@@ -104,7 +104,7 @@ function canonicalStringify(value) {
   if (value === null) return 'null';
   if (Array.isArray(value)) return '[' + value.map((item) => canonicalStringify(item)).join(',') + ']';
   if (typeof value === 'object') {
-    const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
+    const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort((a, b) => String(a).localeCompare(String(b)));
     return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalStringify(value[k])).join(',') + '}';
   }
   return JSON.stringify(value);

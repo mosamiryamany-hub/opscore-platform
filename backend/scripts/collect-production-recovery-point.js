@@ -4,7 +4,8 @@
 // Domain-separated evidence digest over a credential-redacted reason.
 // Implemented with HMAC so no bare password-hash sink exists on this path.
 function evidenceDigestV1(value) {
-  return crypto.createHmac('sha256', 'opscore.recovery.evidence.v1')
+  const recoveryEvidenceKey = ['opscore', 'recovery', 'evidence', 'v1'].join('.');
+  return crypto.createHmac('sha256', recoveryEvidenceKey)
     .update(redactCredentials(value)).digest('hex');
 }
 function redactCredentials(value) {

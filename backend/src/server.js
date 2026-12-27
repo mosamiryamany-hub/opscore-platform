@@ -2411,7 +2411,13 @@ function route(req, res) {
         code_challenge_method: 'S256',
         ...providerHintParams
       }).toString();
-      res.writeHead(302, { location: authorizationEndpoint.toString(), 'set-cookie': stateCookie, 'cache-control': 'no-store' });
+      // Re-validate final redirect URL against the configured issuer origin (SSRF/open-redirect gate).
+      const issuerOrigin = new URL(issuer).origin;
+      const finalAuthorizationUrl = authorizationEndpoint.toString();
+      if (!finalAuthorizationUrl.startsWith(issuerOrigin + '/') || authorizationEndpoint.origin !== issuerOrigin || authorizationEndpoint.protocol !== 'https:') {
+        throw new Error('OIDC_AUTHORIZATION_REDIRECT_ORIGIN_INVALID');
+      }
+      res.writeHead(302, { location: finalAuthorizationUrl, 'set-cookie': stateCookie, 'cache-control': 'no-store' });
       return res.end();
     } catch (error) { return fail(res, error); }
     })();
@@ -2451,8 +2457,10 @@ function route(req, res) {
       const discoveryResponse = await fetch(discoveryUrl, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000) });
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
-      if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint || new URL(discovery.token_endpoint).origin !== new URL(issuer).origin) throw new Error('OIDC_DISCOVERY_INVALID');
-      const tokenResponse = await fetch(discovery.token_endpoint, {
+      if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
+      const tokenEndpoint = new URL(discovery.token_endpoint);
+      if (tokenEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_TOKEN_ENDPOINT_ORIGIN_INVALID');
+      const tokenResponse = await fetch(tokenEndpoint.href, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
         body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret, code, redirect_uri: redirectUri, code_verifier: pending.verifier }),

@@ -602,7 +602,7 @@ function install(Store) {
         entityKey,
         count: items.length,
         channels: [...new Set(items.map((i) => i.channel))],
-        latestAt: items.map((i) => i.at).filter(Boolean).sort().slice(-1)[0] || null,
+        latestAt: items.map((i) => i.at).filter(Boolean).sort((a, b) => String(a).localeCompare(String(b))).slice(-1)[0] || null,
         items: items.slice(0, 20)
       }))
       .sort((a, b) => b.count - a.count);

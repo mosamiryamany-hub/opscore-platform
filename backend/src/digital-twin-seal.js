@@ -67,7 +67,7 @@ function stableJson(value, limits = {}) {
         if (ownKeys.some(key => typeof key === 'symbol')) throw new Error('SEAL_SYMBOL_KEY_NOT_ALLOWED');
         if (ownKeys.length > maxNodes) throw new Error('SEAL_OBJECT_KEYS_LIMIT_EXCEEDED');
         const out = Object.create(null);
-        for (const key of ownKeys.sort()) {
+        for (const key of ownKeys.sort((a, b) => String(a).localeCompare(String(b)))) {
           const descriptor = Object.getOwnPropertyDescriptor(input, key);
           if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
             throw new Error('SEAL_ACCESSOR_OR_HIDDEN_PROPERTY_NOT_ALLOWED');

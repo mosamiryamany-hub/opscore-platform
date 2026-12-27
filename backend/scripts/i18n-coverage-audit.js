@@ -132,13 +132,33 @@ const enFlat = catalogFlats.en || {};
 const enKeys = Object.keys(enFlat);
 
 
+/** Parse data-only languageCopy object literals without executing JavaScript. */
+function parseLanguageCopyLiteral(literal) {
+  const text = String(literal || '').trim();
+  if (!text.startsWith('{') || !text.endsWith('}')) return null;
+  // Reject executable constructs; languageCopy must be nested string maps only.
+  if (/(\bfunction\b|\beval\b|\bnew\s+|=>|\bimport\b|\brequire\b|`)/.test(text)) return null;
+  try {
+    let json = text.replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":');
+    json = json.replace(/'((?:\\.|[^'\\])*)'/g, (_, body) => {
+      const unescaped = body.replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      return JSON.stringify(unescaped);
+    });
+    json = json.replace(/,\s*([}\]])/g, '$1');
+    const value = JSON.parse(json);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
 function localLanguageCopyFor(pageFile) {
   const jsPath = pageFile.replace(/\.html$/, '.js');
   if (jsPath === pageFile || !fs.existsSync(jsPath)) return null;
   const src = fs.readFileSync(jsPath, 'utf8');
   const m = src.match(/const languageCopy=(\{[\s\S]*?\});\s*\n/);
   if (!m) return null;
-  try { return new Function(`return (${m[1]})`)(); } catch { return null; }
+  return parseLanguageCopyLiteral(m[1]);
 }
 function completeLocalCopy(pageFile, keys) {
   const copy = localLanguageCopyFor(pageFile);

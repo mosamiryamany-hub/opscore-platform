@@ -9,7 +9,7 @@ const crypto = require('node:crypto');
 function canonical(value) {
   if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(canonical);
-  return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
+  return Object.fromEntries(Object.keys(value).sort((a, b) => String(a).localeCompare(String(b))).map(k => [k, canonical(value[k])]));
 }
 function hash(value) {
   // Content-addressing digest for an event journal block; not a password or credential verifier.

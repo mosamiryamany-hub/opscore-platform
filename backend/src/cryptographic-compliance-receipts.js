@@ -31,7 +31,7 @@ function canonicalValue(value, state, depth) {
       return '[' + out.join(',') + ']';
     }
     const out = [];
-    for (const key of keys.sort()) {
+    for (const key of keys.sort((a, b) => String(a).localeCompare(String(b)))) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new Error('RECEIPT_OBJECT_ACCESSOR_OR_HIDDEN');
       if (key.length > 256) throw new Error('RECEIPT_VALUE_KEY_LIMIT_EXCEEDED');
