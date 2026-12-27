@@ -1,17 +1,24 @@
-name: SonarCloud Manual Scan
+name: SonarCloud Analysis
 permissions:
   contents: read
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   workflow_dispatch: {}
 jobs:
   sonarqube:
+    # Secrets are available only to same-repository PRs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Run OIDC endpoint security regression tests
+        run: node --test backend/test/oidc-endpoint-security.test.js
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
