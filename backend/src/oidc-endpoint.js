@@ -5,6 +5,7 @@
  * Relative endpoints are allowed; cross-origin and protocol downgrade URLs fail closed.
  */
 function oidcHttpsEndpoint(rawEndpoint, issuer) {
+  if (typeof rawEndpoint !== 'string' || !rawEndpoint.trim()) throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
   const issuerUrl = new URL(issuer);
   if (issuerUrl.protocol !== 'https:' || issuerUrl.username || issuerUrl.password) {
     throw new Error('OIDC_ISSUER_PROTOCOL_INVALID');
