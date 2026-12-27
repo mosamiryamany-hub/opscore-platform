@@ -28,17 +28,7 @@ const { createDeploymentProof } = require('./deployment-proof');
 const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./release-proof');
 const { createPlatformReleaseProof } = require('./platform-release-proof');
 const { createSelfHostedReleaseProof } = require('./self-hosted-release-proof');
-
-/** Rebuild an OIDC discovery endpoint URL from the configured issuer origin only. */
-function oidcHttpsEndpoint(rawEndpoint, issuer) {
-  const issuerUrl = new URL(issuer);
-  if (issuerUrl.protocol !== 'https:') throw new Error('OIDC_ISSUER_PROTOCOL_INVALID');
-  const endpoint = new URL(String(rawEndpoint || ''), issuerUrl);
-  if (endpoint.protocol !== 'https:' || endpoint.origin !== issuerUrl.origin) {
-    throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
-  }
-  return new URL(endpoint.pathname + endpoint.search + endpoint.hash, issuerUrl.origin);
-}
+const { oidcHttpsEndpoint } = require('./oidc-endpoint');
 
 const { resolveSignedContextProductionReadiness } = require('./signed-context-readiness');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
