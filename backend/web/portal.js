@@ -54,9 +54,16 @@
   async function loadLiveJob(id) {
     try {
       const data = await api('/api/v1/portal/work-orders/' + encodeURIComponent(id));
-      $('liveJob').innerHTML = '<b>' + esc(data.workOrder.number) + ' · ' + esc(data.workOrder.title) + '</b>' +
-        '<p>Status: ' + esc(statusText(data.workOrder.status)) + ' · Appointment: ' + esc(statusText(data.appointment?.status)) + '</p>' +
-        '<p>Evidence files: ' + (data.attachments?.length || 0) + ' · Sign-offs: ' + (data.signoffs?.length || 0) + '</p>';
+      const liveJob = $('liveJob');
+      const heading = document.createElement('b');
+      heading.textContent = String(data.workOrder.number ?? '') + ' · ' + String(data.workOrder.title ?? '');
+      const status = document.createElement('p');
+      status.textContent = 'Status: ' + statusText(data.workOrder.status) +
+        ' · Appointment: ' + statusText(data.appointment?.status);
+      const evidence = document.createElement('p');
+      evidence.textContent = 'Evidence files: ' + String(data.attachments?.length || 0) +
+        ' · Sign-offs: ' + String(data.signoffs?.length || 0);
+      liveJob.replaceChildren(heading, status, evidence);
     } catch (error) { $('msg').textContent = error.message; }
   }
   async function startPayment(orderId) {
@@ -180,9 +187,20 @@
       await bootstrap();
       const data = await api('/api/v1/portal/overview');
       $('customer').textContent = data.customer.name;
-      $('portalStats').innerHTML =
-        '<div><span>'+esc(tr('surfaces.workOrders','Work orders'))+'</span><strong>' + data.workOrders.length + '</strong></div>' +
-        '<div><span>'+esc(tr('surfaces.appointments','Appointments'))+'</span><strong>' + data.appointments.length + '</strong></div>';
+      const portalStats = $('portalStats');
+      const workOrderStat = document.createElement('div');
+      const workOrderLabel = document.createElement('span');
+      workOrderLabel.textContent = tr('surfaces.workOrders', 'Work orders');
+      const workOrderCount = document.createElement('strong');
+      workOrderCount.textContent = String(data.workOrders.length);
+      workOrderStat.append(workOrderLabel, workOrderCount);
+      const appointmentStat = document.createElement('div');
+      const appointmentLabel = document.createElement('span');
+      appointmentLabel.textContent = tr('surfaces.appointments', 'Appointments');
+      const appointmentCount = document.createElement('strong');
+      appointmentCount.textContent = String(data.appointments.length);
+      appointmentStat.append(appointmentLabel, appointmentCount);
+      portalStats.replaceChildren(workOrderStat, appointmentStat);
       state.workOrders=data.workOrders||[];
       $('caseWorkOrder').innerHTML='<option value="">'+esc(tr('surfaces.noWorkOrder','No work order'))+'</option>'+state.workOrders.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.number)+' · '+esc(x.title)+'</option>').join('');
       $('workOrders').innerHTML = data.workOrders.map(workOrder =>
