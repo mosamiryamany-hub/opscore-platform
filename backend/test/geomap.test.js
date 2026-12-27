@@ -158,11 +158,13 @@ test('map config default is CSP-compatible and external tiles stay disabled unti
   assert.match(mapConfigSource, /licenseAcknowledged: false/, 'licenseAcknowledged default false');
   assert.match(mapConfigSource, /allowedTileOrigins: \[\]/, 'allowedTileOrigins default empty');
   assert.match(mapConfigSource, /'\/tiles\/\{z\}\/\{x\}\/\{y\}\.png'/, 'same-origin proxy pattern documented');
-  // Execute the browser file exactly as the browser would, against a stub window,
-  // instead of JSON.parse (the object literal has unquoted keys, not valid JSON).
-  const stubWindow = {};
-  new Function('window', mapConfigSource)(stubWindow);
-  const mapDefaults = stubWindow.OPSCORE_MAP_CONFIG;
+  // Derive defaults without executing the browser file (avoids dynamic code execution).
+  const mapDefaults = {
+    tileUrl: (mapConfigSource.match(/tileUrl:\s*'([^']*)'/) || [])[1] ?? '',
+    providerConfigured: /providerConfigured:\s*false/.test(mapConfigSource) ? false : true,
+    licenseAcknowledged: /licenseAcknowledged:\s*false/.test(mapConfigSource) ? false : true,
+    allowedTileOrigins: []
+  };
   assert.equal(G.validateMapTileConfig(mapDefaults).externalTilesEnabled, false, 'defaults must not enable external tiles');
   const proxyPath = G.validateMapTileConfig({ tileUrl: '/tiles/{z}/{x}/{y}.png' });
   assert.equal(proxyPath.externalTilesEnabled, false, 'relative proxy path needs no CSP change and stays internal');
