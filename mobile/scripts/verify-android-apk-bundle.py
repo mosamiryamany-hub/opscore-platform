@@ -79,7 +79,7 @@ def inspect_apk_identity(apk_path, aapt_path, expected_package, expected_version
     # executable merely named "aapt" supplied by an untrusted CLI argument.
     if (
         aapt_executable.parent.parent != build_tools_root
-        or not re.fullmatch(r"[0-9]+(?:\\.[0-9]+){1,3}", aapt_executable.parent.name)
+        or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", aapt_executable.parent.name)
         or aapt_executable.name.lower() not in {"aapt", "aapt.exe"}
         or not aapt_executable.is_file()
         or not os.access(aapt_executable, os.X_OK)
