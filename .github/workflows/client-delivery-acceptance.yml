@@ -60,6 +60,12 @@ jobs:
           git archive b8f881ec6ac4c99892e32c7180b4805b3f0a99bd | tar -x -C "$RUNNER_TEMP/opscore-previous-release"
           echo "OPSC_PREVIOUS_RELEASE_DIR=$RUNNER_TEMP/opscore-previous-release" >> "$GITHUB_ENV"
           echo "PREVIOUS_CLIENT_RELEASE_BASELINE_READY"
+      - name: Regenerate and validate the delivered OpenAPI document from the branch route inventory
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          node scripts/sync-openapi-inventory.js
+          node -e 'const d=require("./docs/openapi.json"); if(d.openapi!=="3.0.3" || !d.paths || !d.paths["/api/health"] || !d.paths["/api/openapi.json"]) process.exit(1); console.log("OPENAPI_DOCUMENT_PASS", d.info.version, Object.keys(d.paths).length)'
       - name: Create and extract the actual client ZIP
         shell: bash
         run: |
