@@ -48,7 +48,7 @@ test('does not retain endpoint userinfo when rebuilding an accepted same-origin 
 
 test('postOidcForm rejects cross-origin token endpoints before connecting', async () => {
   await assert.rejects(
-    () => postOidcForm(issuer, 'https://attacker.example/token', { grant_type: 'authorization_code' }),
-    { message: 'OIDC_ENDPOINT_ORIGIN_INVALID' }
+    async () => postOidcForm(issuer, 'https://attacker.example/token', { grant_type: 'authorization_code' }),
+    (err) => err && err.message === 'OIDC_ENDPOINT_ORIGIN_INVALID'
   );
 });
