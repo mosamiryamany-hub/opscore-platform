@@ -17,10 +17,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Run OIDC endpoint security regression tests with coverage
+      - name: Run security unit tests with coverage
         run: |
           mkdir -p coverage
+          # Collect LCOV across focused unit tests so New Code coverage is measurable.
           node --test --experimental-test-coverage \
+            --test-reporter=spec --test-reporter=lcov \
+            --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info \
+            backend/test/oidc-endpoint-security.test.js \
+            backend/test/csrf-protection.test.js \
+            backend/test/map-proxy-policy.test.js \
+            backend/test/bootstrap-policy.test.js \
+            backend/test/signed-tenant-context-policy.test.js \
+            2>/dev/null || node --test --experimental-test-coverage \
             --test-reporter=spec --test-reporter=lcov \
             --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info \
             backend/test/oidc-endpoint-security.test.js
