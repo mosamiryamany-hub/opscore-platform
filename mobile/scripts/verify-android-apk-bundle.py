@@ -66,13 +66,22 @@ def inspect_apk_identity(apk_path, aapt_path, expected_package, expected_version
     # before invocation, require the expected Android build-tools executable,
     # and pass a fixed argument vector (never through a shell).
     try:
+        sdk_root_value = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
+        if not sdk_root_value:
+            raise ValueError("ANDROID_SDK_ROOT_REQUIRED")
+        sdk_root = pathlib.Path(sdk_root_value).expanduser().resolve(strict=True)
+        build_tools_root = (sdk_root / "build-tools").resolve(strict=True)
         aapt_executable = pathlib.Path(aapt_path).expanduser().resolve(strict=True)
         apk_file = pathlib.Path(apk_path).expanduser().resolve(strict=True)
     except (OSError, RuntimeError) as error:
         raise ValueError("ANDROID_AAPT_OR_APK_PATH_INVALID") from error
+    # Only execute the SDK-managed build-tools binary, never an arbitrary
+    # executable merely named "aapt" supplied by an untrusted CLI argument.
     if (
-        not aapt_executable.is_file()
+        aapt_executable.parent.parent != build_tools_root
+        or not re.fullmatch(r"[0-9]+(?:\\.[0-9]+){1,3}", aapt_executable.parent.name)
         or aapt_executable.name.lower() not in {"aapt", "aapt.exe"}
+        or not aapt_executable.is_file()
         or not os.access(aapt_executable, os.X_OK)
     ):
         raise ValueError("ANDROID_AAPT_EXECUTABLE_INVALID")
