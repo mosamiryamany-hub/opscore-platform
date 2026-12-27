@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
 jobs:
   sonarqube:
-    # Secrets are available only to same-repository PRs; never use pull_request_target.
+    # Secrets are available only to same-repository PRs.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
