@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { oidcHttpsEndpoint, postOidcForm } = require('../src/oidc-endpoint');
+const { oidcHttpsEndpoint, postOidcForm, sanitizeOidcRequestPath } = require('../src/oidc-endpoint');
 
 const issuer = 'https://identity.example.test/tenant';
 
@@ -51,4 +51,10 @@ test('postOidcForm rejects cross-origin token endpoints before connecting', asyn
     async () => postOidcForm(issuer, 'https://attacker.example/token', { grant_type: 'authorization_code' }),
     (err) => err && err.message === 'OIDC_ENDPOINT_ORIGIN_INVALID'
   );
+});
+
+test('sanitizeOidcRequestPath strips disallowed characters and rejects traversal', () => {
+  assert.equal(sanitizeOidcRequestPath('/oauth/token', ''), '/oauth/token');
+  assert.throws(() => sanitizeOidcRequestPath('/../etc/passwd', ''), { message: 'OIDC_ENDPOINT_ORIGIN_INVALID' });
+  assert.throws(() => sanitizeOidcRequestPath('//evil', ''), { message: 'OIDC_ENDPOINT_ORIGIN_INVALID' });
 });
