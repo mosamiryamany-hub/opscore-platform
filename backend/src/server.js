@@ -28,6 +28,18 @@ const { createDeploymentProof } = require('./deployment-proof');
 const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./release-proof');
 const { createPlatformReleaseProof } = require('./platform-release-proof');
 const { createSelfHostedReleaseProof } = require('./self-hosted-release-proof');
+
+/** Rebuild an OIDC discovery endpoint URL from the configured issuer origin only. */
+function oidcHttpsEndpoint(rawEndpoint, issuer) {
+  const issuerUrl = new URL(issuer);
+  if (issuerUrl.protocol !== 'https:') throw new Error('OIDC_ISSUER_PROTOCOL_INVALID');
+  const endpoint = new URL(String(rawEndpoint || ''), issuerUrl);
+  if (endpoint.protocol !== 'https:' || endpoint.origin !== issuerUrl.origin) {
+    throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
+  }
+  return new URL(endpoint.pathname + endpoint.search + endpoint.hash, issuerUrl.origin);
+}
+
 const { resolveSignedContextProductionReadiness } = require('./signed-context-readiness');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
 const { isHttpBootstrapAllowed } = require('./bootstrap-policy');
@@ -2274,10 +2286,8 @@ function route(req, res) {
         if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
         const discovery = await discoveryResponse.json();
         if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.authorization_endpoint || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
-        const authorizationEndpoint = new URL(discovery.authorization_endpoint);
-        const tokenEndpoint = new URL(discovery.token_endpoint);
-        if (authorizationEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.origin !== new URL(issuer).origin
-            || authorizationEndpoint.protocol !== 'https:' || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
+        const authorizationEndpoint = oidcHttpsEndpoint(discovery.authorization_endpoint, issuer);
+      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
         const signedState = signMobileOidcState({
           state, nonce, codeChallenge, provider, secret: process.env.OIDC_STATE_SECRET
         });
@@ -2313,7 +2323,7 @@ function route(req, res) {
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
       if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint
-          || new URL(discovery.token_endpoint).origin !== new URL(issuer).origin || new URL(discovery.token_endpoint).protocol !== 'https:') {
+          || oidcHttpsEndpoint(discovery.token_endpoint, issuer).origin !== new URL(issuer).origin || oidcHttpsEndpoint(discovery.token_endpoint, issuer).protocol !== 'https:') {
         throw new Error('OIDC_DISCOVERY_INVALID');
       }
       const tokenResponse = await fetch(discovery.token_endpoint, {
@@ -2371,9 +2381,8 @@ function route(req, res) {
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
       if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.authorization_endpoint || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
-      const authorizationEndpoint = new URL(discovery.authorization_endpoint);
-      const tokenEndpoint = new URL(discovery.token_endpoint);
-      if (authorizationEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.origin !== new URL(issuer).origin || authorizationEndpoint.protocol !== 'https:' || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_ENDPOINT_ORIGIN_INVALID');
+      const authorizationEndpoint = oidcHttpsEndpoint(discovery.authorization_endpoint, issuer);
+      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
       const state = crypto.randomBytes(32).toString('base64url');
       const nonce = crypto.randomBytes(32).toString('base64url');
       const verifier = crypto.randomBytes(48).toString('base64url');
@@ -2458,8 +2467,7 @@ function route(req, res) {
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
       if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
-      const tokenEndpoint = new URL(discovery.token_endpoint);
-      if (tokenEndpoint.origin !== new URL(issuer).origin || tokenEndpoint.protocol !== 'https:') throw new Error('OIDC_TOKEN_ENDPOINT_ORIGIN_INVALID');
+      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
       const tokenResponse = await fetch(tokenEndpoint.href, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
