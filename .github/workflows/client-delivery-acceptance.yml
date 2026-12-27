@@ -1,6 +1,7 @@
 name: Client Delivery Acceptance
 
 on:
+  workflow_call:
   push:
     branches:
       - release/client-clean-delivery-20261225
