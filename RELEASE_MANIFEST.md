@@ -14,6 +14,8 @@ Backend (server, SQL migrations for PostgreSQL and SQLite, web UI assets, script
 
 ## What was removed from this branch (internal only)
 
+- The internal `backend/test/unified-closure-ledger-parity.test.js` check is excluded from the customer delivery tree together with its canonical closure ledger JSON; that parity check remains a source-repository closure concern, not a buyer-package acceptance requirement.
+
 `.github/` (internal CI), `evidence-pack/` (historical evidence), internal closure/verification records and internal backend docs — except `backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json`, which is a runtime/test fixture required by `backend/test/production-hold.test.js`.
 
 ## Corrections made on the delivery branch

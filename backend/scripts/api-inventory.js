@@ -19,7 +19,9 @@ for (const row of [
   {method:'POST',route:'/api/v1/work-order-parts/{id}/consume',auth:'required',scope:'write'},
   {method:'POST',route:'/api/v1/work-order-parts/{id}/release',auth:'required',scope:'write'},
   {method:'POST',route:'/api/v1/work-order-parts/{id}/return',auth:'required',scope:'write'},
-  {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'}
+  {method:'GET',route:'/api/v1/work-orders/{id}/parts',auth:'required',scope:'read'},
+  // Public basemap resource proxy: constrained paths and fixed upstream hosts only; it carries no tenant data.
+  {method:'GET',route:'/api/v1/map/upstream/{resource}',auth:'public',scope:null}
 ]) routes.push(row);
 
 function classifyAuth(route) {
@@ -33,6 +35,8 @@ function classifyAuth(route) {
   // Stripe publishable-key metadata is intentionally public; it contains no tenant or secret data.
   if (route === '/api/v1/portal/billing/config') return 'public';
   if (route === '/api/v1/map/basemap-config') return 'public';
+  if (route === '/api/v1/map/basemap-style') return 'public';
+  if (route.startsWith('/api/v1/map/upstream/')) return 'public';
   if (route.startsWith('/api/v1/auth/otp/')) return 'public/scoped';
   // Token exchange remains public/scoped; all other portal routes need a customer session.
   if (route === '/api/v1/portal/exchange') return 'public/scoped';

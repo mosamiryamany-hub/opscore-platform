@@ -425,10 +425,9 @@ function renderList(points) {
   }
 }
 
-// ADR-006: the dispatcher map must not reach a third-party origin unless the
-// deployment explicitly opts in. Everything below runs only when the server has
-// marked the container as enabled, so the default page makes no external request
-// at all - not for the library, its stylesheet, tiles, glyphs or sprites.
+// ADR-006: map styles and resources are same-origin only. The backend may
+// proxy fixed, allowlisted basemap assets server-to-server; the browser never
+// contacts tile vendors or sends tenant/worker coordinates to them.
 function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}}]};}
 
 function resolveMapStyleFromContainer(container, remote) {
@@ -449,8 +448,9 @@ function resolveMapStyleFromContainer(container, remote) {
   }
   try {
     const parsed = new URL(styleUrl, window.location.origin);
-    if (parsed.protocol !== 'https:') {
-      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · invalid style URL rejected', attribution: '' };
+    const sameOrigin = parsed.origin === window.location.origin;
+    if (!sameOrigin) {
+      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · non-local style origin rejected', attribution: '' };
     }
     return { style: parsed.href, external: true, label, attribution };
   } catch {

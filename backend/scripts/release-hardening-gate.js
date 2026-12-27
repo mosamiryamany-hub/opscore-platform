@@ -26,7 +26,10 @@ check('demo-seed-no-hardcoded-passwords', !/password:\s*['"][^'"]+['"]/.test(see
 check('demo-seed-production-block', /DEMO_SEED_FORBIDDEN_IN_PRODUCTION/.test(seed));
 const cli = read('bin/opscore.js');
 check('cli-demo-no-hardcoded-passwords', !/password:\s*['"][^'"]+['"]/.test(cli), 'demo owner password must come from environment');
-const runbook = fs.readFileSync(path.join(repoRoot, 'docs', '00-START-HERE', 'DEMO_RUNBOOK.md'), 'utf8');
+const runbookPath = path.join(repoRoot, 'docs', '00-START-HERE', 'DEMO_RUNBOOK.md');
+// The clean client delivery prunes internal runbooks; when the file is absent there
+// is no shipped credential marker to leak, so the check is evaluated on '' instead of crashing.
+const runbook = fs.existsSync(runbookPath) ? fs.readFileSync(runbookPath, 'utf8') : '';
 const legacyDemoCredentialMarker = ['Demo', 'Owner', '2026', 'Local!'].join('-');
 check('demo-runbook-no-legacy-password', !runbook.includes(legacyDemoCredentialMarker), 'runbook must not ship demo credentials');
 const noLicenseNoticePath = path.join(repoRoot, 'NO_LICENSE_GRANT_NOTICE.txt');

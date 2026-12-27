@@ -10,6 +10,12 @@ permissions:
   contents: read
 
 jobs:
+  client-delivery-acceptance:
+    name: client-delivery-acceptance
+    if: github.event_name == 'pull_request' && github.base_ref == 'release/client-clean-delivery-20261225'
+    uses: ./.github/workflows/client-delivery-acceptance.yml
+    secrets: inherit
+
   twin-postgres-acceptance:
     name: digital-twin-postgres-18-postgis-acceptance
     if: >
@@ -509,6 +515,9 @@ jobs:
           node --check backend/src/server.js
           node --check backend/web/contact-center.js
           node --check backend/web/rooms.js
+          node --check backend/src/map-proxy-policy.js
+          node --check backend/scripts/api-inventory.js
+          node --check backend/scripts/dispatcher-map-browser-acceptance.js
           node --check backend/src/firewall.js
           node --check backend/src/release-proof.js
           node --check backend/src/database-security-proof.js
@@ -523,8 +532,8 @@ jobs:
           node --check scripts/performance-regression-gate.js
       - name: Third-party license filename matcher regression tests
         run: node --test scripts/__tests__/license-file-pattern.test.mjs
-      - name: Unified closure ledger JSON/Markdown parity
-        run: node --test backend/test/unified-closure-ledger-parity.test.js
+      - name: Same-origin map proxy and CSP contract tests
+        run: node --test backend/test/map-proxy-policy.test.js backend/test/vendor-map-engines.test.js backend/test/section6_item109_111_external_map_default.test.js backend/test/section6_item111_map_privacy.test.js
       - name: Production deployment smoke contract tests
         run: node --test backend/test/production-deployment-smoke.test.js
       - name: Commercial pricing and browser voice policy regression tests
@@ -546,12 +555,15 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
-      - name: Backend release regression suite
+      # Full-source regression and recorded provenance run on the source line. The clean delivery PR uses its dedicated extracted-ZIP acceptance workflow.
+      - name: Backend release regression suite (full source tree only)
+        if: github.event_name != 'pull_request' || github.base_ref != 'release/client-clean-delivery-20261225'
         working-directory: backend
         env:
           OPSC_BASE_REF: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha || 'origin/main' }}
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
       - name: Isolated admin route RBAC matrix
+        if: github.event_name != 'pull_request' || github.base_ref != 'release/client-clean-delivery-20261225'
         working-directory: backend
         env:
           OPSC_ADMIN_ROUTE_MATRIX_ISOLATED: '1'
@@ -571,7 +583,8 @@ jobs:
           retention-days: 30
       - name: Deterministic performance regression gate
         run: node scripts/performance-regression-gate.js
-      - name: Verify recorded release evidence and provenance
+      - name: Verify recorded release evidence and provenance (published releases only)
+        if: github.event_name != 'pull_request' || github.base_ref != 'release/client-clean-delivery-20261225'
         working-directory: backend
         env:
           OPSC_VERIFY_RECORDED_TEST_EVIDENCE: 'true'

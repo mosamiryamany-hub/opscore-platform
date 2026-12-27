@@ -7,6 +7,7 @@ const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
 const DeliveryOperations = require('./delivery-operations');
 const FleetTelemetry = require('./fleet-telemetry');
 const { resolveMapTileOrigin } = require('./map-tile-security');
+const { isAllowedMapUpstreamHost, resolveMapUpstreamTarget: resolveMapProxyTarget } = require('./map-proxy-policy');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
 const {assertRuntimeConfiguration} = require('./runtime-contract');
@@ -181,6 +182,85 @@ function dispatcherExternalCspExtras() {
     font: ' https://tiles.openfreemap.org https://assets.openfreemap.com',
     connect: ' https://tiles.openfreemap.org https://assets.openfreemap.com'
   };
+}
+
+
+function mapProxyModeEnabled() {
+  // Every environment uses the same-origin proxy; the browser never contacts tile vendors.
+  return true;
+}
+
+function browserDirectMapAssetsEnabled() {
+  return config.nodeEnv !== 'production' &&
+    externalDispatcherMapAssetsEnabled() &&
+    !mapProxyModeEnabled();
+}
+
+function buildDispatcherStreetLayers() {
+  return [
+    { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
+    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
+    { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
+    { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
+    { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
+    { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
+    { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
+  ];
+}
+
+function buildSameOriginBasemapStyle() {
+  const key = dispatcherStreetMapKey();
+  const provider = key ? 'maptiler' : 'openfreemap';
+  return {
+    version: 8,
+    name: key ? 'OpsCore Streets (same-origin MapTiler proxy)' : 'OpsCore Streets (same-origin OpenFreeMap proxy)',
+    sources: {
+      openmaptiles: {
+        type: 'vector',
+        url: '/api/v1/map/upstream/tiles.json?provider=' + provider
+      }
+    },
+    glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=' + provider,
+    sprite: '/api/v1/map/upstream/sprite/sprite?provider=' + provider,
+    layers: buildDispatcherStreetLayers(),
+    metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': provider }
+  };
+}
+
+function resolveMapUpstreamTarget(reqUrl) {
+  return resolveMapProxyTarget(reqUrl, dispatcherStreetMapKey());
+}
+
+
+async function readMapProxyBody(response, maxBytes) {
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+  }
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    const body = Buffer.from(await response.arrayBuffer());
+    if (body.length > maxBytes) throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+    return body;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      total += item.value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error('MAP_UPSTREAM_RESPONSE_TOO_LARGE');
+      }
+      chunks.push(Buffer.from(item.value));
+    }
+  } finally {
+    try { reader.releaseLock(); } catch { /* stream already cancelled */ }
+  }
+  return Buffer.concat(chunks, total);
 }
 
 
@@ -1780,10 +1860,9 @@ function sendFile(res, file, download) {
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
   }
   if (path.basename(file) === 'dispatcher-map.html') {
-    // ADR-006: no third-party map origin is reachable unless the deployment turns
-    // external map assets on explicitly. The default document policy is same-origin
-    // only, and the page body is rewritten below to match.
-    if (externalDispatcherMapAssetsEnabled()) {
+    // ADR-006: browser map resources are same-origin only. Approved tile vendors
+    // are reached server-to-server through the fixed-host proxy, never by the browser.
+    if (browserDirectMapAssetsEnabled()) {
       const extra = dispatcherExternalCspExtras();
       headers['content-security-policy'] =
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" +
@@ -1795,8 +1874,8 @@ function sendFile(res, file, download) {
     }
   }
   // Item 196/197 (team 4): documents served by the app itself carry an explicit
-  // COEP. `credentialless` keeps the cross-origin map tiles on the dispatcher map
-  // loading while still isolating the document from credentialed subresources.
+  // COEP. `credentialless` preserves worker and local asset compatibility while
+  // keeping the map document isolated from credentialed subresources.
   // The Vercel edge headers for the static frontend are a deployment-config
   // change owned by team 2 (docs/closure/team-1/TEAM2_CHANGE_REQUESTS_2026-12-11.md).
   headers['cross-origin-embedder-policy'] = 'credentialless';
@@ -1807,15 +1886,13 @@ function sendFile(res, file, download) {
     headers['content-disposition'] = `attachment; filename="${ path.basename(file).replace(/[^\w.-]/g, '_') }"`;
   res.writeHead(200, headers);
   if (path.basename(file) === 'dispatcher-map.html') {
-    // ADR-006: external street basemap is off by default. When the operator sets
-    // OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=enabled (and optionally MAPTILER_API_KEY
-    // for licensed streets), inject the style URL and CSP-compatible markers.
-    // Coordinates still leave only as map-tile viewport requests to the configured
-    // provider; no tenant identifiers are added to tile URLs.
+    // ADR-006: keep the static document free of provider URLs. The browser obtains
+    // a same-origin style document; the backend proxies only fixed, allowlisted
+    // provider resources and never forwards tenant or worker coordinates.
     let html = fs.readFileSync(file, 'utf8')
       .replace('data-tileset-url="/world/3d-tiles/tileset.json"', 'data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json"')
       .replace('data-style-url="https://tiles.openfreemap.org/styles/liberty"', 'data-style-url="local"');
-    if (externalDispatcherMapAssetsEnabled()) {
+    if (browserDirectMapAssetsEnabled()) {
       const styleUrl = dispatcherExternalStyleUrl();
       const attr = dispatcherStreetMapKey()
         ? '© MapTiler © OpenStreetMap contributors'
@@ -2484,24 +2561,101 @@ function route(req, res) {
     })();
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-config') {
-    // Public basemap opt-in for static CDN deployments (Vercel). Same ADR-006 gate as HTML injection.
-    const enabled = externalDispatcherMapAssetsEnabled();
-    if (!enabled) {
+    // Prefer same-origin proxy so the browser never contacts a tile vendor (view privacy).
+    const browserDirect = browserDirectMapAssetsEnabled();
+    const key = dispatcherStreetMapKey();
+    if (browserDirect) {
+      const styleUrl = dispatcherExternalStyleUrl();
       return json(res, 200, {
-        enabled: false,
-        styleUrl: 'local',
-        providerLabel: 'OpsCore local GIS · no external provider',
-        attribution: ''
+        enabled: true,
+        mode: 'browser-direct',
+        styleUrl,
+        providerLabel: key ? 'Licensed street map (MapTiler Streets)' : 'External street map (OpenFreeMap Liberty)',
+        attribution: key ? '© MapTiler © OpenStreetMap contributors' : '© OpenFreeMap © OpenStreetMap contributors'
       });
     }
-    const styleUrl = dispatcherExternalStyleUrl();
-    const key = dispatcherStreetMapKey();
     return json(res, 200, {
       enabled: true,
-      styleUrl,
-      providerLabel: key ? 'Licensed street map (MapTiler Streets)' : 'External street map (OpenFreeMap Liberty)',
+      mode: 'same-origin-proxy',
+      styleUrl: '/api/v1/map/basemap-style',
+      providerLabel: key ? 'OpsCore streets · same-origin MapTiler proxy' : 'OpsCore streets · same-origin OpenFreeMap proxy',
       attribution: key ? '© MapTiler © OpenStreetMap contributors' : '© OpenFreeMap © OpenStreetMap contributors'
     });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-style') {
+    const style = buildSameOriginBasemapStyle();
+    return json(res, 200, style, {
+      'cache-control': 'public, max-age=300',
+      'content-type': 'application/json; charset=utf-8'
+    });
+  }
+
+  if (req.method === 'GET' && url.pathname.startsWith('/api/v1/map/upstream/')) {
+    const target = resolveMapUpstreamTarget(url);
+    if (!target) return json(res, 404, { error: { code: 'MAP_UPSTREAM_NOT_FOUND' } });
+    let parsed;
+    try { parsed = new URL(target); } catch { return json(res, 400, { error: { code: 'MAP_UPSTREAM_INVALID' } }); }
+    if (parsed.protocol !== 'https:' || !isAllowedMapUpstreamHost(parsed.hostname)) {
+      return json(res, 403, { error: { code: 'MAP_UPSTREAM_HOST_FORBIDDEN' } });
+    }
+    return (async () => {
+      try {
+        const upstream = await fetch(parsed.href, {
+          method: 'GET',
+          redirect: 'manual',
+          signal: AbortSignal.timeout(10000),
+          headers: {
+            'user-agent': 'OpsCoreMapProxy/1.0',
+            accept: 'application/json, application/x-protobuf, application/vnd.mapbox-vector-tile, image/png, image/webp, font/woff2, */*;q=0.5'
+          }
+        });
+        // Never follow vendor redirects: a redirect target is outside the allow-list
+        // check above and could turn this proxy into an SSRF hop.
+        if (upstream.status >= 300 && upstream.status < 400) {
+          await upstream.body?.cancel().catch(() => {});
+          return json(res, 502, { error: { code: 'MAP_UPSTREAM_REDIRECT_BLOCKED' } });
+        }
+        const buf = await readMapProxyBody(upstream, 8 * 1024 * 1024);
+        const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+        const contentTypeBase = contentType.split(';', 1)[0].trim().toLowerCase();
+        const allowedMapContentTypes = new Set([
+          'application/json', 'application/x-protobuf', 'application/vnd.mapbox-vector-tile',
+          'application/octet-stream', 'image/png', 'image/jpeg', 'image/webp',
+          'font/woff', 'font/woff2', 'application/x-font-ttf', 'application/x-font-opentype'
+        ]);
+        if (!allowedMapContentTypes.has(contentTypeBase)) {
+          return json(res, 502, { error: { code: 'MAP_UPSTREAM_CONTENT_TYPE_FORBIDDEN' } });
+        }
+        let body = buf;
+        if (/json|javascript|text/i.test(contentType)) {
+          let text = buf.toString('utf8');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\/tiles\.json(?:\?[^"\s]*)?/g, '/api/v1/map/upstream/tiles.json?provider=maptiler');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/tiles\/v3\//g, '/api/v1/map/upstream/');
+          text = text.replace(/https:\/\/tiles\.openfreemap\.org\/planet/g, '/api/v1/map/upstream');
+          text = text.replace(/https:\/\/tiles\.openfreemap\.org\/fonts\//g, '/api/v1/map/upstream/glyphs/');
+          text = text.replace(/https:\/\/api\.maptiler\.com\/fonts\//g, '/api/v1/map/upstream/glyphs/');
+          text = text.replace(/([?&])key=[^&"\s]*/g, '');
+          body = Buffer.from(text, 'utf8');
+          if (body.length > 8 * 1024 * 1024) return json(res, 502, { error: { code: 'MAP_UPSTREAM_RESPONSE_TOO_LARGE' } });
+        }
+        res.writeHead(upstream.status, {
+          'content-type': contentType,
+          'cache-control': 'public, max-age=300',
+          'x-opscore-map-proxy': '1',
+          'x-content-type-options': 'nosniff',
+          'cross-origin-resource-policy': 'same-origin'
+        });
+        res.end(body);
+      } catch (e) {
+        const code = e && e.message === 'MAP_UPSTREAM_RESPONSE_TOO_LARGE'
+          ? 'MAP_UPSTREAM_RESPONSE_TOO_LARGE'
+          : e && (e.name === 'TimeoutError' || e.name === 'AbortError')
+            ? 'MAP_UPSTREAM_TIMEOUT'
+            : 'MAP_UPSTREAM_FETCH_FAILED';
+        return json(res, 502, { error: { code } });
+      }
+    })();
   }
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/config') {
