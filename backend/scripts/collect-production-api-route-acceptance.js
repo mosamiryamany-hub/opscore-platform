@@ -289,6 +289,10 @@ async function requestJson(fetchImpl, url, method, body, headers) {
     && /Max-Age=0/i.test(setCookie);
   const portalLogoutCookieCleared = setCookie.includes('__opscore_portal=;')
     && /Max-Age=0/i.test(setCookie);
+  const otpDisabled = Boolean(payload && !Array.isArray(payload)
+    && payload.enabled === false
+    && payload.mode === 'local'
+    && payload.reason === 'EMAIL_PASSWORD_ONLY_AUTH');
   const oidcConfigSafe = Boolean(payload && !Array.isArray(payload) && (
     (payload.enabled === false && typeof payload.reason === 'string' && payload.reason.trim().length > 0)
     || (payload.enabled === true
@@ -314,6 +318,7 @@ async function requestJson(fetchImpl, url, method, body, headers) {
       payload.loggedOut === true
       || (payload.ok === true && payload.revoked === false && portalLogoutCookieCleared)
     )),
+    otpDisabled,
     oidcConfigSafe,
     oidcCallbackFailClosed: response.status === 303 && callbackRedirectIsSafe && stateCookieCleared
   };
@@ -414,6 +419,7 @@ async function runCollector(options = {}) {
       bodyAssertion: observation.bodyAssertion,
       // Persist flags required by validateRouteEvidenceRows → evaluateRouteObservation.
       // Collection-time PASS is not enough; release-proof revalidates from stored rows only.
+      otpDisabled: observation.otpDisabled === true,
       oidcCallbackFailClosed: observation.oidcCallbackFailClosed === true,
       oidcConfigSafe: observation.oidcConfigSafe === true,
       testedAt: now().toISOString(),

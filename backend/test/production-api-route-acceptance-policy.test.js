@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const policy = require('../src/production-api-route-acceptance-policy');
+const productionRouteCollector = require('../scripts/collect-production-api-route-acceptance');
 
 const inventoryBytes = fs.readFileSync(path.join(__dirname, '..', 'docs', 'API_INVENTORY.json'));
 const inventory = JSON.parse(inventoryBytes.toString('utf8'));
@@ -448,4 +449,54 @@ test('the portal appointment exception is route-local and never widens sibling s
   assert.equal(policy.evaluateRouteObservation(stripe, {
     probeContract: contract.id, statusCode: 503, responseCode: 'STRIPE_WEBHOOK_NOT_CONFIGURED'
   }, UNKNOWN).reason, 'HTTP_SERVER_ERROR', 'provider failures must remain failures');
+});
+
+
+test('OTP config evidence is derived from the actual password-only response and persisted safely', async () => {
+  const response = await productionRouteCollector.requestJson(
+    async () => new Response(JSON.stringify({
+      enabled: false,
+      mode: 'local',
+      reason: 'EMAIL_PASSWORD_ONLY_AUTH'
+    }), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8' } }),
+    'https://opscore.example/api/v1/auth/otp/config',
+    'GET',
+    null,
+    {}
+  );
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.otpDisabled, true);
+
+  const unsafe = await productionRouteCollector.requestJson(
+    async () => new Response(JSON.stringify({
+      enabled: false,
+      mode: 'external',
+      reason: 'EMAIL_PASSWORD_ONLY_AUTH'
+    }), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8' } }),
+    'https://opscore.example/api/v1/auth/otp/config',
+    'GET',
+    null,
+    {}
+  );
+  assert.equal(unsafe.otpDisabled, false);
+});
+
+test('portal billing config is inventoried as a customer-session route, matching its handler', () => {
+  const route = inventory.routes.find(row =>
+    row.method === 'GET' && row.route === '/api/v1/portal/billing/config'
+  );
+  assert.ok(route);
+  assert.equal(route.auth, 'customer-cookie');
+  const contract = policy.probeContractForRoute(route);
+  assert.equal(contract.id, 'customer-cookie-session-required');
+  assert.deepEqual(policy.evaluateRouteObservation(route, {
+    probeContract: contract.id,
+    statusCode: 401,
+    responseCode: 'PORTAL_TOKEN_INVALID'
+  }, UNKNOWN), { ok: true, reason: null });
+  assert.equal(policy.evaluateRouteObservation(route, {
+    probeContract: contract.id,
+    statusCode: 200,
+    responseCode: null
+  }, UNKNOWN).ok, false);
 });
