@@ -28,7 +28,7 @@ const { createDeploymentProof } = require('./deployment-proof');
 const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./release-proof');
 const { createPlatformReleaseProof } = require('./platform-release-proof');
 const { createSelfHostedReleaseProof } = require('./self-hosted-release-proof');
-const { oidcHttpsEndpoint } = require('./oidc-endpoint');
+const { oidcHttpsEndpoint, postOidcForm } = require('./oidc-endpoint');
 
 const { resolveSignedContextProductionReadiness } = require('./signed-context-readiness');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
@@ -2315,19 +2315,12 @@ function route(req, res) {
       if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint) {
         throw new Error('OIDC_DISCOVERY_INVALID');
       }
-      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
-      const tokenResponse = await fetch(tokenEndpoint.href, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
-        body: new URLSearchParams({
-          grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret,
-          code, redirect_uri: redirectUri, code_verifier: codeVerifier
-        }),
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000)
+      const tokenExchange = await postOidcForm(issuer, discovery.token_endpoint, {
+        grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret,
+        code, redirect_uri: redirectUri, code_verifier: codeVerifier
       });
-      const tokenPayload = await tokenResponse.json().catch(() => ({}));
-      if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
+      const tokenPayload = tokenExchange.json || {};
+      if (!tokenExchange.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
       const identity = { ...await verifyOidcIdToken(tokenPayload.id_token, nonce), provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       let out;
@@ -2458,16 +2451,12 @@ function route(req, res) {
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
       if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
-      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
-      const tokenResponse = await fetch(tokenEndpoint.href, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
-        body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret, code, redirect_uri: redirectUri, code_verifier: pending.verifier }),
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000)
+      const tokenExchange = await postOidcForm(issuer, discovery.token_endpoint, {
+        grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret,
+        code, redirect_uri: redirectUri, code_verifier: pending.verifier
       });
-      const tokenPayload = await tokenResponse.json().catch(() => ({}));
-      if (!tokenResponse.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
+      const tokenPayload = tokenExchange.json || {};
+      if (!tokenExchange.ok || !tokenPayload.id_token) throw new Error('OIDC_TOKEN_EXCHANGE_FAILED');
       verifiedIdentity = { ...await verifyOidcIdToken(tokenPayload.id_token, pending.nonce), provider: pending.provider };
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
       const resumeToken = parseCookies(req)['__Host-opscore_oidc_resume'];

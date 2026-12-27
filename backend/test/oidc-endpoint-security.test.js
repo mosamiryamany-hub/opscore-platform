@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { oidcHttpsEndpoint } = require('../src/oidc-endpoint');
+const { oidcHttpsEndpoint, postOidcForm } = require('../src/oidc-endpoint');
 
 const issuer = 'https://identity.example.test/tenant';
 
@@ -44,4 +44,11 @@ test('does not retain endpoint userinfo when rebuilding an accepted same-origin 
   assert.equal(endpoint.href, 'https://identity.example.test/token');
   assert.equal(endpoint.username, '');
   assert.equal(endpoint.password, '');
+});
+
+test('postOidcForm rejects cross-origin token endpoints before connecting', async () => {
+  await assert.rejects(
+    () => postOidcForm(issuer, 'https://attacker.example/token', { grant_type: 'authorization_code' }),
+    { message: 'OIDC_ENDPOINT_ORIGIN_INVALID' }
+  );
 });
