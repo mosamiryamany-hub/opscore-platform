@@ -1,0 +1,64 @@
+name: SonarCloud Scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sonarcloud:
+    name: SonarCloud Code Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect SONAR_TOKEN
+        id: token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SONAR_TOKEN is not configured; the CI scan is skipped and the Quality Gate stays on SonarCloud Automatic Analysis."
+          fi
+
+      - name: SonarCloud scan (CLI, pinned scanner)
+        if: steps.token.outputs.present == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SCANNER_VERSION: 6.2.1.4610
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/sonar-scanner.zip \
+            "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SCANNER_VERSION}-linux-x64.zip"
+          unzip -q -o /tmp/sonar-scanner.zip -d /tmp/sonar-scanner
+          SCANNER="/tmp/sonar-scanner/sonar-scanner-${SCANNER_VERSION}-linux-x64/bin/sonar-scanner"
+          set +e
+          "$SCANNER" \
+            -Dsonar.token="$SONAR_TOKEN" \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.scm.revision="$GITHUB_SHA" \
+            -Dsonar.qualitygate.wait=true > /tmp/sonar-scan.log 2>&1
+          rc=$?
+          set -e
+          tail -n 40 /tmp/sonar-scan.log
+          # SonarCloud refuses manual analysis while Automatic Analysis is enabled.
+          # That is a platform setting (org admin, Project Settings -> Analysis Method),
+          # not a code defect, so it must not paint main red.
+          if grep -q "manual analysis while Automatic Analysis is enabled" /tmp/sonar-scan.log; then
+            echo "::notice::SonarCloud Automatic Analysis is enabled for this project; the CI scanner is skipped until an organisation admin disables it. No failure recorded."
+            exit 0
+          fi
+          exit "$rc"
