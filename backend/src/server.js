@@ -2287,7 +2287,7 @@ function route(req, res) {
         const discovery = await discoveryResponse.json();
         if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.authorization_endpoint || !discovery.token_endpoint) throw new Error('OIDC_DISCOVERY_INVALID');
         const authorizationEndpoint = oidcHttpsEndpoint(discovery.authorization_endpoint, issuer);
-      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
+        const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
         const signedState = signMobileOidcState({
           state, nonce, codeChallenge, provider, secret: process.env.OIDC_STATE_SECRET
         });
