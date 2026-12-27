@@ -2322,11 +2322,11 @@ function route(req, res) {
       const discoveryResponse = await fetch(discoveryUrl, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8000) });
       if (!discoveryResponse.ok) throw new Error('OIDC_DISCOVERY_FAILED');
       const discovery = await discoveryResponse.json();
-      if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint
-          || oidcHttpsEndpoint(discovery.token_endpoint, issuer).origin !== new URL(issuer).origin || oidcHttpsEndpoint(discovery.token_endpoint, issuer).protocol !== 'https:') {
+      if (String(discovery.issuer || '').replace(/\/$/, '') !== issuer || !discovery.token_endpoint) {
         throw new Error('OIDC_DISCOVERY_INVALID');
       }
-      const tokenResponse = await fetch(discovery.token_endpoint, {
+      const tokenEndpoint = oidcHttpsEndpoint(discovery.token_endpoint, issuer);
+      const tokenResponse = await fetch(tokenEndpoint.href, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
         body: new URLSearchParams({
