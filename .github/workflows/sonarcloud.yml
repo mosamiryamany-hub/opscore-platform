@@ -1,4 +1,6 @@
 name: SonarCloud Manual Scan
+permissions:
+  contents: read
 on:
   push:
     branches: [main]
