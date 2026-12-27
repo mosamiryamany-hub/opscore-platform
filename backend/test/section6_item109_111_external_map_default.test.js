@@ -22,12 +22,21 @@ test('item109: external map assets are opt-in and the default policy is same-ori
   assert.match(server, /function externalDispatcherMapAssetsEnabled\(\)/, 'the opt-in must be an explicit server-side decision');
   assert.match(server, /OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS/, 'the opt-in must be a named deployment setting');
   assert.match(server, /'enabled'/, 'only the explicit value enables external assets');
+  assert.ok(server.includes("config.nodeEnv === 'production'"), 'Production must force the same-origin proxy regardless of browser-direct flags');
+  assert.ok(server.includes("redirect: 'manual'"), 'upstream redirects must never be followed');
+  assert.ok(server.includes("AbortSignal.timeout(10000)"), 'upstream requests must have a bounded timeout');
+  assert.ok(server.includes("readMapProxyBody(upstream, 8 * 1024 * 1024)"), 'upstream bodies must be size bounded');
+  assert.ok(server.includes("MAP_UPSTREAM_REDIRECT_BLOCKED"), 'redirects must fail closed');
+  assert.ok(server.includes("function buildSameOriginBasemapStyle()"), 'basemap style must use relative same-origin URLs');
+  assert.ok(server.includes("function buildDispatcherStreetLayers()"), 'shared style layers must avoid duplicate provider-specific definitions');
+  assert.ok(server.includes("function browserDirectMapAssetsEnabled()"), 'browser-direct mode must be a single explicit policy');
+  assert.doesNotMatch(server.slice(server.indexOf('function buildSameOriginBasemapStyle'), server.indexOf('function resolveMapUpstreamTarget')), /x-forwarded-host|x-forwarded-proto/, 'style URL must not trust forwarded host headers');
 
   const start = server.indexOf("if (path.basename(file) === 'dispatcher-map.html') {");
   const end = server.indexOf('}', server.indexOf('content-security-policy', start));
   assert.ok(start >= 0 && end > start);
   const policy = server.slice(start, end);
-  assert.match(policy, /externalDispatcherMapAssetsEnabled\(\)/, 'the CSP must depend on the opt-in');
+  assert.match(policy, /browserDirectMapAssetsEnabled\(\)/, 'the CSP must depend on the safe browser-direct policy');
   assert.match(policy, /script-src 'self';/, 'the default policy may not allow a CDN script');
   // The third-party origins may only appear in the enabled branch.
   const disabledBranch = policy.slice(policy.lastIndexOf(': "default-src'));

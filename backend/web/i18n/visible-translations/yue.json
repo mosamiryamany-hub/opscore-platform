@@ -6,7 +6,7 @@
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-21T23:02:41.334Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "排序記錄",
     "1001": "來源提交",
@@ -1200,6 +1200,8 @@
     "0996": "短訊通知",
     "0997": "快照新鮮度",
     "0998": "快照歷史",
-    "0999": "排序隊列"
+    "0999": "排序隊列",
+    "1194": "新帳戶同存取權限仍需 OpsCore 擁有者批准。請向 OpsCore 擁有者索取邀請；唔會使用外部身份供應商或者自助開戶。",
+    "1195": "組織"
   }
 }

@@ -1195,6 +1195,8 @@
     "هذه الأرقام تُقرأ من جلسة المستخدم الحالية ومن API المستأجر. لا تعرض الغرفة بيانات تجريبية عند فشل الاتصال أو غياب الصلاحية.": "visible.1190",
     "هندسة GeoJSON (Polygon أو MultiPolygon)": "visible.1191",
     "واجهات API موصولة": "visible.1192",
-    "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.": "visible.1193"
+    "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.": "visible.1193",
+    "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.": "visible.1194",
+    "Organization": "visible.1195"
   }
 }

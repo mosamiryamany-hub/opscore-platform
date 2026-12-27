@@ -6,7 +6,7 @@
   "provider": "Google Translate clients5 (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-22T09:41:05.000Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Sắp xếp hồ sơ",
     "1001": "Cam kết nguồn",
@@ -219,14 +219,14 @@
     "0015": "(không bắt buộc)",
     "0016": "[CONTACT_ADDRESS]",
     "0017": "[CONTACT_EMAIL]",
-    "0018": "[TIỀN TỆ]",
+    "0018": "[CURRENCY]",
     "0019": "[DATA_PRACTICES_SUMMARY]",
     "0020": "[ENTITY_LEGAL_NAME]",
-    "0021": "[THU QUYỀN]",
-    "0022": "[GIÁ]",
+    "0021": "[JURISDICTION]",
+    "0022": "[PRICE]",
     "0023": "[PRIVACY_CONTACT]",
     "0024": "[REFUND_POLICY_TEXT]",
-    "0025": "[ĐĂNG KÝ_NO]",
+    "0025": "[REGISTRATION_NO]",
     "0026": "[TAX_TREATMENT]",
     "0027": "[UPDATE_DATE]",
     "0028": "/api/sức khỏe",
@@ -1200,6 +1200,8 @@
     "0996": "Thông báo qua SMS",
     "0997": "Ảnh chụp nhanh",
     "0998": "Lịch sử ảnh chụp nhanh",
-    "0999": "Sắp xếp hàng đợi"
+    "0999": "Sắp xếp hàng đợi",
+    "1194": "Tài khoản và quyền truy cập mới vẫn cần sự chấp thuận của chủ sở hữu OpsCore. Hãy yêu cầu chủ sở hữu OpsCore gửi lời mời; không dùng nhà cung cấp danh tính bên ngoài hay tự tạo tài khoản.",
+    "1195": "Tổ chức"
   }
 }

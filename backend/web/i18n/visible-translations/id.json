@@ -6,7 +6,7 @@
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-22T08:00:35.000Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Urutkan catatan",
     "1001": "Komit sumber",
@@ -219,12 +219,12 @@
     "0015": "(opsional)",
     "0016": "[CONTACT_ADDRESS]",
     "0017": "[CONTACT_EMAIL]",
-    "0018": "[MATA UANG]",
+    "0018": "[CURRENCY]",
     "0019": "[DATA_PRACTICES_SUMMARY]",
     "0020": "[ENTITY_LEGAL_NAME]",
-    "0021": "[YURISDIKSI]",
-    "0022": "[HARGA]",
-    "0023": "[PRIVASI_CONTACT]",
+    "0021": "[JURISDICTION]",
+    "0022": "[PRICE]",
+    "0023": "[PRIVACY_CONTACT]",
     "0024": "[REFUND_POLICY_TEXT]",
     "0025": "[REGISTRATION_NO]",
     "0026": "[TAX_TREATMENT]",
@@ -1200,6 +1200,8 @@
     "0996": "Notifikasi SMS",
     "0997": "Kesegaran potret",
     "0998": "Riwayat cuplikan",
-    "0999": "Urutkan antrian"
+    "0999": "Urutkan antrian",
+    "1194": "Akun dan akses baru tetap memerlukan persetujuan pemilik OpsCore. Minta undangan kepada pemilik OpsCore; tidak ada penyedia identitas eksternal atau pembuatan akun mandiri yang digunakan.",
+    "1195": "Organisasi"
   }
 }

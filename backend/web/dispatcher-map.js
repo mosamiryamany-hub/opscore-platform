@@ -433,24 +433,34 @@ function localMapStyle(){return {version:8,sources:{},layers:[{id:'background',t
 
 function resolveMapStyleFromContainer(container, remote) {
   // Prefer server-injected dataset (Node self-host). On static CDN hosts (Vercel)
-  // the dataset stays disabled; remote config from /api/v1/map/basemap-config applies.
-  // Client still never hard-codes a third-party tile host.
+  // remote config from /api/v1/map/basemap-config applies. Client never hard-codes
+  // a third-party tile host: same-origin proxy styles stay on OpsCore.
   const fromRemote = remote && remote.enabled === true && remote.styleUrl && remote.styleUrl !== 'local';
-  const external = fromRemote || String(container?.dataset?.externalAssets || '').trim().toLowerCase() === 'enabled';
   const styleUrl = fromRemote ? String(remote.styleUrl).trim() : String(container?.dataset?.styleUrl || '').trim();
+  const mode = fromRemote ? String(remote.mode || '') : String(container?.dataset?.mapMode || '');
   const label = fromRemote
-    ? String(remote.providerLabel || 'Licensed street map · external basemap enabled')
-    : String(container?.dataset?.providerLabel || 'Licensed street map · external basemap enabled');
+    ? String(remote.providerLabel || 'OpsCore streets')
+    : String(container?.dataset?.providerLabel || 'OpsCore streets');
   const attribution = fromRemote
     ? String(remote.attribution || '')
     : String(container?.dataset?.attribution || '');
-  if (!external || !styleUrl || styleUrl === 'local') {
-    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · no external provider', attribution: '' };
+  if (!styleUrl || styleUrl === 'local') {
+    return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · no basemap style', attribution: '' };
   }
   try {
     const parsed = new URL(styleUrl, window.location.origin);
+    const sameOrigin = parsed.origin === window.location.origin;
+    // Same-origin styles (including /api/v1/map/basemap-style) are privacy-preserving.
+    if (sameOrigin) {
+      return { style: parsed.pathname + parsed.search, external: false, label, attribution };
+    }
     if (parsed.protocol !== 'https:') {
       return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · invalid style URL rejected', attribution: '' };
+    }
+    // Browser-direct external style requires explicit server opt-in.
+    const externalAllowed = mode === 'browser-direct' || String(container?.dataset?.externalAssets || '').trim().toLowerCase() === 'enabled';
+    if (!externalAllowed) {
+      return { style: localMapStyle(), external: false, label: 'OpsCore local GIS · external style blocked', attribution: '' };
     }
     return { style: parsed.href, external: true, label, attribution };
   } catch {
@@ -485,10 +495,9 @@ async function ensureMap() {
   const resolved = resolveMapStyleFromContainer(container, remoteConfig);
   const attribution = $('mapAttribution');
   if (attribution) {
-    attribution.hidden = !resolved.external;
-    if (resolved.external) {
-      attribution.textContent = resolved.attribution || String(container?.dataset?.attribution || 'Street map basemap · see provider attribution');
-    }
+    const attributionText = String(resolved.attribution || container?.dataset?.attribution || '').trim();
+    attribution.hidden = attributionText.length === 0;
+    if (attributionText) attribution.textContent = attributionText;
   }
   const provider = $('mapProvider');
   if (provider) provider.textContent = resolved.label;

@@ -30,6 +30,13 @@ function passingObservation(route) {
     output.statusCode = 303;
     output.responseCode = null;
     output.oidcCallbackFailClosed = true;
+  } else if (contract.id === 'otp-config-disabled') {
+    output.statusCode = 200;
+    output.responseCode = null;
+    output.otpDisabled = true;
+  } else if (contract.id === 'otp-login-disabled') {
+    output.statusCode = 410;
+    output.responseCode = 'OTP_LOGIN_DISABLED';
   } else if (contract.id === 'oidc-config-disabled-or-safe') {
     output.statusCode = 200;
     output.responseCode = null;
@@ -116,7 +123,7 @@ test('source-derived Production route plan is exact, unique, and safe for all sc
   const plan = policy.buildRouteProbePlan(inventory);
   assert.equal(plan.length, inventory.routeCount);
   assert.equal(new Set(plan.map(row => row.key)).size, inventory.routes.length);
-  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 36);
+  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 39);
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
   assert.equal(bootstrap.contract.body, null, 'production bootstrap is never given a payload');

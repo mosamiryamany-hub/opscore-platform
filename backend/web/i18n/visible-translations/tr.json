@@ -6,7 +6,7 @@
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-22T07:54:09.000Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Kayıtları sıralama",
     "1001": "Kaynak taahhüdü",
@@ -219,11 +219,11 @@
     "0015": "(isteğe bağlı)",
     "0016": "[CONTACT_ADDRESS]",
     "0017": "[CONTACT_EMAIL]",
-    "0018": "[PARA BİRİMİ]",
+    "0018": "[CURRENCY]",
     "0019": "[DATA_PRACTICES_SUMMARY]",
     "0020": "[ENTITY_LEGAL_NAME]",
-    "0021": "[YARGI YETKİSİ]",
-    "0022": "[FİYAT]",
+    "0021": "[JURISDICTION]",
+    "0022": "[PRICE]",
     "0023": "[PRIVACY_CONTACT]",
     "0024": "[REFUND_POLICY_TEXT]",
     "0025": "[REGISTRATION_NO]",
@@ -1200,6 +1200,8 @@
     "0996": "SMS bildirimleri",
     "0997": "Anlık görüntü tazeliği",
     "0998": "Anlık görüntü geçmişi",
-    "0999": "Sırayı sırala"
+    "0999": "Sırayı sırala",
+    "1194": "Yeni hesaplar ve erişim, OpsCore sahibinin onayına tabidir. OpsCore sahibinden davet isteyin; harici kimlik sağlayıcı veya kendi kendine hesap oluşturma kullanılmaz.",
+    "1195": "Kuruluş"
   }
 }

@@ -6,7 +6,7 @@
   "provider": "Google Translate clients5 (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-22T09:05:04.000Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Sortuj rekordy",
     "1001": "Zatwierdzenie źródła",
@@ -217,18 +217,18 @@
     "0013": "· Dowód bezpieczeństwa bazy danych na żywo:",
     "0014": "· Stan środowiska wykonawczego:",
     "0015": "(fakultatywny)",
-    "0016": "[KONTAKT_ADRES]",
+    "0016": "[CONTACT_ADDRESS]",
     "0017": "[CONTACT_EMAIL]",
-    "0018": "[WALUTA]",
+    "0018": "[CURRENCY]",
     "0019": "[DATA_PRACTICES_SUMMARY]",
     "0020": "[ENTITY_LEGAL_NAME]",
-    "0021": "[JURYSDYKCJA]",
-    "0022": "[CENA]",
+    "0021": "[JURISDICTION]",
+    "0022": "[PRICE]",
     "0023": "[PRIVACY_CONTACT]",
     "0024": "[REFUND_POLICY_TEXT]",
-    "0025": "[REJESTRACJA_NIE]",
+    "0025": "[REGISTRATION_NO]",
     "0026": "[TAX_TREATMENT]",
-    "0027": "[AKTUALIZACJA_DATA]",
+    "0027": "[UPDATE_DATE]",
     "0028": "/api/zdrowie",
     "0029": "/api/verify/database-security",
     "0030": "/api/verify/deployment",
@@ -1200,6 +1200,8 @@
     "0996": "Powiadomienia SMS",
     "0997": "Świeżość migawki",
     "0998": "Historia migawki",
-    "0999": "Sortuj kolejkę"
+    "0999": "Sortuj kolejkę",
+    "1194": "Nowe konta i dostęp wymagają zatwierdzenia właściciela OpsCore. Poproś właściciela OpsCore o zaproszenie; nie używa się zewnętrznego dostawcy tożsamości ani samodzielnej rejestracji kont.",
+    "1195": "Organizacja"
   }
 }

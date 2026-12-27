@@ -66,8 +66,10 @@ test('Vercel Dispatcher Map CSP overrides the site-wide CSP only for the map pag
   }
 
   const csp = mapRule.headers.find(header => header.key.toLowerCase() === 'content-security-policy')?.value || '';
-  assert.match(csp, /img-src 'self' data: blob: https:\/\/api\.maptiler\.com/);
-  assert.match(csp, /font-src 'self' data: https:\/\/api\.maptiler\.com/);
-  assert.match(csp, /connect-src 'self' https:\/\/api\.maptiler\.com/);
+  assert.match(csp, /img-src 'self' data: blob:(?:;|$)/);
+  assert.match(csp, /font-src 'self' data:(?:;|$)/);
+  assert.match(csp, /connect-src 'self'(?:;|$)/);
   assert.match(csp, /worker-src 'self' blob:/);
+  assert.doesNotMatch(csp, /https:\/\/(?:api\.maptiler\.com|tiles\.openfreemap\.org|assets\.openfreemap\.com)/,
+    'the Dispatcher Map must not depend on third-party tile or asset hosts now that engines and tiles are served same-origin');
 });

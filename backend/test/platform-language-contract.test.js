@@ -1,0 +1,94 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'platform-language.js'), 'utf8');
+
+function makeElement() {
+  return {
+    dataset: {}, children: [], listeners: Object.create(null), attributes: Object.create(null),
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    appendChild(child) { this.children.push(child); return child; },
+    append(...children) { this.children.push(...children); },
+    insertBefore(child) { this.children.unshift(child); return child; },
+    replaceChildren(...children) {
+      this.children = [];
+      for (const child of children) {
+        if (child && Array.isArray(child.children)) this.children.push(...child.children);
+        else this.children.push(child);
+      }
+    },
+    addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
+  };
+}
+
+async function boot(pagePath, supported) {
+  const header = makeElement();
+  const body = makeElement();
+  const head = makeElement();
+  const created = [];
+  const document = {
+    body, head,
+    querySelector(selector) { return selector === 'header' ? header : null; },
+    createElement() { const value = makeElement(); created.push(value); return value; },
+    createDocumentFragment() { return makeElement(); }
+  };
+  const windowListeners = Object.create(null);
+  let noticeApplications = 0;
+  const i18n = {
+    ready: Promise.resolve(),
+    supported: supported.slice(),
+    locale: 'en',
+    async setLocale(code) { this.locale = code; this.applyNotice(); return code; },
+    applyNotice() { noticeApplications += 1; }
+  };
+  const window = {
+    OpsCoreI18n: i18n,
+    addEventListener(name, callback) { (windowListeners[name] ||= []).push(callback); }
+  };
+  const locales = supported.map(code => ({ code, nativeName: code, webSelectable: supported.length === 23 }));
+  const context = {
+    document, window, location: { pathname: pagePath },
+    fetch: async () => ({ ok: true, json: async () => ({ locales }) }),
+    console, Promise
+  };
+  vm.runInNewContext(source, context, { filename: 'platform-language.js' });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const select = created.find(element => element.id === 'opscorePlatformLanguage');
+  const notice = created.find(element => element.attributes['data-i18n-machine-notice'] !== undefined);
+  assert.ok(select, 'global language selector must be mounted');
+  assert.ok(notice, 'machine translation notice must be mounted');
+  return { select, notice, i18n, windowListeners, get noticeApplications() { return noticeApplications; } };
+}
+
+const webLocales = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja','tr','ko','id','nl','pl','bn','ur','vi','th','uk','el'];
+const contactCenterLocales = Array.from({ length: 100 }, (_, index) => 'cc-' + index);
+
+test('website language selector uses the approved 23-locale allowlist and applies the active-language notice', async () => {
+  const app = await boot('/store.html', webLocales);
+  assert.equal(app.select.children.length, 23);
+  assert.equal(app.select.value, 'en');
+  assert.equal(app.noticeApplications, 1);
+  app.windowListeners['opscore:localechange'][0]();
+  assert.equal(app.noticeApplications, 2);
+});
+
+test('contact-center room selects all 100 locales and keeps notice localization active', async () => {
+  const app = await boot('/contact-center-room.html', contactCenterLocales);
+  assert.equal(app.select.children.length, 100);
+  assert.equal(app.select.value, 'en');
+  assert.equal(app.noticeApplications, 1);
+  app.windowListeners['opscore:localechange'][0]();
+  assert.equal(app.noticeApplications, 2);
+});
+
+test('platform language controller never hardcodes an Arabic translation notice', () => {
+  assert.doesNotMatch(source, /ترجمة آلية/);
+  assert.match(source, /contact-center\(\?:-room\)\?/);
+  assert.match(source, /i18n\.applyNotice\(\)/);
+  assert.match(source, /const available=i18n\.supported/);
+});

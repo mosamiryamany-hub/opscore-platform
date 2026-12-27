@@ -6,7 +6,7 @@
   "provider": "Google Translate clients5 (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-22T08:44:58.000Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Sorteer records",
     "1001": "Bron commit",
@@ -219,11 +219,11 @@
     "0015": "(optioneel)",
     "0016": "[CONTACT_ADDRESS]",
     "0017": "[CONTACT_EMAIL]",
-    "0018": "[MUNTEENHEID]",
+    "0018": "[CURRENCY]",
     "0019": "[DATA_PRACTICES_SUMMARY]",
     "0020": "[ENTITY_LEGAL_NAME]",
-    "0021": "[RECHTSGEBIED]",
-    "0022": "[PRIJS]",
+    "0021": "[JURISDICTION]",
+    "0022": "[PRICE]",
     "0023": "[PRIVACY_CONTACT]",
     "0024": "[REFUND_POLICY_TEXT]",
     "0025": "[REGISTRATION_NO]",
@@ -1200,6 +1200,8 @@
     "0996": "SMS-meldingen",
     "0997": "Momentopname van frisheid",
     "0998": "Geschiedenis van momentopnamen",
-    "0999": "Sorteer wachtrij"
+    "0999": "Sorteer wachtrij",
+    "1194": "Nieuwe accounts en toegang blijven onderworpen aan goedkeuring door de OpsCore-eigenaar. Vraag de OpsCore-eigenaar om een uitnodiging; er wordt geen externe identiteitsprovider of zelfservice-accountcreatie gebruikt.",
+    "1195": "Organisatie"
   }
 }

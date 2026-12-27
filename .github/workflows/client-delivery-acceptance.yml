@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   production-hold-tests:
-    name: Production Hold (17 tests) + installer contract
+    name: Production Hold (16 tests) + installer contract
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -57,7 +57,7 @@ jobs:
           NODE_ENV: test
           OPSC_TEST_SCRYPT_N: 32768
         run: node scripts/control-plane-auth-server-integration-test.js
-      - name: Run all 17 Production Hold cases
+      - name: Run all 16 Production Hold cases
         working-directory: backend
         env:
           NODE_ENV: test

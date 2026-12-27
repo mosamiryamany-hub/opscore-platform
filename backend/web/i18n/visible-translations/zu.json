@@ -6,7 +6,7 @@
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-21T23:02:46.989Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Hlela amarekhodi",
     "1001": "Ukunikela komthombo",
@@ -1200,6 +1200,8 @@
     "0996": "Izaziso ze-SMS",
     "0997": "Ubusha obusheshayo",
     "0998": "Umlando ngokushesha",
-    "0999": "Hlela umugqa wokulinda"
+    "0999": "Hlela umugqa wokulinda",
+    "1194": "Ama-akhawunti amasha nokufinyelela kusadinga ukuvunyelwa yumnikazi we-OpsCore. Cela isimemo kumnikazi we-OpsCore; akukho umhlinzeki wokuzihlonza ongaphandle nokudalwa kwe-akhawunti ngokuzethemba okusetshenziswa.",
+    "1195": "Uhlelo"
   }
 }

@@ -6,7 +6,7 @@
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-21T23:02:30.252Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Ordenar registos",
     "1001": "Commit de origem",
@@ -1200,6 +1200,8 @@
     "0996": "Notificações por SMS",
     "0997": "Atualização instantânea",
     "0998": "Histórico de instantâneos",
-    "0999": "Ordenar fila"
+    "0999": "Ordenar fila",
+    "1194": "Novas contas e acessos permanecem sujeitos à aprovação do proprietário do OpsCore. Solicite um convite ao proprietário do OpsCore; nenhum provedor de identidade externo ou criação de conta por autoatendimento é usado.",
+    "1195": "Organização"
   }
 }

@@ -6,7 +6,7 @@
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2026-12-21T23:06:35.243Z",
-  "totalKeys": 1193,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Datensätze sortieren",
     "1001": "Quellcode-Commit",
@@ -1200,6 +1200,8 @@
     "0996": "SMS-Benachrichtigungen",
     "0997": "Aktualität der Momentaufnahme",
     "0998": "Verlauf der Momentaufnahmen",
-    "0999": "Warteschlange sortieren"
+    "0999": "Warteschlange sortieren",
+    "1194": "Neue Konten und Zugriffe bedürfen der Zustimmung des OpsCore-Eigentümers. Fordern Sie eine Einladung beim OpsCore-Eigentümer an; es wird kein externer Identitätsanbieter und keine Selbstbedienungs-Kontoerstellung verwendet.",
+    "1195": "Organisation"
   }
 }

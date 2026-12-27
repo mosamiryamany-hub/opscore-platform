@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 471;
+const EXPECTED_ROUTE_COUNT = 476;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -33,6 +33,27 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
     body: null,
     statusCodes: [400, 401, 403, 404, 422],
     responseCodes: [],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/auth/otp/config': Object.freeze({
+    id: 'otp-config-disabled',
+    body: null,
+    statusCodes: [200],
+    responseCodes: [],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/auth/otp/request': Object.freeze({
+    id: 'otp-login-disabled',
+    body: {},
+    statusCodes: [410],
+    responseCodes: ['OTP_LOGIN_DISABLED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/auth/otp/verify': Object.freeze({
+    id: 'otp-login-disabled',
+    body: {},
+    statusCodes: [410],
+    responseCodes: ['OTP_LOGIN_DISABLED'],
     bodyAssertion: null
   }),
   'POST /api/v1/auth/bootstrap': Object.freeze({
@@ -458,7 +479,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 36) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 39) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;
@@ -501,6 +522,18 @@ function evaluateRouteObservation(route, observation, unknownRouteProbe) {
     return statusCode === 303 && responseCode === null && actual.oidcCallbackFailClosed === true
       ? { ok: true, reason: null }
       : { ok: false, reason: 'OIDC_CALLBACK_DID_NOT_FAIL_CLOSED_WITH_STATE_COOKIE_CLEAR' };
+  }
+
+  if (contract.id === 'otp-config-disabled') {
+    return statusCode === 200 && actual.otpDisabled === true
+      ? { ok: true, reason: null }
+      : { ok: false, reason: 'OTP_LOGIN_NOT_CONFIRMED_DISABLED' };
+  }
+
+  if (contract.id === 'otp-login-disabled') {
+    return statusCode === 410 && responseCode === 'OTP_LOGIN_DISABLED'
+      ? { ok: true, reason: null }
+      : { ok: false, reason: 'OTP_LOGIN_NOT_CONFIRMED_DISABLED' };
   }
 
   if (contract.id === 'oidc-config-disabled-or-safe') {
