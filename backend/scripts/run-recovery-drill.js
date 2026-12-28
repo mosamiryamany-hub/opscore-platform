@@ -102,8 +102,10 @@ function resolveSafeOutputPath(output, runnerTemp, fsImpl = fs) {
   } catch {
     throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
   }
-  const parentIsAllowed = realParent === realRoot || realParent.startsWith(realRoot + path.sep);
-  if (!/\.json$/.test(resolved) || !parentIsAllowed) {
+  const relativeParent = path.relative(realRoot, realParent);
+  const parentIsAllowed = relativeParent === '' ||
+    (relativeParent !== '..' && !relativeParent.startsWith('..' + path.sep) && !path.isAbsolute(relativeParent));
+  if (path.extname(resolved) !== '.json' || !parentIsAllowed) {
     throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
   }
   const safeOutput = path.join(realParent, path.basename(resolved));
