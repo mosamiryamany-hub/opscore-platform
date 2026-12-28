@@ -65,6 +65,18 @@ function resolveOutputPath() {
   return requested ? assertSafeOutputPath(requested) : null;
 }
 
+function writeOutputSafely(outPath, payload) {
+  const safePath = assertSafeOutputPath(outPath);
+  const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL |
+    (fs.constants.O_NOFOLLOW || 0);
+  const fd = fs.openSync(safePath, flags, 0o600);
+  try {
+    fs.writeFileSync(fd, payload, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function parseListing(raw) {
   let parsed;
   try {
@@ -172,16 +184,7 @@ function main() {
   }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
   const outPath = resolveOutputPath();
-  if (outPath) {
-    const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL |
-      (fs.constants.O_NOFOLLOW || 0);
-    const fd = fs.openSync(outPath, flags, 0o600);
-    try {
-      fs.writeFileSync(fd, payload, 'utf8');
-    } finally {
-      fs.closeSync(fd);
-    }
-  }
+  if (outPath) writeOutputSafely(outPath, payload);
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
 }
@@ -193,6 +196,7 @@ module.exports = {
   evaluateFreshness,
   assertSafeOutputPath,
   resolveOutputPath,
+  writeOutputSafely,
   resolveAwsCli,
   MIN_OBJECT_BYTES,
   DEFAULT_RPO_HOURS
