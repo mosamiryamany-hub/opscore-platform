@@ -3,7 +3,7 @@
 **Generated:** 2026-11-20; historical snapshot only.
 **Status:** NOT CURRENT — do not present as current production, security, certification, release or buyer-delivery evidence. Revalidate every claim against a fresh exact-commit/exact-deployment record before use.
 **Authority:** The endpoint sample linked below was read at the date/time recorded in this historical snapshot; it does not prove current state.
-**NO LICENSE GRANT** by this document. Buyer rights require a signed License Schedule (see `LICENSE_FRAMEWORK.md` L1/L2/L3). Current owner-authorized list prices are in `LICENSE_FRAMEWORK.md`; this historical evidence snapshot is not a current offer or checkout page.
+**NO LICENSE GRANT** by this document. Buyer rights require a signed License Schedule (see `LICENSE_FRAMEWORK.md` U1). The owner-authorized list price (USD $7,000, U1 Use + Distribution) is in `LICENSE_FRAMEWORK.md`; this historical evidence snapshot is not a current offer or checkout page.
 
 ## Live release identity
 

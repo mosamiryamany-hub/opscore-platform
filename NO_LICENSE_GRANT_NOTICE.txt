@@ -18,9 +18,9 @@ other agreed conditions. Deliver only the artifact and rights recorded in that
 Schedule. No offer, listing, demonstration, technical report, public repository,
 release artifact or unsigned template constitutes a grant or authorizes use.
 
-Commercial tiers (Use / Use+Modify / Use+Modify+Distribute) are described only in
+The single commercial licence (U1 — Use + Distribution) is described only in
 docs/commercial/LICENSE_FRAMEWORK.md. That framework does not itself grant rights.
-Owner-authorized list prices (2026-11-24): L1 Use Only — USD $3,000; L2 Use + Modify + Redistribute — USD $6,000; L3 — 15,000 (USD assumed, currency confirmation pending) for an exclusive license or assignment of specifically identified rights. L3 does not automatically combine exclusivity and assignment. These are list prices, not a valuation or rights grant; do not quote or execute the L3 price until its currency is confirmed. The executed buyer-specific License Schedule must select and define the rights, exact artifact and commercial terms. Existing release statements may separately prohibit distribution; this notice does not override them.
+Owner-authorized list price (revised 2026-12-28): one-time USD $7,000 for the U1 Use + Distribution licence. This is a list price, not a valuation or a rights grant; no other tier is offered.
 
 CI success, production health, isolation certification, recovery evidence, package
 fingerprints, SBOM or attestation do not create a license.
@@ -33,9 +33,9 @@ This notice itself grants no permission or rights. Seller-side activities do not
 
 If a transaction proceeds, the accepted buyer-specific offer, order, contract or equivalent transaction record states the exact deliverable and the rights, restrictions, price, payment, term and support applicable to that transaction. A separate License Schedule is optional, not a prerequisite to marketing or customer acquisition.
 
-No rights are implied beyond the rights expressly included in the accepted transaction terms and those the seller is entitled to grant. L1 does not include resale; L2 includes redistribution only in the forms expressly stated in the transaction terms; L3 must identify whether it is an exclusive license or an assignment of specifically identified rights. Third-party and open-source components remain under their own licenses and are not re-licensed by this notice.
+No rights are implied beyond the rights expressly included in the accepted transaction terms and those the seller is entitled to grant. The U1 Use + Distribution licence includes only the rights expressly stated in the executed Schedule. Third-party and open-source components remain under their own licenses and are not re-licensed by it.
 
-Commercial tiers are described in docs/commercial/LICENSE_FRAMEWORK.md. That framework is for buyer discussions and does not itself grant rights. Current technical qualification limitations and buyer-owned integrations are described in docs/commercial/SALES_KIT.md and the commercial evidence register.
+The commercial licence is described in docs/commercial/LICENSE_FRAMEWORK.md. That framework is for buyer discussions and does not itself grant rights. Current technical qualification limitations and buyer-owned integrations are described in docs/commercial/SALES_KIT.md and the commercial evidence register.
 
 CI success, Production health, tenant-isolation evidence, recovery evidence, package fingerprints, SBOM or attestation do not create a license or prove that every third-party right has been cleared.
 

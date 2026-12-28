@@ -45,8 +45,8 @@
     },
     {
       "path": "BUYER_DELIVERY.md",
-      "sha256": "b91a7f7611983cd91fff36a6fb440afe471599549602a089d3c516b1f5af7fb4",
-      "bytes": 2130
+      "sha256": "4f1918e9fb3f8f49babc2752afab2b42fed2784778531a56a33a33dfd850301c",
+      "bytes": 5772
     },
     {
       "path": "BUYER_FIRST.md",
@@ -60,13 +60,13 @@
     },
     {
       "path": "CLOSEOUT_EXECUTION_RUNBOOK.md",
-      "sha256": "41633774b68457a62af8f1048bfd3ea63b8abfcd231ad260dbc214767e4a4c53",
-      "bytes": 7572
+      "sha256": "f33b4dc587f9f55fce807746d79fff274c25e289ee75b56d34ff277c9d6e5315",
+      "bytes": 13150
     },
     {
       "path": "COMMERCIAL_CLOSURE_STATUS.md",
-      "sha256": "28cff76a5f2ceeec1ce091935e38892666484ed704f8afb0fcdf39ae9882944d",
-      "bytes": 1841
+      "sha256": "4dd8cc68dd4e169afbc969bfe596fa1aa93f3e85e4807ebce1a1d69dfff2e885",
+      "bytes": 8369
     },
     {
       "path": "COMMERCIAL_EVIDENCE_RECONCILIATION_2026-10-26.md",
@@ -2930,8 +2930,8 @@
     },
     {
       "path": "docs/commercial/SALES_KIT.md",
-      "sha256": "bc0612d56ce9b43d18a1d0da195881e8d705eca3cecd43b77b78ccce30b44a5d",
-      "bytes": 2727
+      "sha256": "fd3fa189c6a8db8213f26f30a4bf6198179a5b05e669e6b231f2cba6a2514351",
+      "bytes": 5134
     },
     {
       "path": "docs/commercial/ZERO_ILLUSIONS_POSITIONING.md",

@@ -2,24 +2,20 @@
 
 ## What is for sale
 
-1. **Licensed source deliverable** (preferred default): a fixed commit / package SHA under one of L1–L3.  
+1. **Licensed source deliverable** (preferred default): a fixed commit / package SHA under the single U1 Use + Distribution licence.  
 2. **Optional hosted handoff**: separate technical and commercial track; not implied by source license.  
 3. **Not sold by default:** production secrets, customer data, cloud billing accounts, app-store identities, trademarks.
 
-## Tier choice guide
+## Licence choice
 
-| Buyer situation | Suggested tier |
+| Buyer situation | Licence |
 |---|---|
-| Internal operations only | **L1 Use Only** |
-| Will customize and/or offer to their customers | **L2 Use + Modify + Redistribute** |
-| Wants exclusive control or IP assignment | **L3 Exclusive / IP Assignment** |
+| Wants to use, modify, distribute, sublicense or host OpsCore | **U1 — Use + Distribution (USD $7,000 one-time)** |
 
 ## Pricing policy
 
-- **Owner-authorized one-time list prices (2026-11-24):** L1 Use Only — **USD $3,000**; L2 Use + Modify + Redistribute — **USD $6,000**; L3 Exclusive License **or** Assignment of specified rights — **15,000 (USD assumed, pending explicit seller confirmation)**.
-- L3's two descriptions are alternatives, not an automatic combined transfer. The buyer-specific Schedule must choose exclusive license or assignment and identify the exact rights and assets.
+- **Owner-authorized one-time list price (revised 2026-12-28):** U1 Use + Distribution — **USD $7,000**. The earlier L1/L2/L3 tier cards are withdrawn; no exclusive licence and no IP assignment is offered under this card.
 - These are seller-selected list prices, not an independent valuation, and do not grant rights. The executed Schedule must pin the exact deliverable and state selected rights, payment, taxes, support, term and governing law/forum.
-- L1/L2 are stated in USD; the seller supplied L3 as 15,000 without an explicit currency, so USD is only an assumption based on the other tiers and must be confirmed before quoting or signing. Do not charge or collect payment until seller jurisdiction/merchant identity, destination-based tax treatment, payment-provider terms and applicable online-sales disclosures have been reviewed and configured. Show the buyer the applicable total before confirmation; block checkout for destinations where compliant tax/payment handling is not configured.
 - Proposed payment default for owner approval: one-time payment in full through an approved processor after the buyer-specific Schedule is signed; source access/delivery only after funds clear and a distribution-authorized exact-hash release is available. No payment processor or live checkout is currently configured.
 - Refund/cancellation copy must preserve mandatory consumer rights in the buyer's jurisdiction. Do not use a blanket “no refunds” rule. If the seller cannot deliver the contracted authorized artifact, refund the payment through the original method promptly, subject to applicable law. Any withdrawal waiver for immediate digital delivery requires separate affirmative consent only where lawful.
 - Seller may withhold delivery until Schedule signature and cleared payment terms as the Schedule states.
