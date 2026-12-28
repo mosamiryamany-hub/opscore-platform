@@ -104,10 +104,17 @@ function composeCertificate(input) {
   const rpoSeconds = Number(input.rpoSeconds) > 0 ? Number(input.rpoSeconds) : DEFAULT_RPO_SECONDS;
   const restore = input.restore || {};
   const backupAtMs = parseDeclarationTimestamp(input.source && input.source.lastModified);
-  const rpoEvidenceValid = Number.isFinite(backupAtMs) && Number.isFinite(declaredAtMs);
+  const rpoEvidenceValid = Number.isFinite(backupAtMs) &&
+    Number.isFinite(declaredAtMs) &&
+    backupAtMs <= declaredAtMs;
   const measuredRpoSeconds = rpoEvidenceValid ? Math.ceil((declaredAtMs - backupAtMs) / 1000) : null;
   const withinRpo = rpoEvidenceValid && measuredRpoSeconds >= 0 && measuredRpoSeconds <= rpoSeconds;
-  const measuredRtoSeconds = Number.isFinite(declaredAtMs) && Number.isFinite(finishedAtMs)
+  const rtoEvidenceValid = Number.isFinite(declaredAtMs) &&
+    Number.isFinite(startedAtMs) &&
+    Number.isFinite(finishedAtMs) &&
+    startedAtMs >= declaredAtMs &&
+    finishedAtMs >= startedAtMs;
+  const measuredRtoSeconds = rtoEvidenceValid
     ? Math.ceil((finishedAtMs - declaredAtMs) / 1000)
     : null;
   const withinRto = measuredRtoSeconds !== null && measuredRtoSeconds >= 0 && measuredRtoSeconds <= rtoSeconds;
@@ -121,7 +128,7 @@ function composeCertificate(input) {
   const failureCodes = [];
   if (!rpoEvidenceValid) failureCodes.push('RPO_EVIDENCE_INVALID');
   else if (!withinRpo) failureCodes.push('RPO_BREACH');
-  if (measuredRtoSeconds === null) failureCodes.push('RTO_EVIDENCE_INVALID');
+  if (!rtoEvidenceValid || measuredRtoSeconds === null) failureCodes.push('RTO_EVIDENCE_INVALID');
   else if (!withinRto) failureCodes.push('RTO_BREACH');
   if (!restoreAccepted) failureCodes.push('RESTORE_EVIDENCE_INVALID');
 
