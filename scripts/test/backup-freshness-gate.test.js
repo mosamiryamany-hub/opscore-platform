@@ -6,6 +6,7 @@ const {
   parseListing,
   evaluateFreshness,
   resolveAwsCli,
+  listDailyBackups,
   MIN_OBJECT_BYTES,
   DEFAULT_RPO_HOURS
 } = require('../../backend/scripts/backup-freshness-gate.js');
