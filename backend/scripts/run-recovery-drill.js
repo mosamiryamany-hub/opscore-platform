@@ -68,7 +68,7 @@ function newestObject(bucket, endpoint, prefix) {
 function parseDeclarationTimestamp(value) {
   // Require an explicit UTC designator or numeric offset; Date.parse alone
   // accepts timezone-less values that depend on the runner's local timezone.
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
     return NaN;
   }
   return Date.parse(value);
