@@ -31,22 +31,35 @@ function resolveAwsCli() {
 }
 
 function assertSafeOutputPath(outPath) {
-  if (typeof outPath !== 'string' || !outPath.trim()) {
-    throw new Error('OUTPUT_PATH_REQUIRED');
-  }
-  if (outPath.includes('\0') || outPath.includes('..')) {
+  if (typeof outPath !== 'string' || !outPath.trim() || outPath.includes('\0')) {
     throw new Error('OUTPUT_PATH_NOT_ALLOWED');
   }
   const resolved = path.resolve(outPath);
-  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, '/tmp']
-    .filter(Boolean)
-    .map((root) => path.resolve(root));
-  const ok = allowedRoots.some(
-    (root) => resolved === root || resolved.startsWith(root + path.sep)
-  );
-  if (!ok) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
   if (!resolved.endsWith('.json')) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-  return resolved;
+
+  const roots = [process.env.RUNNER_TEMP, process.env.TMPDIR, '/tmp'].filter(Boolean);
+  const realRoots = roots.map((root) => {
+    try { return fs.realpathSync(root); } catch { return null; }
+  }).filter(Boolean);
+  let realParent;
+  try { realParent = fs.realpathSync(path.dirname(resolved)); } catch {
+    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  }
+  const allowed = realRoots.some(
+    (root) => realParent === root || realParent.startsWith(root + path.sep)
+  );
+  if (!allowed) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+
+  const safePath = path.join(realParent, path.basename(resolved));
+  try {
+    const existing = fs.lstatSync(safePath);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  return safePath;
 }
 
 function parseListing(raw) {
@@ -150,7 +163,7 @@ function main() {
   const payload = JSON.stringify(verdict, null, 2) + '\n';
   if (outArg) {
     const safeOut = assertSafeOutputPath(outArg);
-    fs.writeFileSync(safeOut, payload);
+    fs.writeFileSync(safeOut, payload, { flag: 'wx', mode: 0o600 });
   }
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
