@@ -147,3 +147,49 @@ test('disaster declaration timestamps require an explicit timezone', () => {
   assert.ok(Number.isNaN(parseDeclarationTimestamp('2026-12-28T10:00:00')));
   assert.ok(Number.isNaN(parseDeclarationTimestamp('not-a-timestamp')));
 });
+
+test('recovery certificate rejects a backup uploaded after the disaster declaration', () => {
+  const cert = composeCertificate({
+    declarationRef: 'DECL-FUTURE-BACKUP',
+    declaredAtMs: declaredAt,
+    startedAtMs: declaredAt + 1000,
+    finishedAtMs: declaredAt + 149000,
+    rtoSeconds: DEFAULT_RTO_SECONDS,
+    rpoSeconds: DEFAULT_RPO_SECONDS,
+    restore,
+    source: { ...recentBackup, lastModified: '2026-12-28T10:00:01.000Z' }
+  });
+  assert.equal(cert.status, 'FAIL');
+  assert.ok(cert.failureCodes.includes('RPO_EVIDENCE_INVALID'));
+  assert.equal(cert.measuredRpoSeconds, null);
+});
+
+test('recovery certificate rejects impossible restore timing before declaration or before start', () => {
+  const beforeDeclaration = composeCertificate({
+    declarationRef: 'DECL-START-BEFORE',
+    declaredAtMs: declaredAt,
+    startedAtMs: declaredAt - 1000,
+    finishedAtMs: declaredAt + 149000,
+    rtoSeconds: DEFAULT_RTO_SECONDS,
+    rpoSeconds: DEFAULT_RPO_SECONDS,
+    restore,
+    source: recentBackup
+  });
+  assert.equal(beforeDeclaration.status, 'FAIL');
+  assert.ok(beforeDeclaration.failureCodes.includes('RTO_EVIDENCE_INVALID'));
+  assert.equal(beforeDeclaration.elapsedSeconds, null);
+
+  const finishBeforeStart = composeCertificate({
+    declarationRef: 'DECL-FINISH-BEFORE-START',
+    declaredAtMs: declaredAt,
+    startedAtMs: declaredAt + 5000,
+    finishedAtMs: declaredAt + 4000,
+    rtoSeconds: DEFAULT_RTO_SECONDS,
+    rpoSeconds: DEFAULT_RPO_SECONDS,
+    restore,
+    source: recentBackup
+  });
+  assert.equal(finishBeforeStart.status, 'FAIL');
+  assert.ok(finishBeforeStart.failureCodes.includes('RTO_EVIDENCE_INVALID'));
+  assert.equal(finishBeforeStart.elapsedSeconds, null);
+});
