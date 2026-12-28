@@ -8,14 +8,16 @@ on:
 permissions:
   contents: read
   actions: read
-  issues: write
-
 concurrency:
   group: opscore-backup-freshness-alert
   cancel-in-progress: false
 
 jobs:
   freshness:
+    permissions:
+      contents: read
+      actions: read
+      issues: write
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -46,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          WAITING="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/opscore-scheduled-encrypted-postgres-backup.yml/runs?event=schedule&per_page=10" --jq '[.workflow_runs[] | select(.status == "waiting")] | length')"
+          WAITING="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/opscore-scheduled-encrypted-postgres-backup.yml/runs?event=schedule&per_page=100" --jq '[.[][] | select(.status == "waiting")] | length')"
           echo "scheduled runs waiting for approval: $WAITING"
           echo "OPSC_BACKUP_PENDING_APPROVALS=$WAITING" >> "$GITHUB_ENV"
 
@@ -56,6 +58,9 @@ jobs:
         run: |
           set -euo pipefail
           node backend/scripts/backup-freshness-gate.js "$RUNNER_TEMP/backup-freshness.json" || true
+          if [ ! -s "$RUNNER_TEMP/backup-freshness.json" ]; then
+            printf '{"schemaVersion":"opscore.backup-freshness.v1","status":"BREACH","code":"FRESHNESS_GATE_EXECUTION_FAILED"}\n' > "$RUNNER_TEMP/backup-freshness.json"
+          fi
           STATUS="$(jq -r '.status' "$RUNNER_TEMP/backup-freshness.json")"
           CODE="$(jq -r '.code' "$RUNNER_TEMP/backup-freshness.json")"
           echo "verdict: $STATUS ($CODE)"
