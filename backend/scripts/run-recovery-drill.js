@@ -88,11 +88,50 @@ function argumentValue(name) {
   return index > -1 ? process.argv[index + 1] : '';
 }
 
+function resolveSafeOutputPath(output, runnerTemp, fsImpl = fs) {
+  if (!runnerTemp) throw new Error('RECOVERY_DRILL_RUNNER_TEMP_REQUIRED');
+  if (typeof output !== 'string' || !output.trim()) {
+    throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
+  }
+  const resolved = path.resolve(output);
+  let realRoot;
+  let realParent;
+  try {
+    realRoot = fsImpl.realpathSync(runnerTemp);
+    realParent = fsImpl.realpathSync(path.dirname(resolved));
+  } catch {
+    throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
+  }
+  const parentIsAllowed = realParent === realRoot || realParent.startsWith(realRoot + path.sep);
+  if (!/\\.json$/.test(resolved) || !parentIsAllowed) {
+    throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
+  }
+  const safeOutput = path.join(realParent, path.basename(resolved));
+  try {
+    const existing = fsImpl.lstatSync(safeOutput);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      throw new Error('RECOVERY_DRILL_OUTPUT_INVALID');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  return safeOutput;
+}
+
+function createRecoveryWorkDir(tempRoot, fsImpl = fs, randomBytes = crypto.randomBytes) {
+  if (!tempRoot) throw new Error('RECOVERY_DRILL_RUNNER_TEMP_REQUIRED');
+  const workDir = fsImpl.mkdtempSync(
+    path.join(tempRoot, 'opscore-recovery-drill-' + randomBytes(6).toString('hex') + '-')
+  );
+  fsImpl.chmodSync(workDir, 0o700);
+  return workDir;
+}
+
 function main() {
   const declarationRef = argumentValue('--declaration-ref');
   const declarationAt = argumentValue('--declared-at');
   const declaredAtMs = parseDeclarationTimestamp(declarationAt);
-  const output = path.resolve(argumentValue('--output') || '');
+  const output = argumentValue('--output');
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
   const encryptionKey = process.env.OPSC_BACKUP_ENCRYPTION_KEY;
@@ -103,36 +142,15 @@ function main() {
   const startedAtMs = Date.now();
   const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || PREFIX_FALLBACK;
   const object = newestObject(bucket, endpoint, prefix);
-  const allowedRoots = [process.env.RUNNER_TEMP].filter(Boolean);
-  const realRoots = allowedRoots.map((root) => {
-    try { return fs.realpathSync(root); } catch { return null; }
-  }).filter(Boolean);
-  let realParent;
-  try { realParent = fs.realpathSync(path.dirname(output)); } catch { realParent = null; }
-  const outputOk = /\.json$/.test(output)
-    && realParent
-    && realRoots.some((root) => realParent === root || realParent.startsWith(root + path.sep));
-  if (!outputOk) {
-    process.stderr.write('RECOVERY_DRILL_OUTPUT_INVALID\n');
-    process.exit(2);
-  }
-  const safeOutput = path.join(realParent, path.basename(output));
+  let safeOutput;
+  let workDir;
   try {
-    const existing = fs.lstatSync(safeOutput);
-    if (existing.isSymbolicLink() || !existing.isFile()) {
-      process.stderr.write('RECOVERY_DRILL_OUTPUT_INVALID\n');
-      process.exit(2);
-    }
+    safeOutput = resolveSafeOutputPath(output, process.env.RUNNER_TEMP);
+    workDir = createRecoveryWorkDir(process.env.RUNNER_TEMP);
   } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-  const tempRoot = process.env.RUNNER_TEMP;
-  if (!tempRoot) {
-    process.stderr.write('RECOVERY_DRILL_RUNNER_TEMP_REQUIRED\n');
+    process.stderr.write(String(error.message || 'RECOVERY_DRILL_OUTPUT_INVALID') + '\\n');
     process.exit(2);
   }
-  const workDir = fs.mkdtempSync(path.join(tempRoot, 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
-  fs.chmodSync(workDir, 0o700);
   const encrypted = path.join(workDir, 'object.aesgcm');
   const dump = path.join(workDir, 'restore.dump');
   execFileSync(resolveAwsCli(), [
@@ -173,4 +191,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { composeCertificate, parseDeclarationTimestamp, DEFAULT_RTO_SECONDS };
+module.exports = { composeCertificate, parseDeclarationTimestamp, resolveSafeOutputPath, createRecoveryWorkDir, DEFAULT_RTO_SECONDS };
