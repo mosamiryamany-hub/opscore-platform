@@ -65,6 +65,15 @@ function newestObject(bucket, endpoint, prefix) {
   return items[0];
 }
 
+function parseDeclarationTimestamp(value) {
+  // Require an explicit UTC designator or numeric offset; Date.parse alone
+  // accepts timezone-less values that depend on the runner's local timezone.
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) {
+    return NaN;
+  }
+  return Date.parse(value);
+}
+
 function argumentValue(name) {
   const index = process.argv.indexOf(name);
   return index > -1 ? process.argv[index + 1] : '';
@@ -73,7 +82,7 @@ function argumentValue(name) {
 function main() {
   const declarationRef = argumentValue('--declaration-ref');
   const declarationAt = argumentValue('--declared-at');
-  const declaredAtMs = Date.parse(declarationAt);
+  const declaredAtMs = parseDeclarationTimestamp(declarationAt);
   const output = path.resolve(argumentValue('--output') || '');
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
@@ -130,4 +139,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { composeCertificate, DEFAULT_RTO_SECONDS };
+module.exports = { composeCertificate, parseDeclarationTimestamp, DEFAULT_RTO_SECONDS };
