@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          WAITING="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/opscore-scheduled-encrypted-postgres-backup.yml/runs?event=schedule&per_page=100" --jq '[.[][] | select(.status == "waiting")] | length')"
+          WAITING="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/opscore-scheduled-encrypted-postgres-backup.yml/runs?event=schedule&per_page=100" --jq '[.[] | .workflow_runs[] | select(.status == "waiting")] | length')"
           echo "scheduled runs waiting for approval: $WAITING"
           echo "OPSC_BACKUP_PENDING_APPROVALS=$WAITING" >> "$GITHUB_ENV"
 
