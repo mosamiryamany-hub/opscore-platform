@@ -7,6 +7,7 @@ test('recovery drill certificate reports the measured elapsed time against the c
   const start = Date.parse('2026-12-28T10:00:00.000Z');
   const cert = composeCertificate({
     declarationRef: 'DECL-2026-12-28-01',
+    declaredAtMs: start - 300000,
     startedAtMs: start,
     finishedAtMs: start + 149000,
     rtoSeconds: DEFAULT_RTO_SECONDS,
@@ -14,7 +15,9 @@ test('recovery drill certificate reports the measured elapsed time against the c
     source: { bucket: 'b', objectKey: 'k', lastModified: '2026-12-28T02:47:17.000Z', bytes: 1406726 }
   });
   assert.equal(cert.status, 'PASS');
-  assert.equal(cert.elapsedSeconds, 149);
+  assert.equal(cert.elapsedSeconds, 449);
+  assert.equal(cert.declaredAt, new Date(start - 300000).toISOString());
+  assert.equal(cert.drillStartedAt, new Date(start).toISOString());
   assert.equal(cert.withinRto, true);
   assert.equal(cert.declarationRef, 'DECL-2026-12-28-01');
   assert.equal(cert.restoredTables, 191);
@@ -26,7 +29,8 @@ test('recovery drill certificate flags an RTO breach', () => {
   const start = Date.parse('2026-12-28T10:00:00.000Z');
   const cert = composeCertificate({
     declarationRef: 'DECL-2',
-    startedAtMs: start,
+    declaredAtMs: start,
+    startedAtMs: start + 60 * 1000,
     finishedAtMs: start + 9 * 3600 * 1000,
     rtoSeconds: DEFAULT_RTO_SECONDS,
     restore: { restoreDrill: 'PASS' }
