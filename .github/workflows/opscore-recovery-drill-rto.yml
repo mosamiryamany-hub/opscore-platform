@@ -70,8 +70,8 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-18
           sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
           sudo update-alternatives --install /usr/bin/psql psql /usr/lib/postgresql/18/bin/psql 100 >/dev/null
-          pg_restore --version | grep -E '18\\.'
-          psql --version | grep -E '18\\.'
+          pg_restore --version | grep -E '18\.'
+          psql --version | grep -E '18\.'
 
       - name: Measure the timed recovery drill against the certified RTO
         shell: bash
