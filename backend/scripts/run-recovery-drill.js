@@ -20,14 +20,16 @@ const DEFAULT_RTO_SECONDS = 8 * 60 * 60;
 const PREFIX_FALLBACK = 'opscore/postgres/daily/';
 
 function composeCertificate(input) {
-  const elapsedSeconds = Math.round((input.finishedAtMs - input.startedAtMs) / 1000);
+  const declaredAtMs = input.declaredAtMs;
+  const elapsedSeconds = Math.round((input.finishedAtMs - declaredAtMs) / 1000);
   const rtoSeconds = Number(input.rtoSeconds) > 0 ? Number(input.rtoSeconds) : DEFAULT_RTO_SECONDS;
   const restore = input.restore || {};
   return {
     schemaVersion: 'opscore.recovery-drill-certificate.v1',
     status: elapsedSeconds <= rtoSeconds ? 'PASS' : 'RTO_BREACH',
     declarationRef: input.declarationRef,
-    declaredAt: new Date(input.startedAtMs).toISOString(),
+    declaredAt: new Date(declaredAtMs).toISOString(),
+    drillStartedAt: new Date(input.startedAtMs).toISOString(),
     restoredAt: new Date(input.finishedAtMs).toISOString(),
     elapsedSeconds,
     rtoSeconds,
@@ -70,11 +72,13 @@ function argumentValue(name) {
 
 function main() {
   const declarationRef = argumentValue('--declaration-ref');
+  const declarationAt = argumentValue('--declared-at');
+  const declaredAtMs = Date.parse(declarationAt);
   const output = path.resolve(argumentValue('--output') || '');
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
   const encryptionKey = process.env.OPSC_BACKUP_ENCRYPTION_KEY;
-  if (!declarationRef || !bucket || !endpoint || !encryptionKey) {
+  if (!declarationRef || !declarationAt || Number.isNaN(declaredAtMs) || declaredAtMs > Date.now() || !bucket || !endpoint || !encryptionKey) {
     process.stderr.write('RECOVERY_DRILL_INPUT_REQUIRED\n');
     process.exit(2);
   }
@@ -106,6 +110,7 @@ function main() {
       const restore = JSON.parse(stdout);
       const certificate = composeCertificate({
         declarationRef,
+        declaredAtMs,
         startedAtMs,
         finishedAtMs: Date.now(),
         rtoSeconds: process.env.OPSC_RECOVERY_RTO_SECONDS,
