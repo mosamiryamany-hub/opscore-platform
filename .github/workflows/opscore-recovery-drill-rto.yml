@@ -11,13 +11,17 @@ on:
         description: Owner-approved disaster declaration reference
         required: true
         default: ''
+      declaration_at:
+        description: Owner-authorised disaster declaration timestamp (ISO 8601 with timezone)
+        required: true
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
   drill:
-    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_disaster_declaration == 'I_AUTHORIZE_RECOVERY_DRILL' && inputs.declaration_ref != '' }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_disaster_declaration == 'I_AUTHORIZE_RECOVERY_DRILL' && inputs.declaration_ref != '' && inputs.declaration_at != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment:
@@ -33,6 +37,7 @@ jobs:
       AWS_DEFAULT_REGION: ${{ secrets.OPSC_BACKUP_B2_REGION }}
       AWS_EC2_METADATA_DISABLED: 'true'
       DECLARATION_REF: ${{ inputs.declaration_ref }}
+      DECLARATION_AT: ${{ inputs.declaration_at }}
     steps:
       - name: Checkout the protected main source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,7 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node backend/scripts/run-recovery-drill.js --declaration-ref "$DECLARATION_REF" --output "$RUNNER_TEMP/recovery-drill-certificate.json"
+          node backend/scripts/run-recovery-drill.js --declaration-ref "$DECLARATION_REF" --declared-at "$DECLARATION_AT" --output "$RUNNER_TEMP/recovery-drill-certificate.json"
           cat "$RUNNER_TEMP/recovery-drill-certificate.json"
 
       - name: Upload the recovery drill certificate
