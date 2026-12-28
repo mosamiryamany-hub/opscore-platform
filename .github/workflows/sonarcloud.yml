@@ -59,7 +59,10 @@ jobs:
             echo "SONAR_UNIT_TESTS_FAILED=$code"
             exit "$code"
           fi
-      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      - name: Run SonarCloud analysis (attempt 1)
+        id: sonar_scan_1
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           args: >-
             -Dsonar.verbose=true
@@ -67,3 +70,57 @@ jobs:
             ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request_key != '' && inputs.pull_request_branch != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_key, inputs.pull_request_branch) || '' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      # SonarCloud may transiently return HTTP 5xx from its GitHub ALM
+      # pull-request lookup. Retry the full analysis at most twice; the final
+      # gate below still fails unless an actual Quality Gate result is obtained.
+      - name: Wait before SonarCloud retry 2
+        if: github.event_name == 'pull_request' && steps.sonar_scan_1.outcome == 'failure'
+        run: sleep 15
+
+      - name: Retry SonarCloud analysis (attempt 2)
+        id: sonar_scan_2
+        if: github.event_name == 'pull_request' && steps.sonar_scan_1.outcome == 'failure'
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >-
+            -Dsonar.verbose=true
+            -Dsonar.qualitygate.wait=true
+            ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request_key != '' && inputs.pull_request_branch != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_key, inputs.pull_request_branch) || '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Wait before SonarCloud retry 3
+        if: github.event_name == 'pull_request' && steps.sonar_scan_2.outcome == 'failure'
+        run: sleep 30
+
+      - name: Retry SonarCloud analysis (attempt 3)
+        id: sonar_scan_3
+        if: github.event_name == 'pull_request' && steps.sonar_scan_2.outcome == 'failure'
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >-
+            -Dsonar.verbose=true
+            -Dsonar.qualitygate.wait=true
+            ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request_key != '' && inputs.pull_request_branch != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_key, inputs.pull_request_branch) || '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Require a completed SonarCloud Quality Gate
+        if: always()
+        shell: bash
+        env:
+          ATTEMPT_1: ${{ steps.sonar_scan_1.outcome }}
+          ATTEMPT_2: ${{ steps.sonar_scan_2.outcome }}
+          ATTEMPT_3: ${{ steps.sonar_scan_3.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$ATTEMPT_1" == "success" || "$ATTEMPT_2" == "success" || "$ATTEMPT_3" == "success" ]]; then
+            echo "SONARCLOUD_QUALITY_GATE_OBTAINED"
+            exit 0
+          fi
+          echo "SONARCLOUD_QUALITY_GATE_NOT_OBTAINED: attempts=$ATTEMPT_1,$ATTEMPT_2,$ATTEMPT_3 event=$EVENT_NAME"
+          exit 1
