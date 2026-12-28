@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { composeCertificate, DEFAULT_RTO_SECONDS } = require('../../backend/scripts/run-recovery-drill');
+const { composeCertificate, parseDeclarationTimestamp, DEFAULT_RTO_SECONDS } = require('../../backend/scripts/run-recovery-drill');
 
 test('recovery drill certificate reports the measured elapsed time against the certified RTO', () => {
   const start = Date.parse('2026-12-28T10:00:00.000Z');
@@ -37,4 +37,11 @@ test('recovery drill certificate flags an RTO breach', () => {
   });
   assert.equal(cert.status, 'RTO_BREACH');
   assert.equal(cert.withinRto, false);
+});
+
+test('disaster declaration timestamps require an explicit timezone', () => {
+  assert.equal(parseDeclarationTimestamp('2026-12-28T10:00:00Z'), Date.parse('2026-12-28T10:00:00Z'));
+  assert.equal(parseDeclarationTimestamp('2026-12-28T12:00:00+02:00'), Date.parse('2026-12-28T12:00:00+02:00'));
+  assert.ok(Number.isNaN(parseDeclarationTimestamp('2026-12-28T10:00:00')));
+  assert.ok(Number.isNaN(parseDeclarationTimestamp('not-a-timestamp')));
 });
