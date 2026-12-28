@@ -1,0 +1,82 @@
+name: opscore-recovery-drill-rto
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_disaster_declaration:
+        description: Type I_AUTHORIZE_RECOVERY_DRILL to run one timed production recovery drill
+        required: true
+        default: ''
+      declaration_ref:
+        description: Owner-approved disaster declaration reference
+        required: true
+        default: ''
+      declaration_at:
+        description: Owner-authorised disaster declaration timestamp (ISO 8601 with timezone)
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_disaster_declaration == 'I_AUTHORIZE_RECOVERY_DRILL' && inputs.declaration_ref != '' && inputs.declaration_at != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: production-backup
+    env:
+      NODE_ENV: production
+      OPSC_B2_BUCKET: ${{ secrets.OPSC_BACKUP_B2_BUCKET_NAME }}
+      OPSC_B2_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
+      OPSC_BACKUP_ENCRYPTION_KEY: ${{ secrets.OPSC_BACKUP_ENCRYPTION_KEY }}
+      OPSC_RECOVERY_RTO_SECONDS: '28800'
+      AWS_ACCESS_KEY_ID: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.OPSC_BACKUP_B2_REGION }}
+      AWS_EC2_METADATA_DISABLED: 'true'
+      DECLARATION_REF: ${{ inputs.declaration_ref }}
+      DECLARATION_AT: ${{ inputs.declaration_at }}
+    steps:
+      - name: Checkout the protected main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js 22.23.4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          check-latest: false
+
+      - name: Provide a PostgreSQL 18 restore client for the drill
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -d -m 0755 /usr/share/keyrings
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/pgdg-noble.gpg
+          echo 'deb [signed-by=/usr/share/keyrings/pgdg-noble.gpg] http://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg-noble.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
+          sudo update-alternatives --install /usr/bin/psql psql /usr/lib/postgresql/18/bin/psql 100 >/dev/null
+          pg_restore --version
+          psql --version
+
+      - name: Measure the timed recovery drill against the certified RTO
+        shell: bash
+        run: |
+          set -euo pipefail
+          node backend/scripts/run-recovery-drill.js --declaration-ref "$DECLARATION_REF" --declared-at "$DECLARATION_AT" --output "$RUNNER_TEMP/recovery-drill-certificate.json"
+          cat "$RUNNER_TEMP/recovery-drill-certificate.json"
+
+      - name: Upload the recovery drill certificate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-recovery-drill-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/recovery-drill-certificate.json
+          if-no-files-found: warn
+          retention-days: 90

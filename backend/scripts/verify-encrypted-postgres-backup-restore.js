@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const drillStartedAtMs = Date.now();
+
 const input = process.argv[2];
 if (!input) {
   process.stderr.write('BACKUP_RESTORE_ARCHIVE_REQUIRED\n');
@@ -170,6 +172,8 @@ function main() {
     '  item record;',
     '  item_rows bigint;',
     '  total_tables integer := 0;',
+    '  rls_tables integer := 0;',
+    '  rls_policies bigint := 0;',
     '  total_rows bigint := 0;',
     '  migration_rows bigint := 0;',
     '  extension_list text;',
@@ -199,19 +203,33 @@ function main() {
     "  PERFORM set_config('opscore.restore.rows', total_rows::text, false);",
     "  PERFORM set_config('opscore.restore.migrations', migration_rows::text, false);",
     "  PERFORM set_config('opscore.restore.extensions', extension_list, false);",
+    "  SELECT count(*) INTO rls_tables",
+    "    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace",
+    "   WHERE c.relkind = 'r' AND c.relrowsecurity",
+    "     AND n.nspname NOT IN ('pg_catalog','information_schema')",
+    "     AND n.nspname NOT LIKE 'pg_toast%';",
+    "  SELECT count(*) INTO rls_policies FROM pg_policies p",
+    "   WHERE p.schemaname NOT IN ('pg_catalog','information_schema');",
+    "  PERFORM set_config('opscore.restore.rls_tables', rls_tables::text, false);",
+    "  PERFORM set_config('opscore.restore.rls_policies', rls_policies::text, false);",
     'END',
     '$verify$;',
-    "SELECT current_setting('opscore.restore.tables') || '|' || current_setting('opscore.restore.rows') || '|' || current_setting('opscore.restore.migrations') || '|' || current_setting('opscore.restore.extensions');"
+    "SELECT current_setting('opscore.restore.tables') || '|' || current_setting('opscore.restore.rows') || '|' || current_setting('opscore.restore.migrations') || '|' || current_setting('opscore.restore.extensions') || '|' || current_setting('opscore.restore.rls_tables') || '|' || current_setting('opscore.restore.rls_policies');"
   ].join('\n');
   const summary = run('psql', [
     '--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'opscore_restore',
     '-X', '-A', '-t', '-F', '|', '-v', 'ON_ERROR_STOP=1', '-c', verifySql
   ], { env: pgEnv, timeout: 10 * 60 * 1000, code: 'B2_BACKUP_RESTORE_CONTENT_VERIFY_FAILED' });
   const summaryLine = summary.split(/\r?\n/).map(line => line.trim()).filter(Boolean).at(-1) || '';
-  const [tableText, rowText, migrationText, extensions] = summaryLine.split('|').map(value => value.trim());
+  const [tableText, rowText, migrationText, extensions, rlsTableText, rlsPolicyText] = summaryLine.split('|').map(value => value.trim());
   const tables = Number(tableText);
   const rows = Number(rowText);
   const migrations = Number(migrationText);
+  const rlsTables = Number(rlsTableText);
+  const rlsPolicies = Number(rlsPolicyText);
+  if (!Number.isSafeInteger(rlsTables) || rlsTables < 0 || !Number.isSafeInteger(rlsPolicies) || rlsPolicies < 0) {
+    throw new Error('B2_BACKUP_RESTORE_RLS_SUMMARY_INVALID:' + summaryLine.slice(0, 240));
+  }
   if (!Number.isSafeInteger(tables) || tables < 1 || !Number.isSafeInteger(rows) || rows < 1 ||
       !Number.isSafeInteger(migrations) || migrations < 1 || !extensions) {
     throw new Error('B2_BACKUP_RESTORE_SUMMARY_INVALID:' + summaryLine.slice(0, 240));
@@ -225,6 +243,9 @@ function main() {
     tables,
     rows,
     migrationLedgerRows: migrations,
+    rlsEnabledTables: rlsTables,
+    rlsPolicies,
+    elapsedSeconds: Math.round((Date.now() - drillStartedAtMs) / 1000),
     extensions: extensions.split(','),
     productionRpoRto: 'NOT_CERTIFIED'
   };

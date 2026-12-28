@@ -1,0 +1,80 @@
+name: opscore-backup-freshness-alert
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: opscore-backup-freshness-alert
+  cancel-in-progress: false
+
+jobs:
+  freshness:
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NODE_ENV: production
+      OPSC_B2_BUCKET: ${{ secrets.OPSC_BACKUP_B2_BUCKET_NAME }}
+      OPSC_B2_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
+      OPSC_BACKUP_RPO_HOURS: '24'
+      OPSC_BACKUP_PENDING_APPROVALS: '0'
+      AWS_ACCESS_KEY_ID: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.OPSC_BACKUP_B2_REGION }}
+      AWS_EC2_METADATA_DISABLED: 'true'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout the protected main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js 22.23.4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          check-latest: false
+
+      - name: Count scheduled backup runs waiting for a human approval
+        shell: bash
+        run: |
+          set -euo pipefail
+          WAITING="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/opscore-scheduled-encrypted-postgres-backup.yml/runs?event=schedule&per_page=100" --jq '[.[] | .workflow_runs[] | select(.status == "waiting")] | length')"
+          echo "scheduled runs waiting for approval: $WAITING"
+          echo "OPSC_BACKUP_PENDING_APPROVALS=$WAITING" >> "$GITHUB_ENV"
+
+      - name: Evaluate newest backup object age against the certified RPO window
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          node backend/scripts/backup-freshness-gate.js "$RUNNER_TEMP/backup-freshness.json" || true
+          if [ ! -s "$RUNNER_TEMP/backup-freshness.json" ]; then
+            printf '{"schemaVersion":"opscore.backup-freshness.v1","status":"BREACH","code":"FRESHNESS_GATE_EXECUTION_FAILED"}\n' > "$RUNNER_TEMP/backup-freshness.json"
+          fi
+          STATUS="$(jq -r '.status' "$RUNNER_TEMP/backup-freshness.json")"
+          CODE="$(jq -r '.code' "$RUNNER_TEMP/backup-freshness.json")"
+          echo "verdict: $STATUS ($CODE)"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+
+      - name: Escalate an RPO breach as a tracked issue
+        if: steps.gate.outputs.status != 'PASS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OPEN="$(gh api -X GET search/issues -f q="repo:$GITHUB_REPOSITORY is:issue is:open in:title OPSCORE-BACKUP-RPO" --jq '.total_count')"
+          if [ "$OPEN" = "0" ]; then
+            gh issue create --title "[OPSCORE-BACKUP-RPO] newest B2 backup is outside the certified RPO window" --body-file "$RUNNER_TEMP/backup-freshness.json"
+          else
+            echo "escalation issue already open"
+          fi
+          exit 1

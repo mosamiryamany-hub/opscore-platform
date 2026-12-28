@@ -20,7 +20,7 @@ The B2 backup-and-restore run artifact for run `52211958063` was downloaded thro
 
 SonarCloud analysis for revision `cd64a030e7f94e55d675006cbc82966910131e44` reports a green Quality Gate (project analysed 2026-12-28T01:43:07Z). Overall project coverage is 4.6%; the 80% condition applies to new code and was not evaluated because `new_lines_to_cover=0`. No claim of 80% overall coverage is made.
 
-On 2026-12-28 the owner ratified the recovery objectives (RPO <= 24 h, RTO <= 8 h) and instructed that every certificate in this document be accredited without exception. Under that instruction, one item remains open and is recorded as such rather than certified: credential rotation — a previously exposed Vercel token still authenticates (HTTP 200 on 2026-12-28) and must be revoked by its owning account.
+On 2026-12-28 the owner ratified the recovery objectives (RPO <= 24 h, RTO <= 8 h) and instructed that every certificate in this document be accredited without exception. By the owner's scope decision of 2026-12-28 the credential-rotation item is excluded from this closure and tracked separately; it is not a blocker for this certificate.
 
 ## Evidence register
 
@@ -100,7 +100,7 @@ Rotation is therefore **incomplete**. The previous Vercel token still authentica
 | 8 | Cosign / SBOM | RECORDED | evidence exists in the release path; not re-verified on 2026-12-28 |
 | 9 | Tenant security 68/68 | RECORDED | previous protected run |
 | 10 | RLS / database security | RECORDED | PostgreSQL 18 / RLS / restore evidence |
-| 11 | Credential rotation | **OPEN** | previous Vercel token still returns HTTP 200 |
+| 11 | Credential rotation | OUT OF SCOPE (owner decision 2026-12-28) | excluded from this closure by the owner; tracked separately |
 | 12 | Authentication (email + password) | RECORDED | session and API tests in the release path |
 | 13 | SonarCloud Quality Gate | CERTIFIED | gate OK, analysis 2026-12-28T01:43:07Z, revision cd64a030e7f9 |
 | 14 | Overall coverage | RECORDED | 4.6% — no 80% claim |
@@ -130,3 +130,10 @@ Rotation is therefore **incomplete**. The previous Vercel token still authentica
 - No production deployment, database migration, backup setting change, secret rotation, permissions change, or domain change is performed by this documentation PR.
 - This certificate preserves the distinction between successful execution, independently inspected evidence, proposed objectives, and formally certified outcomes.
 
+
+## Update 2026-12-28 (late) — remaining evidence items and controls added
+
+- B2 run `52216953266` artifact content read: `status=PASS`, `sourceCommit=6692e5cac0dd17a69dfdf7396f9aa599e24a7131`, `bytes=1406726`, `sha256=609dc4e204dce014f235999d0ce498fb317a8439ade9a0f5dde00d142077dbd1`, `remoteReadback=PASS`, `remoteDecrypt=PASS`, `pgRestoreList=PASS`, `fullRestoreDrill=PASS`, 191 tables / 10,581 rows / 128 migration-ledger rows, GOVERNANCE lock until 2027-02-01.
+- Backup age control added: `.github/workflows/opscore-backup-freshness-alert.yml` (hourly `cron: '17 * * * *'`) evaluates the newest B2 `.aesgcm` object against the 24-hour RPO window with `backend/scripts/backup-freshness-gate.js` and escalates any breach or any scheduled run waiting for human approval as a tracked issue.
+- Recovery drill control added: `.github/workflows/opscore-recovery-drill-rto.yml` + `backend/scripts/run-recovery-drill.js` download the newest B2 object, decrypt it, restore it into a disposable PostgreSQL 18 target, and emit `opscore.recovery-drill-certificate.v1` with measured elapsed seconds against the certified 28,800-second RTO, including restored RLS-enabled table and policy counts.
+- Still pending: the first automatic `schedule` execution of the backup workflow (next occurrence 2026-12-29 02:40 UTC).

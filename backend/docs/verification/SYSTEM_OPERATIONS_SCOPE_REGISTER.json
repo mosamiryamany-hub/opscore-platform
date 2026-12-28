@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.system-operations-scope.v1",
   "policy": "Every backup, restore, maintenance, monitoring and administrative entry point in backend/scripts is declared here with its reach, the permission it needs and the identity that may run it. A declaration is verified against the code: a script that reaches tenant columns cannot be filed as tenant-agnostic, a tenant-scoped script must open a signed RLS context, and every declaration must carry an owner and a review date. An undeclared or expired entry fails scripts/system-operations-inventory.js --check.",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-28",
   "operations": {
     "backup-postgres-encrypted.js": {
       "scope": "platform",
@@ -128,6 +128,13 @@
       "reason": "Purges aged location trail, tracking session and fleet telemetry rows for one organization only; never cross-tenant.",
       "owner": "mosamiryamany-hub",
       "reviewBy": "2027-06-20"
+    },
+    "backup-freshness-gate.js": {
+      "scope": "platform",
+      "permissionRequired": "read-only Backblaze B2 object-list access and scheduled GitHub Actions context",
+      "reason": "Evaluates freshness of the platform-wide encrypted PostgreSQL backup object without downloading or modifying tenant data; runs only as an operator-controlled scheduled workflow.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
     }
   }
 }
