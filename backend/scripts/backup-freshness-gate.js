@@ -129,6 +129,18 @@ function evaluateFreshness(options) {
   });
 }
 
+function awsEnvironment(source = process.env) {
+  const env = {
+    AWS_EC2_METADATA_DISABLED: 'true',
+    PATH: '/usr/local/bin:/usr/bin:/bin',
+    HOME: typeof source.HOME === 'string' && source.HOME ? source.HOME : '/tmp'
+  };
+  for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_DEFAULT_REGION']) {
+    if (typeof source[name] === 'string' && source[name].length > 0) env[name] = source[name];
+  }
+  return env;
+}
+
 function listDailyBackups(bucket, endpoint, prefix) {
   const awsBin = resolveAwsCli();
   if (!awsBin) throw new Error('AWS_CLI_NOT_FOUND');
@@ -144,15 +156,7 @@ function listDailyBackups(bucket, endpoint, prefix) {
     timeout: 120000,
     maxBuffer: 8 * 1024 * 1024,
     windowsHide: true,
-    env: {
-      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-      AWS_SESSION_TOKEN: process.env.AWS_SESSION_TOKEN,
-      AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION,
-      AWS_EC2_METADATA_DISABLED: 'true',
-      PATH: '/usr/local/bin:/usr/bin:/bin',
-      HOME: process.env.HOME || '/tmp'
-    }
+    env: awsEnvironment()
   });
   return parseListing(raw);
 }
@@ -203,6 +207,7 @@ module.exports = {
   resolveOutputPath,
   writeOutputSafely,
   resolveAwsCli,
+  awsEnvironment,
   MIN_OBJECT_BYTES,
   DEFAULT_RPO_HOURS
 };
