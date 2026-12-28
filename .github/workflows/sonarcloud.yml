@@ -55,5 +55,6 @@ jobs:
         with:
           args: >-
             -Dsonar.verbose=true
+            ${{ github.event_name == 'workflow_dispatch' && '-Dsonar.pullrequest.key=1313 -Dsonar.pullrequest.branch=fix/sonar-backup-s5443-path-20261228 -Dsonar.pullrequest.base=main' || '' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
