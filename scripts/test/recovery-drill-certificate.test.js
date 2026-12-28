@@ -24,6 +24,7 @@ const restore = {
   migrationLedgerRows: 128,
   rlsEnabledTables: 131,
   rlsPolicies: 300,
+  status: 'PASS',
   restoreDrill: 'PASS'
 };
 
@@ -39,6 +40,8 @@ test('recovery certificate measures RPO at the declared disaster time and RTO fr
     source: recentBackup
   });
   assert.equal(cert.status, 'PASS');
+  assert.deepEqual(cert.failureCodes, []);
+  assert.equal(cert.restoreAccepted, true);
   assert.equal(cert.elapsedSeconds, 149);
   assert.equal(cert.measuredRpoSeconds, 25963);
   assert.equal(cert.withinRpo, true);
@@ -58,7 +61,8 @@ test('recovery certificate rejects an over-age backup even when restore time mee
     restore,
     source: { ...recentBackup, lastModified: '2026-12-27T09:59:59.000Z' }
   });
-  assert.equal(cert.status, 'RPO_BREACH');
+  assert.equal(cert.status, 'FAIL');
+  assert.ok(cert.failureCodes.includes('RPO_BREACH'));
   assert.equal(cert.withinRpo, false);
   assert.equal(cert.withinRto, true);
   assert.ok(cert.measuredRpoSeconds > DEFAULT_RPO_SECONDS);
@@ -74,7 +78,8 @@ test('recovery certificate fails closed when the backup timestamp is missing or 
       restore,
       source: { ...recentBackup, lastModified: value }
     });
-    assert.equal(cert.status, 'RPO_EVIDENCE_INVALID');
+    assert.equal(cert.status, 'FAIL');
+    assert.ok(cert.failureCodes.includes('RPO_EVIDENCE_INVALID'));
     assert.equal(cert.withinRpo, false);
     assert.equal(cert.measuredRpoSeconds, null);
   }
@@ -91,7 +96,8 @@ test('recovery certificate flags a disaster recovery duration beyond RTO', () =>
     restore,
     source: recentBackup
   });
-  assert.equal(cert.status, 'RTO_BREACH');
+  assert.equal(cert.status, 'FAIL');
+  assert.ok(cert.failureCodes.includes('RTO_BREACH'));
   assert.equal(cert.withinRto, false);
   assert.equal(cert.withinRpo, true);
 });
@@ -107,7 +113,9 @@ test('recovery certificate reports combined RPO and RTO breach explicitly', () =
     restore,
     source: { ...recentBackup, lastModified: '2026-12-27T09:59:59.000Z' }
   });
-  assert.equal(cert.status, 'RPO_AND_RTO_BREACH');
+  assert.equal(cert.status, 'FAIL');
+  assert.ok(cert.failureCodes.includes('RPO_BREACH'));
+  assert.ok(cert.failureCodes.includes('RTO_BREACH'));
   assert.equal(cert.withinRpo, false);
   assert.equal(cert.withinRto, false);
 });
