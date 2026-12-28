@@ -14,10 +14,10 @@ const DEFAULT_RPO_HOURS = 24;
 const MIN_OBJECT_BYTES = 1024;
 const AWS_CANDIDATES = Object.freeze(['/usr/local/bin/aws', '/usr/bin/aws']);
 
-function resolveAwsCli() {
-  for (const candidate of AWS_CANDIDATES) {
+function resolveAwsCli(accessSync = fs.accessSync, candidates = AWS_CANDIDATES) {
+  for (const candidate of candidates) {
     try {
-      fs.accessSync(candidate, fs.constants.X_OK);
+      accessSync(candidate, fs.constants.X_OK);
       return candidate;
     } catch {
       /* try next absolute path */
@@ -83,10 +83,13 @@ function evaluateFreshness(options) {
   });
 }
 
-function listDailyBackups(bucket, endpoint, prefix) {
-  const awsBin = resolveAwsCli();
+function listDailyBackups(bucket, endpoint, prefix, dependencies = {}) {
+  const accessSync = dependencies.accessSync || fs.accessSync;
+  const execute = dependencies.execFileSync || execFileSync;
+  const env = dependencies.env || process.env;
+  const awsBin = resolveAwsCli(accessSync, dependencies.candidates || AWS_CANDIDATES);
   if (!awsBin) throw new Error('AWS_CLI_NOT_FOUND');
-  const raw = execFileSync(
+  const raw = execute(
     awsBin,
     [
       's3api',
@@ -108,12 +111,12 @@ function listDailyBackups(bucket, endpoint, prefix) {
       maxBuffer: 8 * 1024 * 1024,
       windowsHide: true,
       env: {
-        AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-        AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-        AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION || 'us-west-2',
+        AWS_ACCESS_KEY_ID: env.AWS_ACCESS_KEY_ID,
+        AWS_SECRET_ACCESS_KEY: env.AWS_SECRET_ACCESS_KEY,
+        AWS_DEFAULT_REGION: env.AWS_DEFAULT_REGION || 'us-west-2',
         AWS_EC2_METADATA_DISABLED: 'true',
         PATH: '/usr/local/bin:/usr/bin:/bin',
-        HOME: process.env.HOME || '/home/runner'
+        HOME: env.HOME || '/home/runner'
       }
     }
   );
@@ -166,6 +169,7 @@ module.exports = {
   parseListing,
   evaluateFreshness,
   resolveAwsCli,
+  listDailyBackups,
   MIN_OBJECT_BYTES,
   DEFAULT_RPO_HOURS
 };
