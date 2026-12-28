@@ -7,7 +7,16 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      pull_request_key:
+        description: Optional pull request number for an explicitly targeted PR analysis
+        required: false
+        default: ''
+      pull_request_branch:
+        description: Exact head branch for the requested PR analysis
+        required: false
+        default: ''
 jobs:
   sonarqube:
     # Secrets are available only to same-repository PRs.
@@ -20,7 +29,7 @@ jobs:
       - name: Run unit tests with coverage for New Code
         run: |
           mkdir -p coverage
-          # Prefer a broad unit-test set; fall back to security-focused set if deps missing.
+          # Prefer a broad unit-test set; fail closed on every test failure.
           set +e
           node --test --experimental-test-coverage \
             --test-reporter=spec --test-reporter=lcov \
@@ -35,6 +44,7 @@ jobs:
             backend/test/closure-gates.test.js \
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
+            backend/test/backup-freshness-gate-security.test.js \
             backend/test/codeql-password-hash-disposition.test.js \
             backend/test/codeql-nonpassword-hash-suppressions.test.js
           code=$?
@@ -45,8 +55,6 @@ jobs:
               backend/test/oidc-endpoint-security.test.js
           fi
           wc -l coverage/lcov.info
-          # FAIL-CLOSED: a failing unit test must fail this workflow so the
-          # Sonar analysis never reports on a red baseline. No exit 0 masking.
           if [ "$code" -ne 0 ]; then
             echo "SONAR_UNIT_TESTS_FAILED=$code"
             exit "$code"
@@ -55,6 +63,7 @@ jobs:
         with:
           args: >-
             -Dsonar.verbose=true
-            ${{ github.event_name == 'workflow_dispatch' && '-Dsonar.pullrequest.key=1313 -Dsonar.pullrequest.branch=fix/sonar-backup-s5443-path-20261228 -Dsonar.pullrequest.base=main' || '' }}
+            -Dsonar.qualitygate.wait=true
+            ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request_key != '' && inputs.pull_request_branch != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_key, inputs.pull_request_branch) || '' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
