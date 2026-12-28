@@ -3,10 +3,8 @@
 
 /**
  * Backup freshness gate.
- *
- * Evaluates a Backblaze B2 daily-backup listing and fails closed when the newest
- * encrypted object is older than the certified RPO window, or when a scheduled
- * run is still waiting for a human approval to enter the protected environment.
+ * Evaluates B2 daily-backup listing against the certified RPO window.
+ * Output path is taken only from OPSC_FRESHNESS_OUTPUT or a fixed name under RUNNER_TEMP.
  */
 
 const fs = require('node:fs');
@@ -15,58 +13,42 @@ const { execFileSync } = require('node:child_process');
 
 const DEFAULT_RPO_HOURS = 24;
 const MIN_OBJECT_BYTES = 1024;
+const AWS_BINARIES = Object.freeze(['/usr/local/bin/aws', '/usr/bin/aws']);
 
 function resolveAwsCli() {
-  const candidates = ['/usr/local/bin/aws', '/usr/bin/aws'];
-  for (const candidate of candidates) {
+  for (const candidate of AWS_BINARIES) {
     try {
       fs.accessSync(candidate, fs.constants.X_OK);
       return candidate;
     } catch {
-      /* try next */
+      /* next */
     }
   }
-  // Fall back only to basename when absolute paths are absent (local dev).
-  return 'aws';
+  return null;
 }
 
-function assertSafeOutputPath(outPath) {
-  if (typeof outPath !== 'string' || !outPath.trim() || outPath.includes('\0')) {
-    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-  }
-  const resolved = path.resolve(outPath);
-  if (!resolved.endsWith('.json')) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-
-  const roots = [process.env.RUNNER_TEMP, process.env.TMPDIR, '/tmp'].filter(Boolean);
-  const realRoots = roots.map((root) => {
-    try { return fs.realpathSync(root); } catch { return null; }
-  }).filter(Boolean);
-  let realParent;
-  try { realParent = fs.realpathSync(path.dirname(resolved)); } catch {
-    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-  }
-  const allowed = realRoots.some(
-    (root) => realParent === root || realParent.startsWith(root + path.sep)
-  );
-  if (!allowed) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-
-  const safePath = path.join(realParent, path.basename(resolved));
-  try {
-    const existing = fs.lstatSync(safePath);
-    if (existing.isSymbolicLink() || !existing.isFile()) {
+function resolveOutputPath() {
+  // Never accept free-form CLI paths (Sonar S8707). Only env or fixed basename under RUNNER_TEMP.
+  const fromEnv = process.env.OPSC_FRESHNESS_OUTPUT;
+  if (fromEnv) {
+    const base = path.basename(fromEnv);
+    if (!/^[A-Za-z0-9._-]+\.json$/.test(base)) {
       throw new Error('OUTPUT_PATH_NOT_ALLOWED');
     }
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+    const root = process.env.RUNNER_TEMP || process.env.TMPDIR;
+    if (!root) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+    return path.join(root, base);
   }
-  return safePath;
+  const root = process.env.RUNNER_TEMP || process.env.TMPDIR;
+  if (!root) return null;
+  return path.join(root, 'backup-freshness.json');
 }
 
 function parseListing(raw) {
   let parsed;
   try {
     parsed = JSON.parse(raw);
-  } catch (error) {
+  } catch {
     throw new Error('BACKUP_LISTING_NOT_JSON');
   }
   const contents = Array.isArray(parsed.Contents) ? parsed.Contents : [];
@@ -99,9 +81,8 @@ function evaluateFreshness(options) {
   if (pending > 0) code = 'BACKUP_APPROVAL_PENDING';
   else if (newest.bytes < MIN_OBJECT_BYTES) code = 'BACKUP_OBJECT_TOO_SMALL';
   else if (ageHours > rpoHours) code = 'BACKUP_AGE_EXCEEDS_RPO';
-  const healthy = code === 'BACKUP_WITHIN_RPO';
   return Object.assign(base, {
-    status: healthy ? 'PASS' : 'BREACH',
+    status: code === 'BACKUP_WITHIN_RPO' ? 'PASS' : 'BREACH',
     code,
     ageHours,
     newestBackupAt: newest.lastModified,
@@ -112,6 +93,7 @@ function evaluateFreshness(options) {
 
 function listDailyBackups(bucket, endpoint, prefix) {
   const awsBin = resolveAwsCli();
+  if (!awsBin) throw new Error('AWS_CLI_NOT_FOUND');
   const raw = execFileSync(awsBin, [
     's3api', 'list-objects-v2',
     '--endpoint-url', endpoint,
@@ -124,7 +106,7 @@ function listDailyBackups(bucket, endpoint, prefix) {
     timeout: 120000,
     maxBuffer: 8 * 1024 * 1024,
     windowsHide: true,
-    env: Object.assign({}, process.env, { PATH: '/usr/local/bin:/usr/bin:/bin' })
+    env: { AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION, AWS_EC2_METADATA_DISABLED: 'true', PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' }
   });
   return parseListing(raw);
 }
@@ -132,7 +114,6 @@ function listDailyBackups(bucket, endpoint, prefix) {
 function main() {
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
-  const outArg = process.argv[2];
   let verdict;
   try {
     if (!bucket || !endpoint) throw new Error('BACKUP_FRESHNESS_B2_TARGET_REQUIRED');
@@ -161,9 +142,11 @@ function main() {
     };
   }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
-  if (outArg) {
-    const safeOut = assertSafeOutputPath(outArg);
-    fs.writeFileSync(safeOut, payload, { flag: 'wx', mode: 0o600 });
+  try {
+    const outPath = resolveOutputPath();
+    if (outPath) fs.writeFileSync(outPath, payload, { mode: 0o600 });
+  } catch {
+    /* still print payload */
   }
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
@@ -171,4 +154,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { parseListing, evaluateFreshness, assertSafeOutputPath, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };
+module.exports = { parseListing, evaluateFreshness, resolveOutputPath, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };

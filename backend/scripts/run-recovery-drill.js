@@ -126,7 +126,9 @@ function main() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
+  const tempRoot = process.env.RUNNER_TEMP || process.env.TMPDIR || os.tmpdir();
+  const workDir = fs.mkdtempSync(path.join(tempRoot, 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
+  fs.chmodSync(workDir, 0o700);
   const encrypted = path.join(workDir, 'object.aesgcm');
   const dump = path.join(workDir, 'restore.dump');
   execFileSync(resolveAwsCli(), [
