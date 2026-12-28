@@ -57,3 +57,40 @@ test('listing parser keeps only the newest encrypted daily objects', () => {
   assert.equal(objects.length, 2);
   assert.ok(objects[0].key.endsWith('a.pgdump.aesgcm'));
 });
+
+test('freshness gate fails closed when a backup timestamp is in the future', () => {
+  const verdict = gate.evaluateFreshness({
+    nowIso: NOW,
+    rpoHours: 24,
+    pendingApprovals: 0,
+    objects: [{ key: 'future', lastModified: '2026-12-29T03:00:01.000Z', bytes: 1406726 }]
+  });
+  assert.equal(verdict.status, 'BREACH');
+  assert.equal(verdict.code, 'BACKUP_TIMESTAMP_IN_FUTURE');
+});
+
+test('freshness gate uses unrounded age at the exact RPO boundary', () => {
+  const verdict = gate.evaluateFreshness({
+    nowIso: '2026-12-29T03:00:01.000Z',
+    rpoHours: 24,
+    pendingApprovals: 0,
+    objects: [{ key: 'just-over', lastModified: '2026-12-28T03:00:00.000Z', bytes: 1406726 }]
+  });
+  assert.equal(verdict.ageHours, 24);
+  assert.equal(verdict.status, 'BREACH');
+  assert.equal(verdict.code, 'BACKUP_AGE_EXCEEDS_RPO');
+});
+
+test('freshness gate selects the newest valid object even if input order is not chronological', () => {
+  const verdict = gate.evaluateFreshness({
+    nowIso: NOW,
+    rpoHours: 24,
+    pendingApprovals: 0,
+    objects: [
+      { key: 'old', lastModified: '2026-12-27T02:41:10.000Z', bytes: 1406726 },
+      { key: 'new', lastModified: '2026-12-29T02:41:10.000Z', bytes: 1406726 }
+    ]
+  });
+  assert.equal(verdict.status, 'PASS');
+  assert.equal(verdict.newestBackupKey, 'new');
+});
