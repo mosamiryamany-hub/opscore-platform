@@ -4,7 +4,8 @@
 /**
  * Backup freshness gate.
  * Evaluates B2 daily-backup listing against the certified RPO window.
- * Output path is taken only from OPSC_FRESHNESS_OUTPUT or a fixed name under RUNNER_TEMP.
+ * Output path is accepted only from OPSC_FRESHNESS_OUTPUT and is validated
+ * against a trusted temporary root before an exclusive, no-follow create.
  */
 
 const fs = require('node:fs');
@@ -27,21 +28,41 @@ function resolveAwsCli() {
   return null;
 }
 
-function resolveOutputPath() {
-  // Never accept free-form CLI paths (Sonar S8707). Only env or fixed basename under RUNNER_TEMP.
-  const fromEnv = process.env.OPSC_FRESHNESS_OUTPUT;
-  if (fromEnv) {
-    const base = path.basename(fromEnv);
-    if (!/^[A-Za-z0-9._-]+\.json$/.test(base)) {
+function assertSafeOutputPath(outPath) {
+  if (typeof outPath !== 'string' || !outPath.trim() || outPath.includes('\0')) {
+    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  }
+  const resolved = path.resolve(outPath);
+  if (!resolved.endsWith('.json')) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+
+  const roots = [process.env.RUNNER_TEMP, process.env.TMPDIR, '/tmp'].filter(Boolean);
+  const realRoots = roots.map((root) => {
+    try { return fs.realpathSync(root); } catch { return null; }
+  }).filter(Boolean);
+  let realParent;
+  try { realParent = fs.realpathSync(path.dirname(resolved)); } catch {
+    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  }
+  const allowed = realRoots.some(
+    (root) => realParent === root || realParent.startsWith(root + path.sep)
+  );
+  if (!allowed) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+
+  const safePath = path.join(realParent, path.basename(resolved));
+  try {
+    const existing = fs.lstatSync(safePath);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
       throw new Error('OUTPUT_PATH_NOT_ALLOWED');
     }
-    const root = process.env.RUNNER_TEMP || process.env.TMPDIR;
-    if (!root) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
-    return path.join(root, base);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
-  const root = process.env.RUNNER_TEMP || process.env.TMPDIR;
-  if (!root) return null;
-  return path.join(root, 'backup-freshness.json');
+  return safePath;
+}
+
+function resolveOutputPath() {
+  const requested = process.env.OPSC_FRESHNESS_OUTPUT;
+  return requested ? assertSafeOutputPath(requested) : null;
 }
 
 function parseListing(raw) {
@@ -106,7 +127,15 @@ function listDailyBackups(bucket, endpoint, prefix) {
     timeout: 120000,
     maxBuffer: 8 * 1024 * 1024,
     windowsHide: true,
-    env: { AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION, AWS_EC2_METADATA_DISABLED: 'true', PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' }
+    env: {
+      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+      AWS_SESSION_TOKEN: process.env.AWS_SESSION_TOKEN,
+      AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION,
+      AWS_EC2_METADATA_DISABLED: 'true',
+      PATH: '/usr/local/bin:/usr/bin:/bin',
+      HOME: process.env.HOME || '/tmp'
+    }
   });
   return parseListing(raw);
 }
@@ -142,11 +171,16 @@ function main() {
     };
   }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
-  try {
-    const outPath = resolveOutputPath();
-    if (outPath) fs.writeFileSync(outPath, payload, { mode: 0o600 });
-  } catch {
-    /* still print payload */
+  const outPath = resolveOutputPath();
+  if (outPath) {
+    const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL |
+      (fs.constants.O_NOFOLLOW || 0);
+    const fd = fs.openSync(outPath, flags, 0o600);
+    try {
+      fs.writeFileSync(fd, payload, 'utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
   }
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
@@ -154,4 +188,12 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { parseListing, evaluateFreshness, resolveOutputPath, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };
+module.exports = {
+  parseListing,
+  evaluateFreshness,
+  assertSafeOutputPath,
+  resolveOutputPath,
+  resolveAwsCli,
+  MIN_OBJECT_BYTES,
+  DEFAULT_RPO_HOURS
+};
