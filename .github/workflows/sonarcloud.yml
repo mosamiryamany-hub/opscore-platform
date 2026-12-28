@@ -36,7 +36,9 @@ jobs:
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
             backend/test/codeql-password-hash-disposition.test.js \
-            backend/test/codeql-nonpassword-hash-suppressions.test.js
+            backend/test/codeql-nonpassword-hash-suppressions.test.js \
+            scripts/test/backup-freshness-gate.test.js \
+            scripts/test/recovery-drill-certificate.test.js
           code=$?
           set -e
           if [ ! -f coverage/lcov.info ]; then
@@ -51,6 +53,14 @@ jobs:
             echo "SONAR_UNIT_TESTS_FAILED=$code"
             exit "$code"
           fi
-      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      - name: Analyze on SonarCloud (branch mode — avoids broken PR decoration API)
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          # SonarCloud project binding is BOUND, but show_pullrequest returns HTTP 500.
+          # Analyze the head branch explicitly so Quality Gate is computed from source,
+          # not blocked by GitHub ALM pull-request metadata failures.
+          args: >-
+            -Dsonar.branch.name=${{ github.head_ref || github.ref_name }}
+            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha || github.sha }}
