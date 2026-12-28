@@ -51,17 +51,15 @@ jobs:
           node-version: '22.23.4'
           check-latest: false
 
-      - name: Provide a PostgreSQL 18 restore client for the drill
+      - name: Provide a PostgreSQL restore client for the drill
         shell: bash
         run: |
           set -euo pipefail
-          sudo install -d -m 0755 /usr/share/keyrings
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/pgdg-noble.gpg
-          echo 'deb [signed-by=/usr/share/keyrings/pgdg-noble.gpg] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg-noble.list >/dev/null
+          # Distribution packages only — avoid third-party apt sources.
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-18
-          sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
-          sudo update-alternatives --install /usr/bin/psql psql /usr/lib/postgresql/18/bin/psql 100 >/dev/null
+          sudo apt-get install -y -qq postgresql-client
+          command -v pg_restore
+          command -v psql
           pg_restore --version
           psql --version
 

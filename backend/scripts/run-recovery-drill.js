@@ -78,7 +78,7 @@ function parseDeclarationTimestamp(value) {
   // Require an explicit UTC designator or numeric offset; Date.parse alone
   // accepts timezone-less values that depend on the runner's local timezone.
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
-    return NaN;
+    return Number.NaN;
   }
   return Date.parse(value);
 }
@@ -103,7 +103,7 @@ function main() {
   const startedAtMs = Date.now();
   const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || PREFIX_FALLBACK;
   const object = newestObject(bucket, endpoint, prefix);
-  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, os.tmpdir()].filter(Boolean);
+  const allowedRoots = [process.env.RUNNER_TEMP].filter(Boolean);
   const realRoots = allowedRoots.map((root) => {
     try { return fs.realpathSync(root); } catch { return null; }
   }).filter(Boolean);
@@ -126,7 +126,13 @@ function main() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
+  const tempRoot = process.env.RUNNER_TEMP;
+  if (!tempRoot) {
+    process.stderr.write('RECOVERY_DRILL_RUNNER_TEMP_REQUIRED\n');
+    process.exit(2);
+  }
+  const workDir = fs.mkdtempSync(path.join(tempRoot, 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
+  fs.chmodSync(workDir, 0o700);
   const encrypted = path.join(workDir, 'object.aesgcm');
   const dump = path.join(workDir, 'restore.dump');
   execFileSync(resolveAwsCli(), [

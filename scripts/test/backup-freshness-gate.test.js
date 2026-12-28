@@ -1,59 +1,97 @@
 'use strict';
-const test = require('node:test');
+
+const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const gate = require('../../backend/scripts/backup-freshness-gate');
+const {
+  parseListing,
+  evaluateFreshness,
+  resolveAwsCli,
+  MIN_OBJECT_BYTES,
+  DEFAULT_RPO_HOURS
+} = require('../../backend/scripts/backup-freshness-gate.js');
 
-const NOW = '2026-12-29T03:00:00.000Z';
-
-test('freshness gate passes when the newest object is inside the RPO window', () => {
-  const verdict = gate.evaluateFreshness({
-    nowIso: NOW,
-    rpoHours: 24,
-    pendingApprovals: 0,
-    objects: [{ key: 'k1', lastModified: '2026-12-29T02:41:10.000Z', bytes: 1406726 }]
+describe('backup-freshness-gate', () => {
+  it('passes when newest object is inside RPO', () => {
+    const now = '2026-12-28T12:00:00.000Z';
+    const result = evaluateFreshness({
+      nowIso: now,
+      rpoHours: 24,
+      pendingApprovals: 0,
+      objects: [{ key: 'a.aesgcm', lastModified: '2026-12-28T10:00:00.000Z', bytes: 5000 }]
+    });
+    assert.equal(result.status, 'PASS');
+    assert.equal(result.code, 'BACKUP_WITHIN_RPO');
+    assert.equal(DEFAULT_RPO_HOURS, 24);
+    assert.ok(MIN_OBJECT_BYTES >= 1024);
   });
-  assert.equal(verdict.status, 'PASS');
-  assert.equal(verdict.code, 'BACKUP_WITHIN_RPO');
-  assert.ok(verdict.ageHours < 1);
-});
 
-test('freshness gate breaches when the newest object is older than the RPO window', () => {
-  const verdict = gate.evaluateFreshness({
-    nowIso: NOW,
-    rpoHours: 24,
-    pendingApprovals: 0,
-    objects: [{ key: 'k1', lastModified: '2026-12-27T02:41:10.000Z', bytes: 1406726 }]
+  it('breaches when newest object exceeds RPO', () => {
+    const result = evaluateFreshness({
+      nowIso: '2026-12-28T12:00:00.000Z',
+      rpoHours: 24,
+      pendingApprovals: 0,
+      objects: [{ key: 'a.aesgcm', lastModified: '2026-12-26T10:00:00.000Z', bytes: 5000 }]
+    });
+    assert.equal(result.status, 'BREACH');
+    assert.equal(result.code, 'BACKUP_AGE_EXCEEDS_RPO');
   });
-  assert.equal(verdict.status, 'BREACH');
-  assert.equal(verdict.code, 'BACKUP_AGE_EXCEEDS_RPO');
-  assert.ok(verdict.ageHours > 24);
-});
 
-test('freshness gate breaches when a scheduled run waits for human approval', () => {
-  const verdict = gate.evaluateFreshness({
-    nowIso: NOW,
-    rpoHours: 24,
-    pendingApprovals: 1,
-    objects: [{ key: 'k1', lastModified: '2026-12-29T02:41:10.000Z', bytes: 1406726 }]
+  it('breaches when approval is pending', () => {
+    const result = evaluateFreshness({
+      nowIso: '2026-12-28T12:00:00.000Z',
+      rpoHours: 24,
+      pendingApprovals: 2,
+      objects: [{ key: 'a.aesgcm', lastModified: '2026-12-28T10:00:00.000Z', bytes: 5000 }]
+    });
+    assert.equal(result.status, 'BREACH');
+    assert.equal(result.code, 'BACKUP_APPROVAL_PENDING');
   });
-  assert.equal(verdict.status, 'BREACH');
-  assert.equal(verdict.code, 'BACKUP_APPROVAL_PENDING');
-});
 
-test('freshness gate breaches when no encrypted object exists', () => {
-  const verdict = gate.evaluateFreshness({ nowIso: NOW, rpoHours: 24, pendingApprovals: 0, objects: [] });
-  assert.equal(verdict.status, 'BREACH');
-  assert.equal(verdict.code, 'BACKUP_OBJECT_ABSENT');
-});
+  it('breaches when no encrypted object exists', () => {
+    const result = evaluateFreshness({
+      nowIso: '2026-12-28T12:00:00.000Z',
+      rpoHours: 24,
+      pendingApprovals: 0,
+      objects: []
+    });
+    assert.equal(result.status, 'BREACH');
+    assert.equal(result.code, 'BACKUP_OBJECT_ABSENT');
+  });
 
-test('listing parser keeps only the newest encrypted daily objects', () => {
-  const objects = gate.parseListing(JSON.stringify({
-    Contents: [
-      { Key: 'opscore/postgres/daily/2026/12/28/a.pgdump.aesgcm', LastModified: '2026-12-28T02:47:17.000Z', Size: 1406726 },
-      { Key: 'opscore/postgres/daily/2026/12/27/b.pgdump.aesgcm', LastModified: '2026-12-27T02:41:10.000Z', Size: 1400000 },
-      { Key: 'opscore/postgres/daily/2026/12/28/notes.txt', LastModified: '2026-12-28T03:00:00.000Z', Size: 10 }
-    ]
-  }));
-  assert.equal(objects.length, 2);
-  assert.ok(objects[0].key.endsWith('a.pgdump.aesgcm'));
+  it('breaches when object is too small', () => {
+    const result = evaluateFreshness({
+      nowIso: '2026-12-28T12:00:00.000Z',
+      rpoHours: 24,
+      pendingApprovals: 0,
+      objects: [{ key: 'a.aesgcm', lastModified: '2026-12-28T10:00:00.000Z', bytes: 10 }]
+    });
+    assert.equal(result.status, 'BREACH');
+    assert.equal(result.code, 'BACKUP_OBJECT_TOO_SMALL');
+  });
+
+  it('rejects invalid now timestamp', () => {
+    assert.throws(() => evaluateFreshness({ nowIso: 'not-a-date', objects: [] }), /NOW_TIMESTAMP_INVALID/);
+  });
+
+  it('parseListing keeps only newest encrypted daily objects', () => {
+    const raw = JSON.stringify({
+      Contents: [
+        { Key: 'x.aesgcm', LastModified: '2026-12-28T09:00:00.000Z', Size: 2000 },
+        { Key: 'y.txt', LastModified: '2026-12-28T10:00:00.000Z', Size: 2000 },
+        { Key: 'z.aesgcm', LastModified: '2026-12-28T11:00:00.000Z', Size: 3000 }
+      ]
+    });
+    const list = parseListing(raw);
+    assert.equal(list.length, 2);
+    assert.equal(list[0].key, 'z.aesgcm');
+  });
+
+  it('parseListing throws on invalid JSON', () => {
+    assert.throws(() => parseListing('not-json'), /BACKUP_LISTING_NOT_JSON/);
+  });
+
+  it('resolveAwsCli returns string or null', () => {
+    const bin = resolveAwsCli();
+    assert.ok(bin === null || typeof bin === 'string');
+  });
 });
