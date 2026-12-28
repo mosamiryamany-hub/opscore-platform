@@ -1,7 +1,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { composeCertificate, parseDeclarationTimestamp, DEFAULT_RTO_SECONDS } = require('../../backend/scripts/run-recovery-drill');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { composeCertificate, parseDeclarationTimestamp, resolveSafeOutputPath, createRecoveryWorkDir, DEFAULT_RTO_SECONDS } = require('../../backend/scripts/run-recovery-drill');
 
 test('recovery drill certificate reports the measured elapsed time against the certified RTO', () => {
   const start = Date.parse('2026-12-28T10:00:00.000Z');
@@ -44,4 +47,49 @@ test('disaster declaration timestamps require an explicit timezone', () => {
   assert.equal(parseDeclarationTimestamp('2026-12-28T12:00:00+02:00'), Date.parse('2026-12-28T12:00:00+02:00'));
   assert.ok(Number.isNaN(parseDeclarationTimestamp('2026-12-28T10:00:00')));
   assert.ok(Number.isNaN(parseDeclarationTimestamp('not-a-timestamp')));
+});
+
+test('recovery output path requires RUNNER_TEMP and a JSON file within that root', () => {
+  assert.throws(() => resolveSafeOutputPath('/tmp/certificate.json', ''), /RECOVERY_DRILL_RUNNER_TEMP_REQUIRED/);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-path-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-outside-'));
+  try {
+    assert.equal(resolveSafeOutputPath(path.join(root, 'certificate.json'), root), path.join(root, 'certificate.json'));
+    assert.throws(() => resolveSafeOutputPath(path.join(root, 'certificate.txt'), root), /RECOVERY_DRILL_OUTPUT_INVALID/);
+    assert.throws(() => resolveSafeOutputPath(path.join(outside, 'certificate.json'), root), /RECOVERY_DRILL_OUTPUT_INVALID/);
+    assert.throws(() => resolveSafeOutputPath('', root), /RECOVERY_DRILL_OUTPUT_INVALID/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
+
+test('recovery output path rejects symlinks and non-file targets', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-symlink-'));
+  try {
+    const target = path.join(root, 'target.json');
+    fs.writeFileSync(target, '{}');
+    const link = path.join(root, 'link.json');
+    fs.symlinkSync(target, link);
+    const directory = path.join(root, 'folder.json');
+    fs.mkdirSync(directory);
+    assert.throws(() => resolveSafeOutputPath(link, root), /RECOVERY_DRILL_OUTPUT_INVALID/);
+    assert.throws(() => resolveSafeOutputPath(directory, root), /RECOVERY_DRILL_OUTPUT_INVALID/);
+    assert.equal(resolveSafeOutputPath(target, root), target);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('recovery work directory is created under RUNNER_TEMP with mode 0700', () => {
+  assert.throws(() => createRecoveryWorkDir(''), /RECOVERY_DRILL_RUNNER_TEMP_REQUIRED/);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-work-'));
+  try {
+    const workDir = createRecoveryWorkDir(root, fs, () => Buffer.from('a1b2c3d4e5f6', 'hex'));
+    assert.ok(workDir.startsWith(root + path.sep));
+    assert.equal(fs.statSync(workDir).isDirectory(), true);
+    assert.equal((fs.statSync(workDir).mode & 0o777).toString(8), '700');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
