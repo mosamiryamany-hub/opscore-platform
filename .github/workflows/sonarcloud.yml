@@ -44,8 +44,13 @@ jobs:
               --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
               backend/test/oidc-endpoint-security.test.js
           fi
-          wc -l coverage/lcov.info || true
-          exit 0
+          wc -l coverage/lcov.info
+          # FAIL-CLOSED: a failing unit test must fail this workflow so the
+          # Sonar analysis never reports on a red baseline. No exit 0 masking.
+          if [ "$code" -ne 0 ]; then
+            echo "SONAR_UNIT_TESTS_FAILED=$code"
+            exit "$code"
+          fi
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
