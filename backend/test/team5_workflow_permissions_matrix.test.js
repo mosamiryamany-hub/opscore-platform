@@ -14,7 +14,8 @@ const ALLOWED_WRITES = new Map([
   ['vercel-deploy.yml:id-token', 'Vercel OIDC identity exchange requires id-token: write'],
   ['opscore-secure-release.yml:id-token', 'secure release OIDC identity exchange requires id-token: write'],
   ['opscore-final-deployment-binding.yml:id-token', 'deployment identity binding requires id-token: write'],
-  ['team5-live-platform-evidence.yml:actions', 'workflow uploads and downloads its retained buyer evidence artifact']
+  ['team5-live-platform-evidence.yml:actions', 'workflow uploads and downloads its retained buyer evidence artifact'],
+  ['opscore-backup-freshness-alert.yml:issues', 'freshness breach must open or retain one tracked operator escalation issue']
 ]);
 function parseYaml(file) {
   return parseWorkflow(fs.readFileSync(file, 'utf8'), file);
