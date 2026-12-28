@@ -31,6 +31,7 @@ jobs:
       OPSC_B2_BUCKET: ${{ secrets.OPSC_BACKUP_B2_BUCKET_NAME }}
       OPSC_B2_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
       OPSC_BACKUP_ENCRYPTION_KEY: ${{ secrets.OPSC_BACKUP_ENCRYPTION_KEY }}
+      OPSC_RECOVERY_RPO_SECONDS: '86400'
       OPSC_RECOVERY_RTO_SECONDS: '28800'
       AWS_ACCESS_KEY_ID: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY }}
@@ -51,19 +52,27 @@ jobs:
           node-version: '22.23.4'
           check-latest: false
 
-      - name: Provide a PostgreSQL 18 restore client for the drill
+      - name: Provide a verified PostgreSQL 18 restore client for the drill
         shell: bash
         run: |
           set -euo pipefail
           sudo install -d -m 0755 /usr/share/keyrings
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/pgdg-noble.gpg
-          echo 'deb [signed-by=/usr/share/keyrings/pgdg-noble.gpg] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg-noble.list >/dev/null
+          curl -fsSLo "$RUNNER_TEMP/pgdg.asc" https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          ACTUAL_FINGERPRINT="$(gpg --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | awk -F: '$1 == "fpr" { print $10; exit }')"
+          test "$ACTUAL_FINGERPRINT" = "B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8"
+          gpg --dearmor < "$RUNNER_TEMP/pgdg.asc" | sudo tee /usr/share/keyrings/pgdg.gpg >/dev/null
+          printf '%s\n' \
+            'Types: deb' \
+            'URIs: https://apt.postgresql.org/pub/repos/apt' \
+            'Suites: noble-pgdg' \
+            'Components: main' \
+            'Signed-By: /usr/share/keyrings/pgdg.gpg' | sudo tee /etc/apt/sources.list.d/pgdg.sources >/dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-18
           sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
           sudo update-alternatives --install /usr/bin/psql psql /usr/lib/postgresql/18/bin/psql 100 >/dev/null
-          pg_restore --version
-          psql --version
+          pg_restore --version | grep -E '18\.'
+          psql --version | grep -E '18\.'
 
       - name: Measure the timed recovery drill against the certified RTO
         shell: bash

@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node backend/scripts/backup-freshness-gate.js "$RUNNER_TEMP/backup-freshness.json" || true
+          OPSC_FRESHNESS_OUTPUT="$RUNNER_TEMP/backup-freshness.json" node backend/scripts/backup-freshness-gate.js || true
           if [ ! -s "$RUNNER_TEMP/backup-freshness.json" ]; then
             printf '{"schemaVersion":"opscore.backup-freshness.v1","status":"BREACH","code":"FRESHNESS_GATE_EXECUTION_FAILED"}\n' > "$RUNNER_TEMP/backup-freshness.json"
           fi

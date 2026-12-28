@@ -3,10 +3,9 @@
 
 /**
  * Backup freshness gate.
- *
- * Evaluates a Backblaze B2 daily-backup listing and fails closed when the newest
- * encrypted object is older than the certified RPO window, or when a scheduled
- * run is still waiting for a human approval to enter the protected environment.
+ * Evaluates B2 daily-backup listing against the certified RPO window.
+ * Output path is accepted only from OPSC_FRESHNESS_OUTPUT and is validated
+ * against a trusted temporary root before an exclusive, no-follow create.
  */
 
 const fs = require('node:fs');
@@ -15,19 +14,18 @@ const { execFileSync } = require('node:child_process');
 
 const DEFAULT_RPO_HOURS = 24;
 const MIN_OBJECT_BYTES = 1024;
+const AWS_BINARIES = Object.freeze(['/usr/local/bin/aws', '/usr/bin/aws']);
 
 function resolveAwsCli() {
-  const candidates = ['/usr/local/bin/aws', '/usr/bin/aws'];
-  for (const candidate of candidates) {
+  for (const candidate of AWS_BINARIES) {
     try {
       fs.accessSync(candidate, fs.constants.X_OK);
       return candidate;
     } catch {
-      /* try next */
+      /* next */
     }
   }
-  // Fall back only to basename when absolute paths are absent (local dev).
-  return 'aws';
+  return null;
 }
 
 function assertSafeOutputPath(outPath) {
@@ -62,11 +60,28 @@ function assertSafeOutputPath(outPath) {
   return safePath;
 }
 
+function resolveOutputPath() {
+  const requested = process.env.OPSC_FRESHNESS_OUTPUT;
+  return requested ? assertSafeOutputPath(requested) : null;
+}
+
+function writeOutputSafely(outPath, payload) {
+  const safePath = assertSafeOutputPath(outPath);
+  const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL |
+    (fs.constants.O_NOFOLLOW || 0);
+  const fd = fs.openSync(safePath, flags, 0o600);
+  try {
+    fs.writeFileSync(fd, payload, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function parseListing(raw) {
   let parsed;
   try {
     parsed = JSON.parse(raw);
-  } catch (error) {
+  } catch {
     throw new Error('BACKUP_LISTING_NOT_JSON');
   }
   const contents = Array.isArray(parsed.Contents) ? parsed.Contents : [];
@@ -82,7 +97,10 @@ function evaluateFreshness(options) {
   if (Number.isNaN(nowMs)) throw new Error('NOW_TIMESTAMP_INVALID');
   const rpoHours = Number(options.rpoHours) > 0 ? Number(options.rpoHours) : DEFAULT_RPO_HOURS;
   const pending = Number(options.pendingApprovals) > 0 ? Number(options.pendingApprovals) : 0;
-  const objects = Array.isArray(options.objects) ? options.objects : [];
+  const objects = (Array.isArray(options.objects) ? options.objects : [])
+    .filter((item) => item && Number.isFinite(Date.parse(item.lastModified)))
+    .slice()
+    .sort((a, b) => Date.parse(b.lastModified) - Date.parse(a.lastModified));
   const newest = objects.length ? objects[0] : null;
   const base = {
     schemaVersion: 'opscore.backup-freshness.v1',
@@ -94,14 +112,15 @@ function evaluateFreshness(options) {
   if (!newest) {
     return Object.assign(base, { status: 'BREACH', code: 'BACKUP_OBJECT_ABSENT', ageHours: null, newestBackupAt: null, newestBackupKey: null });
   }
-  const ageHours = Math.round(((nowMs - Date.parse(newest.lastModified)) / 3600000) * 100) / 100;
+  const rawAgeHours = (nowMs - Date.parse(newest.lastModified)) / 3600000;
+  const ageHours = Math.round(rawAgeHours * 100) / 100;
   let code = 'BACKUP_WITHIN_RPO';
   if (pending > 0) code = 'BACKUP_APPROVAL_PENDING';
   else if (newest.bytes < MIN_OBJECT_BYTES) code = 'BACKUP_OBJECT_TOO_SMALL';
-  else if (ageHours > rpoHours) code = 'BACKUP_AGE_EXCEEDS_RPO';
-  const healthy = code === 'BACKUP_WITHIN_RPO';
+  else if (rawAgeHours < 0) code = 'BACKUP_TIMESTAMP_IN_FUTURE';
+  else if (rawAgeHours > rpoHours) code = 'BACKUP_AGE_EXCEEDS_RPO';
   return Object.assign(base, {
-    status: healthy ? 'PASS' : 'BREACH',
+    status: code === 'BACKUP_WITHIN_RPO' ? 'PASS' : 'BREACH',
     code,
     ageHours,
     newestBackupAt: newest.lastModified,
@@ -110,8 +129,26 @@ function evaluateFreshness(options) {
   });
 }
 
+function awsEnvironment(source = process.env) {
+  const env = {
+    AWS_EC2_METADATA_DISABLED: 'true',
+    AWS_CONFIG_FILE: '/dev/null',
+    AWS_SHARED_CREDENTIALS_FILE: '/dev/null',
+    PATH: '/usr/local/bin:/usr/bin:/bin',
+    HOME: '/tmp'
+  };
+  for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_DEFAULT_REGION']) {
+    if (typeof source[name] === 'string' && source[name].length > 0) env[name] = source[name];
+  }
+  if (!env.AWS_ACCESS_KEY_ID || !env.AWS_SECRET_ACCESS_KEY || !env.AWS_DEFAULT_REGION) {
+    throw new Error('BACKUP_FRESHNESS_B2_CREDENTIALS_REQUIRED');
+  }
+  return env;
+}
+
 function listDailyBackups(bucket, endpoint, prefix) {
   const awsBin = resolveAwsCli();
+  if (!awsBin) throw new Error('AWS_CLI_NOT_FOUND');
   const raw = execFileSync(awsBin, [
     's3api', 'list-objects-v2',
     '--endpoint-url', endpoint,
@@ -124,7 +161,7 @@ function listDailyBackups(bucket, endpoint, prefix) {
     timeout: 120000,
     maxBuffer: 8 * 1024 * 1024,
     windowsHide: true,
-    env: Object.assign({}, process.env, { PATH: '/usr/local/bin:/usr/bin:/bin' })
+    env: awsEnvironment()
   });
   return parseListing(raw);
 }
@@ -132,7 +169,6 @@ function listDailyBackups(bucket, endpoint, prefix) {
 function main() {
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
-  const outArg = process.argv[2];
   let verdict;
   try {
     if (!bucket || !endpoint) throw new Error('BACKUP_FRESHNESS_B2_TARGET_REQUIRED');
@@ -161,14 +197,22 @@ function main() {
     };
   }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
-  if (outArg) {
-    const safeOut = assertSafeOutputPath(outArg);
-    fs.writeFileSync(safeOut, payload, { flag: 'wx', mode: 0o600 });
-  }
+  const outPath = resolveOutputPath();
+  if (outPath) writeOutputSafely(outPath, payload);
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
 }
 
 if (require.main === module) main();
 
-module.exports = { parseListing, evaluateFreshness, assertSafeOutputPath, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };
+module.exports = {
+  parseListing,
+  evaluateFreshness,
+  assertSafeOutputPath,
+  resolveOutputPath,
+  writeOutputSafely,
+  resolveAwsCli,
+  awsEnvironment,
+  MIN_OBJECT_BYTES,
+  DEFAULT_RPO_HOURS
+};
