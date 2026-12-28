@@ -132,11 +132,16 @@ function evaluateFreshness(options) {
 function awsEnvironment(source = process.env) {
   const env = {
     AWS_EC2_METADATA_DISABLED: 'true',
+    AWS_CONFIG_FILE: '/dev/null',
+    AWS_SHARED_CREDENTIALS_FILE: '/dev/null',
     PATH: '/usr/local/bin:/usr/bin:/bin',
-    HOME: typeof source.HOME === 'string' && source.HOME ? source.HOME : '/tmp'
+    HOME: '/tmp'
   };
   for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_DEFAULT_REGION']) {
     if (typeof source[name] === 'string' && source[name].length > 0) env[name] = source[name];
+  }
+  if (!env.AWS_ACCESS_KEY_ID || !env.AWS_SECRET_ACCESS_KEY || !env.AWS_DEFAULT_REGION) {
+    throw new Error('BACKUP_FRESHNESS_B2_CREDENTIALS_REQUIRED');
   }
   return env;
 }
