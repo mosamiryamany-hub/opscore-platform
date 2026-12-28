@@ -78,19 +78,34 @@ function listDailyBackups(bucket, endpoint, prefix) {
 function main() {
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
-  if (!bucket || !endpoint) {
-    process.stderr.write('BACKUP_FRESHNESS_B2_TARGET_REQUIRED\n');
-    process.exit(2);
-  }
-  const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || 'opscore/postgres/daily/';
-  const objects = listDailyBackups(bucket, endpoint, prefix);
-  const verdict = evaluateFreshness({
-    objects,
-    nowIso: new Date().toISOString(),
-    rpoHours: process.env.OPSC_BACKUP_RPO_HOURS,
-    pendingApprovals: process.env.OPSC_BACKUP_PENDING_APPROVALS
-  });
   const out = process.argv[2];
+  let verdict;
+  try {
+    if (!bucket || !endpoint) throw new Error('BACKUP_FRESHNESS_B2_TARGET_REQUIRED');
+    const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || 'opscore/postgres/daily/';
+    const objects = listDailyBackups(bucket, endpoint, prefix);
+    verdict = evaluateFreshness({
+      objects,
+      nowIso: new Date().toISOString(),
+      rpoHours: process.env.OPSC_BACKUP_RPO_HOURS,
+      pendingApprovals: process.env.OPSC_BACKUP_PENDING_APPROVALS
+    });
+  } catch (error) {
+    const rawCode = String((error && error.message) || 'BACKUP_FRESHNESS_CHECK_FAILED').split(':')[0];
+    const code = /^[A-Z0-9_]{3,80}$/.test(rawCode) ? rawCode : 'BACKUP_FRESHNESS_CHECK_FAILED';
+    verdict = {
+      schemaVersion: 'opscore.backup-freshness.v1',
+      checkedAt: new Date().toISOString(),
+      rpoHours: Number(process.env.OPSC_BACKUP_RPO_HOURS) > 0 ? Number(process.env.OPSC_BACKUP_RPO_HOURS) : DEFAULT_RPO_HOURS,
+      pendingApprovals: Number(process.env.OPSC_BACKUP_PENDING_APPROVALS) > 0 ? Number(process.env.OPSC_BACKUP_PENDING_APPROVALS) : 0,
+      objectCount: 0,
+      status: 'BREACH',
+      code,
+      ageHours: null,
+      newestBackupAt: null,
+      newestBackupKey: null
+    };
+  }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
   if (out) fs.writeFileSync(out, payload);
   process.stdout.write(payload);
