@@ -106,15 +106,25 @@ function composeCertificate(input) {
     ? Math.ceil((finishedAtMs - declaredAtMs) / 1000)
     : null;
   const withinRto = measuredRtoSeconds !== null && measuredRtoSeconds >= 0 && measuredRtoSeconds <= rtoSeconds;
-
-  let status = 'PASS';
-  if (!withinRpo && !withinRto) status = rpoEvidenceValid ? 'RPO_AND_RTO_BREACH' : 'RPO_EVIDENCE_INVALID';
-  else if (!withinRpo) status = rpoEvidenceValid ? 'RPO_BREACH' : 'RPO_EVIDENCE_INVALID';
-  else if (!withinRto) status = 'RTO_BREACH';
+  const restoreAccepted = restore.status === 'PASS' &&
+    restore.restoreDrill === 'PASS' &&
+    Number.isSafeInteger(restore.tables) && restore.tables > 0 &&
+    Number.isSafeInteger(restore.rows) && restore.rows > 0 &&
+    Number.isSafeInteger(restore.migrationLedgerRows) && restore.migrationLedgerRows > 0 &&
+    Number.isSafeInteger(restore.rlsEnabledTables) && restore.rlsEnabledTables > 0 &&
+    Number.isSafeInteger(restore.rlsPolicies) && restore.rlsPolicies > 0;
+  const failureCodes = [];
+  if (!rpoEvidenceValid) failureCodes.push('RPO_EVIDENCE_INVALID');
+  else if (!withinRpo) failureCodes.push('RPO_BREACH');
+  if (measuredRtoSeconds === null) failureCodes.push('RTO_EVIDENCE_INVALID');
+  else if (!withinRto) failureCodes.push('RTO_BREACH');
+  if (!restoreAccepted) failureCodes.push('RESTORE_EVIDENCE_INVALID');
 
   return {
     schemaVersion: 'opscore.recovery-drill-certificate.v2',
-    status,
+    status: failureCodes.length === 0 ? 'PASS' : 'FAIL',
+    failureCodes,
+    restoreAccepted,
     declarationRef: input.declarationRef,
     declaredAt: Number.isFinite(declaredAtMs) ? new Date(declaredAtMs).toISOString() : null,
     drillStartedAt: Number.isFinite(startedAtMs) ? new Date(startedAtMs).toISOString() : null,
