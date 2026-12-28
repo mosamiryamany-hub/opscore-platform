@@ -18,14 +18,31 @@ test('backup listing subprocess receives only defined AWS credentials and safe r
   });
   assert.deepEqual(env, {
     AWS_EC2_METADATA_DISABLED: 'true',
+    AWS_CONFIG_FILE: '/dev/null',
+    AWS_SHARED_CREDENTIALS_FILE: '/dev/null',
     PATH: '/usr/local/bin:/usr/bin:/bin',
-    HOME: '/tmp/test-home',
+    HOME: '/tmp',
     AWS_ACCESS_KEY_ID: 'test-access',
     AWS_SECRET_ACCESS_KEY: 'test-secret',
     AWS_DEFAULT_REGION: 'us-east-1'
   });
   assert.equal(Object.hasOwn(env, 'AWS_SESSION_TOKEN'), false);
   assert.equal(Object.hasOwn(env, 'OPSC_BACKUP_ENCRYPTION_KEY'), false);
+  assert.equal(env.AWS_CONFIG_FILE, '/dev/null');
+  assert.equal(env.AWS_SHARED_CREDENTIALS_FILE, '/dev/null');
+});
+
+test('B2 subprocess environment fails closed when required credentials are absent', () => {
+  assert.throws(() => freshness.awsEnvironment({
+    AWS_ACCESS_KEY_ID: 'id',
+    AWS_SECRET_ACCESS_KEY: '',
+    AWS_DEFAULT_REGION: 'us-east-1'
+  }), /BACKUP_FRESHNESS_B2_CREDENTIALS_REQUIRED/);
+  assert.throws(() => recovery.awsEnvironment({
+    AWS_ACCESS_KEY_ID: 'id',
+    AWS_SECRET_ACCESS_KEY: 'secret',
+    AWS_DEFAULT_REGION: undefined
+  }), /RECOVERY_DRILL_B2_CREDENTIALS_REQUIRED/);
 });
 
 test('recovery download receives required B2 credentials but never the plaintext backup key', () => {
