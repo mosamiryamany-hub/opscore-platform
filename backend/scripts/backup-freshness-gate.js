@@ -10,10 +10,44 @@
  */
 
 const fs = require('node:fs');
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const DEFAULT_RPO_HOURS = 24;
 const MIN_OBJECT_BYTES = 1024;
+
+function resolveAwsCli() {
+  const candidates = ['/usr/local/bin/aws', '/usr/bin/aws'];
+  for (const candidate of candidates) {
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      /* try next */
+    }
+  }
+  // Fall back only to basename when absolute paths are absent (local dev).
+  return 'aws';
+}
+
+function assertSafeOutputPath(outPath) {
+  if (typeof outPath !== 'string' || !outPath.trim()) {
+    throw new Error('OUTPUT_PATH_REQUIRED');
+  }
+  if (outPath.includes('\0') || outPath.includes('..')) {
+    throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  }
+  const resolved = path.resolve(outPath);
+  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, '/tmp']
+    .filter(Boolean)
+    .map((root) => path.resolve(root));
+  const ok = allowedRoots.some(
+    (root) => resolved === root || resolved.startsWith(root + path.sep)
+  );
+  if (!ok) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  if (!resolved.endsWith('.json')) throw new Error('OUTPUT_PATH_NOT_ALLOWED');
+  return resolved;
+}
 
 function parseListing(raw) {
   let parsed;
@@ -64,21 +98,28 @@ function evaluateFreshness(options) {
 }
 
 function listDailyBackups(bucket, endpoint, prefix) {
-  const raw = execFileSync('aws', [
+  const awsBin = resolveAwsCli();
+  const raw = execFileSync(awsBin, [
     's3api', 'list-objects-v2',
     '--endpoint-url', endpoint,
     '--bucket', bucket,
     '--prefix', prefix,
     '--page-size', '1000',
     '--output', 'json'
-  ], { encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
+  ], {
+    encoding: 'utf8',
+    timeout: 120000,
+    maxBuffer: 8 * 1024 * 1024,
+    windowsHide: true,
+    env: Object.assign({}, process.env, { PATH: '/usr/local/bin:/usr/bin:/bin' })
+  });
   return parseListing(raw);
 }
 
 function main() {
   const bucket = process.env.OPSC_B2_BUCKET;
   const endpoint = process.env.OPSC_B2_ENDPOINT;
-  const out = process.argv[2];
+  const outArg = process.argv[2];
   let verdict;
   try {
     if (!bucket || !endpoint) throw new Error('BACKUP_FRESHNESS_B2_TARGET_REQUIRED');
@@ -107,11 +148,14 @@ function main() {
     };
   }
   const payload = JSON.stringify(verdict, null, 2) + '\n';
-  if (out) fs.writeFileSync(out, payload);
+  if (outArg) {
+    const safeOut = assertSafeOutputPath(outArg);
+    fs.writeFileSync(safeOut, payload);
+  }
   process.stdout.write(payload);
   process.exitCode = verdict.status === 'PASS' ? 0 : 1;
 }
 
 if (require.main === module) main();
 
-module.exports = { parseListing, evaluateFreshness, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };
+module.exports = { parseListing, evaluateFreshness, assertSafeOutputPath, MIN_OBJECT_BYTES, DEFAULT_RPO_HOURS };

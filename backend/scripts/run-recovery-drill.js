@@ -14,6 +14,15 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const fsSyncAccess = require('node:fs');
+
+function resolveAwsCli() {
+  for (const candidate of ['/usr/local/bin/aws', '/usr/bin/aws']) {
+    try { fsSyncAccess.accessSync(candidate, fsSyncAccess.constants.X_OK); return candidate; } catch { /* next */ }
+  }
+  return 'aws';
+}
+
 const { decryptFile, readKey } = require('./backup-postgres-encrypted');
 
 const DEFAULT_RTO_SECONDS = 8 * 60 * 60;
@@ -49,7 +58,7 @@ function composeCertificate(input) {
 }
 
 function newestObject(bucket, endpoint, prefix) {
-  const raw = execFileSync('aws', [
+  const raw = execFileSync(resolveAwsCli(), [
     's3api', 'list-objects-v2',
     '--endpoint-url', endpoint,
     '--bucket', bucket,
@@ -94,14 +103,19 @@ function main() {
   const startedAtMs = Date.now();
   const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || PREFIX_FALLBACK;
   const object = newestObject(bucket, endpoint, prefix);
-  if (!output || output !== path.join(path.dirname(output), path.basename(output)) || !/\.json$/.test(output)) {
+  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, os.tmpdir()].filter(Boolean).map((r) => path.resolve(r));
+  const outputOk = output
+    && /\.json$/.test(output)
+    && !output.includes('..')
+    && allowedRoots.some((root) => output === root || output.startsWith(root + path.sep));
+  if (!outputOk) {
     process.stderr.write('RECOVERY_DRILL_OUTPUT_INVALID\n');
     process.exit(2);
   }
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
   const encrypted = path.join(workDir, 'object.aesgcm');
   const dump = path.join(workDir, 'restore.dump');
-  execFileSync('aws', [
+  execFileSync(resolveAwsCli(), [
     's3api', 'get-object',
     '--endpoint-url', endpoint,
     '--bucket', bucket,
