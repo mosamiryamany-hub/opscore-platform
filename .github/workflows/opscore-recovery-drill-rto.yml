@@ -55,14 +55,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Official PGDG over HTTPS only — dump format requires matching major version.
-          sudo install -d -m 0755 /usr/share/keyrings
-          curl --proto '=https' --tlsv1.2 -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/pgdg-noble.gpg
-          echo 'deb [signed-by=/usr/share/keyrings/pgdg-noble.gpg] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg-noble.list >/dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-18
-          sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
-          sudo update-alternatives --install /usr/bin/psql psql /usr/lib/postgresql/18/bin/psql 100 >/dev/null
+          # Extract client binaries from the official postgres:18 image (no third-party apt).
+          docker pull postgres:18-bookworm
+          CID="$(docker create postgres:18-bookworm)"
+          sudo docker cp "$CID":/usr/lib/postgresql/18/bin/pg_restore /usr/local/bin/pg_restore
+          sudo docker cp "$CID":/usr/lib/postgresql/18/bin/psql /usr/local/bin/psql
+          docker rm "$CID" >/dev/null
+          sudo chmod 0755 /usr/local/bin/pg_restore /usr/local/bin/psql
           pg_restore --version | grep -E '18\.'
           psql --version | grep -E '18\.' 
 
