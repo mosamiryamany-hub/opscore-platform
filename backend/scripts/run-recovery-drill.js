@@ -103,14 +103,28 @@ function main() {
   const startedAtMs = Date.now();
   const prefix = process.env.OPSC_BACKUP_KEY_PREFIX || PREFIX_FALLBACK;
   const object = newestObject(bucket, endpoint, prefix);
-  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, os.tmpdir()].filter(Boolean).map((r) => path.resolve(r));
-  const outputOk = output
-    && /\.json$/.test(output)
-    && !output.includes('..')
-    && allowedRoots.some((root) => output === root || output.startsWith(root + path.sep));
+  const allowedRoots = [process.env.RUNNER_TEMP, process.env.TMPDIR, os.tmpdir()].filter(Boolean);
+  const realRoots = allowedRoots.map((root) => {
+    try { return fs.realpathSync(root); } catch { return null; }
+  }).filter(Boolean);
+  let realParent;
+  try { realParent = fs.realpathSync(path.dirname(output)); } catch { realParent = null; }
+  const outputOk = /\.json$/.test(output)
+    && realParent
+    && realRoots.some((root) => realParent === root || realParent.startsWith(root + path.sep));
   if (!outputOk) {
     process.stderr.write('RECOVERY_DRILL_OUTPUT_INVALID\n');
     process.exit(2);
+  }
+  const safeOutput = path.join(realParent, path.basename(output));
+  try {
+    const existing = fs.lstatSync(safeOutput);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      process.stderr.write('RECOVERY_DRILL_OUTPUT_INVALID\n');
+      process.exit(2);
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-recovery-drill-' + crypto.randomBytes(6).toString('hex') + '-'));
   const encrypted = path.join(workDir, 'object.aesgcm');
@@ -140,7 +154,7 @@ function main() {
         restore,
         source: { bucket, objectKey: object.Key, lastModified: object.LastModified, bytes: Number(object.Size) || null }
       });
-      fs.writeFileSync(output, JSON.stringify(certificate, null, 2) + '\n');
+      fs.writeFileSync(safeOutput, JSON.stringify(certificate, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
       process.stdout.write(JSON.stringify(certificate, null, 2) + '\n');
       fs.rmSync(workDir, { recursive: true, force: true });
       process.exitCode = certificate.status === 'PASS' ? 0 : 1;
