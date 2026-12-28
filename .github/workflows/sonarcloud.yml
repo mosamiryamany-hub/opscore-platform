@@ -45,6 +45,8 @@ jobs:
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
             backend/test/backup-freshness-gate-security.test.js \
+            backend/test/backup-freshness-gate.test.js \
+            backend/test/recovery-drill-certificate.test.js \
             backend/test/codeql-password-hash-disposition.test.js \
             backend/test/codeql-nonpassword-hash-suppressions.test.js
           code=$?
