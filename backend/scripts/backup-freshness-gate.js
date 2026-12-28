@@ -97,7 +97,10 @@ function evaluateFreshness(options) {
   if (Number.isNaN(nowMs)) throw new Error('NOW_TIMESTAMP_INVALID');
   const rpoHours = Number(options.rpoHours) > 0 ? Number(options.rpoHours) : DEFAULT_RPO_HOURS;
   const pending = Number(options.pendingApprovals) > 0 ? Number(options.pendingApprovals) : 0;
-  const objects = Array.isArray(options.objects) ? options.objects : [];
+  const objects = (Array.isArray(options.objects) ? options.objects : [])
+    .filter((item) => item && Number.isFinite(Date.parse(item.lastModified)))
+    .slice()
+    .sort((a, b) => Date.parse(b.lastModified) - Date.parse(a.lastModified));
   const newest = objects.length ? objects[0] : null;
   const base = {
     schemaVersion: 'opscore.backup-freshness.v1',
@@ -109,11 +112,13 @@ function evaluateFreshness(options) {
   if (!newest) {
     return Object.assign(base, { status: 'BREACH', code: 'BACKUP_OBJECT_ABSENT', ageHours: null, newestBackupAt: null, newestBackupKey: null });
   }
-  const ageHours = Math.round(((nowMs - Date.parse(newest.lastModified)) / 3600000) * 100) / 100;
+  const rawAgeHours = (nowMs - Date.parse(newest.lastModified)) / 3600000;
+  const ageHours = Math.round(rawAgeHours * 100) / 100;
   let code = 'BACKUP_WITHIN_RPO';
   if (pending > 0) code = 'BACKUP_APPROVAL_PENDING';
   else if (newest.bytes < MIN_OBJECT_BYTES) code = 'BACKUP_OBJECT_TOO_SMALL';
-  else if (ageHours > rpoHours) code = 'BACKUP_AGE_EXCEEDS_RPO';
+  else if (rawAgeHours < 0) code = 'BACKUP_TIMESTAMP_IN_FUTURE';
+  else if (rawAgeHours > rpoHours) code = 'BACKUP_AGE_EXCEEDS_RPO';
   return Object.assign(base, {
     status: code === 'BACKUP_WITHIN_RPO' ? 'PASS' : 'BREACH',
     code,
