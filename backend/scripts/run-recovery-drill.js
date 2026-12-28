@@ -36,23 +36,23 @@ function resolveAwsCli() {
   throw new Error('RECOVERY_DRILL_AWS_CLI_NOT_FOUND');
 }
 
-function awsEnvironment() {
-  return {
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-    AWS_SESSION_TOKEN: process.env.AWS_SESSION_TOKEN,
-    AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION,
+function awsEnvironment(source = process.env) {
+  const env = {
     AWS_EC2_METADATA_DISABLED: 'true',
     PATH: '/usr/local/bin:/usr/bin:/bin',
-    HOME: process.env.HOME || '/tmp'
+    HOME: typeof source.HOME === 'string' && source.HOME ? source.HOME : '/tmp'
   };
+  for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_DEFAULT_REGION']) {
+    if (typeof source[name] === 'string' && source[name].length > 0) env[name] = source[name];
+  }
+  return env;
 }
 
-function restoreEnvironment() {
+function restoreEnvironment(source = process.env) {
   const allowed = ['PATH', 'HOME', 'TMPDIR', 'RUNNER_TEMP', 'GITHUB_RUN_ID', 'DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_CONFIG'];
   const env = {};
   for (const name of allowed) {
-    if (process.env[name] !== undefined) env[name] = process.env[name];
+    if (typeof source[name] === 'string' && source[name].length > 0) env[name] = source[name];
   }
   env.PATH = env.PATH || '/usr/local/bin:/usr/bin:/bin';
   env.HOME = env.HOME || '/tmp';
@@ -312,6 +312,8 @@ module.exports = {
   parseDeclarationTimestamp,
   selectNewestBackupObject,
   resolveAwsCli,
+  awsEnvironment,
+  restoreEnvironment,
   DEFAULT_RPO_SECONDS,
   DEFAULT_RTO_SECONDS
 };
