@@ -28,7 +28,7 @@ const checks = [
   ['Expo Network SDK 58 line', major(installed('expo-network')) === 58],
   ['Expo SecureStore SDK 58 line', major(installed('expo-secure-store')) === 58],
   ['Expo SQLite SDK 58 line', major(installed('expo-sqlite')) === 58],
-  ['node-forge patched version pinned', pkg.overrides?.['node-forge'] === '1.4.4' && everyVersionIs('node-forge', '1.4.4')],
+  ['node-forge patched version pinned', (pkg.overrides?.['node-forge'] || '').replace(/^\^/, '') === '1.6.0' && everyVersionIs('node-forge', '1.6.0')],
   ['plist binary parser patched version pinned', pkg.overrides?.plist === '5.1.2' && everyVersionIs('plist', '5.1.2')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
   ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')]
