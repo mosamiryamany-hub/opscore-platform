@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "opscore.mobile-audit-gate.v2",
+  "verdict": "PASS",
+  "generatedAt": "2026-12-30T07:54:56.180Z",
+  "commit": null,
+  "reports": {
+    "full": {
+      "file": "mobile-dependency-audit-full.json",
+      "findings": {
+        "info": 0,
+        "low": 0,
+        "moderate": 4,
+        "high": 0,
+        "critical": 0,
+        "total": 4
+      },
+      "highCriticalClassified": 0,
+      "acceptedDocumented": 0,
+      "unaccepted": 0
+    },
+    "production": {
+      "file": "mobile-dependency-audit.json",
+      "findings": {
+        "info": 0,
+        "low": 0,
+        "moderate": 4,
+        "high": 0,
+        "critical": 0,
+        "total": 4
+      },
+      "highCriticalClassified": 0,
+      "acceptedDocumented": 0,
+      "unaccepted": 0
+    }
+  },
+  "acceptedDocumented": [],
+  "unacceptedFindings": [],
+  "allowlist": []
+}
