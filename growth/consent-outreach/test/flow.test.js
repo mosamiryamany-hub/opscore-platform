@@ -66,7 +66,7 @@ test('end-to-end: consent -> confirm -> dry-run eligible -> send -> unsubscribe'
       calls.push({ url, init });
       return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ data: [{ id: 'em_1' }] }) };
     };
-    const applied = await run(['--data-dir', dataDir, '--base-url', 'https://x.example', '--signing-secret', 'test-secret', '--from', 'Yaman <y@updates.example>', '--apply'], {
+    const applied = await run(['--data-dir', dataDir, '--base-url', `http://127.0.0.1:${port}`, '--signing-secret', 'test-secret', '--from', 'Yaman <y@updates.example>', '--api-key', 'test-key', '--apply'], {
       now: () => new Date('2026-12-30T00:00:00Z'), fetchImpl
     });
     assert.equal(calls.length, 1);
@@ -74,11 +74,11 @@ test('end-to-end: consent -> confirm -> dry-run eligible -> send -> unsubscribe'
     const payload = JSON.parse(calls[0].init.body);
     assert.equal(payload.length, 1);
     assert.match(payload[0].html, /List-Unsubscribe|unsubscribe/i);
-    assert.ok(payload[0].headers['List-Unsubscribe'].includes('https://x.example/api/unsubscribe?t='));
+    assert.ok(payload[0].headers['List-Unsubscribe'].includes(`http://127.0.0.1:${port}/api/unsubscribe?t=`));
     assert.ok(payload[0].text.includes('You are receiving this because you signed up'));
 
     // 6. a second apply on the same day must not re-send
-    const again = await run(['--data-dir', dataDir, '--base-url', 'https://x.example', '--signing-secret', 'test-secret', '--from', 'Yaman <y@updates.example>', '--apply'], {
+    const again = await run(['--data-dir', dataDir, '--base-url', `http://127.0.0.1:${port}`, '--signing-secret', 'test-secret', '--from', 'Yaman <y@updates.example>', '--api-key', 'test-key', '--apply'], {
       now: () => new Date('2026-12-30T00:00:00Z'), fetchImpl: async () => { throw new Error('must not be called'); }
     });
     assert.equal(again.selected, 0);
