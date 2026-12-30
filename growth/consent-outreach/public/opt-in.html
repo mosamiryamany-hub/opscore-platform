@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpsCore Enterprise — email updates</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background:#f5f7fb; color:#12161c; }
+  main { max-width: 620px; margin: 48px auto; background:#fff; border:1px solid #dfe3ea; border-radius:12px; padding:32px; }
+  h1 { font-size:26px; margin:0 0 8px; }
+  p.lead { color:#4a5568; margin:0 0 24px; }
+  label { display:block; font-weight:600; margin:16px 0 6px; }
+  input[type=text], input[type=email] { width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #c9d1dc; border-radius:8px; font-size:15px; }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin:20px 0; padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; }
+  .consent input { margin-top:3px; }
+  button { width:100%; padding:12px; border:0; border-radius:8px; background:#0b5fff; color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
+  small { color:#57606a; }
+  #out { margin-top:18px; white-space:pre-wrap; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OpsCore Enterprise — email updates</h1>
+  <p class="lead">We only email people who ask us to. Enter your work address, tick the box, and confirm the link we send you (double opt-in). One click unsubscribes, forever.</p>
+  <form id="f" novalidate>
+    <label for="email">Work email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="company">Company</label>
+    <input id="company" name="company" type="text" autocomplete="organization" required>
+    <label for="name">Your name (optional)</label>
+    <input id="name" name="name" type="text" autocomplete="name">
+    <div class="consent">
+      <input id="consent" name="consent" type="checkbox">
+      <label for="consent" style="margin:0;font-weight:400">{{CONSENT_TEXT}}</label>
+    </div>
+    <button type="submit">Send me the confirmation link</button>
+  </form>
+  <div id="out" role="status" aria-live="polite"></div>
+  <p><small>We do not use pre-ticked boxes. Without the tick there is no record, and without the confirmation link nothing is ever sent to you. Evidence of your consent (timestamp, page, text version and a hash) is stored so you can ask for it or withdraw it.</small></p>
+</main>
+<script>
+const f = document.getElementById('f');
+const out = document.getElementById('out');
+f.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  out.textContent = 'Sending…';
+  const body = {
+    email: document.getElementById('email').value,
+    company: document.getElementById('company').value,
+    name: document.getElementById('name').value,
+    consent: document.getElementById('consent').checked,
+    sourceUrl: location.href
+  };
+  try {
+    const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    out.textContent = r.ok ? 'Check your inbox: the confirmation link is valid for 72 hours.' : ('Not sent: ' + (j.error || r.status));
+  } catch (e) {
+    out.textContent = 'Network error — nothing was stored.';
+  }
+});
+fetch('/api/consent-text').then(r => r.json()).then(j => {
+  if (j && j.text) {
+    const el = document.querySelector('label[for=consent]');
+    if (el) el.textContent = j.text;
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
