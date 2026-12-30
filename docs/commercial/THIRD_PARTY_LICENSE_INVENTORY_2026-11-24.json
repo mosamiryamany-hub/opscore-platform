@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-30",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "d332a63d5721908961d3ba2ffc7ef7cc1d563b05",
+    "commit": "fc2929b504798fddd1e0547a8467643552078996",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
     "gitBlobSha": "e72b9c7377f664c9945fc4efdc45d9fc8922b1dd",
     "committedSbomBlobSha": "e72b9c7377f664c9945fc4efdc45d9fc8922b1dd",
@@ -12,7 +12,7 @@
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 540,
-    "sbomCommit": "d332a63d5721908961d3ba2ffc7ef7cc1d563b05"
+    "sbomCommit": "515d31d0c23d277b47f28a699b5a25a435cf02f0"
   },
   "totals": {
     "components": 540,
@@ -23,16 +23,16 @@
       "(MIT OR CC0-1.0)": 2,
       "0BSD": 2,
       "Apache-2.0": 4,
-      "BlueOak-1.0.0": 3,
       "BSD-2-Clause": 4,
       "BSD-3-Clause": 6,
+      "BlueOak-1.0.0": 3,
       "CC-BY-4.0": 1,
       "ISC": 28,
       "MIT": 471,
       "MPL-2.0": 12,
       "Python-2.0": 1,
-      "Unlicense": 2,
-      "UNLICENSED": 2
+      "UNLICENSED": 2,
+      "Unlicense": 2
     },
     "unclassifiedCount": 0
   },
@@ -50,7 +50,7 @@
   "releaseRestrictions": {
     "commercialClearance": "NOT ESTABLISHED.",
     "externalLegalReview": "NOT PERFORMED.",
-    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
+    "licenseGrant": "NO LICENSE GRANT BY DEFAULT \u2014 ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
     "prohibitedInference": "This inventory does not grant use, modification, distribution, resale, sublicensing, hosting, or commercial exploitation rights.",
     "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE."
   },
