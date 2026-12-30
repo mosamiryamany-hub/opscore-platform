@@ -16,6 +16,31 @@
 
 This certificate is documentation bound to measured evidence. It does not grant commercial distribution rights.
 
+
+## Superseding production deployment identity — 2026-12-30
+
+This addendum records the latest production deployment and supersedes the earlier deployment identity above for current production reference. Historical evidence sections below remain attributed to their original 2026-12-28 evidence set and are not relabeled as tests of this newer commit.
+
+| Field | Latest verified value |
+|-------|------------------------|
+| Source branch | `main` |
+| Source commit SHA | `a2388478516ff16c34c6fa20e1018f81c7d3e0c7` |
+| GitHub Actions deployment run | [52699772020](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/52699772020) — **success** |
+| Production Vercel deployment | `dpl_HHLu4EPMVgEtLB9pF5jKc9ZtwkkK` |
+| Production domain | `https://opscore-platform.vercel.app` |
+| Deployment promotion | **PASS** |
+| Production smoke test | **PASS**; expected source SHA matched |
+| `/api/health` | **PASS** — HTTP 200 |
+| `/api/verify/deployment` | **PASS** — HTTP 200 |
+| `/api/verify/database` | **PASS** — HTTP 200 |
+| `/api/verify/database-security` | **PASS** — HTTP 200 |
+| `/api/verify/release` | **PASS** — HTTP 200 |
+
+The workflow log records the production-domain smoke test against `opscore-platform.vercel.app` with `expectedCommit=a2388478516ff16c34c6fa20e1018f81c7d3e0c7`, all listed endpoint checks passing, and the production deployment promotion succeeding. The workflow also records `OPSC_PRODUCTION_ISOLATION_CERTIFICATION=CERTIFIED` for this release execution.
+
+This addendum updates the production deployment identity only. It does not claim that historical SonarCloud, backup/restore, PITR, RTO, or route-coverage measurements listed below were rerun against the new SHA.
+
+
 ## Executive determination
 
 Engineering closure for the OpsCore web platform on the production domain is **VERIFIED** for the evidence set below, with residual items remaining under **buyer/owner responsibility** (mobile store publishing, licensed street maps, licensed telephony, native human translation review).
