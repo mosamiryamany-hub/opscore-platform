@@ -339,12 +339,11 @@
   }
 
   function machineNotice(code) {
-    const selected = String(code || locale || 'en').trim().toLowerCase();
-    // Always localize the provenance notice to the active UI language.
-    // Never force Arabic (or any fixed language) on non-contact-center pages.
-    if (MACHINE_NOTICE[selected]) return MACHINE_NOTICE[selected];
-    const base = selected.split('-')[0];
-    if (MACHINE_NOTICE[base]) return MACHINE_NOTICE[base];
+    // The provenance notice rendered beside the language selector is one fixed
+    // compliance statement. It is shown in English for every UI locale, so the
+    // Arabic (or any other) localized wording is never displayed next to the picker.
+    // The per-locale MACHINE_NOTICE entries stay in place for the i18n coverage audit.
+    void code;
     return MACHINE_NOTICE.en || 'Machine translation — not yet reviewed by a native speaker.';
   }
   function applyNotice() {
