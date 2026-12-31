@@ -13,6 +13,19 @@
 
 const nl = require('./newsletter');
 
+const SIGNUP_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>\u0627\u0634\u062a\u0631\u0643 \u0641\u064a \u0627\u0644\u0646\u0634\u0631\u0629</title>
+<style>body{font-family:"Noto Sans Arabic",system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0}
+form{background:#1e293b;padding:2rem;border-radius:16px;width:min(420px,92vw)}h1{font-size:1.35rem;margin:0 0 .5rem}
+p{color:#94a3b8;font-size:.9rem;line-height:1.7}input{width:100%;padding:.85rem;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-family:inherit}
+button{margin-top:1rem;width:100%;padding:.85rem;border:0;border-radius:10px;background:#2563eb;color:#fff;font-family:inherit;font-size:1rem;cursor:pointer}</style>
+</head><body><form method="post" action="/api/v1/newsletter/subscribe" id="f">
+<h1>\u0627\u0644\u0646\u0634\u0631\u0629 \u0627\u0644\u0628\u0631\u064a\u062f\u064a\u0629</h1>
+<p>\u0627\u0643\u062a\u0628 \u0628\u0631\u064a\u062f\u0643 \u0644\u064a\u0635\u0644\u0643 \u0631\u0627\u0628\u0637 \u062a\u0623\u0643\u064a\u062f. \u0644\u0646 \u0646\u0631\u0633\u0644 \u0634\u064a\u0626\u064b\u0627 \u0642\u0628\u0644 \u0623\u0646 \u062a\u064f\u0624\u0643\u0651\u062f \u0628\u0646\u0641\u0633\u0643\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u0628\u0646\u0642\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a \u0643\u0644 \u0631\u0633\u0627\u0644\u0629.</p>
+<input name="email" type="email" required placeholder="you@example.com"><button type="submit">\u0623\u0631\u0633\u0644 \u0631\u0627\u0628\u0637 \u0627\u0644\u062a\u0623\u0643\u064a\u062f</button></form>
+<script>document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const email=e.target.email.value;const r=await fetch('/api/v1/newsletter/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})});e.target.innerHTML='<p>'+(r.status===202?'\u062a\u0645. \u0631\u0627\u062c\u0639 \u0628\u0631\u064a\u062f\u0643 \u0644\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643.':'\u062d\u062f\u062b \u062e\u0637\u0623.')+'</p>';});</script></body></html>`;
+
+
 const PUBLIC_PATHS = new Set([
   '/api/v1/newsletter/subscribe',
   '/api/v1/newsletter/confirm',
@@ -66,6 +79,11 @@ function isPublicNewsletterPath(pathname) {
 
 async function handle(req, res, url, store, io) {
   const { json, rateLimit } = io;
+
+  if (req.method === 'GET' && url.pathname === '/api/v1/newsletter/subscribe') {
+    const { html } = io;
+    return html(res, 200, SIGNUP_PAGE);
+  }
 
   if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/subscribe') {
     let body;
@@ -144,6 +162,20 @@ async function handle(req, res, url, store, io) {
     const sql = resolveSql(store);
     if (!sql) {
       return json(res, 503, { error: { code: 'NEWSLETTER_DB_UNAVAILABLE' } }, { 'cache-control': 'no-store' });
+    }
+    const secret = (process.env.OPSC_NEWSLETTER_SIGNING_SECRET || '').trim();
+    if (secret && token.includes('.')) {
+      const verdict = nl.verifySignedUnsubscribe(token, secret);
+      if (!verdict.ok) {
+        return json(res, 422, { status: 'token_not_found' }, { 'cache-control': 'no-store' });
+      }
+      try {
+        const out = await sql('SELECT public.opscore_newsletter_unsubscribe_email($1) AS status', [verdict.email]);
+        const status = out && out.rows && out.rows[0] && out.rows[0].status;
+        return json(res, status === 'unsubscribed' ? 200 : 422, { status: status || 'token_not_found' }, { 'cache-control': 'no-store' });
+      } catch (e) {
+        return json(res, 422, { status: 'token_invalid' }, { 'cache-control': 'no-store' });
+      }
     }
     try {
       const out = await sql('SELECT public.opscore_newsletter_unsubscribe($1) AS status', [nl.tokenHash(token)]);

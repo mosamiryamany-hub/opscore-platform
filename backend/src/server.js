@@ -2680,7 +2680,14 @@ function route(req, res) {
 
   if (url.pathname.startsWith('/api/v1/newsletter/')) {
     const newsletter = require('./newsletter-routes');
-    const handled = newsletter.handle(req, res, url, store, { json, rateLimit: loginRateLimit });
+    const handled = newsletter.handle(req, res, url, store, {
+      json,
+      rateLimit: loginRateLimit,
+      html: (r, status, body) => {
+        r.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' });
+        r.end(body);
+      }
+    });
     if (handled !== false) return handled;
     return json(res, 404, { error: { code: 'NEWSLETTER_ROUTE_NOT_FOUND' } }, { 'cache-control': 'no-store' });
   }

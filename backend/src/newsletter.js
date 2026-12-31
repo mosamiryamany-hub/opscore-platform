@@ -99,6 +99,32 @@ function buildUnsubscribeUrl(baseUrl, token) {
   return `${String(baseUrl).replace(/\/+$/, '')}/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
 }
 
+/** HMAC-signed unsubscribe token carried in every outbound list message. */
+function signUnsubscribeToken(email, secret) {
+  if (!secret) throw fail('NEWSLETTER_SIGNING_SECRET_MISSING');
+  const normalised = normalizeEmail(email);
+  const payload = Buffer.from(normalised, 'utf8').toString('base64url');
+  const mac = crypto.createHmac('sha256', String(secret)).update('opscore.newsletter.unsub.v1:' + normalised).digest('base64url');
+  return `${payload}.${mac}`;
+}
+
+function verifySignedUnsubscribe(token, secret) {
+  if (!secret) throw fail('NEWSLETTER_SIGNING_SECRET_MISSING');
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, email: '' };
+  let email = '';
+  try { email = Buffer.from(parts[0], 'base64url').toString('utf8'); } catch { return { ok: false, email: '' }; }
+  let expected;
+  try { expected = signUnsubscribeToken(email, secret).split('.')[1]; } catch { return { ok: false, email: '' }; }
+  const a = Buffer.from(parts[1]); const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return { ok: false, email: '' };
+  return { ok: true, email };
+}
+
+function buildSignedUnsubscribeUrl(baseUrl, email, secret) {
+  return `${String(baseUrl).replace(/\/+$/, '')}/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(signUnsubscribeToken(email, secret))}`;
+}
+
 module.exports = {
   MAX_EMAIL_LENGTH,
   CONFIRM_TTL_MS,
@@ -113,5 +139,8 @@ module.exports = {
   sendDecision,
   listUnsubscribeHeaders,
   buildConfirmUrl,
-  buildUnsubscribeUrl
+  buildUnsubscribeUrl,
+  signUnsubscribeToken,
+  verifySignedUnsubscribe,
+  buildSignedUnsubscribeUrl
 };
