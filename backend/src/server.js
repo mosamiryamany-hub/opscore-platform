@@ -2678,6 +2678,13 @@ function route(req, res) {
     return json(res, 200, { enabled: false, mode: 'local', reason: 'EMAIL_PASSWORD_ONLY_AUTH' }, { 'cache-control': 'no-store' });
   }
 
+  if (url.pathname.startsWith('/api/v1/newsletter/')) {
+    const newsletter = require('./newsletter-routes');
+    const handled = newsletter.handle(req, res, url, store, { json, rateLimit: loginRateLimit });
+    if (handled !== false) return handled;
+    return json(res, 404, { error: { code: 'NEWSLETTER_ROUTE_NOT_FOUND' } }, { 'cache-control': 'no-store' });
+  }
+
   if (req.method === 'POST' && (url.pathname === '/api/v1/auth/login' || url.pathname === '/api/v1/auth/mobile-login')) {
     try {
       const loginLimit = loginRateLimit(req);
