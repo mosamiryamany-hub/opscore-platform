@@ -1,7 +1,7 @@
 # OpsCore — License Schedule (template)
 
 **Instructions:** Complete one Schedule per buyer transaction. Do not commit executed Schedules with signatures or buyer-specific terms to a public repository unless the parties agree.
-**Owner-authorized list prices (2026-11-24):** L1 USD $3,000; L2 USD $6,000; L3 15,000 (USD assumed, confirmation pending). The seller supplied L3 without a currency; do not quote or execute that price until confirmed. These are list prices only; tax, payment and exact rights must appear in the executed Schedule. L3 must specify exclusive license **or** assignment of identified rights.
+**Current seller-approved standard offer (2026-12-31):** L1 Use + Modify — USD $250; L2 Use + Modify + Redistribute — USD $2,000. L3 has no standard list price and requires separate written seller approval. These are offer prices only; tax, payment and exact rights must appear in the accepted buyer-specific transaction terms. L2 redistribution is limited to the forms expressly selected in those terms.
 
 ---
 
@@ -17,11 +17,11 @@ Governing law / forum: ____________
 
 ## 2. Tier (select exactly one)
 
-- [ ] **L1 — Use Only**
+- [ ] **L1 — Use + Modify**
 - [ ] **L2 — Use + Modify + Redistribute**
 - [ ] **L3 — Exclusive / IP Assignment**
 
-This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026-11-24**.
+This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026-12-31**.
 
 ## 3. Deliverable identity
 
@@ -58,7 +58,7 @@ This Schedule incorporates `docs/commercial/LICENSE_FRAMEWORK.md` version **2026
 
 | Field | Value |
 |---|---|
-| Selected tier list price | L1 USD 3,000 / L2 USD 6,000 / L3 15,000 (currency to be explicitly confirmed) |
+| Selected tier list price | L1 USD 250 / L2 USD 2,000 / L3 no standard list price (separate written approval required) |
 | Final fee / any negotiated adjustment authorized by seller | |
 | Currency | Must be explicitly completed and consistent with the seller-confirmed selected tier price |
 | Payment schedule / accepted method | |
