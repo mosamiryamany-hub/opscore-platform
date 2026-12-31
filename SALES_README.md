@@ -1,9 +1,18 @@
-<!-- Commercial tiers: docs/commercial/LICENSE_FRAMEWORK.md — no in-repo prices; no pre-sale License Schedule is required for marketing or buyer discovery. -->
+<!-- Current offer prices: USD 250 (use + modify) and USD 2,000 (use + modify + redistribute); detailed scope in docs/commercial/LICENSE_FRAMEWORK.md. -->
 # OpsCore v0.11.62 — Sales Package
 
 > **SELLER OFFER OPEN FOR MARKETING, DEMONSTRATION, BUYER DISCOVERY AND NEGOTIATION — NO PRE-SALE SIGNATURE REQUIRED. NO LICENSE GRANT BY DEFAULT.**
 
 OpsCore is a multi-sector operational source package, not a hosted SaaS subscription. The rights holder may advertise, list, present and negotiate this offer before a buyer is identified. This sales material does not itself grant buyer rights. No pre-sale signature or separate License Schedule is required to contact a prospect, demonstrate the product, issue an indicative quote or negotiate. If a purchase proceeds, the accepted buyer-specific offer/order/contract records the pinned package and the permitted rights; no rights beyond those terms are implied.
+
+## Current seller-approved offer (2026-12-31; USD)
+
+| License | Rights | Price |
+|---|---|---:|
+| Use + Modify | Use and modify for the buyer's own operations; no redistribution | **$250** |
+| Use + Modify + Redistribute | Use, modify, and redistribute only in expressly approved forms; no underlying IP ownership transfer | **$2,000** |
+
+L3 exclusive-license or rights-assignment transactions are not part of this standard offer and have no current list price. Exact deliverable, permitted rights, distribution forms, taxes, payment and term must be stated in accepted buyer-specific terms. These prices do not themselves grant a license or authorize delivery; current release and no-license-grant controls remain in force.
 
 ## Included
 
