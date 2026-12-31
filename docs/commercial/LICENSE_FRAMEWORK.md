@@ -1,7 +1,7 @@
 # OpsCore — Commercial License Framework
 
 **Status:** Framework only. **No license is granted by this document alone.**
-**Owner-authorized list prices (2026-11-24):** L1 **USD $3,000**, L2 **USD $6,000**, L3 **15,000 (USD assumed; currency confirmation pending)**. The seller supplied L3 without an explicit currency, so the USD denomination is an assumption based on L1/L2 and must be confirmed before quoting or signing. These prices are not an independent valuation and do not grant rights. The exact deliverable, L3 scope, tax treatment, payment terms and rights must be stated in a signed buyer-specific License Schedule. L3 means an exclusive license **or** assignment of specifically identified rights, not both by default.
+**Current seller-approved standard offer (2026-12-31):** L1 **USD $250** for use + modification; L2 **USD $2,000** for use + modification + redistribution. L3 has **no current list price** and is outside this two-tier offer; any L3 proposal requires separate written seller approval. These prices are seller-selected offer prices, not an independent valuation and do not grant rights. The exact deliverable, permitted modification/distribution forms, tax treatment, payment terms and rights must be stated in the accepted buyer-specific transaction terms. L2 redistribution applies only to forms expressly selected in those terms; it does not transfer underlying IP ownership.
 **Authority:** Buyer rights exist only when the rights holder and the named buyer both execute a **License Schedule** that (1) references this framework by version/date, (2) selects exactly one tier below, and (3) identifies the exact deliverable (`sourceCommit` and/or package SHA-256).
 
 ---
@@ -10,7 +10,7 @@
 
 | Code | Commercial name | Buyer intent | Grant summary | Default exclusions |
 |---|---|---|---|---|
-| **L1** | **Use Only** | Operate OpsCore for the buyer’s own internal business | Non-exclusive, non-transferable right to install, configure, and operate the licensed deliverable for the buyer’s own operations | No modification of source beyond configuration; no redistribution; no sublicense; no marketplace resale; no transfer of IP |
+| **L1** | **Use + Modify** | Use and adapt OpsCore for the buyer’s own operations | Non-exclusive, non-transferable right to install, configure, operate, and modify the licensed source for the buyer’s own operations | No redistribution; no sublicense; no marketplace resale; no transfer of IP |
 | **L2** | **Use + Modify + Redistribute** | Adapt OpsCore and offer it (or derivatives) to third parties under controlled conditions | Non-exclusive right to use, create modifications, and redistribute in the forms expressly listed in the Schedule (e.g. hosted SaaS, OEM binary, or source under stated constraints) | No claim of OpsCore endorsement; must retain rights-holder notices unless Schedule states otherwise; no transfer of underlying IP ownership |
 | **L3** | **Exclusive License or Rights Assignment** | Acquire exclusive commercial control or assignment of specifically identified IP | The Schedule must choose an exclusive license or assignment of identified rights owned by the seller; neither form is implied by the other | Does not automatically include third-party components, trademarks, or cloud accounts unless Schedule lists them; non-assignable rights limited as local law allows |
 
@@ -18,12 +18,12 @@ Any right not **expressly** granted in the signed Schedule is **reserved** to th
 
 ---
 
-## L1 — Use Only (draft baseline terms)
+## L1 — Use + Modify (draft baseline terms)
 
 ### Grant
 - Non-exclusive, non-transferable, non-sublicensable license.
-- Install and run the licensed deliverable in production and agreed non-production environments owned or controlled by the buyer.
-- Create configuration, operational data, and backups solely for the buyer’s operations.
+- Install, run, and modify the licensed source in production and agreed non-production environments owned or controlled by the buyer.
+- Create configuration, code modifications, operational data, and backups solely for the buyer’s operations.
 
 ### Conditions
 - Deliverable identity is fixed to the Schedule’s `sourceCommit` / package SHA-256.
@@ -31,8 +31,7 @@ Any right not **expressly** granted in the signed Schedule is **reserved** to th
 - Buyer must not publish, sell, lease, or provide the software (source or binary) to third parties.
 
 ### Explicit non-grants
-- Source modification beyond configuration files and agreed integration adapters.
-- Redistribution, SaaS resale, OEM, or open-source publication.
+- Redistribution, SaaS resale, OEM, sublicensing, or open-source publication.
 - Trademark use beyond nominative reference to the product name in internal ops docs.
 
 ---
@@ -63,7 +62,7 @@ Any right not **expressly** granted in the signed Schedule is **reserved** to th
 
 ### Grant (only as the Schedule writes it)
 - Select exactly one: an **exclusive license** in the field and territory defined in the Schedule; or an **assignment** of copyright/right(s) in the specifically identified deliverable (repository snapshot / package SHA) owned and assignable by the seller.
-- The L3 list price of 15,000 (USD assumed, pending currency confirmation) does not automatically include both an exclusive license and assignment. The signed Schedule must define precisely what transfers and what remains with the seller.
+- L3 has no current standard list price. Any exclusive license or assignment proposal requires separate written seller approval, and the signed transaction terms must define precisely what transfers and what remains with the seller.
 
 ### Conditions (mandatory quality bar)
 1. **Deliverable schedule** — exact commit SHA, package SHA-256, and file inventory reference.
@@ -105,19 +104,19 @@ Template: `docs/commercial/LICENSE_SCHEDULE_TEMPLATE.md`
 - Hosted Production certification and source-package readiness are **independent** gates; one does not imply the other.
 
 
-## Owner-authorized list prices (2026-11-24; L3 currency pending confirmation)
+## Current seller-approved standard offer (2026-12-31; USD)
 
 | Tier | Rights summary | List price |
 |---|---|---:|
-| **L1** | Use only (non-exclusive) | **$3,000** |
-| **L2** | Use + modify + redistribute (non-exclusive; distribution forms must be named in the Schedule) | **$6,000** |
-| **L3** | Exclusive license **or** assignment of specifically identified rights; the Schedule must choose and define the transaction | **15,000 (USD assumed*)** |
+| **L1** | Use + modify (non-exclusive; no redistribution) | **$250** |
+| **L2** | Use + modify + redistribute (non-exclusive; distribution forms must be named in the accepted transaction terms) | **$2,000** |
+| **L3** | Exclusive license or assignment of specifically identified rights | **No standard list price — separate written approval required** |
 
-These are the prices selected by the rights holder, not an independent market appraisal, guarantee of value, or executed buyer quote. *For L3, USD is an unconfirmed assumption because the seller supplied 15,000 without a currency.* A signed Schedule must pin the exact package and state selected rights, payment, applicable taxes, support, term, and governing-law/dispute terms. Open-source and third-party components remain governed by their own licenses. The current release statement still says distribution is unauthorized; these prices do not change that release status.
+These are the seller-approved standard offer prices, not an independent market appraisal, guarantee of value, or executed buyer quote. A buyer-specific accepted offer/order/contract must pin the exact package and state selected rights, permitted distribution forms (for L2), payment, applicable taxes, support, term, and governing-law/dispute terms. Open-source and third-party components remain governed by their own licenses. The current release statement still controls whether delivery/distribution is authorized; these prices do not change that release status.
 
 **Not included unless expressly listed in the Schedule:** hosting, third-party accounts or fees, production data/secrets, mobile-store signing, native-speaker QA, licensed maps, and buyer-specific deployment or transition services.
 
 ## Version
 
-Framework version: **2026-11-24**
+Framework version: **2026-12-31**
 Supersedes prior tier letters A/B/C in older drafts; map A→L1, B→subset of L2 without redistribute, C→L2/L3 as Schedule states.
