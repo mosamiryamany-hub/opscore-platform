@@ -338,14 +338,9 @@
     return init(canonical, { emit: true });
   }
 
-  function machineNotice(code) {
-    const selected = String(code || locale || 'en').trim().toLowerCase();
-    // Always localize the provenance notice to the active UI language.
-    // Never force Arabic (or any fixed language) on non-contact-center pages.
-    if (MACHINE_NOTICE[selected]) return MACHINE_NOTICE[selected];
-    const base = selected.split('-')[0];
-    if (MACHINE_NOTICE[base]) return MACHINE_NOTICE[base];
-    return MACHINE_NOTICE.en || 'Machine translation — not yet reviewed by a native speaker.';
+  function machineNotice(_code) {
+    // Keep the notice beside the language picker in English, regardless of UI locale.
+    return 'Machine translation — not yet reviewed by a native speaker.';
   }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
