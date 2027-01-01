@@ -86,6 +86,34 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
   assert.ok(calls.some(c => c.includes('opscore_newsletter_suppress')));
 });
 
+test('transient failures schedule exponential retry and require the active lease', async () => {
+  const calls = [];
+  const before = Date.now();
+  const report = await d.dispatchBatch({
+    campaignId: 'retry-campaign',
+    worker: 'worker-9',
+    baseUrl: 'https://opscore.example',
+    secret: 'test-secret',
+    sql: async (query, params) => {
+      calls.push({ query, params });
+      if (query.includes('opscore_newsletter_claim')) {
+        return { rows: [{ campaign_id: 'retry-campaign', email: 'retry@example.test', attempts: 0, lease_token: 'lease-9' }] };
+      }
+      return { rows: [{ opscore_newsletter_mark_failed: 'recorded' }] };
+    },
+    send: async () => { const err = new Error('temporary network outage'); err.code = 'NOTIFY_NETWORK_ERROR'; throw err; }
+  });
+  assert.deepEqual(report, { claimed: 1, sent: 0, retried: 1, failed: 0, suppressed: 0 });
+  const failed = calls.find(x => x.query.includes('opscore_newsletter_mark_failed'));
+  assert.ok(failed, 'failed transition must be persisted');
+  assert.match(failed.query, /opscore_newsletter_mark_failed\(\$1,\$2,\$3,\$4,\$5,\$6\)/);
+  assert.equal(failed.params[0], 'retry-campaign');
+  assert.equal(failed.params[3], false);
+  assert.ok(Date.parse(failed.params[4]) >= before + 29000, 'first retry must be delayed by about 30 seconds');
+  assert.equal(failed.params[5], 'worker-9');
+  assert.equal(failed.params[6], 'lease-9');
+});
+
 test('signed unsubscribe token round-trips and rejects tampering', () => {
   const token = nl.signUnsubscribeToken('Buyer@Example.test', 's3cret');
   assert.equal(token.includes('@'), false);
