@@ -258,7 +258,7 @@ try {
 } catch (error) {
   const message = String(error && error.message || 'B2_BACKUP_RESTORE_FAILED');
   const code = message.split(':')[0];
-  const diagnostics = (code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY' || code === 'B2_BACKUP_RESTORE_SUMMARY_INVALID')
+  const diagnostics = (code === 'B2_BACKUP_RESTORE_CONTAINER_START_FAILED' || code === 'B2_BACKUP_RESTORE_IMAGE_BUILD_FAILED' || code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY' || code === 'B2_BACKUP_RESTORE_SUMMARY_INVALID')
     ? message.slice(code.length + 1)
         .replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]')
         .replace(/(POSTGRES_PASSWORD|PGPASSWORD|AWS_SECRET_ACCESS_KEY|OPSC_BACKUP_ENCRYPTION_KEY)\s*[:=]\s*\S+/ig, '$1=[REDACTED]')
