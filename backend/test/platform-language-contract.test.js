@@ -44,7 +44,7 @@ async function boot(pagePath, supported) {
     supported: supported.slice(),
     locale: 'en',
     async setLocale(code) { this.locale = code; this.applyNotice(); return code; },
-    applyNotice() { noticeApplications += 1; const target = created.find(element => element.attributes['data-i18n-machine-notice'] !== undefined); if (target) { target.textContent = ''; target.hidden = true; delete target.attributes['data-i18n-provenance']; } }
+    applyNotice() { noticeApplications += 1; const target = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined); if (target) { target.textContent = ''; target.hidden = true; delete target.attributes['data-i18n-provenance']; } }
   };
   const window = {
     OpsCoreI18n: i18n,
@@ -59,7 +59,7 @@ async function boot(pagePath, supported) {
   vm.runInNewContext(source, context, { filename: 'platform-language.js' });
   await new Promise(resolve => setTimeout(resolve, 0));
   const select = created.find(element => element.id === 'opscorePlatformLanguage');
-  const notice = created.find(element => element.attributes['data-i18n-machine-notice'] !== undefined);
+  const notice = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined);
   assert.ok(select, 'global language selector must be mounted');
   assert.ok(notice, 'machine translation notice must be mounted');
   return { select, notice, i18n, windowListeners, get noticeApplications() { return noticeApplications; } };
