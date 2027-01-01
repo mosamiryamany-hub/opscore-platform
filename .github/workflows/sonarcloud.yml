@@ -32,6 +32,14 @@ jobs:
             backend/test/signed-tenant-context-policy.test.js \
             backend/test/branding_config.test.js \
             backend/test/api-security-contract.test.js \
+            backend/test/newsletter-webhook-route.test.js \
+            backend/test/newsletter-webhook.test.js \
+            backend/test/resend-notification-adapter.test.js \
+            backend/test/supply-chain-http.test.js \
+            backend/test/newsletter-consent-policy.test.js \
+            backend/test/newsletter-dispatch.test.js \
+            backend/test/postgres-definer-proconfig-live.test.js \
+            backend/test/section2-item19-pool-als-inventory-gate.test.js \
             backend/test/closure-gates.test.js \
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
