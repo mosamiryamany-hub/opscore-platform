@@ -180,3 +180,13 @@ PR #1354 now includes a root-cause audit change at head `8bea4d1723ad8575207894a
 - The coverage register reports the source-fallback count separately instead of silently counting these strings as translated.
 
 This preserves the distinction between 1,195 manifest-tracked visible strings and 64 explicit source fallbacks. The 100 Contact Center locale catalogs are not altered or padded with English copies. CI for the new #1354 head is running; the strict test is not yet marked PASS.
+
+
+## Addendum — combined PR #1354 acceptance candidate
+
+PR #1354 now includes the i18n fallback correction, translation restoration, canonical ID remapping, strict-audit fallback semantics, and the warehouse mobile/RTL test fixes previously isolated in #1355.
+
+- Latest combined head: `ea487ee25ddd8c329c1a209ec4bf13baede8d8f2`.
+- #1355 is marked in its body as a superseded draft reference; do not merge it independently.
+- #1356 remains the separate #1341 MapTiler ID remap branch. Its latest head has OpsCore CI verify PASS, both browser/accessibility workflows PASS, PostGIS acceptance PASS, operational acceptance PASS, and closure security PASS. Production PITR and Neon Preview probes are SKIPPED.
+- #1354 latest-head workflows have started; browser/accessibility, strict CI, PostGIS, local runtime and operational acceptance are still in progress. No latest-head PASS is claimed yet.
