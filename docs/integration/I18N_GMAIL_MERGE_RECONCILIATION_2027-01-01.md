@@ -190,3 +190,16 @@ PR #1354 now includes the i18n fallback correction, translation restoration, can
 - #1355 is marked in its body as a superseded draft reference; do not merge it independently.
 - #1356 remains the separate #1341 MapTiler ID remap branch. Its latest head has OpsCore CI verify PASS, both browser/accessibility workflows PASS, PostGIS acceptance PASS, operational acceptance PASS, and closure security PASS. Production PITR and Neon Preview probes are SKIPPED.
 - #1354 latest-head workflows have started; browser/accessibility, strict CI, PostGIS, local runtime and operational acceptance are still in progress. No latest-head PASS is claimed yet.
+
+
+## Addendum — legacy data-i18n aliases preserved
+
+A subsequent strict-test run showed that the new canonical map IDs alone were insufficient: the Portal/Warehouse/Storefront HTML still contains 64 legacy `data-i18n` keys (`visible.fix00xx`, `visible.1201`, `visible.1202`, `visible.1301`). These are intentionally source-only labels and are not present in the 100-locale Contact Center English catalog.
+
+PR #1354 latest head `421e52fa5b682a4d703ac4c2cece360af4fb1c73` now records an explicit 64-entry alias map from each legacy key to its canonical source-fallback ID. The strict audit:
+- exempts both canonical fallback IDs and legacy aliases from English-catalog missing-key checks;
+- verifies every alias points to a registered canonical fallback;
+- verifies fallback IDs exist in the visible map and are absent from the extracted manifest and all locale bundles;
+- reports canonical fallback and alias counts separately.
+
+This keeps the 100 Contact Center catalogs unchanged and avoids treating English source text as translated content. The latest PR #1354 full CI and browser/accessibility workflows are running; strict acceptance remains pending.
