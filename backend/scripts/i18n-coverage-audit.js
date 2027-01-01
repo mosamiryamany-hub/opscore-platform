@@ -32,6 +32,17 @@ const extractedManifestPath = path.join(OUT_DIR, 'EXTRACTED_STRING_MANIFEST.json
 const extractedManifest = fs.existsSync(extractedManifestPath)
   ? JSON.parse(fs.readFileSync(extractedManifestPath, 'utf8'))
   : { pages: [], strings: [], totals: { pageCount: 0, uniqueStrings: 0 } };
+const sourceFallbackPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
+let sourceFallbackRegister = null;
+try { sourceFallbackRegister = JSON.parse(fs.readFileSync(sourceFallbackPath, 'utf8')); } catch { /* strict gate reports invalid register */ }
+const sourceFallbackKeys = new Set(
+  sourceFallbackRegister && Array.isArray(sourceFallbackRegister.keys) ? sourceFallbackRegister.keys : []
+);
+const sourceFallbackAliases = new Map(
+  sourceFallbackRegister && sourceFallbackRegister.aliases && typeof sourceFallbackRegister.aliases === 'object'
+    ? Object.entries(sourceFallbackRegister.aliases)
+    : []
+);
 
 function pageFiles() {
   const out = [];
@@ -196,7 +207,7 @@ for (const file of pageFiles()) {
   const englishVisibleFlat = visibleFlats.en || {};
   const missingInEn = localCopyResolution && localCopyResolution.status === 'complete'
     ? []
-    : [...keys].filter((k) => !(k in enFlat) && !(k in englishVisibleFlat));
+    : [...keys].filter((k) => !sourceFallbackKeys.has(k) && !sourceFallbackAliases.has(k) && !(k in enFlat) && !(k in englishVisibleFlat));
   const rtlAware = /dir\s*=\s*["']rtl|setAttribute\(\s*['"]dir['"]/.test(html) || wiredLoader;
   rows.push({
     page: rel,
@@ -249,7 +260,9 @@ const totals = {
   sourceNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'source' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
   localesMissingMachineNotice: localeRows.filter((l) => !visibleBundles[l.code] || !machineNoticeEntries.get(l.code)?.trim()).length,
   sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
-  machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
+  machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length,
+  sourceFallbackKeys: sourceFallbackKeys.size,
+  sourceFallbackAliases: sourceFallbackAliases.size
 };
 
 const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
@@ -283,7 +296,20 @@ const visibleCoverageByLocale = localeRows.map((locale) => {
   const translated = pageLocaleCoverage.filter((entry) => entry.locales[locale.code]?.translated).length;
   return { locale: locale.code, translated, total: pageLocaleCoverage.length, percent: pageLocaleCoverage.length ? +(translated / pageLocaleCoverage.length * 100).toFixed(1) : 100, bundlePresent: Boolean(visibleBundles[locale.code]) };
 });
-const report = { generatedAt: new Date().toISOString(), totals, pages: rows, locales: localeRows, visibleCoverage: { sourceCommit: extractedManifest.sourceCommit || null, totals: extractedManifest.totals || {}, pages: visibleCoverageByPage, locales: visibleCoverageByLocale, pageLocaleEntries: pageLocaleCoverage.length } };
+const report = {
+  generatedAt: new Date().toISOString(),
+  totals,
+  pages: rows,
+  locales: localeRows,
+  visibleCoverage: {
+    sourceCommit: extractedManifest.sourceCommit || null,
+    totals: extractedManifest.totals || {},
+    pages: visibleCoverageByPage,
+    locales: visibleCoverageByLocale,
+    pageLocaleEntries: pageLocaleCoverage.length,
+    sourceFallbacks: { count: sourceFallbackKeys.size, keys: [...sourceFallbackKeys].sort(), aliases: Object.fromEntries([...sourceFallbackAliases].sort(([a], [b]) => a.localeCompare(b))) }
+  }
+};
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.json'), JSON.stringify(report, null, 2) + '\n');
 
@@ -318,6 +344,32 @@ if (strict) {
   }
   const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
   const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
+  if (!sourceFallbackRegister ||
+      sourceFallbackRegister.schemaVersion !== 'opscore.visible-source-fallbacks.v1' ||
+      !Array.isArray(sourceFallbackRegister.keys)) {
+    problems.push('VISIBLE_SOURCE_FALLBACK_REGISTER_MISSING_OR_INVALID');
+  } else {
+    const fallbackLocaleCodes = [...new Set(sourceFallbackRegister.localeCodes || [])].sort();
+    const approvedCodes = approvedWebLocales.slice().sort();
+    if (fallbackLocaleCodes.join('|') !== approvedCodes.join('|')) {
+      problems.push('VISIBLE_SOURCE_FALLBACK_LOCALE_SCOPE_INVALID');
+    }
+    for (const key of sourceFallbackKeys) {
+      if (!/^visible\.[A-Za-z0-9_-]+$/.test(key)) problems.push(`VISIBLE_SOURCE_FALLBACK_KEY_INVALID:${key}`);
+      if (expectedKeys.has(key)) problems.push(`VISIBLE_SOURCE_FALLBACK_IN_MANIFEST:${key}`);
+    }
+    if (sourceFallbackRegister.aliases !== undefined &&
+        (!sourceFallbackRegister.aliases || typeof sourceFallbackRegister.aliases !== 'object' || Array.isArray(sourceFallbackRegister.aliases))) {
+      problems.push('VISIBLE_SOURCE_FALLBACK_ALIAS_MAP_INVALID');
+    }
+    for (const [alias, canonical] of sourceFallbackAliases) {
+      if (!/^visible\.[A-Za-z0-9_-]+$/.test(alias) || !/^visible\.[A-Za-z0-9_-]+$/.test(canonical)) {
+        problems.push(`VISIBLE_SOURCE_FALLBACK_ALIAS_INVALID:${alias}`);
+      }
+      if (!sourceFallbackKeys.has(canonical)) problems.push(`VISIBLE_SOURCE_FALLBACK_ALIAS_TARGET_INVALID:${alias}:${canonical}`);
+      if (expectedKeys.has(alias)) problems.push(`VISIBLE_SOURCE_FALLBACK_ALIAS_IN_MANIFEST:${alias}`);
+    }
+  }
   const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
   let visibleStringMap = null;
   try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
@@ -334,8 +386,14 @@ if (strict) {
         const source = String(entry.sourceText || '').replace(/\s+/g, ' ').trim();
         if (visibleStringMap.strings[source] !== entry.key) problems.push(`VISIBLE_STRING_MAP_ENTRY_MISSING_OR_MISMATCH:${entry.key}`);
       }
+      const mappedKeys = new Set(Object.values(visibleStringMap.strings));
+      for (const key of sourceFallbackKeys) {
+        if (!mappedKeys.has(key)) problems.push(`VISIBLE_SOURCE_FALLBACK_UNKNOWN_KEY:${key}`);
+      }
       for (const [source, key] of Object.entries(visibleStringMap.strings)) {
-        if (!expectedKeys.has(key)) problems.push(`VISIBLE_STRING_MAP_UNKNOWN_KEY:${source.slice(0, 80)}:${key}`);
+        if (!expectedKeys.has(key) && !sourceFallbackKeys.has(key)) {
+          problems.push(`VISIBLE_STRING_MAP_UNKNOWN_KEY:${source.slice(0, 80)}:${key}`);
+        }
       }
     }
   }
@@ -378,6 +436,18 @@ if (strict) {
     const actualKeys = Object.keys(bundle.visible);
     const missingKeys = [...expectedShortKeys].filter((key) => typeof bundle.visible[key] !== 'string' || !bundle.visible[key].trim());
     const extraKeys = actualKeys.filter((key) => !expectedShortKeys.has(key));
+    for (const fallbackKey of sourceFallbackKeys) {
+      const shortKey = fallbackKey.slice('visible.'.length);
+      if (Object.prototype.hasOwnProperty.call(bundle.visible, shortKey)) {
+        problems.push(`VISIBLE_SOURCE_FALLBACK_BUNDLE_PRESENT:${locale.code}:${fallbackKey}`);
+      }
+    }
+    for (const alias of sourceFallbackAliases.keys()) {
+      const shortKey = alias.slice('visible.'.length);
+      if (Object.prototype.hasOwnProperty.call(bundle.visible, shortKey)) {
+        problems.push(`VISIBLE_SOURCE_FALLBACK_ALIAS_BUNDLE_PRESENT:${locale.code}:${alias}`);
+      }
+    }
     if (missingKeys.length) problems.push(`VISIBLE_BUNDLE_KEYS_MISSING:${locale.code}:${missingKeys.length}`);
     if (extraKeys.length) problems.push(`VISIBLE_BUNDLE_KEYS_EXTRA:${locale.code}:${extraKeys.length}`);
     if (bundle.totalKeys !== actualKeys.length || bundle.totalKeys !== expectedShortKeys.size) {

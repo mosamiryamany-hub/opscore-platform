@@ -170,22 +170,30 @@ async function waitForArabicLocale(page) {
       }
       await page.setViewportSize({ width: 1440, height: 900 });
       if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
+        const workspaceBootstrap = file === 'supply-chain.html'
+          ? page.waitForResponse(response => response.url().includes('/api/v1/me'), { timeout: 10000 }).catch(() => null)
+          : null;
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+        if (workspaceBootstrap) await workspaceBootstrap;
         await waitForArabicLocale(page);
-        // A reload returns the static page to the unauthenticated state. Re-open the
-        // workspace panel before exercising its RTL tab keyboard interaction.
+        // The static server returns 404 for /api/v1/me. Wait until establish() has
+        // handled that response and populated the login error before opening the panel.
         if (file === 'supply-chain.html') {
-          await page.evaluate(() => {
-            document.getElementById('loginPanel').hidden = true;
-            document.getElementById('appPanel').hidden = false;
-          });
+          await page.waitForFunction(() => document.getElementById('loginMessage')?.textContent.trim().length > 0, null, { timeout: 5000 });
         }
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
-            document.getElementById('loginPanel').hidden = true;
-            document.getElementById('appPanel').hidden = false;
+            const loginPanel = document.getElementById('loginPanel');
+            const appPanel = document.getElementById('appPanel');
+            if (!loginPanel || !appPanel) throw new Error('WAREHOUSE_WORKSPACE_PANEL_MISSING');
+            loginPanel.hidden = true;
+            appPanel.hidden = false;
           });
+          await page.waitForFunction(() => {
+            const panel = document.getElementById('appPanel');
+            return panel && !panel.hidden && document.getElementById('inventory-tab')?.getClientRects().length > 0;
+          }, null, { timeout: 5000 }).catch(() => {});
         }
         const rtlSurface = await page.evaluate(() => ({
           lang: document.documentElement.lang,
