@@ -109,7 +109,7 @@ function encodeMimeHeader(value) {
 }
 
 function encodeBase64Url(value) {
-  return Buffer.from(value, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return Buffer.from(value, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 async function sendGmailEmail({ to, subject, text }, cfg = {}) {
@@ -123,8 +123,8 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
     throw err;
   }
-  if (!/^[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+$/.test(recipient) ||
-      /[\\r\\n]/.test(recipient) || /[\\r\\n]/.test(String(from))) {
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(recipient) ||
+      /[\r\n]/.test(recipient) || /[\r\n]/.test(String(from))) {
     const err = new Error('EMAIL_ADDRESS_INVALID');
     err.code = 'EMAIL_ADDRESS_INVALID';
     throw err;
@@ -141,7 +141,7 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.details = { statusCode: tokenResponse.statusCode, providerError: String(tokenPayload.error || '').slice(0, 80) };
     throw err;
   }
-  const safeSubject = String(subject || '(no subject)').replace(/[\\r\\n]/g, ' ').slice(0, 998);
+  const safeSubject = String(subject || '(no subject)').replace(/[\r\n]/g, ' ').slice(0, 998);
   const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
   const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
   const mime = [
@@ -150,8 +150,8 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64', '',
-    bodyLines.join('\\r\\n')
-  ].join('\\r\\n');
+    bodyLines.join('\r\n')
+  ].join('\r\n');
   const sendResponse = await postJson(
     'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
     { authorization: 'Bearer ' + tokenPayload.access_token },
