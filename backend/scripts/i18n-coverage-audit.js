@@ -307,7 +307,13 @@ if (strict) {
   if (approvedWebLocales.slice().sort().join('|') !== expectedApprovedWebLocales.join('|')) {
     problems.push('APPROVED_WEB_LOCALE_SCOPE_INVALID');
   }
-  const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
+  const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
+  let visibleStringMap = null;
+  try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
+  const expectedKeys = new Set(visibleStringMap && visibleStringMap.strings && typeof visibleStringMap.strings === 'object'
+    ? Object.values(visibleStringMap.strings).filter((key) => typeof key === 'string')
+    : []);
+  const extractedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
   const fallbackRegisterPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
   let fallbackRegister = null;
   try { fallbackRegister = JSON.parse(fs.readFileSync(fallbackRegisterPath, 'utf8')); } catch { /* strict gate reports the missing register */ }
@@ -323,14 +329,18 @@ if (strict) {
     }
     if (fallbackKeys.size !== fallbackRegister.keys.length) problems.push('VISIBLE_SOURCE_FALLBACK_DUPLICATE_KEYS');
   }
+  for (const key of extractedKeys) {
+    if (!expectedKeys.has(key)) problems.push(`EXTRACTED_KEY_NOT_IN_VISIBLE_MAP:${key}`);
+    if (fallbackKeys.has(key)) problems.push(`EXTRACTED_KEY_MARKED_AS_SOURCE_FALLBACK:${key}`);
+  }
+  for (const key of expectedKeys) {
+    if (!extractedKeys.has(key) && !fallbackKeys.has(key)) problems.push(`VISIBLE_KEY_UNREGISTERED_IN_EXTRACTED_OR_FALLBACK_MANIFEST:${key}`);
+  }
   // Explicitly registered source fallbacks are intentionally absent from translated bundles.
-  // Keep them in the extraction/map integrity check, but do not misclassify them as missing translations.
+  // Keep them in the source-map integrity check, but do not misclassify them as missing translations.
   const expectedShortKeys = new Set([...expectedKeys]
     .filter((key) => !fallbackKeys.has(key))
     .map((key) => key.slice('visible.'.length)));
-  const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
-  let visibleStringMap = null;
-  try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
   const placeholderTokens = (value) => [...String(value).matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}|\[[A-Z][A-Z0-9_:-]{1,80}\]/g)].map((match) => match[0]).sort();
 
   if (!visibleStringMap || visibleStringMap.schemaVersion !== 'opscore.visible-string-map.v1') {
