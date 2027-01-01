@@ -106,7 +106,7 @@ test('transient failures schedule exponential retry and require the active lease
   assert.deepEqual(report, { claimed: 1, sent: 0, retried: 1, failed: 0, suppressed: 0 });
   const failed = calls.find(x => x.query.includes('opscore_newsletter_mark_failed'));
   assert.ok(failed, 'failed transition must be persisted');
-  assert.match(failed.query, /opscore_newsletter_mark_failed\\(\\$1,\\$2,\\$3,\\$4,\\$5,\\$6,\\$7\\)/);
+  assert.ok(failed.query.includes('opscore_newsletter_mark_failed($1,$2,$3,$4,$5,$6,$7)'));
   assert.equal(failed.params[0], 'retry-campaign');
   assert.equal(failed.params[3], false);
   assert.ok(Date.parse(failed.params[4]) >= before + 29000, 'first retry must be delayed by about 30 seconds');
