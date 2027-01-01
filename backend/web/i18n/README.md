@@ -3,7 +3,7 @@ OpsCore i18n
 - Website UI: **23** locales (`SITE_SUPPORTED`).
 - Contact Center: **100** locales (`SUPPORTED`).
 - Single source of truth for the website switcher: `backend/web/i18n/site-locales.json` (23 locales, dir, nativeName).
-- Machine-translation provenance is NOT rendered in customer-facing UI (no badge, no notice text); it is kept as a `data-i18n-provenance` attribute and in release documentation.
+- Translation provenance is NOT rendered or exposed in customer-facing UI/DOM metadata; it is retained only in release documentation and visible-bundle metadata.
 
 # Contact Center localization — current integrated scope
 
@@ -11,7 +11,7 @@ OpsCore i18n
 **Runtime:** `backend/web/contact-center.html` + `backend/web/contact-center.js` + `backend/web/i18n/i18n-loader.js`  
 **Locale resources:** `backend/web/i18n/locales/` (100 locale JSON resources plus a manifest)
 
-The locale selector is wired into the Contact Center runtime. The interface-language selector is separate from the conversation language. The loader runs before the Contact Center application script, applies text through safe text APIs, preserves placeholders, handles RTL direction, and shows a persistent machine-translation notice.
+The locale selector is wired into the Contact Center runtime. The interface-language selector is separate from the conversation language. The loader runs before the Contact Center application script, applies text through safe text APIs, preserves placeholders, and handles RTL direction. Legacy provenance notice targets are cleared and hidden; no provenance wording is rendered in the customer interface.
 
 ## One canonical coverage statement
 
@@ -34,13 +34,13 @@ The reproducible CI command `npm run contact-center:i18n:forensic` writes `backe
 1. Inventory, strict JSON parse, and duplicate-key scan for all 100 active locale files.
 2. Exact key-set, non-empty value, and placeholder parity against the English source.
 3. Locale-code parity across resource files, server catalogue, loader allow-list, manifest, and provenance register; reconcile the 1/99/0 coverage counts (source/drafts/English-fallback locales).
-4. Runtime notice wiring and safety: loader ordering, visible notice selector, `textContent` rendering, no `innerHTML =` assignment in the locale loader, and required runtime test files.
+4. Runtime provenance-copy removal and safety: loader ordering, legacy notice target cleared/hidden, provenance DOM attribute removed, no provenance wording in the loader, no `innerHTML =` assignment, and required runtime test files.
 
 The buyer should consider the four-round forensic/structural audit passed only when the generated report says `status: PASS` and `passedRounds: 4` for the exact delivered commit. The audit validates file integrity and integration safety; it does **not** validate the linguistic meaning of every translation.
 
-## Prominent translation notice
+## Provenance disclosure in release evidence
 
-The interface notice says that these are AI/machine translations that passed four structural/integrity checks but still need native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “production-qualified locales.”
+The interface does not display a translation-provenance notice. Release evidence and visible-bundle metadata retain the facts that non-English bundles are machine-assisted drafts and have not received native-speaker review. Do not describe them as human-reviewed, certified, or production-qualified.
 
 ## Reproducible checks
 
