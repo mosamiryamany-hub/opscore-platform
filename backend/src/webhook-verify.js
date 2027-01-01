@@ -135,8 +135,41 @@ function verifyWebhookDelivery(input) {
   };
 }
 
+/**
+ * Async variant of verifyWebhookDelivery for receivers that must share the
+ * replay guard across processes (Item 3).
+ *
+ * Signature verification is identical and runs first, so a forged or tampered
+ * delivery never consumes a replay key. The key is then claimed with an atomic
+ * insert; only the caller whose insert created the row proceeds.
+ *
+ * @param {object} input same shape as verifyWebhookDelivery, plus
+ * @param {{reserve(string, number): Promise<{firstDelivery: boolean}>}} input.replayStore
+ *        a shared store, e.g. createDurableReplayStore() from webhook-replay-store.js
+ * @param {number} [input.evidenceRetentionSeconds] how long the claim is kept
+ */
+async function verifyWebhookDeliveryAsync(input) {
+  const { replayStore, evidenceRetentionSeconds, nowMs, ...rest } = input || {};
+  if (!replayStore || typeof replayStore.reserve !== 'function') {
+    throw new TypeError('WEBHOOK_ASYNC_REPLAY_STORE_REQUIRED');
+  }
+
+  const verified = verifyWebhookDelivery({ ...rest, nowMs, replayStore: null });
+
+  const retention = Number(evidenceRetentionSeconds);
+  const base = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const expiresAt = base + (Number.isFinite(retention) ? retention : DEFAULT_TOLERANCE_SECONDS * 0 + 86400) * 1000;
+
+  const claim = await replayStore.reserve(verified.deliveryId, expiresAt);
+  if (!claim || claim.firstDelivery !== true) {
+    throw new WebhookVerificationError('WEBHOOK_REPLAY_DETECTED');
+  }
+  return verified;
+}
+
 module.exports = {
   verifyWebhookDelivery,
+  verifyWebhookDeliveryAsync,
   createMemoryReplayStore,
   WebhookVerificationError,
   DEFAULT_TOLERANCE_SECONDS
