@@ -152,7 +152,7 @@ REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text) FROM 
 REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_suppress(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_unsubscribe_email(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.opscore_newsletter_claim(integer,text) TO opscore_runtime;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_claim(text,integer,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_suppress(text,text) TO opscore_runtime;
