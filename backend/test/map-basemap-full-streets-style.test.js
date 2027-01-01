@@ -118,3 +118,22 @@ test('compact style provider selection is restricted to the known MapTiler or Op
   assert.match(fallback.sources.openmaptiles.url, /provider=openfreemap/);
   assert.ok(styleMod.buildCompactStreetLayers().some(layer => layer.id === 'roads'));
 });
+
+
+test('map proxy rejects traversal, encoded control characters and unapproved query parameters', () => {
+  const key = 'EKxAxCrcdNZ2y7klCuo7';
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/tiles.json?provider=maptiler&key=attacker'), key), null);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/%2e%2e%2fsecret?provider=maptiler'), key), null);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/23/0/0.pbf?provider=maptiler'), key), null);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/10/1024/384.pbf?provider=maptiler'), key), null);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/tiles.json?provider=unknown'), key), null);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/tiles.json?provider=maptiler'), 'short'), null);
+});
+
+test('map proxy routes safe glyphs and OpenFreeMap sprites to fixed allowlisted hosts', () => {
+  const glyph = policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/glyphs/Open%20Sans%20Regular/0-255.pbf?provider=openfreemap'));
+  assert.match(glyph, /^https:\/\/tiles\.openfreemap\.org\/fonts\//);
+  assert.equal(policy.resolveMapUpstreamTarget(new URL('https://opscore.local/api/v1/map/upstream/sprite/sprite.svg?provider=openfreemap')), null);
+  assert.equal(policy.isAllowedMapUpstreamHost('tiles.openfreemap.org'), true);
+  assert.equal(policy.isAllowedMapUpstreamHost('evil.example'), false);
+});
