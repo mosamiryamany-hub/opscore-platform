@@ -106,10 +106,10 @@ function encodeMimeHeader(value) {
 }
 
 function encodeBase64Url(value) {
-  return Buffer.from(value, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return Buffer.from(value, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-async function sendGmailEmail({ to, subject, text, html }, cfg = {}) {
+async function sendGmailEmail({ to, subject, text }, cfg = {}) {
   const clientId = cfg.clientId || env('OPSC_NOTIFY_GMAIL_CLIENT_ID');
   const clientSecret = cfg.clientSecret || env('OPSC_NOTIFY_GMAIL_CLIENT_SECRET');
   const refreshToken = cfg.refreshToken || env('OPSC_NOTIFY_GMAIL_REFRESH_TOKEN');
@@ -120,8 +120,8 @@ async function sendGmailEmail({ to, subject, text, html }, cfg = {}) {
     err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
     throw err;
   }
-  if (!/^[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+$/.test(recipient) ||
-      /[\\r\\n]/.test(recipient) || /[\\r\\n]/.test(String(from))) {
+  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(recipient) ||
+      /[\r\n]/.test(recipient) || /[\r\n]/.test(String(from))) {
     const err = new Error('EMAIL_ADDRESS_INVALID');
     err.code = 'EMAIL_ADDRESS_INVALID';
     throw err;
@@ -140,8 +140,10 @@ async function sendGmailEmail({ to, subject, text, html }, cfg = {}) {
     err.details = { statusCode: tokenResponse.statusCode, providerError: String(tokenPayload.error || '').slice(0, 80) };
     throw err;
   }
-  const safeSubject = String(subject || '(no subject)').replace(/[\\r\\n]/g, ' ').slice(0, 998);
-  const lines = [
+  const safeSubject = String(subject || '(no subject)').replace(/[\r\n]/g, ' ').slice(0, 998);
+  const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
+  const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
+  const mime = [
     'From: ' + from,
     'To: ' + recipient,
     'Subject: ' + encodeMimeHeader(safeSubject),
@@ -149,7 +151,25 @@ async function sendGmailEmail({ to, subject, text, html }, cfg = {}) {
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    Buffer.from(String(text || ''), 'utf8').toString('base64').replace(/.{1,76}/g, 'function postFormBasic(urlString, username, password, form, timeoutMs = 10000) {\\r\\n').trim()
+    bodyLines.join('\r\n')
+  ].join('\r\n');
+  const sendResponse = await postJson(
+    'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+    { authorization: 'Bearer ' + tokenPayload.access_token },
+    { raw: encodeBase64Url(mime) }
+  );
+  if (sendResponse.statusCode >= 200 && sendResponse.statusCode < 300) {
+    let payload = {};
+    try { payload = JSON.parse(sendResponse.body || '{}'); } catch { /* accepted response may omit JSON */ }
+    return { provider: 'gmail', status: 'accepted', statusCode: sendResponse.statusCode, messageId: payload.id || null };
+  }
+  const err = new Error('GMAIL_SEND_REJECTED:' + sendResponse.statusCode);
+  err.code = 'GMAIL_SEND_REJECTED';
+  err.details = { statusCode: sendResponse.statusCode };
+  throw err;
+}
+
+function postFormBasic(urlString, username, password, form, timeoutMs = 10000) {\\r\\n').trim()
   ];
   const raw = encodeBase64Url(lines.join('\\r\\n'));
   const sendResponse = await postJson(
