@@ -5,6 +5,10 @@ OpsCore i18n
 - Single source of truth for the website switcher: `backend/web/i18n/site-locales.json` (23 locales, dir, nativeName).
 - Translation provenance wording/value is NOT rendered or exposed in customer-facing UI/DOM metadata; a legacy cleanup marker is empty and hidden. Provenance is retained only in release documentation and visible-bundle metadata.
 
+## Website visible-text coverage — explicit fallback boundary
+
+The shared website visible-string map now includes the additional control-room source strings so they can be discovered and addressed consistently. **Mapping a source string is not a translation.** The 181 newly mapped strings do not yet have reviewed non-English entries in the visible translation bundles; when a selected website locale has no matching entry, the runtime retains the English source text. These strings must not be described as translated, native-reviewed, or production-qualified. Add translations only after linguistic review and update the locale bundles and fallback evidence together.
+
 # Contact Center localization — current integrated scope
 
 **Release:** OpsCore v0.11.62  
