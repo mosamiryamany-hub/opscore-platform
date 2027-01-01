@@ -68,7 +68,7 @@ test('contact center keeps its own extended list and never leaks into the site l
 test('translation provenance wording is absent from customer-facing loader and DOM metadata', () => {
   assert.doesNotMatch(loader, /machine translation|machine-generated|machine draft|machine-translated/i);
   assert.doesNotMatch(loader, /MACHINE_NOTICE|machineNotice|data-i18n-machine-notice/);
-  assert.doesNotMatch(picker, /machine-translation|data-i18n-machine-notice/);
+  assert.doesNotMatch(picker, /machine-translation|data-i18n-machine-notice|data-i18n-legacy-provenance/);
   assert.doesNotMatch(loader, /setAttribute\(['\"]data-i18n-provenance/);
   assert.match(loader, /removeAttribute\('data-i18n-provenance'\)/);
   assert.match(loader, /element\.hidden = true/);
