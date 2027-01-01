@@ -13,7 +13,6 @@
  * and re-checks consent through the database claim function on every batch.
  */
 
-const crypto = require('node:crypto');
 const { Pool } = require('pg');
 const { sendEmail } = require('../src/adapters/notifications');
 const { dispatchBatch, clampRate, preflight } = require('../src/newsletter-dispatch');
@@ -64,7 +63,7 @@ async function run() {
   let idle = 0;
   for (;;) {
     const report = await dispatchBatch({
-      sql, limit, ratePerSecond: rate, baseUrl, secret, log,
+      sql, campaignId, limit, ratePerSecond: rate, baseUrl, secret, log,
       send: ({ to, headers }) => sendEmail({ to, subject, text: subject, headers })
     });
     log({ event: 'batch', ...report });
