@@ -21,7 +21,6 @@ const LOCALES = path.join(WEB, 'i18n', 'locales');
 const VISIBLE_TRANSLATIONS = path.join(WEB, 'i18n', 'visible-translations');
 const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
-const loaderSource = fs.readFileSync(path.join(WEB, 'i18n', 'i18n-loader.js'), 'utf8');
 const localeManifestPath = path.join(LOCALES, 'manifest.json');
 const localeManifest = JSON.parse(fs.readFileSync(localeManifestPath, 'utf8'));
 const localeMetadata = new Map((localeManifest.locales || []).map((locale) => [locale.code, locale]));
