@@ -359,6 +359,26 @@ function normalize(value) {
           overflowOffenders: [...document.body.querySelectorAll('*')].map(element => {
             const rect = element.getBoundingClientRect();
             const style = getComputedStyle(element);
+            const ancestors = [];
+            let parent = element.parentElement;
+            for (let depth = 0; parent && depth < 5; depth += 1, parent = parent.parentElement) {
+              const parentRect = parent.getBoundingClientRect();
+              const parentStyle = getComputedStyle(parent);
+              ancestors.push({
+                tag: parent.tagName.toLowerCase(),
+                id: parent.id || '',
+                className: typeof parent.className === 'string' ? parent.className : '',
+                left: Math.round(parentRect.left),
+                right: Math.round(parentRect.right),
+                width: Math.round(parentRect.width),
+                boxSizing: parentStyle.boxSizing,
+                widthStyle: parentStyle.width,
+                maxWidth: parentStyle.maxWidth,
+                marginInline: parentStyle.marginInline,
+                paddingInline: parentStyle.paddingInline,
+                overflowX: parentStyle.overflowX
+              });
+            }
             return {
               tag: element.tagName.toLowerCase(),
               id: element.id || '',
@@ -366,9 +386,17 @@ function normalize(value) {
               left: Math.round(rect.left),
               right: Math.round(rect.right),
               width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              boxSizing: style.boxSizing,
+              widthStyle: style.width,
+              maxWidth: style.maxWidth,
+              marginInline: style.marginInline,
+              paddingInline: style.paddingInline,
               overflowX: style.overflowX,
               position: style.position,
-              display: style.display
+              display: style.display,
+              ancestors
             };
           }).filter(element => element.width > 0 &&
             (element.right > document.documentElement.clientWidth + 1 || element.left < -1))
