@@ -83,3 +83,50 @@ No rebase, merge, or source rewrite was performed in this audit.
 ## Safety
 
 This branch contains only this audit document. No application code was changed. No PR was merged. No production deployment or database operation was performed.
+
+
+## Addendum — PR #1354 fallback correction and translation preservation
+
+### Confirmed latest source data
+
+- #1343 contains 62 new visible source strings not present in #1349. Every one is identical to the English source value in all 23 locale bundles (1,426 / 1,426 locale-string comparisons).
+- Two additional duplicate source strings, `Overview` and `Work orders`, are also English source text in all 23 bundles under alternate IDs.
+- Therefore 64 #1343 IDs must be treated as source fallbacks, not translations.
+- #1341's three MapTiler additions are already registered as source fallbacks in that branch.
+
+### Translation regression found and corrected in the stacked branch
+
+Direct comparison of all 23 locale bundles found the #1343 branch's pre-correction values differed from #1349 on 1,051–1,180 of 1,195 keys in every non-English locale. The English bundle differed on one key. This would have discarded existing translations if #1343 were integrated as-is.
+
+PR #1354 now restores all 23 #1349 locale bundles and updates their `sourceCommit` to the #1343 map's `680211279ab45cc4ac16d78d24fb1d246711354c`, preserving the runtime bundle/map source-commit equality check.
+
+Latest PR #1354 head: `1d51c6be01168513193f888d7d907b8d3bfa8019`.
+
+Verified on that head:
+- 23 locale bundles, each with 1,195 keys.
+- Every extracted-manifest key exists in every bundle; zero missing keys.
+- None of the 64 fallback keys remains in a bundle.
+- All 64 fallback IDs exist in the source map.
+- Manifest: 31 pages, 1,195 unique strings, 1,196 source entries.
+
+PR #1354: https://github.com/mosamiryamany-hub/opscore-platform/pull/1354
+
+### Canonical cross-PR ID allocation plan
+
+Keep #1349's existing IDs for its source strings. Normalize HTML entity spelling and whitespace before deduplicating. Allocate 65 new IDs for the 65 genuinely new strings from #1341 and #1343:
+
+| New canonical IDs | Source |
+|---|---|
+| `visible.1377`–`visible.1379` | #1341 MapTiler strings currently colliding at 1196–1198 |
+| `visible.1380`–`visible.1382` | #1343 Portal/Warehouse/Storefront strings currently colliding at 1201, 1202, 1301 |
+| `visible.1383`–`visible.1441` | 59 #1343-only `fix000x` strings |
+
+The duplicate source strings `Overview` and `Work orders` should resolve to #1349's existing IDs `visible.1302` and `visible.1357`. The `visible.0829` entity-spelling difference should remain one normalized source string and one ID.
+
+Expected combined inventory after this allocation: 1,442 source-map entries, 1,441 unique IDs, and 246 source-fallback IDs (181 from #1349 plus 65 genuinely new fallback strings). The extracted manifest should remain 1,195 unique strings / 1,196 source entries, with the 31-page inventory from #1343.
+
+Do not write the canonical map or stamp a new `sourceCommit` until the combined source tree is explicitly authorized and exists. All three original PRs remain unmerged; the source-commit identity for the combined tree is therefore not yet established.
+
+### Latest CI state
+
+At the time of this addendum, PR #1354 latest-head workflows are still running. Closure Security and Disaster Recovery have completed successfully; OpsCore CI verification, PostGIS acceptance, CodeQL, and both browser/accessibility workflows are not yet complete. No queued, skipped, or in-progress check is counted as PASS.
