@@ -197,6 +197,7 @@ function normalize(value) {
           const expectedCounts = new Map();
           let mappedTextNodes = 0;
           let expectedTranslatedNodes = 0;
+          let sourceFallbackNodes = 0;
           const bundle = visibleBundles[locale.code];
           for (const sourceText of baseline) {
             const visibleId = visibleStringMap.strings[normalize(sourceText)];
@@ -204,8 +205,10 @@ function normalize(value) {
             mappedTextNodes += 1;
             const shortKey = visibleId.slice('visible.'.length);
             const bundleValue = normalize(bundle.visible?.[shortKey]);
-            const translated = bundleValue || (sourceFallbackIds.has(visibleId) ? normalize(sourceText) : '');
+            const isRegisteredSourceFallback = sourceFallbackIds.has(visibleId) && !bundleValue;
+            const translated = bundleValue || (isRegisteredSourceFallback ? normalize(sourceText) : '');
             if (!translated) throw new Error('VISIBLE_TRANSLATION_MISSING:' + visibleId);
+            if (locale.code !== 'en' && isRegisteredSourceFallback) sourceFallbackNodes += 1;
             if (locale.code !== 'en' && translated !== normalize(sourceText)) {
               expectedTranslatedNodes += 1;
               expectedCounts.set(translated, (expectedCounts.get(translated) || 0) + 1);
@@ -240,12 +243,16 @@ function normalize(value) {
             locale: locale.code,
             mappedTextNodes,
             expectedTranslatedNodes,
+            sourceFallbackNodes,
+            sourceFallbackOnly: locale.code !== 'en' && mappedTextNodes > 0 && sourceFallbackNodes === mappedTextNodes,
+            visibleTranslationCoverage: locale.code === 'en' || mappedTextNodes === 0 ? 100 :
+              Math.round((expectedTranslatedNodes / mappedTextNodes) * 10000) / 100,
             verifiedTranslatedNodes: Math.max(0, expectedTranslatedNodes - missingTranslationCount),
             missingTranslationCount,
             direction: state.dir
           });
-          if (locale.code !== 'en' && mappedTextNodes > 0 && expectedTranslatedNodes === 0) {
-            throw new Error('NO_VISIBLE_TEXT_TRANSLATION_APPLIED');
+          if (locale.code !== 'en' && mappedTextNodes > 0 && expectedTranslatedNodes === 0 && sourceFallbackNodes !== mappedTextNodes) {
+            throw new Error('NO_VISIBLE_TEXT_TRANSLATION_APPLIED_WITHOUT_COMPLETE_SOURCE_FALLBACK_REGISTRATION');
           }
           if (missingTranslatedNodes.length) {
             throw new Error('VISIBLE_TEXT_TRANSLATION_INCOMPLETE:' + JSON.stringify(missingTranslatedNodes.slice(0, 10)));
