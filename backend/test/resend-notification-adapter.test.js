@@ -242,3 +242,108 @@ test('Gmail adapter rejects malformed recipients and header injection before net
     https.request = originalRequest;
   }
 });
+
+
+test('Gmail adapter rejects an OAuth refresh token rejected by Google', async () => {
+  const originalRequest = https.request;
+  let requestCount = 0;
+  https.request = (options, callback) => {
+    requestCount += 1;
+    const req = new EventEmitter();
+    req.write = () => {};
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 400;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from('{"error":"invalid_grant"}'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'buyer@example.test', subject: 'Test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'revoked-refresh-token', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'GMAIL_OAUTH_TOKEN_REJECTED' &&
+        error.details?.statusCode === 400 && error.details?.providerError === 'invalid_grant'
+    );
+    assert.equal(requestCount, 1, 'Gmail send must not run when OAuth refresh is rejected');
+  } finally {
+    https.request = originalRequest;
+  }
+});
+
+test('Gmail adapter reports Gmail API rejection after a valid OAuth refresh', async () => {
+  const originalRequest = https.request;
+  let requestCount = 0;
+  https.request = (options, callback) => {
+    requestCount += 1;
+    const req = new EventEmitter();
+    req.write = () => {};
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = requestCount === 1 ? 200 : 403;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from(requestCount === 1
+          ? '{"access_token":"test-access-token"}'
+          : '{"error":{"message":"insufficientPermissions"}}'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'buyer@example.test', subject: 'Test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh-token', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'GMAIL_SEND_REJECTED' && error.details?.statusCode === 403
+    );
+    assert.equal(requestCount, 2);
+  } finally {
+    https.request = originalRequest;
+  }
+});
+
+test('Gmail adapter keeps successful acceptance when Google omits a message ID', async () => {
+  const originalRequest = https.request;
+  let requestCount = 0;
+  https.request = (options, callback) => {
+    requestCount += 1;
+    const req = new EventEmitter();
+    req.write = () => {};
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 200;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from(requestCount === 1
+          ? '{"access_token":"test-access-token"}'
+          : 'not-json'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    const result = await sendEmail({ to: 'buyer@example.test', subject: '', text: '' }, {
+      provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+      refreshToken: 'refresh-token', from: 'owner@gmail.com'
+    });
+    assert.deepEqual(result, {
+      provider: 'gmail', status: 'accepted', statusCode: 200, messageId: null
+    });
+    assert.equal(requestCount, 2);
+  } finally {
+    https.request = originalRequest;
+  }
+});
