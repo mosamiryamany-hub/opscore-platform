@@ -355,6 +355,8 @@ function normalize(value) {
       });
       await context.close();
     }
+  } catch (error) {
+    report.failures.push({ kind: 'harness', error: String(error && error.stack ? error.stack : error) });
   } finally {
     await browser.close();
   }
