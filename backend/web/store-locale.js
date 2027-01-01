@@ -48,8 +48,15 @@
       var key = node.getAttribute('data-store-i18n-aria-label');
       if (row && row[key]) node.setAttribute('aria-label', row[key]);
     });
-    document.documentElement.setAttribute('lang', loc);
-    document.documentElement.setAttribute('dir', RTL.indexOf(loc) !== -1 ? 'rtl' : 'ltr');
+    var direction = RTL.indexOf(loc) !== -1 ? 'rtl' : 'ltr';
+    // The lang observer calls refresh(); avoid emitting another mutation when
+    // the normalized locale is already active, otherwise same-value writes loop.
+    if (document.documentElement.getAttribute('lang') !== loc) {
+      document.documentElement.setAttribute('lang', loc);
+    }
+    if (document.documentElement.getAttribute('dir') !== direction) {
+      document.documentElement.setAttribute('dir', direction);
+    }
   }
   function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
   function notify(loc) {
