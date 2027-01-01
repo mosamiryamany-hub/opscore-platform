@@ -87,3 +87,34 @@ test('server.js keeps historical basemap function names for contracts', () => {
   assert.match(server, /function buildSameOriginBasemapStyle\(\)/);
   assert.match(server, /map-basemap-style/);
 });
+
+
+test('loadMaptilerStreetsSameOriginStyle caches parsed style until reset', () => {
+  const os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-map-style-'));
+  const first = path.join(dir, 'first.json');
+  const second = path.join(dir, 'second.json');
+  try {
+    fs.writeFileSync(first, JSON.stringify({ version: 8, name: 'first', layers: [] }));
+    fs.writeFileSync(second, JSON.stringify({ version: 8, name: 'second', layers: [] }));
+    const loadedFirst = styleMod.loadMaptilerStreetsSameOriginStyle(first);
+    const loadedAgain = styleMod.loadMaptilerStreetsSameOriginStyle(second);
+    assert.equal(loadedFirst.name, 'first');
+    assert.equal(loadedAgain.name, 'first');
+    styleMod.resetMaptilerStreetsStyleCache();
+    assert.equal(styleMod.loadMaptilerStreetsSameOriginStyle(second).name, 'second');
+  } finally {
+    styleMod.resetMaptilerStreetsStyleCache();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('compact style provider selection is restricted to the known MapTiler or OpenFreeMap values', () => {
+  const maptiler = styleMod.buildCompactSameOriginStyle('maptiler');
+  const fallback = styleMod.buildCompactSameOriginStyle('unexpected-provider');
+  assert.equal(maptiler.metadata['opscore:provider'], 'maptiler');
+  assert.match(maptiler.sources.openmaptiles.url, /provider=maptiler/);
+  assert.equal(fallback.metadata['opscore:provider'], 'openfreemap');
+  assert.match(fallback.sources.openmaptiles.url, /provider=openfreemap/);
+  assert.ok(styleMod.buildCompactStreetLayers().some(layer => layer.id === 'roads'));
+});
