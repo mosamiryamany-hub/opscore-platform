@@ -6,6 +6,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const WEB = path.resolve(__dirname, '../web');
 const calls = [], errors = [], externalRequests = [], networkDiagnostics = [];
+let vectorTileResponsesServed = 0;
 const points = [
  {technicianId:'tech-a',technicianEmail:'a@example.test',latitude:30.0444,longitude:31.2357,checkedInAt:'2026-12-25T10:00:00Z'},
  {technicianId:'tech-b',technicianEmail:'b@example.test',latitude:30.0544,longitude:31.2457,checkedInAt:'2026-12-25T10:05:00Z'}
@@ -32,7 +33,7 @@ const server=http.createServer((req,res)=>{
   if(u.pathname==='/api/v1/map/basemap-config')return json(res,200,{enabled:true,mode:'same-origin-proxy',styleUrl:'/api/v1/map/basemap-style',providerLabel:'OpsCore test streets',attribution:'© OpenFreeMap © OpenStreetMap contributors'});
   if(u.pathname==='/api/v1/map/basemap-style')return json(res,200,{version:8,sources:{openmaptiles:{type:'vector',url:'/api/v1/map/upstream/tiles.json?provider=openfreemap'}},glyphs:'/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=openfreemap',sprite:'/api/v1/map/upstream/sprite/sprite?provider=openfreemap',layers:[{id:'background',type:'background',paint:{'background-color':'#07111f'}},{id:'roads',type:'line',source:'openmaptiles','source-layer':'transportation',paint:{'line-color':'#3d5a73','line-width':1.2}},{id:'water',type:'fill',source:'openmaptiles','source-layer':'water',paint:{'fill-color':'#0b2a3d'}},{id:'buildings',type:'fill',source:'openmaptiles','source-layer':'building',paint:{'fill-color':'#152536'}}],metadata:{'opscore:mode':'same-origin-proxy'}});
   if(u.pathname==='/api/v1/map/upstream/tiles.json')return json(res,200,{tilejson:'2.2.0',minzoom:0,maxzoom:1,tiles:['/api/v1/map/upstream/1/0/0.pbf?provider=openfreemap'],vector_layers:[{id:'transportation'},{id:'water'},{id:'building'}]});
-  if(u.pathname==='/api/v1/map/upstream/1/0/0.pbf'){res.writeHead(200,{'content-type':'application/x-protobuf','cache-control':'public, max-age=60'});return res.end(Buffer.alloc(0));}
+  if(u.pathname==='/api/v1/map/upstream/1/0/0.pbf'){vectorTileResponsesServed+=1;res.writeHead(200,{'content-type':'application/x-protobuf','cache-control':'public, max-age=60'});return res.end(Buffer.alloc(0));}
   if(u.pathname==='/api/v1/map/viewport')return json(res,200,{spatialFeatures:[{id:'site-a',entityType:'site',featureKey:'Cairo site',geometry:{type:'Point',coordinates:[31.2357,30.0444]}}],sites:[],items:[]});
   if(u.pathname==='/api/v1/geofences')return json(res,200,[{id:'fence-a',name:'Acceptance perimeter',enabled:true,geometry:{type:'Polygon',coordinates:[[[31.18,29.98],[31.28,29.98],[31.28,30.08],[31.18,30.08],[31.18,29.98]]]}}]);
   if(u.pathname==='/api/v1/technicians/trail.geojson')return json(res,200,{type:'FeatureCollection',features:[]});
@@ -81,6 +82,7 @@ const server=http.createServer((req,res)=>{
   assert.ok(ready.styleLayerIds.includes('water'),'real water layer must be present in the active style');
   assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/tiles.json'),'MapLibre must request TileJSON through the same-origin proxy');
   assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/1/0/0.pbf'),'MapLibre must request a vector tile through the same-origin proxy');
+  assert.ok(vectorTileResponsesServed>0,'the same-origin proxy must serve at least one vector tile response');
   assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
   await page.evaluate(async () => {
     if (!window.OpsCoreI18n) throw new Error('I18N_RUNTIME_MISSING_ON_DISPATCHER_MAP');
@@ -141,7 +143,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(httpFailures.length,1,'only the deliberate OSRM unavailable response may be non-2xx: '+JSON.stringify(httpFailures));
   assert.equal(httpFailures[0].status,503);
   assert.equal(new URL(httpFailures[0].url).pathname,'/api/v1/routes/osrm');
-  assert.deepEqual(networkDiagnostics.filter(item=>item.type==='requestfailed'),[],'no browser requests may fail at the transport layer');
+  const unexpectedTransportFailures=networkDiagnostics.filter(item=>item.type==='requestfailed'&&!(item.failure==='net::ERR_ABORTED'&&new URL(item.url).pathname==='/api/v1/map/upstream/1/0/0.pbf'));
+  assert.deepEqual(unexpectedTransportFailures,[],'no unexpected browser transport failures; MapLibre may cancel stale in-flight vector-tile requests during style/viewport changes');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({schemaVersion:'opscore.dispatcher-map.browser-acceptance.v1',status:'PASS',maplibre:'6.20.0',h3:'4.2.1',cesium:'1.127.0',technicianCheckins:points.length,fleetPoints:fleetPoints.length,localVendorAssets:assets.length,tenantGisLayers:ready.layers,h3Status:await page.locator('#h3Status').innerText(),osrmFailureClosed:true,apiCalls:calls.length,consoleErrors:errors.length},null,2));
  }catch(e){console.error('DISPATCHER_MAP_BROWSER_ACCEPTANCE_FAILED');console.error(e.stack||e);console.error(JSON.stringify({calls,errors,networkDiagnostics},null,2));process.exitCode=1;}
