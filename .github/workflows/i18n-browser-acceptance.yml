@@ -42,7 +42,7 @@ jobs:
       - name: Run 22 pages × 23 locales, English reset, RTL and network diagnostics
         env:
           OPSC_UI_BASE_URL: http://127.0.0.1:4173
-          OPSC_I18N_ARTIFACT_DIR: \${{ github.workspace }}/i18n-browser-artifacts
+          OPSC_I18N_ARTIFACT_DIR: ${{ github.workspace }}/i18n-browser-artifacts
         run: node backend/scripts/i18n-browser-acceptance.js
       - name: Upload i18n browser report and screenshots
         if: always()
