@@ -152,7 +152,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
           dir: document.documentElement.dir,
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
-          hasArabic: /[\\u0600-\\u06FF]/.test(document.body.innerText),
+          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
           mainId: document.querySelector('main')?.id || ''
         }));
         report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
