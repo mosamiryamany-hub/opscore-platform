@@ -207,7 +207,7 @@ test('Gmail adapter rejects unsafe custom headers before making network requests
   https.request = () => { calls += 1; throw new Error('NETWORK_MUST_NOT_BE_CALLED'); };
   try {
     await assert.rejects(
-      sendEmail({ to: 'subscriber@example.test', subject: 'Test', text: 'Body', headers: { 'List-Unsubscribe': '<https://x.test>\\r\\nBcc: victim@example.test' } }, {
+      sendEmail({ to: 'subscriber@example.test', subject: 'Test', text: 'Body', headers: { 'List-Unsubscribe': '<https://x.test>\r\nBcc: victim@example.test' } }, {
         provider: 'gmail', clientId: 'id', clientSecret: 'secret',
         refreshToken: 'refresh', from: 'owner@gmail.com'
       }),
