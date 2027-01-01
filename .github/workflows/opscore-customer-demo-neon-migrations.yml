@@ -158,6 +158,13 @@ jobs:
           identity=result.get('neonIdentity') or {}
           if result.get('status')!='DRY_RUN_PASS':
               raise SystemExit('DEMO_MIGRATION_DRY_RUN_NOT_PASS')
+          runtime=result.get('runtimeRolePreflight') or {}
+          runtime_status=runtime.get('status')
+          if os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and runtime_status!='PASS':
+              raise SystemExit('DEMO_RUNTIME_ROLE_MISSING_OR_NOT_LEAST_PRIVILEGED')
+          if runtime_status not in ('PASS','ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY'):
+              raise SystemExit('DEMO_RUNTIME_ROLE_PREFLIGHT_INVALID')
+          print('DEMO_RUNTIME_ROLE_PREFLIGHT='+str(runtime_status))
           if identity.get('verified') is not True:
               raise SystemExit('DEMO_NEON_IDENTITY_NOT_VERIFIED')
           if identity.get('projectId')!=os.environ['OPSC_MIGRATION_EXPECTED_PROJECT_ID'] or identity.get('branchId')!=os.environ['OPSC_MIGRATION_EXPECTED_BRANCH_ID'] or identity.get('host')!=os.environ['OPSC_MIGRATION_EXPECTED_HOST']:
