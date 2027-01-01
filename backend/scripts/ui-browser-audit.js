@@ -213,14 +213,47 @@ async function waitForArabicLocale(page) {
           report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
         }
         if (file === 'supply-chain.html') {
+          await page.evaluate(() => {
+            window.__opscoreTabKeyTrace = [];
+            document.addEventListener('keydown', event => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                window.__opscoreTabKeyTrace.push({
+                  key: event.key,
+                  targetId: event.target?.id || '',
+                  activeIdAtBubble: document.activeElement?.id || '',
+                  direction: document.documentElement.dir,
+                  defaultPrevented: event.defaultPrevented
+                });
+              }
+            });
+          });
           await page.locator('#inventory-tab').focus();
+          const rtlFocusBeforeLeft = await page.evaluate(() => ({
+            activeId: document.activeElement?.id || '',
+            direction: document.documentElement.dir,
+            tabCount: document.querySelectorAll('[role="tab"][data-tab]').length,
+            appPanelHidden: document.getElementById('appPanel')?.hidden,
+            targetRectCount: document.getElementById('inventory-tab')?.getClientRects().length || 0
+          }));
           await page.keyboard.press('ArrowLeft');
-          const rtlArrowLeft = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
-          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', result: rtlArrowLeft });
+          const rtlArrowLeft = await page.evaluate(() => ({
+            focused: document.activeElement?.id || '',
+            selected: document.activeElement?.getAttribute('aria-selected') ?? null,
+            trace: window.__opscoreTabKeyTrace.slice()
+          }));
+          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') {
+            report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', before: rtlFocusBeforeLeft, result: rtlArrowLeft });
+          }
           await page.keyboard.press('ArrowRight');
-          const rtlArrowRight = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
-          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
-          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlArrowLeft, rtlArrowRight });
+          const rtlArrowRight = await page.evaluate(() => ({
+            focused: document.activeElement?.id || '',
+            selected: document.activeElement?.getAttribute('aria-selected') ?? null,
+            trace: window.__opscoreTabKeyTrace.slice()
+          }));
+          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') {
+            report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
+          }
+          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlFocusBeforeLeft, rtlArrowLeft, rtlArrowRight });
         }
       }
       if (['commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html'].includes(file)) {
