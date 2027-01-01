@@ -22,6 +22,16 @@
 @media(max-width:560px){.sso-grid{grid-template-columns:1fr}}
 </style>
   <link rel="stylesheet" href="/platform-language.css">
+  <style>
+/* Mobile RTL: prevent intrinsic-width grid/flex children from widening the document. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.shell{width:100%;min-width:0;max-width:100%}
+#controlPlane,#controlPlane .deck,#controlPlane .deck>div,#controlPlane .deck__head,#controlPlane .deck__head .rowline{min-width:0;max-width:100%}
+#controlPlane .deck>div{width:100%}
+#controlPlane .railnav{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#controlPlane .deck__head .rowline{flex-wrap:wrap}
+#controlPlane .deck__head .rowline .btn{min-width:0}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
