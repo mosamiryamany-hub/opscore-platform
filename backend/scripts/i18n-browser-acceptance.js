@@ -11,6 +11,13 @@ const localeSource = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'site
 const locales = localeSource.locales;
 const visibleStringMap = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-string-map.json'), 'utf8'));
 const sourceByVisibleId = new Map(Object.entries(visibleStringMap.strings).map(([source, id]) => [id, source]));
+const visibleFallbacks = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-source-fallbacks.json'), 'utf8'));
+const sourceFallbackIds = new Set(visibleFallbacks.keys || []);
+ensureFallbackRegister();
+function ensureFallbackRegister() {
+  if (visibleFallbacks.schemaVersion !== 'opscore.visible-source-fallbacks.v1' || !Array.isArray(visibleFallbacks.keys)) throw new Error('VISIBLE_SOURCE_FALLBACK_REGISTER_INVALID');
+  for (const id of sourceFallbackIds) if (!sourceByVisibleId.has(id)) throw new Error('VISIBLE_SOURCE_FALLBACK_NOT_MAPPED:' + id);
+}
 const visibleBundles = Object.fromEntries(locales.map(locale => [
   locale.code,
   JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-translations', locale.code + '.json'), 'utf8'))
@@ -196,7 +203,8 @@ function normalize(value) {
             if (!visibleId) continue;
             mappedTextNodes += 1;
             const shortKey = visibleId.slice('visible.'.length);
-            const translated = normalize(bundle.visible?.[shortKey]);
+            const bundleValue = normalize(bundle.visible?.[shortKey]);
+            const translated = bundleValue || (sourceFallbackIds.has(visibleId) ? normalize(sourceText) : '');
             if (!translated) throw new Error('VISIBLE_TRANSLATION_MISSING:' + visibleId);
             if (locale.code !== 'en' && translated !== normalize(sourceText)) {
               expectedTranslatedNodes += 1;
