@@ -1,9 +1,15 @@
 'use strict';
 
-const { test } = require('node:test');
+const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const styleMod = require('../src/map-basemap-style');
+const policy = require('../src/map-proxy-policy');
+
+beforeEach(() => {
+  styleMod.resetMaptilerStreetsStyleCache();
+});
 
 test('vendored MapTiler Streets same-origin style is complete and host-free', () => {
   const stylePath = path.join(__dirname, '..', 'src', 'map-styles', 'maptiler-streets-v2.same-origin.json');
@@ -11,22 +17,67 @@ test('vendored MapTiler Streets same-origin style is complete and host-free', ()
   const style = JSON.parse(fs.readFileSync(stylePath, 'utf8'));
   assert.equal(style.version, 8);
   assert.ok(Array.isArray(style.layers) && style.layers.length >= 80, 'expected full streets layer set (≥80), got ' + style.layers.length);
-  const blob = JSON.stringify(style);
-  assert.doesNotMatch(blob, /api\.maptiler\.com/, 'style must not leak MapTiler absolute hosts');
-  assert.doesNotMatch(blob, /[?&]key=/, 'style must not embed API keys');
+  styleMod.assertStyleHasNoSecrets(style);
   assert.match(String(style.glyphs || ''), /\/api\/v1\/map\/upstream\/glyphs/);
   assert.match(String(style.sprite || ''), /\/api\/v1\/map\/upstream\/sprite/);
   const planet = style.sources && (style.sources.maptiler_planet || style.sources.openmaptiles);
   assert.ok(planet && /\/api\/v1\/map\/upstream\/tiles\.json/.test(String(planet.url || '')), 'vector source must use same-origin tiles.json');
 });
 
-test('map-proxy-policy routes MapTiler general sprites', () => {
-  const policy = require('../src/map-proxy-policy');
+test('map-proxy-policy routes MapTiler general and streets sprites', () => {
   const key = 'EKxAxCrcdNZ2y7klCuo7';
-  const url = new URL('https://opscore.local/api/v1/map/upstream/sprite/general.json?provider=maptiler');
-  const target = policy.resolveMapUpstreamTarget(url, key);
-  assert.match(String(target || ''), /sprites\/general\/sprite\.json/);
-  const url2 = new URL('https://opscore.local/api/v1/map/upstream/sprite/sprite.json?provider=maptiler');
-  const target2 = policy.resolveMapUpstreamTarget(url2, key);
-  assert.match(String(target2 || ''), /maps\/streets-v2\/sprite\.json/);
+  const general = policy.resolveMapUpstreamTarget(
+    new URL('https://opscore.local/api/v1/map/upstream/sprite/general.json?provider=maptiler'),
+    key
+  );
+  assert.match(String(general || ''), /sprites\/general\/sprite\.json/);
+  const streets = policy.resolveMapUpstreamTarget(
+    new URL('https://opscore.local/api/v1/map/upstream/sprite/sprite.json?provider=maptiler'),
+    key
+  );
+  assert.match(String(streets || ''), /maps\/streets-v2\/sprite\.json/);
+  const tile = policy.resolveMapUpstreamTarget(
+    new URL('https://opscore.local/api/v1/map/upstream/10/512/384.pbf?provider=maptiler'),
+    key
+  );
+  assert.match(String(tile || ''), /tiles\/v3\/10\/512\/384\.pbf/);
+});
+
+test('buildSameOriginBasemapStyle returns full streets when key is present', () => {
+  const style = styleMod.buildSameOriginBasemapStyle({
+    MAPTILER_API_KEY: 'EKxAxCrcdNZ2y7klCuo7'
+  });
+  assert.ok(style.layers.length >= 80, 'full streets expected with key');
+  styleMod.assertStyleHasNoSecrets(style);
+  assert.match(JSON.stringify(style.metadata || {}), /maptiler|streets/i);
+});
+
+test('buildSameOriginBasemapStyle returns light compact style without key', () => {
+  const style = styleMod.buildSameOriginBasemapStyle({});
+  assert.ok(style.layers.length >= 7 && style.layers.length < 40, 'compact fallback without key');
+  assert.equal(style.layers[0].paint['background-color'], '#f2efe9');
+  styleMod.assertStyleHasNoSecrets(style);
+  assert.match(style.sources.openmaptiles.url, /provider=openfreemap/);
+});
+
+test('readDispatcherStreetMapKey rejects empty and malformed keys', () => {
+  assert.equal(styleMod.readDispatcherStreetMapKey({}), '');
+  assert.equal(styleMod.readDispatcherStreetMapKey({ MAPTILER_API_KEY: 'short' }), '');
+  assert.equal(styleMod.readDispatcherStreetMapKey({ MAPTILER_API_KEY: 'not valid key!!' }), '');
+  assert.equal(
+    styleMod.readDispatcherStreetMapKey({ MAPTILER_API_KEY: 'EKxAxCrcdNZ2y7klCuo7' }),
+    'EKxAxCrcdNZ2y7klCuo7'
+  );
+});
+
+test('assertStyleHasNoSecrets rejects leaked hosts and keys', () => {
+  assert.throws(() => styleMod.assertStyleHasNoSecrets({ glyphs: 'https://api.maptiler.com/fonts/x' }), /STYLE_LEAKS/);
+  assert.throws(() => styleMod.assertStyleHasNoSecrets({ url: '/x?key=secret' }), /STYLE_LEAKS/);
+});
+
+test('server.js keeps historical basemap function names for contracts', () => {
+  const server = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
+  assert.match(server, /function buildDispatcherStreetLayers\(\)/);
+  assert.match(server, /function buildSameOriginBasemapStyle\(\)/);
+  assert.match(server, /map-basemap-style/);
 });
