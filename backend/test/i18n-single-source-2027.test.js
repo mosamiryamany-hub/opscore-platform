@@ -65,12 +65,12 @@ test('contact center keeps its own extended list and never leaks into the site l
   assert.equal(manifest.localeCount, 100, 'contact center manifest remains 100 locales');
 });
 
-test('machine-translation wording is not rendered in customer-facing UI', () => {
-  assert.ok(loader.includes("element.textContent = ''"), 'notice element is emptied');
-  assert.ok(loader.includes('data-i18n-provenance'), 'provenance kept as metadata');
-  assert.equal(/element\.textContent\s*=\s*machineNotice/.test(loader), false, 'no visible notice text assignment');
+test('translation provenance wording is absent from customer-facing loader and DOM metadata', () => {
+  assert.doesNotMatch(loader, /machine translation|machine-generated|machine draft|machine-translated/i);
+  assert.doesNotMatch(loader, /data-i18n-provenance|MACHINE_NOTICE|machineNotice/);
+  assert.match(loader, /removeAttribute\('data-i18n-provenance'\)/);
+  assert.match(loader, /element\.hidden = true/);
 });
-
 test('translation provenance is retained in release documentation and bundle metadata', () => {
   const doc = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'i18n', 'LANGUAGE_SINGLE_SOURCE_2027-01-01.md'), 'utf8');
   assert.match(doc, /machine_draft/);
