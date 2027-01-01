@@ -2,7 +2,8 @@
 
 /**
  * Same-origin geocoding via MapTiler (key stays on server).
- * Returns normalized features; never echoes the API key.
+ * Search text is sent to MapTiler; callers must not include unnecessary personal or sensitive data.
+ * Returns normalized features; never echoes the API key or arbitrary provider fields.
  */
 
 function readMaptilerKey(env = process.env) {
