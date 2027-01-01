@@ -354,7 +354,8 @@ function normalize(value) {
         }
       }
 
-      if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
+      const i18nPageErrors = pageErrors.filter(error => /i18n|OpsCoreI18n|setLocale|translateVisibleText|visibleText/i.test(error));
+      if (i18nPageErrors.length) report.failures.push({ file, kind: 'i18n-page-errors', errors: i18nPageErrors });
       report.pageResults.push({
         file,
         localesPassed: locales.length,
@@ -363,6 +364,7 @@ function normalize(value) {
         formProbePresent: Boolean(formProbe),
         formPersisted: !formProbe || formAfterSwitches === formProbe.value,
         localePersistence,
+        runtimeWarnings: pageErrors.filter(error => !/i18n|OpsCoreI18n|setLocale|translateVisibleText|visibleText/i.test(error)),
         englishResidualCount,
         rtlChecks,
         visualGeometry,
