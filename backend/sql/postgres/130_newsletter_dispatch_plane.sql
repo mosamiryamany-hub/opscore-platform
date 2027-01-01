@@ -25,6 +25,25 @@ REVOKE ALL ON TABLE public.newsletter_campaigns FROM PUBLIC;
 ALTER TABLE public.newsletter_campaigns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_campaigns FORCE ROW LEVEL SECURITY;
 
+-- Runtime-safe campaign read: the worker never receives direct table SELECT rights.
+CREATE OR REPLACE FUNCTION public.opscore_newsletter_worker_preflight(p_campaign_id text)
+RETURNS TABLE(subject text, body text, content_revision text, status text, approval_status text, queued_count integer)
+LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+SET row_security = off
+AS $fn$
+  SELECT c.subject, c.body, c.content_revision, c.status, c.approval_status,
+         count(q.id)::integer AS queued_count
+    FROM public.newsletter_campaigns c
+    LEFT JOIN public.newsletter_send_queue q
+      ON q.campaign_id = c.id AND q.status = 'queued'
+   WHERE c.id = p_campaign_id
+   GROUP BY c.id, c.subject, c.body, c.content_revision, c.status, c.approval_status
+$fn$;
+
+REVOKE ALL ON FUNCTION public.opscore_newsletter_worker_preflight(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_worker_preflight(text) TO opscore_runtime;
+
 -- Claim up to p_limit queued rows for one worker, skipping rows locked in the last 10 minutes.
 -- Rows whose subscriber is no longer confirmed/sendable are closed as 'suppressed' and skipped.
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_claim(
@@ -48,6 +67,7 @@ BEGIN
     FROM public.newsletter_subscribers s
    WHERE s.email = q.email
      AND q.status = 'queued'
+     AND q.campaign_id = p_campaign_id
      AND (s.status <> 'confirmed'
           OR EXISTS (SELECT 1 FROM public.newsletter_suppressions x WHERE x.email = s.email));
   RETURN QUERY
