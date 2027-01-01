@@ -82,6 +82,32 @@ const server=http.createServer((req,res)=>{
   assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/tiles.json'),'MapLibre must request TileJSON through the same-origin proxy');
   assert.ok(calls.some(x=>x.path==='/api/v1/map/upstream/1/0/0.pbf'),'MapLibre must request a vector tile through the same-origin proxy');
   assert.equal(ready.layers.length,3,'all three tenant GIS geometry layers must register: '+JSON.stringify(ready));
+  await page.evaluate(async () => {
+    if (!window.OpsCoreI18n) throw new Error('I18N_RUNTIME_MISSING_ON_DISPATCHER_MAP');
+    await window.OpsCoreI18n.ready;
+    await window.OpsCoreI18n.setLocale('ar');
+  });
+  await page.waitForFunction(() =>
+    document.documentElement.dir === 'rtl' &&
+    document.querySelector('.maplibregl-ctrl-top-left .maplibregl-ctrl-group') &&
+    document.querySelector('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale'),
+    null,
+    { timeout: 10000 }
+  );
+  const rtlControlPlacement = await page.evaluate(() => ({
+    navigation: Boolean(document.querySelector('.maplibregl-ctrl-top-left .maplibregl-ctrl-group')),
+    scale: Boolean(document.querySelector('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale')),
+    direction: document.documentElement.dir
+  }));
+  assert.deepEqual(rtlControlPlacement, { navigation: true, scale: true, direction: 'rtl' }, 'MapLibre controls must mirror to logical RTL corners');
+  await page.evaluate(async () => window.OpsCoreI18n.setLocale('en'));
+  await page.waitForFunction(() =>
+    document.documentElement.dir === 'ltr' &&
+    document.querySelector('.maplibregl-ctrl-top-right .maplibregl-ctrl-group') &&
+    document.querySelector('.maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale'),
+    null,
+    { timeout: 10000 }
+  );
   assert.equal(ready.fleetTelemetryLayer,true);
   assert.equal(ready.geofenceLayer,true);
   await page.waitForFunction(()=>window.__opscoreDispatcherMapE2E.renderedGeofenceFeatureCount()>0,null,{timeout:10000});
