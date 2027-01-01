@@ -50,6 +50,7 @@ test('all 100 locales carry the full source key set with non-empty values and no
 
 test('no user-visible English copy remains hardcoded in contact-center.html', () => {
   const html = fs.readFileSync(path.join(webRoot, 'contact-center.html'), 'utf8');
+  assert.doesNotMatch(html, /data-i18n-legacy-provenance|data-i18n-machine-notice|machine-notice/i);
   const brandAllowList = ['OPSCORE FIELD', 'OpsCore FIELD ·'];
   const findings = [];
   for (const match of html.matchAll(/>([^<>]*[A-Za-z]{3}[^<>]*)</g)) {
@@ -59,7 +60,7 @@ test('no user-visible English copy remains hardcoded in contact-center.html', ()
     const openTag = html.slice(openTagStart, match.index + 1);
     // <option> content is replaced at runtime by the locale loader from manifest.json.
     if (/<option\b/.test(openTag)) continue;
-    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key|-legacy-provenance)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
+    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
   }
   assert.deepEqual(findings, [], `unkeyed English copy in contact-center.html: ${findings.join(' | ')}`);
 });
