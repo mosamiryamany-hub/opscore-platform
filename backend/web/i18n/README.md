@@ -11,7 +11,7 @@ OpsCore i18n
 **Runtime:** `backend/web/contact-center.html` + `backend/web/contact-center.js` + `backend/web/i18n/i18n-loader.js`  
 **Locale resources:** `backend/web/i18n/locales/` (100 locale JSON resources plus a manifest)
 
-The locale selector is wired into the Contact Center runtime. The interface-language selector is separate from the conversation language. The loader runs before the Contact Center application script, applies text through safe text APIs, preserves placeholders, and handles RTL direction. Legacy provenance notice targets are cleared and hidden; no provenance wording is rendered in the customer interface.
+The locale selector is wired into the Contact Center runtime. The interface-language selector is separate from the conversation language. The loader runs before the Contact Center application script, applies text through safe text APIs, preserves placeholders, and handles RTL direction. Legacy provenance markers are cleared and hidden; no provenance wording is rendered in the customer interface.
 
 ## One canonical coverage statement
 
