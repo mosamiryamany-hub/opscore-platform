@@ -15,7 +15,7 @@
 .cc-topbar .secondary{display:inline-flex;align-items:center;justify-content:center;min-height:38px;text-decoration:none;white-space:nowrap;font-size:11px}
 .cc-topbar .badge{white-space:nowrap}
 .cc-topbar .locale-switch{border-radius:10px;min-height:38px;background:rgba(4,11,22,.8);border-color:#344b67}
-.cc-main 
+
 .cc-main .status-grid{gap:12px;margin-block:14px}
 .cc-main .stat{position:relative;overflow:hidden;min-height:132px;padding:clamp(15px,1.5vw,22px);border:1px solid rgba(108,215,239,.15);border-radius:17px;background:linear-gradient(145deg,rgba(21,39,64,.9),rgba(10,20,36,.96));box-shadow:0 14px 36px rgba(0,0,0,.2);transition:transform .2s,border-color .2s,box-shadow .2s}
 .cc-main .stat:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,var(--cyan),transparent 82%);opacity:.9}
