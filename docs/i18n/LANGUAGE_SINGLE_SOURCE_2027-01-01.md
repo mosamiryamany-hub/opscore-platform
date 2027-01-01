@@ -68,6 +68,13 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 
 The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2 Contact Center pages. The 22-page Playwright report excludes Contact Center by design. Dedicated standalone error/empty-state pages and per-customer white-label pages are not present in the audited repository inventory and are therefore not certified.
 
-## 7. Remediation branch changes (not yet runtime-accepted)\n\n- Added a regression contract asserting that all 23 site locales have a visible bundle with 1,195 unique keys and matching source-map SHA metadata.\n- Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.\n- Added a test contract for the recovery path.\n- The runtime Playwright suite has not yet been rerun against this patch. CI and browser evidence are still required before marking BR-1 closed.\n\n## 8. No false closure
+## 7. Remediation branch changes (not yet runtime-accepted)
+
+- Added a regression contract asserting that all 23 site locales have a visible bundle with 1,195 unique keys and matching source-map SHA metadata.
+- Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.
+- Added a test contract for the recovery path.
+- The runtime Playwright suite has not yet been rerun against this patch. CI and browser evidence are still required before marking BR-1 closed.
+
+## 8. No false closure
 
 No merge, production deployment, or database change is part of this remediation branch. Do not claim full i18n closure until BR-1 through BR-4 and I18N-SHA are closed with repeatable evidence. Contact Center's 100-language capability remains a separate scope.
