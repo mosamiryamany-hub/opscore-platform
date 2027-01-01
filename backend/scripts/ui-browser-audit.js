@@ -185,7 +185,22 @@ async function waitForArabicLocale(page) {
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
           hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
-          heroText: document.querySelector('h1')?.textContent.trim() || ''
+          heroText: document.querySelector('h1')?.textContent.trim() || '',
+          overflowOffenders: [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || '',
+              className: typeof element.className === 'string' ? element.className : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              position: getComputedStyle(element).position,
+              display: getComputedStyle(element).display,
+              visibility: getComputedStyle(element).visibility
+            };
+          }).filter(element => element.width > 0 && (element.right > document.documentElement.clientWidth + 1 || element.left < -1))
+            .sort((a, b) => b.right - a.right).slice(0, 12)
         }));
         const expectedHero = {
           'store.html': 'المنتجات والتوريد والطلبات.',
