@@ -243,7 +243,7 @@ const totals = {
   machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
 };
 
-const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
+const pageLocaleCoverage = (extractedManifest.strings || []).filter((entry) => !fallbackKeys.has(entry.key)).flatMap((entry) =>
   (entry.pages || []).map((page) => ({
     page,
     key: entry.key,
@@ -308,7 +308,26 @@ if (strict) {
     problems.push('APPROVED_WEB_LOCALE_SCOPE_INVALID');
   }
   const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
-  const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
+  const fallbackRegisterPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
+  let fallbackRegister = null;
+  try { fallbackRegister = JSON.parse(fs.readFileSync(fallbackRegisterPath, 'utf8')); } catch { /* strict gate reports the missing register */ }
+  const fallbackKeys = new Set(fallbackRegister && Array.isArray(fallbackRegister.keys) ? fallbackRegister.keys : []);
+  if (!fallbackRegister || fallbackRegister.schemaVersion !== 'opscore.visible-source-fallbacks.v1') {
+    problems.push('VISIBLE_SOURCE_FALLBACK_REGISTER_MISSING_OR_INVALID');
+  } else {
+    if (!fallbackRegister.reason || !/do not yet have reviewed non-English visible translations/.test(fallbackRegister.reason)) {
+      problems.push('VISIBLE_SOURCE_FALLBACK_REASON_MISSING');
+    }
+    for (const key of fallbackKeys) {
+      if (!expectedKeys.has(key)) problems.push(`VISIBLE_SOURCE_FALLBACK_UNKNOWN_KEY:${key}`);
+    }
+    if (fallbackKeys.size !== fallbackRegister.keys.length) problems.push('VISIBLE_SOURCE_FALLBACK_DUPLICATE_KEYS');
+  }
+  // Explicitly registered source fallbacks are intentionally absent from translated bundles.
+  // Keep them in the extraction/map integrity check, but do not misclassify them as missing translations.
+  const expectedShortKeys = new Set([...expectedKeys]
+    .filter((key) => !fallbackKeys.has(key))
+    .map((key) => key.slice('visible.'.length)));
   const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
   let visibleStringMap = null;
   try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
