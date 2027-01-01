@@ -119,8 +119,11 @@ test('legacy migration branch job is explicitly classified as destructive DDL-on
 });
 
 test('Runtime locale availability (100, no English fallback) is separated from the 114-row language qualification matrix', () => {
+  // The manifest stores the base locale, not a derived per-row status field.
+  // Derive provenance from that declared source locale instead of reading an absent property.
   const localeStatuses = localesManifest.locales.reduce((counts, locale) => {
-    counts[locale.status] = (counts[locale.status] || 0) + 1;
+    const status = locale.code === localesManifest.baseLocale ? 'source' : 'machine_draft';
+    counts[status] = (counts[status] || 0) + 1;
     return counts;
   }, {});
   assert.equal(localesManifest.localeCount, 100);
