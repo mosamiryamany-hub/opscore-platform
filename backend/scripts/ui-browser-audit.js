@@ -177,8 +177,11 @@ async function waitForArabicLocale(page) {
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
         if (workspaceBootstrap) await workspaceBootstrap;
         await waitForArabicLocale(page);
-        // Wait for the static page's unauthenticated /api/v1/me bootstrap to finish
-        // before opening the workspace panel for the isolated RTL keyboard test.
+        // The static server returns 404 for /api/v1/me. Wait until establish() has
+        // handled that response and populated the login error before opening the panel.
+        if (file === 'supply-chain.html') {
+          await page.waitForFunction(() => document.getElementById('loginMessage')?.textContent.trim().length > 0, null, { timeout: 5000 });
+        }
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
             const loginPanel = document.getElementById('loginPanel');
