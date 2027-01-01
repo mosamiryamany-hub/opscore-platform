@@ -9,6 +9,11 @@ const baseURL = process.env.OPSC_UI_BASE_URL || 'http://127.0.0.1:4173';
 const artifactDir = path.resolve(process.env.OPSC_I18N_ARTIFACT_DIR || 'i18n-browser-artifacts');
 const localeSource = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'site-locales.json'), 'utf8'));
 const locales = localeSource.locales;
+const visibleStringMap = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-string-map.json'), 'utf8'));
+const visibleBundles = Object.fromEntries(locales.map(locale => [
+  locale.code,
+  JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-translations', locale.code + '.json'), 'utf8'))
+]));
 const htmlPages = fs.readdirSync(webRoot, { withFileTypes: true })
   .filter(entry => entry.isFile() && entry.name.endsWith('.html'))
   .map(entry => entry.name)
@@ -148,6 +153,52 @@ function normalize(value) {
           ensure(state.locale === locale.code && state.lang === locale.code, 'LOCALE_STATE_MISMATCH');
           ensure(state.pickerValue === locale.code, 'PICKER_STATE_MISMATCH');
           if (state.dir !== locale.dir) throw new Error('DIRECTION_MISMATCH_EXPECTED_' + locale.dir + '_GOT_' + state.dir);
+
+          const expectedCounts = new Map();
+          let mappedTextNodes = 0;
+          let expectedTranslatedNodes = 0;
+          const bundle = visibleBundles[locale.code];
+          for (const sourceText of baseline) {
+            const visibleId = visibleStringMap.strings[normalize(sourceText)];
+            if (!visibleId) continue;
+            mappedTextNodes += 1;
+            const shortKey = visibleId.slice('visible.'.length);
+            const translated = normalize(bundle.visible?.[shortKey]);
+            if (!translated) throw new Error('VISIBLE_TRANSLATION_MISSING:' + visibleId);
+            if (locale.code !== 'en' && translated !== normalize(sourceText)) {
+              expectedTranslatedNodes += 1;
+              expectedCounts.set(translated, (expectedCounts.get(translated) || 0) + 1);
+            }
+          }
+          const currentTextNodes = await page.evaluate(() => {
+            const values = [];
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              const parent = node.parentElement;
+              if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-machine-notice]')) continue;
+              if (!parent.getClientRects().length) continue;
+              const value = (node.nodeValue || '').replace(/\\s+/g, ' ').trim();
+              if (value) values.push(value);
+            }
+            return values;
+          });
+          const currentCounts = new Map();
+          for (const value of currentTextNodes) {
+            const key = normalize(value);
+            currentCounts.set(key, (currentCounts.get(key) || 0) + 1);
+          }
+          const missingTranslatedNodes = [];
+          for (const [translated, requiredCount] of expectedCounts) {
+            const foundCount = currentCounts.get(translated) || 0;
+            if (foundCount < requiredCount) missingTranslatedNodes.push({ translated, requiredCount, foundCount });
+          }
+          if (locale.code !== 'en' && mappedTextNodes > 0 && expectedTranslatedNodes === 0) {
+            throw new Error('NO_VISIBLE_TEXT_TRANSLATION_APPLIED');
+          }
+          if (missingTranslatedNodes.length) {
+            throw new Error('VISIBLE_TEXT_TRANSLATION_INCOMPLETE:' + JSON.stringify(missingTranslatedNodes.slice(0, 10)));
+          }
           report.combinations += 1;
           report.passes += 1;
         } catch (error) {
@@ -245,6 +296,7 @@ function normalize(value) {
       report.pageResults.push({
         file,
         localesPassed: locales.length,
+        visibleTextSourceKeys: baseline.filter(sourceText => Boolean(visibleStringMap.strings[normalize(sourceText)])).length,
         pickerOptions: picker.optionCount,
         formProbePresent: Boolean(formProbe),
         formPersisted: !formProbe || formAfterSwitches === formProbe.value,
