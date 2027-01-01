@@ -3,7 +3,7 @@ OpsCore i18n
 - Website UI: **23** locales (`SITE_SUPPORTED`).
 - Contact Center: **100** locales (`SUPPORTED`).
 - Single source of truth for the website switcher: `backend/web/i18n/site-locales.json` (23 locales, dir, nativeName).
-- Translation provenance is NOT rendered or exposed in customer-facing UI/DOM metadata; it is retained only in release documentation and visible-bundle metadata.
+- Translation provenance wording/value is NOT rendered or exposed in customer-facing UI/DOM metadata; a legacy cleanup marker is empty and hidden. Provenance is retained only in release documentation and visible-bundle metadata.
 
 # Contact Center localization — current integrated scope
 
