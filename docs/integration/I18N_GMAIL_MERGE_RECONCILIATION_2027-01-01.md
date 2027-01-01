@@ -166,3 +166,17 @@ Latest checks at this update:
 - PR #1356: both browser/accessibility workflows PASS; CodeQL, operational acceptance and closure security PASS; OpsCore CI and PostGIS still in progress.
 - PR #1354: one browser/accessibility workflow PASS and one FAIL (the warehouse mobile/auth-bootstrap issue is tracked in #1355); OpsCore CI and PostGIS still in progress.
 - PR #1355: latest head has browser/accessibility and full CI workflows running; no conclusion yet.
+
+
+## Addendum — strict audit now understands source fallbacks
+
+The first full CI run exposed a real contract gap: `generate-i18n-extracted-manifest.js` already excludes registered source fallbacks, but `i18n-coverage-audit.js --strict` still treated those same map entries as unknown keys and reported them missing from English catalog bundles. This made a correctly registered source fallback fail strict acceptance.
+
+PR #1354 now includes a root-cause audit change at head `8bea4d1723ad8575207894a0f8d598d0ba10422b`:
+- Strict audit loads and validates `visible-source-fallbacks.json`.
+- Registered fallback IDs are excluded from the map-versus-manifest unknown-key check.
+- Registered fallback IDs are excluded from the per-page English-catalog missing-key check.
+- The strict audit verifies fallback IDs exist in the visible map, are absent from the extracted manifest, and are absent from every generated visible locale bundle.
+- The coverage register reports the source-fallback count separately instead of silently counting these strings as translated.
+
+This preserves the distinction between 1,195 manifest-tracked visible strings and 64 explicit source fallbacks. The 100 Contact Center locale catalogs are not altered or padded with English copies. CI for the new #1354 head is running; the strict test is not yet marked PASS.
