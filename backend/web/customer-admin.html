@@ -11,6 +11,10 @@ body{margin:0}
 .sc-login form{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 .sc-login label{width:auto;min-width:0;overflow-wrap:anywhere;word-break:normal}
 .sc-login{margin-inline:auto}
+/* Prevent intrinsic grid children and long status text from expanding the RTL login panel. */
+.sc-login form>*{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.sc-login form label>*{min-width:0;max-width:100%}
+.sc-login form input{display:block;width:100%;min-width:0;max-width:100%}
 </style>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
