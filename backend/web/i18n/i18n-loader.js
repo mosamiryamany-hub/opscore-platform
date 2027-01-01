@@ -327,19 +327,15 @@
     if (generation !== requestGeneration) return locale;
     locale = selectedLocale;
     dict = selectedDict;
-    // Build a reverse index for recreated text nodes. Duplicate translations are
-    // deliberately excluded so we never guess which source string was intended.
-    const reverseCandidates = new Map();
+    // Keep reverse mappings across locale switches: a page script may recreate a
+    // node using text from the locale that was active immediately before this one.
+    // Ambiguous translations are marked null and are never guessed.
     for (const [sourceText, key] of Object.entries(visibleTextMap)) {
       const translated = lookup(key);
       if (typeof translated !== 'string' || !translated.trim()) continue;
-      const prior = reverseCandidates.get(translated);
-      if (prior === undefined) reverseCandidates.set(translated, sourceText);
-      else if (prior !== sourceText) reverseCandidates.set(translated, null);
+      if (!visibleTextReverse.has(translated)) visibleTextReverse.set(translated, sourceText);
+      else if (visibleTextReverse.get(translated) !== sourceText) visibleTextReverse.set(translated, null);
     }
-    visibleTextReverse = new Map(
-      [...reverseCandidates].filter(([, sourceText]) => typeof sourceText === 'string')
-    );
     if (options.emit && selectedLocale !== candidate) {
       try { localStorage.setItem('opscore.locale', selectedLocale); } catch { /* storage can be blocked */ }
     }
