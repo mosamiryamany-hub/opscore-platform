@@ -38,13 +38,13 @@ async function boot(pagePath, supported) {
     createDocumentFragment() { return makeElement(); }
   };
   const windowListeners = Object.create(null);
-  let noticeApplications = 0;
+  let cleanupApplications = 0;
   const i18n = {
     ready: Promise.resolve(),
     supported: supported.slice(),
     locale: 'en',
-    async setLocale(code) { this.locale = code; this.applyNotice(); return code; },
-    applyNotice() { noticeApplications += 1; const target = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined); if (target) { target.textContent = ''; target.hidden = true; delete target.attributes['data-i18n-provenance']; } }
+    async setLocale(code) { this.locale = code; this.clearLegacyProvenance(); return code; },
+    clearLegacyProvenance() { cleanupApplications += 1; const target = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined); if (target) { target.textContent = ''; target.hidden = true; delete target.attributes['data-i18n-provenance']; } }
   };
   const window = {
     OpsCoreI18n: i18n,
@@ -62,37 +62,37 @@ async function boot(pagePath, supported) {
   const notice = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined);
   assert.ok(select, 'global language selector must be mounted');
   assert.equal(notice, undefined, 'no provenance placeholder is mounted in customer UI');
-  return { select, notice, i18n, windowListeners, get noticeApplications() { return noticeApplications; } };
+  return { select, notice, i18n, windowListeners, get cleanupApplications() { return cleanupApplications; } };
 }
 
 const webLocales = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja','tr','ko','id','nl','pl','bn','ur','vi','th','uk','el'];
 const contactCenterLocales = Array.from({ length: 100 }, (_, index) => 'cc-' + index);
 
-test('website language selector uses the approved 23-locale allowlist and hides legacy provenance copy', async () => {
+test('website language selector uses the approved 23-locale allowlist without a provenance placeholder', async () => {
   const app = await boot('/store.html', webLocales);
   assert.equal(app.select.children.length, 23);
   assert.equal(app.select.value, 'en');
-  assert.equal(app.noticeApplications, 1);
+  assert.equal(app.cleanupApplications, 1);
   assert.equal(app.notice, undefined);
   app.windowListeners['opscore:localechange'][0]();
-  assert.equal(app.noticeApplications, 2);
+  assert.equal(app.cleanupApplications, 2);
 });
 
 test('contact-center room selects all 100 locales without rendering provenance copy', async () => {
   const app = await boot('/contact-center-room.html', contactCenterLocales);
   assert.equal(app.select.children.length, 100);
   assert.equal(app.select.value, 'en');
-  assert.equal(app.noticeApplications, 1);
+  assert.equal(app.cleanupApplications, 1);
   assert.equal(app.notice.textContent, '');
   assert.equal(app.notice.hidden, true);
   app.windowListeners['opscore:localechange'][0]();
-  assert.equal(app.noticeApplications, 2);
+  assert.equal(app.cleanupApplications, 2);
 });
 
 test('platform language controller never hardcodes an Arabic translation notice', () => {
   assert.doesNotMatch(source, /ترجمة آلية/);
   assert.match(source, /contact-center\(\?:-room\)\?/);
-  assert.match(source, /i18n\.applyNotice\(\)/);
+  assert.match(source, /i18n\.clearLegacyProvenance\(\)/);
   assert.match(source, /site-locales\.json/);
   assert.match(source, /const available=/);
 });
