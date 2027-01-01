@@ -1,0 +1,248 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const webRoot = path.resolve(__dirname, '..', 'web');
+const baseURL = process.env.OPSC_UI_BASE_URL || 'http://127.0.0.1:4173';
+const artifactDir = path.resolve(process.env.OPSC_I18N_ARTIFACT_DIR || 'i18n-browser-artifacts');
+const localeSource = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'site-locales.json'), 'utf8'));
+const locales = localeSource.locales;
+const htmlPages = fs.readdirSync(webRoot, { withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith('.html'))
+  .map(entry => entry.name)
+  .filter(name => !/^contact-center(?:-room)?\.html$/i.test(name))
+  .sort();
+const screenshotPages = new Set(['index.html', 'control-room.html', 'world-control-room.html', 'digital-twin-room.html']);
+
+function ensure(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function normalize(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
+(async () => {
+  fs.mkdirSync(artifactDir, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const report = {
+    schemaVersion: 'opscore.i18n-browser-acceptance.v1',
+    baseURL,
+    pageCount: htmlPages.length,
+    localeCount: locales.length,
+    combinations: 0,
+    passes: 0,
+    failures: [],
+    networkDiagnostics: [],
+    pageResults: [],
+    screenshots: []
+  };
+
+  try {
+    ensure(htmlPages.length === 22, 'EXPECTED_22_SITE_HTML_PAGES_FOUND_' + htmlPages.length);
+    ensure(locales.length === 23, 'EXPECTED_23_SITE_LOCALES_FOUND_' + locales.length);
+    ensure(locales.some(item => item.code === 'en'), 'ENGLISH_LOCALE_MISSING');
+    ensure(locales.some(item => item.code === 'ar' && item.dir === 'rtl'), 'ARABIC_RTL_LOCALE_MISSING');
+
+    for (const file of htmlPages) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      const pending = new Map();
+      const pageErrors = [];
+      page.on('request', request => pending.set(request, { url: request.url(), startedAt: Date.now() }));
+      page.on('requestfinished', request => pending.delete(request));
+      page.on('requestfailed', request => pending.delete(request));
+      page.on('pageerror', error => pageErrors.push(String(error)));
+
+      await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== new URL(baseURL).origin) return route.abort();
+        if (url.pathname.startsWith('/api/')) {
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [], items: [] }) });
+        }
+        return route.continue();
+      });
+
+      let response;
+      try {
+        response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 20000 });
+      } catch (error) {
+        report.failures.push({ file, kind: 'navigation', error: String(error) });
+        await context.close();
+        continue;
+      }
+      if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
+
+      try {
+        await page.waitForFunction(() => Boolean(window.OpsCoreI18n && window.OpsCoreI18n.ready), null, { timeout: 15000 });
+        await page.evaluate(() => window.OpsCoreI18n.ready);
+        await page.waitForSelector('#opscorePlatformLanguage', { state: 'visible', timeout: 15000 });
+      } catch (error) {
+        report.failures.push({ file, kind: 'i18n-readiness', error: String(error) });
+        await context.close();
+        continue;
+      }
+
+      const networkIdle = { reached: false, pending: [] };
+      try {
+        await page.waitForLoadState('networkidle', { timeout: 4000 });
+        networkIdle.reached = true;
+      } catch {
+        networkIdle.pending = [...pending.values()].map(item => ({
+          url: item.url,
+          pendingMs: Date.now() - item.startedAt
+        }));
+      }
+      report.networkDiagnostics.push({ file, ...networkIdle });
+
+      const picker = await page.locator('#opscorePlatformLanguage').evaluate(element => ({
+        optionCount: element.options.length,
+        value: element.value
+      }));
+      if (picker.optionCount !== 23 || picker.value !== 'en') {
+        report.failures.push({ file, kind: 'picker-contract', picker });
+      }
+
+      const baseline = await page.evaluate(() => {
+        const values = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-machine-notice]')) continue;
+          if (!parent.getClientRects().length) continue;
+          const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+          if (value) values.push(value);
+        }
+        return values;
+      });
+      const baselineSet = new Set(baseline);
+
+      const formProbe = await page.evaluate(() => {
+        const element = [...document.querySelectorAll('input[type="text"],input:not([type]),textarea')]
+          .find(item => !item.disabled && !item.readOnly && item.getClientRects().length);
+        if (!element) return null;
+        element.value = 'OPScore-i18n-persistence-probe';
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+        return { id: element.id, name: element.name, value: element.value };
+      });
+
+      for (const locale of locales) {
+        try {
+          await page.evaluate(async code => {
+            await window.OpsCoreI18n.setLocale(code);
+            const pickerElement = document.getElementById('opscorePlatformLanguage');
+            if (pickerElement) pickerElement.value = window.OpsCoreI18n.locale;
+          }, locale.code);
+          await page.waitForFunction(code => window.OpsCoreI18n?.locale === code &&
+            document.documentElement.lang === code &&
+            document.documentElement.dir === (code === 'ar' || code === 'ur' ? 'rtl' : 'ltr'), locale.code, { timeout: 10000 });
+          const state = await page.evaluate(() => ({
+            locale: window.OpsCoreI18n.locale,
+            lang: document.documentElement.lang,
+            dir: document.documentElement.dir,
+            pickerValue: document.getElementById('opscorePlatformLanguage')?.value
+          }));
+          ensure(state.locale === locale.code && state.lang === locale.code, 'LOCALE_STATE_MISMATCH');
+          ensure(state.pickerValue === locale.code, 'PICKER_STATE_MISMATCH');
+          if (state.dir !== locale.dir) throw new Error('DIRECTION_MISMATCH_EXPECTED_' + locale.dir + '_GOT_' + state.dir);
+          report.combinations += 1;
+          report.passes += 1;
+        } catch (error) {
+          report.failures.push({ file, locale: locale.code, kind: 'locale-switch', error: String(error) });
+        }
+      }
+
+      const formAfterSwitches = formProbe ? await page.evaluate(probe => {
+        const element = probe.id ? document.getElementById(probe.id) : [...document.querySelectorAll('input,textarea')].find(item => item.name === probe.name);
+        return element ? element.value : null;
+      }, formProbe) : null;
+      if (formProbe && formAfterSwitches !== formProbe.value) {
+        report.failures.push({ file, kind: 'form-state-lost', expected: formProbe.value, actual: formAfterSwitches });
+      }
+
+      await page.evaluate(async () => window.OpsCoreI18n.setLocale('en'));
+      await page.waitForFunction(() => window.OpsCoreI18n?.locale === 'en' && document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
+
+      const residual = await page.evaluate(() => {
+        const values = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-machine-notice]')) continue;
+          if (!parent.getClientRects().length) continue;
+          const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+          if (value && /[^\u0000-\u007F]/.test(value)) values.push(value);
+        }
+        return values;
+      });
+      const foreignResiduals = [...new Set(residual.filter(value => !baselineSet.has(value)))];
+      if (foreignResiduals.length) {
+        report.failures.push({ file, kind: 'english-reset-foreign-residuals', count: foreignResiduals.length, values: foreignResiduals.slice(0, 20) });
+      }
+
+      const rtlChecks = [];
+      await page.evaluate(async () => window.OpsCoreI18n.setLocale('ar'));
+      for (const viewport of [{ name: 'mobile', width: 390, height: 844 }, { name: 'tablet', width: 768, height: 1024 }, { name: 'desktop', width: 1440, height: 900 }]) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        const layout = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          bodyDirection: getComputedStyle(document.body).direction,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth
+        }));
+        const overflow = Math.max(layout.documentWidth, layout.bodyWidth) > layout.viewportWidth + 1;
+        rtlChecks.push({ viewport: viewport.name, ...layout, overflow });
+        if (layout.dir !== 'rtl' || layout.bodyDirection !== 'rtl' || overflow) {
+          report.failures.push({ file, kind: 'rtl-layout', viewport: viewport.name, layout });
+        }
+        if (screenshotPages.has(file)) {
+          const name = file.replace(/\.html$/, '') + '-ar-' + viewport.name + '.png';
+          await page.screenshot({ path: path.join(artifactDir, name), fullPage: true });
+          report.screenshots.push(name);
+        }
+      }
+
+      if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
+      report.pageResults.push({
+        file,
+        localesPassed: locales.length,
+        pickerOptions: picker.optionCount,
+        formProbePresent: Boolean(formProbe),
+        formPersisted: !formProbe || formAfterSwitches === formProbe.value,
+        englishResidualCount: foreignResiduals.length,
+        rtlChecks,
+        networkIdle
+      });
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+
+  const output = path.join(artifactDir, 'report.json');
+  fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
+  const summary = {
+    pages: report.pageResults.length,
+    locales: locales.length,
+    combinations: report.combinations,
+    passes: report.passes,
+    failures: report.failures.length,
+    networkIdleTimeouts: report.networkDiagnostics.filter(item => !item.reached).length,
+    screenshots: report.screenshots.length,
+    report: output
+  };
+  console.log(JSON.stringify(summary, null, 2));
+  if (report.failures.length || report.combinations !== 22 * 23) {
+    console.error(JSON.stringify(report.failures, null, 2));
+    process.exitCode = 1;
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
