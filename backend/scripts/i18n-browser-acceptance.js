@@ -163,6 +163,20 @@ function normalize(value) {
         report.failures.push({ file, kind: 'form-state-lost', expected: formProbe.value, actual: formAfterSwitches });
       }
 
+      const expectedPersistedLocale = locales[locales.length - 1].code;
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+      await page.waitForFunction(() => Boolean(window.OpsCoreI18n && window.OpsCoreI18n.ready), null, { timeout: 15000 });
+      await page.evaluate(() => window.OpsCoreI18n.ready);
+      await page.waitForFunction(code => window.OpsCoreI18n?.locale === code, expectedPersistedLocale, { timeout: 10000 });
+      const localePersistence = await page.evaluate(() => ({
+        stored: localStorage.getItem('opscore.locale'),
+        active: window.OpsCoreI18n.locale,
+        lang: document.documentElement.lang
+      }));
+      if (localePersistence.stored !== expectedPersistedLocale || localePersistence.active !== expectedPersistedLocale) {
+        report.failures.push({ file, kind: 'locale-persistence-failed', expected: expectedPersistedLocale, localePersistence });
+      }
+
       await page.evaluate(async () => window.OpsCoreI18n.setLocale('en'));
       await page.waitForFunction(() => window.OpsCoreI18n?.locale === 'en' && document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
 
@@ -215,6 +229,7 @@ function normalize(value) {
         pickerOptions: picker.optionCount,
         formProbePresent: Boolean(formProbe),
         formPersisted: !formProbe || formAfterSwitches === formProbe.value,
+        localePersistence,
         englishResidualCount: foreignResiduals.length,
         rtlChecks,
         networkIdle
