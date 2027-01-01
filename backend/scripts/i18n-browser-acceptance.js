@@ -10,6 +10,7 @@ const artifactDir = path.resolve(process.env.OPSC_I18N_ARTIFACT_DIR || 'i18n-bro
 const localeSource = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'site-locales.json'), 'utf8'));
 const locales = localeSource.locales;
 const visibleStringMap = JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-string-map.json'), 'utf8'));
+const sourceByVisibleId = new Map(Object.entries(visibleStringMap.strings).map(([source, id]) => [id, source]));
 const visibleBundles = Object.fromEntries(locales.map(locale => [
   locale.code,
   JSON.parse(fs.readFileSync(path.join(webRoot, 'i18n', 'visible-translations', locale.code + '.json'), 'utf8'))
@@ -134,7 +135,7 @@ function normalize(value) {
       for (const locale of locales.filter(item => item.code !== 'en')) {
         for (const [key, value] of Object.entries(visibleBundles[locale.code].visible || {})) {
           const normalized = normalize(value);
-          const sourceText = Object.keys(visibleStringMap.strings).find(source => visibleStringMap.strings[source] === 'visible.' + key);
+          const sourceText = sourceByVisibleId.get('visible.' + key);
           if (normalized && sourceText && normalized !== normalize(sourceText) && !baselineSet.has(normalized)) {
             nonEnglishTranslationValues.add(normalized);
           }
