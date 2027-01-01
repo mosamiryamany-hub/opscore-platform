@@ -41,6 +41,14 @@ const EXPECTED_SEARCH_PATH = {
   'public.opscore_owner_approval_fingerprint(text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_owner_approval_restore(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_owner_approval_expire_sweep(text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_signup(text,text,text,text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_confirm(text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_unsubscribe(text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_claim(text,integer,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_mark_sent(text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_mark_failed(text,text,text,boolean)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_suppress(text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_unsubscribe_email(text)': 'pg_catalog, public, pg_temp',
 };
 
 const ALLOWLIST = {
@@ -66,6 +74,14 @@ const ALLOWLIST = {
   'public.opscore_owner_approval_fingerprint(text,text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_owner_approval_restore(text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_owner_approval_expire_sweep(text)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_newsletter_signup(text,text,text,text,text,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_confirm(text)': ['opscore_runtime'],
+  'public.opscore_newsletter_unsubscribe(text)': ['opscore_runtime'],
+  'public.opscore_newsletter_claim(text,integer,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_mark_sent(text,text,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_mark_failed(text,text,text,boolean)': ['opscore_runtime'],
+  'public.opscore_newsletter_suppress(text,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_unsubscribe_email(text)': ['opscore_runtime'],
 };
 
 test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY DEFINER function', async t => {
@@ -128,6 +144,13 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
     assert.ok(spatial, 'spatial viewport function must exist');
     assert.equal(spatial.owner, 'opscore_auth_definer', 'spatial SECURITY DEFINER must be owned by the dedicated non-login definer');
     assert.ok(spatial.config.includes('row_security=off'), 'spatial viewport must pin row_security=off');
+
+    const newsletterFunctions = catalog.rows.filter(row => row.signature.startsWith('opscore_newsletter_'));
+    assert.equal(newsletterFunctions.length, 8, 'all eight newsletter SECURITY DEFINER helpers must be inventoried');
+    for (const row of newsletterFunctions) {
+      assert.ok(row.config.includes('row_security=off'),
+        `${row.schema_name}.${row.signature} must pin row_security=off`);
+    }
 
     const attest = catalog.rows.find(row => `${row.schema_name}.${row.signature}` === 'public.opscore_attest_migration_056(text)');
     assert.ok(attest && attest.config.includes('row_security=off'), 'attestation function must pin row_security=off');
