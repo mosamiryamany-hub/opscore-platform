@@ -19,7 +19,7 @@
   const isContactCenter = /(?:^|\/)contact-center(?:-room)?(?:\.html)?$/i.test(location.pathname);
   loadLoader().then(async i18n=>{
     await i18n.ready;let entries=[];
-    try{const r=await fetch('/i18n/site-locales.json',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const m=await r.json();entries=(Array.isArray(m.locales)?m.locales:[]).filter(x=>x&&x.code);}catch(_){try{const r2=await fetch('/i18n/locales/manifest.json',{headers:{Accept:'application/json'}});if(!r2.ok)throw Error();const m2=await r2.json();entries=Array.isArray(m2.locales)?m2.locales.filter(x=>x&&x.code&&(isContactCenter||x.webSelectable===true)):[];}catch(_2){}}
+    try{const r=await fetch('/i18n/site-locales.json',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const m=await r.json();entries=(Array.isArray(m.locales)?m.locales:[]).filter(x=>x&&x.code);}catch(_){try{const r2=await fetch('/i18n/locales/manifest.json',{headers:{Accept:'application/json'}});if(!r2.ok)throw Error();const m2=await r2.json();entries=Array.isArray(m2.locales)?m2.locales.filter(x=>x&&x.code&&x.webSelectable===true):[];}catch(_2){}}
     const names=new Map(entries.map(x=>[x.code,x.nativeName]));
     const avail=i18n.supported;const single=entries.map(x=>x.code);const available=single.length?single.filter(c=>avail.includes(c)):avail;
     if(!isContactCenter&&!available.length)throw new Error('APPROVED_WEB_LOCALES_UNAVAILABLE');
