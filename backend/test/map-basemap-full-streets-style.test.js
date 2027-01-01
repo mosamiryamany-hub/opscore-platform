@@ -21,6 +21,12 @@ test('vendored MapTiler Streets same-origin style is complete and host-free', ()
   assert.match(String(style.glyphs || ''), /\/api\/v1\/map\/upstream\/glyphs/);
   assert.match(String(style.sprite || ''), /\/api\/v1\/map\/upstream\/sprite/);
   const planet = style.sources && (style.sources.maptiler_planet || style.sources.openmaptiles);
+  for (const [sourceId, source] of Object.entries(style.sources || {})) {
+    assert.ok(source && typeof source === 'object', 'source ' + sourceId + ' must be an object');
+    if (source.type === 'vector') assert.ok((typeof source.url === 'string' && source.url) || (Array.isArray(source.tiles) && source.tiles.length), 'vector source ' + sourceId + ' must declare url or tiles');
+  }
+  assert.equal(style.sources.maptiler_attribution, undefined, 'attribution must belong to a valid tile source, not an unused incomplete vector source');
+  assert.match(String(planet?.attribution || ''), /MapTiler/);
   assert.ok(planet && /\/api\/v1\/map\/upstream\/tiles\.json/.test(String(planet.url || '')), 'vector source must use same-origin tiles.json');
 });
 
