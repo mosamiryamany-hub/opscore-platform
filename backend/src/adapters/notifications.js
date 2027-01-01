@@ -155,7 +155,7 @@ function validateEmailHeaders(headers) {
   return Object.entries(headers).map(([name, value]) => {
     const key = String(name);
     const val = String(value);
-    if (!/^[A-Za-z0-9-]{1,78}$/.test(key) || /[\\r\\n]/.test(val) || val.length > 2000) {
+    if (!/^[A-Za-z0-9-]{1,78}$/.test(key) || /[\r\n]/.test(val) || val.length > 2000) {
       const err = new Error('EMAIL_HEADERS_INVALID'); err.code = 'EMAIL_HEADERS_INVALID'; throw err;
     }
     return [key, val];
@@ -167,7 +167,7 @@ function encodeMimeHeader(value) {
 }
 
 function encodeBase64Url(value) {
-  return Buffer.from(value, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return Buffer.from(value, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 async function sendGmailEmail({ to, subject, text, headers }, cfg = {}) {
@@ -177,11 +177,11 @@ async function sendGmailEmail({ to, subject, text, headers }, cfg = {}) {
   const from = cfg.from || env('OPSC_NOTIFY_EMAIL_FROM');
   const recipient = String(to || '').trim();
   const sender = String(from || '').trim();
-  const addressPattern = /^[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+$/;
+  const addressPattern = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
   if (!clientId || !clientSecret || !refreshToken || !sender) {
     const err = new Error('EMAIL_PROVIDER_CREDENTIALS_MISSING'); err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING'; throw err;
   }
-  if (!addressPattern.test(recipient) || !addressPattern.test(sender) || /[\\r\\n]/.test(recipient) || /[\\r\\n]/.test(sender) || /[\\r\\n]/.test(String(subject || ''))) {
+  if (!addressPattern.test(recipient) || !addressPattern.test(sender) || /[\r\n]/.test(recipient) || /[\r\n]/.test(sender) || /[\r\n]/.test(String(subject || ''))) {
     const err = new Error('EMAIL_ADDRESS_INVALID'); err.code = 'EMAIL_ADDRESS_INVALID'; throw err;
   }
   const safeHeaders = validateEmailHeaders(headers);
@@ -206,8 +206,8 @@ async function sendGmailEmail({ to, subject, text, headers }, cfg = {}) {
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64', '',
-    bodyLines.join('\\r\\n')
-  ].join('\\r\\n');
+    bodyLines.join('\r\n')
+  ].join('\r\n');
   const sendResponse = await postJson(
     'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
     { authorization: 'Bearer ' + tokenPayload.access_token },
