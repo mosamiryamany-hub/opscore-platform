@@ -15,7 +15,7 @@ const css = read('commerce-store.css');
 const js = read('commerce-store.js');
 
 test('idempotency keys use cryptographic randomness only', () => {
-  assert.doesNotMatch(js, /Math\\.random\\s*\\(/);
+  assert.doesNotMatch(js, /Math\.random\s*\(/);
   assert.match(js, /getRandomValues/);
 });
 
