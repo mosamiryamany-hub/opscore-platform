@@ -199,8 +199,11 @@ test('Gmail API adapter refreshes OAuth credentials and sends through the Gmail 
     assert.ok(payload.raw.length > 0);
     const mime = Buffer.from(payload.raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
     assert.match(mime, /To: buyer@example\.test/);
-    assert.match(mime, /OpsCore source-code opportunity/);
-    assert.match(mime, /A short, individually reviewed message\./);
+    const subjectHeader = mime.match(/^Subject: =\?UTF-8\?B\?([^?]+)\?=$/m);
+    assert.ok(subjectHeader, 'Gmail subject must use a valid RFC 2047 UTF-8 encoded-word');
+    assert.equal(Buffer.from(subjectHeader[1], 'base64').toString('utf8'), 'OpsCore source-code opportunity');
+    const body = mime.split(/\r\n\r\n/).slice(1).join('\r\n\r\n').trim();
+    assert.equal(Buffer.from(body, 'base64').toString('utf8'), 'A short, individually reviewed message.');
   } finally {
     https.request = originalRequest;
   }
