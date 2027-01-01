@@ -153,7 +153,7 @@ async function main() {
     // Migration 118 adds eight owner-approval entry points; the newsletter
     // dispatch plane adds 7 more in this branch. Every public definer must pin search_path.
     add('all_public_security_definer_paths_pinned',
-      definerPaths.total === 26 && definerPaths.pinned === 26);
+      definerPaths.total === 27 && definerPaths.pinned === 27);
 
     const otherCaller = (await client.query(
       "SELECT pg_has_role(current_user, 'neondb_owner', 'MEMBER') AS runtime_is_neondb_owner_member"
