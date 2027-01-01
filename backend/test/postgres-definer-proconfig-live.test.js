@@ -45,8 +45,8 @@ const EXPECTED_SEARCH_PATH = {
   'public.opscore_newsletter_confirm(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_unsubscribe(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_claim(text,integer,text)': 'pg_catalog, public, pg_temp',
-  'public.opscore_newsletter_mark_sent(text,text,text)': 'pg_catalog, public, pg_temp',
-  'public.opscore_newsletter_mark_failed(text,text,text,boolean)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_mark_sent(text,text,text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_suppress(text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_unsubscribe_email(text)': 'pg_catalog, public, pg_temp',
 };
@@ -78,8 +78,8 @@ const ALLOWLIST = {
   'public.opscore_newsletter_confirm(text)': ['opscore_runtime'],
   'public.opscore_newsletter_unsubscribe(text)': ['opscore_runtime'],
   'public.opscore_newsletter_claim(text,integer,text)': ['opscore_runtime'],
-  'public.opscore_newsletter_mark_sent(text,text,text)': ['opscore_runtime'],
-  'public.opscore_newsletter_mark_failed(text,text,text,boolean)': ['opscore_runtime'],
+  'public.opscore_newsletter_mark_sent(text,text,text,text,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)': ['opscore_runtime'],
   'public.opscore_newsletter_suppress(text,text)': ['opscore_runtime'],
   'public.opscore_newsletter_unsubscribe_email(text)': ['opscore_runtime'],
 };
