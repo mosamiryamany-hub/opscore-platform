@@ -14,6 +14,11 @@ const html = read('commerce-store.html');
 const css = read('commerce-store.css');
 const js = read('commerce-store.js');
 
+test('idempotency keys use cryptographic randomness only', () => {
+  assert.doesNotMatch(js, /Math\\.random\\s*\\(/);
+  assert.match(js, /getRandomValues/);
+});
+
 test('the store is its own surface: own page, own stylesheet, own script, no shared kit', () => {
   assert.match(html, /data-opscore-surface="commerce-store"/);
   assert.ok(html.includes('/commerce-store.css'), 'own stylesheet');
