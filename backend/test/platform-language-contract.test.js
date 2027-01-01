@@ -92,7 +92,7 @@ test('contact-center room selects all 100 locales without rendering provenance c
 test('platform language controller never hardcodes an Arabic translation notice', () => {
   assert.doesNotMatch(source, /ترجمة آلية/);
   assert.match(source, /contact-center\(\?:-room\)\?/);
-  assert.match(source, /i18n\.clearLegacyProvenance\(\)/);
+  assert.match(source, /i18n\.clearLegacyProvenance\?\.\(\)/);
   assert.match(source, /site-locales\.json/);
   assert.match(source, /const available=/);
 });
