@@ -123,8 +123,10 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
     throw err;
   }
-  if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(recipient) ||
-      /[\r\n]/.test(recipient) || /[\r\n]/.test(String(from))) {
+  const sender = String(from || '').trim();
+  const addressPattern = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
+  if (!addressPattern.test(recipient) || !addressPattern.test(sender) ||
+      /[\r\n]/.test(recipient) || /[\r\n]/.test(sender)) {
     const err = new Error('EMAIL_ADDRESS_INVALID');
     err.code = 'EMAIL_ADDRESS_INVALID';
     throw err;
@@ -152,7 +154,7 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
   const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
   const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
   const mime = [
-    'From: ' + from, 'To: ' + recipient,
+    'From: ' + sender, 'To: ' + recipient,
     'Subject: ' + encodeMimeHeader(safeSubject),
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
