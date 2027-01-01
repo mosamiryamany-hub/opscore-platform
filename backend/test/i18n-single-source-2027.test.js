@@ -101,6 +101,12 @@ test('translation provenance is retained in release documentation and bundle met
   assert.equal(releaseRegister.nativeReviewStatus, 'not_native_reviewed');
 });
 
+test('brand identity text is not treated as translatable visible content', () => {
+  assert.match(loader, /data-branding-platform/);
+  const browserAcceptance = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'i18n-browser-acceptance.js'), 'utf8');
+  assert.match(browserAcceptance, /\[data-branding-platform\]/);
+});
+
 test('dynamic visible text nodes can recover their canonical source after replacement', () => {
   assert.match(loader, /visibleSourceById/);
   assert.match(loader, /visibleTextReverse/);
