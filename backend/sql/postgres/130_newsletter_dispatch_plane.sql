@@ -5,6 +5,11 @@
 CREATE TABLE IF NOT EXISTS public.newsletter_campaigns (
   id TEXT PRIMARY KEY,
   subject TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  content_revision TEXT NOT NULL DEFAULT '',
+  approval_status TEXT NOT NULL DEFAULT 'pending' CHECK (approval_status IN ('pending','approved','rejected')),
+  approved_by TEXT,
+  approved_at TEXT,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','queued','sending','sent','paused')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
@@ -13,6 +18,8 @@ CREATE TABLE IF NOT EXISTS public.newsletter_campaigns (
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_at TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS provider_message_id TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_by TEXT;
+ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS lease_token TEXT;
+ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS available_at TEXT;
 
 REVOKE ALL ON TABLE public.newsletter_campaigns FROM PUBLIC;
 ALTER TABLE public.newsletter_campaigns ENABLE ROW LEVEL SECURITY;
@@ -22,7 +29,7 @@ ALTER TABLE public.newsletter_campaigns FORCE ROW LEVEL SECURITY;
 -- Rows whose subscriber is no longer confirmed/sendable are closed as 'suppressed' and skipped.
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_claim(
   p_campaign_id text, p_limit integer, p_worker text
-) RETURNS TABLE(campaign_id text, email text)
+) RETURNS TABLE(campaign_id text, email text, attempts integer, lease_token text)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 SET row_security = off
@@ -49,21 +56,24 @@ BEGIN
       FROM public.newsletter_send_queue q
      WHERE q.status = 'queued'
        AND q.campaign_id = p_campaign_id
+       AND (q.available_at IS NULL OR q.available_at <= v_now)
        AND (q.locked_at IS NULL OR q.locked_at < to_char((now() AT TIME ZONE 'utc') - interval '10 minutes', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+       AND EXISTS (SELECT 1 FROM public.newsletter_campaigns c WHERE c.id = q.campaign_id AND c.status = 'queued' AND c.approval_status = 'approved')
      ORDER BY q.id
      FOR UPDATE SKIP LOCKED
      LIMIT p_limit
   )
   UPDATE public.newsletter_send_queue q
-     SET locked_at = v_now, locked_by = COALESCE(p_worker, 'worker'), attempts = q.attempts
+     SET locked_at = v_now, locked_by = COALESCE(p_worker, 'worker'),
+         lease_token = md5(random()::text || clock_timestamp()::text || q.id::text), attempts = q.attempts
     FROM picked
    WHERE q.id = picked.id
-   RETURNING q.campaign_id, q.email;
+   RETURNING q.campaign_id, q.email, q.attempts, q.lease_token;
 END
 $fn$;
 
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_mark_sent(
-  p_campaign text, p_email text, p_message_id text
+  p_campaign text, p_email text, p_message_id text, p_worker text, p_lease_token text
 ) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 SET row_security = off
@@ -72,15 +82,16 @@ DECLARE v_now text := to_char((now() AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:
 BEGIN
   UPDATE public.newsletter_send_queue
      SET status = 'sent', sent_at = v_now, provider_message_id = p_message_id,
-         last_error = NULL, locked_at = NULL, locked_by = NULL
-   WHERE campaign_id = p_campaign AND email = p_email AND status = 'queued';
+         last_error = NULL, locked_at = NULL, locked_by = NULL, lease_token = NULL, available_at = NULL
+   WHERE campaign_id = p_campaign AND email = p_email AND status = 'queued'
+     AND locked_by = p_worker AND lease_token = p_lease_token;
   IF NOT FOUND THEN RETURN 'not_claimed'; END IF;
   RETURN 'sent';
 END
 $fn$;
 
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_mark_failed(
-  p_campaign text, p_email text, p_error text, p_final boolean
+  p_campaign text, p_email text, p_error text, p_final boolean, p_retry_at text, p_worker text, p_lease_token text
 ) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 SET row_security = off
@@ -90,8 +101,10 @@ BEGIN
      SET attempts = attempts + 1,
          last_error = left(COALESCE(p_error, 'UNKNOWN'), 500),
          status = CASE WHEN p_final OR attempts + 1 >= 5 THEN 'failed' ELSE 'queued' END,
-         locked_at = NULL, locked_by = NULL
-   WHERE campaign_id = p_campaign AND email = p_email AND status = 'queued';
+         available_at = CASE WHEN p_final OR attempts + 1 >= 5 THEN NULL ELSE p_retry_at END,
+         locked_at = NULL, locked_by = NULL, lease_token = NULL
+   WHERE campaign_id = p_campaign AND email = p_email AND status = 'queued'
+     AND locked_by = p_worker AND lease_token = p_lease_token;
   IF NOT FOUND THEN RETURN 'not_claimed'; END IF;
   RETURN 'recorded';
 END
@@ -148,13 +161,13 @@ END
 $fn$;
 
 REVOKE ALL ON FUNCTION public.opscore_newsletter_claim(text,integer,text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_suppress(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_unsubscribe_email(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_claim(text,integer,text) TO opscore_runtime;
-GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text) TO opscore_runtime;
-GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean) TO opscore_runtime;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text,text,text) TO opscore_runtime;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_suppress(text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_unsubscribe_email(text) TO opscore_runtime;
 
