@@ -21,7 +21,7 @@ ALTER TABLE public.newsletter_campaigns FORCE ROW LEVEL SECURITY;
 -- Claim up to p_limit queued rows for one worker, skipping rows locked in the last 10 minutes.
 -- Rows whose subscriber is no longer confirmed/sendable are closed as 'suppressed' and skipped.
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_claim(
-  p_limit integer, p_worker text
+  p_campaign_id text, p_limit integer, p_worker text
 ) RETURNS TABLE(campaign_id text, email text)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
@@ -29,6 +29,9 @@ SET row_security = off
 AS $fn$
 DECLARE v_now text := to_char((now() AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
 BEGIN
+  IF p_campaign_id IS NULL OR btrim(p_campaign_id) = '' THEN
+    RAISE EXCEPTION 'NEWSLETTER_CAMPAIGN_REQUIRED';
+  END IF;
   IF p_limit IS NULL OR p_limit < 1 OR p_limit > 5000 THEN
     RAISE EXCEPTION 'NEWSLETTER_CLAIM_LIMIT_INVALID';
   END IF;
@@ -45,6 +48,7 @@ BEGIN
     SELECT q.id
       FROM public.newsletter_send_queue q
      WHERE q.status = 'queued'
+       AND q.campaign_id = p_campaign_id
        AND (q.locked_at IS NULL OR q.locked_at < to_char((now() AT TIME ZONE 'utc') - interval '10 minutes', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
      ORDER BY q.id
      FOR UPDATE SKIP LOCKED
@@ -143,7 +147,7 @@ BEGIN
 END
 $fn$;
 
-REVOKE ALL ON FUNCTION public.opscore_newsletter_claim(integer,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.opscore_newsletter_claim(text,integer,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_suppress(text,text) FROM PUBLIC;
