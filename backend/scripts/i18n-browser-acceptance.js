@@ -355,7 +355,24 @@ function normalize(value) {
           bodyDirection: getComputedStyle(document.body).direction,
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
-          bodyWidth: document.body.scrollWidth
+          bodyWidth: document.body.scrollWidth,
+          overflowOffenders: [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || '',
+              className: typeof element.className === 'string' ? element.className : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              overflowX: style.overflowX,
+              position: style.position,
+              display: style.display
+            };
+          }).filter(element => element.width > 0 &&
+            (element.right > document.documentElement.clientWidth + 1 || element.left < -1))
+            .sort((a, b) => b.right - a.right).slice(0, 12)
         }));
         const overflow = Math.max(layout.documentWidth, layout.bodyWidth) > layout.viewportWidth + 1;
         rtlChecks.push({ viewport: viewport.name, ...layout, overflow });
