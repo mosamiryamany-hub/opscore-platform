@@ -144,3 +144,25 @@ A separate draft PR #1355 was created from the #1343 head to constrain the wareh
 - Latest-head browser workflows are not yet complete; no PASS claim is made.
 
 PR #1354 remains draft and unmerged. Its CodeQL, Closure Security, Disaster Recovery Operational Acceptance, and one UI Accessibility workflow completed successfully; OpsCore CI and PostGIS acceptance remain in progress, and the UI Browser & Accessibility workflow failed on the separate warehouse overflow described above. The second browser/accessibility workflow passed.
+
+
+## Addendum — cross-PR visible-ID remapping applied
+
+The coordinated allocation has now been applied independently on both affected PR branches:
+
+- PR #1354 latest head `3ee4087f1aaa0a40dfee20a5fcdd24a4cd9b0ad8`: #1343's three numeric collisions remapped to `visible.1380`–`visible.1382`; 59 `fix00xx` IDs remapped to `visible.1383`–`visible.1441`; `Overview` and `Work orders` map to #1349's existing `visible.1302` and `visible.1357`.
+- PR #1356 latest head `ebbe1b495b1dd139a8bf0c4ad45dee8a7c8a7525`: #1341's three MapTiler collisions remapped to `visible.1377`–`visible.1379`; fallback registry updated in lockstep.
+
+Direct programmatic comparison of the latest #1349, #1343-fix and #1341-fix maps now reports:
+- Shared ID with different normalized source text: **0** across all three pairs.
+- Same normalized source text assigned different IDs: **0** across all three pairs.
+- #1343 map: 1,260 entries / 1,259 unique IDs; 64 fallback IDs.
+- #1341 map: 1,199 entries / 1,198 unique IDs; 3 fallback IDs.
+- #1349 baseline: 1,377 entries / 1,376 unique IDs; 181 fallback IDs.
+
+All fallback IDs in each branch exist in that branch's map and are absent from its extracted manifest. Expected union remains 246 fallback IDs, 1,442 map entries and 1,441 unique IDs. The map files remain on separate branches; no combined source tree has been created or stamped.
+
+Latest checks at this update:
+- PR #1356: both browser/accessibility workflows PASS; CodeQL, operational acceptance and closure security PASS; OpsCore CI and PostGIS still in progress.
+- PR #1354: one browser/accessibility workflow PASS and one FAIL (the warehouse mobile/auth-bootstrap issue is tracked in #1355); OpsCore CI and PostGIS still in progress.
+- PR #1355: latest head has browser/accessibility and full CI workflows running; no conclusion yet.
