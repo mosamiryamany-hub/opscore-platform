@@ -37,3 +37,13 @@ body.cp { margin:0; background:var(--cp-bg); color:var(--cp-ink); font:16px/1.5 
 .hub-toast { margin:14px 0 0; font-size:14px; color:var(--cp-muted); min-height:20px; }
 .hub-toast--error { color:#8a1c1c; }
 @media (max-width:640px) { .cp-hero h1 { font-size:23px; } .cp-top { padding:12px 14px; } .cp-main { padding:18px 14px 40px; } }
+
+/* v2 — KPI strip, detail disclosure, meta line */
+.cp-kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:0 0 16px; }
+.cp-kpi { background:#f8fbff; border:1px solid var(--cp-line); border-radius:12px; padding:12px 14px; }
+.cp-kpi-label { display:block; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--cp-muted); }
+.cp-kpi-value { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+.cp-detail { margin-top:14px; border:1px dashed var(--cp-line); border-radius:12px; padding:12px 14px; }
+.cp-detail summary { cursor:pointer; font-weight:600; font-size:14px; }
+.cp-detail[open] summary { margin-bottom:10px; }
+.cp-kpi-strip:empty { display:none; }

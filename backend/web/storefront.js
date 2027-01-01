@@ -1,9 +1,11 @@
 'use strict';
-/* Storefront: catalog -> cart -> POST /api/v1/commerce/store/orders -> follow-up in the portal.
-   Same request shape the legacy store sends: { currency, lines:[{itemId, quantity}], notes } + Idempotency-Key. */
+/* Storefront v2 — debounced search, abortable catalog refresh, cart restored from storage,
+   optimistic quantities and an idempotent submit. Request shape is the legacy store's. */
 (function () {
+  'use strict';
   var hub = window.OpsHub;
-  var state = { catalog: [], cart: new Map(), idempotencyKey: null };
+  var state = { catalog: [], cart: new Map(), idempotencyKey: null, timer: null };
+  var STORE_KEY = 'opscore.storefront.cart.v2';
 
   var catalogHost = document.getElementById('sfCatalog');
   var cartLines = document.getElementById('sfCartLines');
@@ -12,10 +14,22 @@
   var cartMsg = document.getElementById('sfCartMsg');
   var submitBtn = document.getElementById('sfSubmit');
   var ordersHost = document.getElementById('sfOrders');
+  var locale = document.documentElement.lang || 'en';
 
-  function money(amount, currency) {
-    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(Number(amount) || 0); }
-    catch (e) { return (Number(amount) || 0).toFixed(2) + ' ' + (currency || ''); }
+  function money(amount, currency) { return hub.money(amount, currency, locale); }
+
+  function persistCart() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.cart.values()))); }
+    catch (e) { /* private mode: the cart simply stays in memory */ }
+  }
+  function restoreCart() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var rows = JSON.parse(raw);
+      if (Array.isArray(rows)) rows.forEach(function (l) { if (l && l.id !== undefined) state.cart.set(l.id, l); });
+      state.idempotencyKey = null;
+    } catch (e) { /* ignore malformed storage */ }
   }
 
   function filtered() {
@@ -31,19 +45,22 @@
     var rows = filtered();
     document.getElementById('sfCount').textContent = rows.length + ' items';
     if (!rows.length) { hub.state(catalogHost, 'empty', 'No catalog items match that search.'); return; }
-    var grid = hub.el('div', { class: 'sf-grid' });
+    var frag = document.createDocumentFragment();
     rows.forEach(function (p) {
       var available = Number(p.available_quantity) || 0;
       var qty = hub.el('input', { type: 'number', min: '1', step: '1', value: '1', 'aria-label': 'Quantity for ' + p.name });
       var add = hub.el('button', { type: 'button', class: 'sf-btn', text: 'Add', onclick: function () {
         var n = Math.max(1, Math.floor(Number(qty.value) || 1));
         var existing = state.cart.get(p.id);
-        state.cart.set(p.id, { id: p.id, name: p.name, sku: p.sku, quantity: (existing ? existing.quantity : 0) + n, price: Number(p.list_price) || 0, currency: p.currency || 'USD' });
+        state.cart.set(p.id, {
+          id: p.id, name: p.name, sku: p.sku, quantity: (existing ? existing.quantity : 0) + n,
+          price: Number(p.list_price) || 0, currency: p.currency || 'USD'
+        });
         state.idempotencyKey = null;
-        renderCart();
+        persistCart(); renderCart();
         hub.toast(cartMsg, p.name + ' added to your request.');
       } });
-      grid.appendChild(hub.el('article', { class: 'sf-card' }, [
+      frag.appendChild(hub.el('article', { class: 'sf-card' }, [
         hub.el('h3', { text: p.name }),
         hub.el('p', { class: 'sf-sku', text: (p.sku || '') + (p.category_code ? ' · ' + p.category_code : '') }),
         hub.el('p', { class: 'sf-price', text: money(p.list_price, p.currency) }),
@@ -51,14 +68,13 @@
         hub.el('div', { class: 'sf-row' }, [qty, add])
       ]));
     });
-    catalogHost.appendChild(grid);
+    catalogHost.appendChild(frag);
   }
 
   function renderCart() {
     hub.clear(cartLines);
     var lines = Array.from(state.cart.values());
-    var units = lines.reduce(function (s, l) { return s + l.quantity; }, 0);
-    cartCount.textContent = String(units);
+    cartCount.textContent = String(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
     submitBtn.disabled = lines.length === 0;
     if (!lines.length) { cartTotal.textContent = 'Total: —'; return; }
     lines.forEach(function (l) {
@@ -66,7 +82,7 @@
         hub.el('span', { text: l.name + ' × ' + l.quantity }),
         hub.el('span', {}, [
           hub.el('strong', { text: money(l.quantity * l.price, l.currency) }),
-          hub.el('button', { type: 'button', text: 'Remove', onclick: function () { state.cart.delete(l.id); state.idempotencyKey = null; renderCart(); } })
+          hub.el('button', { type: 'button', text: 'Remove', onclick: function () { state.cart.delete(l.id); state.idempotencyKey = null; persistCart(); renderCart(); } })
         ])
       ]));
     });
@@ -77,9 +93,13 @@
 
   function loadCatalog() {
     hub.state(catalogHost, 'loading', 'Loading catalog…');
-    hub.api('/api/v1/commerce/store/catalog').then(function (payload) {
+    hub.get('/api/v1/commerce/store/catalog').then(function (payload) {
       state.catalog = hub.listOf(payload);
-      renderCatalog();
+      state.cart.forEach(function (line) {
+        var hit = state.catalog.find(function (p) { return String(p.id) === String(line.id); });
+        if (hit) { line.price = Number(hit.list_price) || line.price; line.name = hit.name || line.name; }
+      });
+      renderCatalog(); renderCart();
     }).catch(function (err) {
       hub.state(catalogHost, 'error', err.status === 401 ? 'Sign in through your customer portal invitation, then reload the store.' : ('Catalog unavailable: ' + err.message));
     });
@@ -87,8 +107,8 @@
 
   function loadOrders() {
     hub.state(ordersHost, 'loading', 'Loading your requests…');
-    hub.api('/api/v1/commerce/store/orders').then(function (payload) {
-      hub.table(ordersHost, hub.listOf(payload));
+    hub.get('/api/v1/commerce/store/orders').then(function (payload) {
+      hub.table(ordersHost, hub.listOf(payload), { label: 'Submitted requests', emptyText: 'No requests yet.' });
     }).catch(function (err) {
       hub.state(ordersHost, 'error', err.status === 401 ? 'Sign in to see your submitted requests.' : ('Orders unavailable: ' + err.message));
     });
@@ -112,7 +132,8 @@
     }).then(function (result) {
       var ref = result && (result.order_number || result.orderNumber || result.id);
       state.cart.clear(); state.idempotencyKey = null;
-      renderCart();
+      persistCart(); renderCart();
+      hub.invalidate('/api/v1/commerce/store/orders');
       hub.toast(cartMsg, 'Request ' + (ref || 'submitted') + ' accepted. Track it in the Customer Portal.');
       loadOrders();
     }).catch(function (err) {
@@ -122,9 +143,14 @@
     });
   });
 
-  document.getElementById('sfQuery').addEventListener('input', renderCatalog);
-  document.getElementById('sfRefreshOrders').addEventListener('click', loadOrders);
+  /* debounce: one filter pass per pause, not one per keystroke */
+  document.getElementById('sfQuery').addEventListener('input', function () {
+    if (state.timer) clearTimeout(state.timer);
+    state.timer = setTimeout(function () { state.timer = null; renderCatalog(); }, 140);
+  });
+  document.getElementById('sfRefreshOrders').addEventListener('click', function () { hub.invalidate('/api/v1/commerce/store/orders'); loadOrders(); });
 
+  restoreCart();
   loadCatalog();
   loadOrders();
   renderCart();

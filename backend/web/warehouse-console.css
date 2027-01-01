@@ -40,3 +40,8 @@ body.wc { margin:0; background:var(--wc-bg); color:var(--wc-ink); font:15px/1.5 
 .hub-toast { margin:12px 0 0; font-size:13px; color:var(--wc-muted); min-height:18px; }
 .hub-toast--error { color:#ffc9c9; }
 @media (max-width:640px) { .wc-hero { flex-direction:column; } .wc-main { padding:16px 14px 40px; } }
+
+/* v2 — virtual scroll spacers, meta line */
+.hub-spacer td { height:0; }
+.hub-table-wrap { will-change:scroll-position; }
+.hub-meta { margin:8px 0 0; font-size:12px; color:var(--wc-muted); font-variant-numeric:tabular-nums; min-height:16px; }

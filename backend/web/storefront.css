@@ -57,3 +57,7 @@ body.sf { margin:0; background:var(--sf-bg); color:var(--sf-ink); font:16px/1.55
 .hub-toast { margin:10px 0 0; font-size:13px; color:var(--sf-muted); min-height:18px; }
 .hub-toast--error { color:#8a1c1c; }
 @media (max-width:900px) { .sf-layout { grid-template-columns:1fr; } .sf-cart { position:static; } .sf-hero h1 { font-size:24px; } }
+
+/* v2 — meta line + spacer rows */
+.hub-meta { margin:8px 0 0; font-size:12px; color:var(--sf-muted); font-variant-numeric:tabular-nums; }
+.hub-spacer td { height:0; }
