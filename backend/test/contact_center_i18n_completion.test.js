@@ -28,6 +28,26 @@ const source = flatten(read('en.json'));
 for (const key of Object.keys(source)) if (key.startsWith('surfaces.')) delete source[key];
 const sourceKeys = Object.keys(source).sort();
 
+test('Contact Center keeps 100 conversation languages while public API omits translation provenance', () => {
+  const catalogue = require('../src/contact-center-languages');
+  const summary = catalogue.summary();
+  assert.equal(summary.sourceRows, 100);
+  assert.equal(summary.uniqueLanguageCodes, 100);
+  assert.equal(catalogue.languages.length, 100);
+  assert.equal(summary.translationProvenance, undefined);
+  assert.equal(summary.nativeReviewStatus, undefined);
+  assert.equal(summary.note, undefined);
+
+  const ui = fs.readFileSync(path.join(webRoot, 'contact-center.js'), 'utf8');
+  assert.match(ui, /state\.languages=Array\.isArray\(languageData\.languages\)/);
+  assert.match(ui, /languageSelect'\)\.replaceChildren\(\.\.\.unique\.map/);
+  assert.match(ui, /languageCode:\$\('languageSelect'\)\.value/);
+
+  const releaseRegister = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
+  assert.equal(releaseRegister.translationProvenance, 'machine_assisted_draft');
+  assert.equal(releaseRegister.nativeReviewStatus, 'not_native_reviewed');
+});
+
 test('all 100 locales carry the full source key set with non-empty values and no raw English leakage in Arabic', () => {
   assert.equal(localeFiles.length, 100);
   assert.equal(sourceKeys.length, 89, 'source key count must be 89 after the completion pass');
