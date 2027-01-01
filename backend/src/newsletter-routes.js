@@ -4,8 +4,9 @@
  *
  * Routes (all public, all rate-limit shaped, none trust the caller's identity):
  *   POST /api/v1/newsletter/subscribe        -> 202 {status}
- *   GET  /api/v1/newsletter/confirm?token=   -> 200 {status}
- *   GET  /api/v1/newsletter/unsubscribe?token= -> 200 {status}
+ *   GET  /api/v1/newsletter/confirm?token=   -> inert confirmation form (no mutation)
+ *   POST /api/v1/newsletter/confirm?token=  -> 200 {status}
+ *   GET  /api/v1/newsletter/unsubscribe?token= -> inert opt-out form (no mutation)
  *   POST /api/v1/newsletter/unsubscribe?token= -> 200 {status}  (RFC 8058 one-click)
  *
  * Fail-closed: no database handle -> 503 NEWSLETTER_DB_UNAVAILABLE, never a silent 200.
@@ -141,7 +142,13 @@ async function handle(req, res, url, store, io) {
     }
   }
 
-  if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/api/v1/newsletter/confirm') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/newsletter/confirm') {
+    const token = url.searchParams.get('token') || '';
+    const action = `/api/v1/newsletter/confirm?token=${encodeURIComponent(token)}`;
+    return io.html(res, 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm subscription</title><body><main><h1>Confirm your subscription</h1><p>Press the button to confirm this email address.</p><form method="post" action="${action}"><button type="submit">Confirm subscription</button></form></main></body></html>`, { 'cache-control': 'no-store' });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/confirm') {
     const token = url.searchParams.get('token') || '';
     const sql = resolveSql(store);
     if (!sql) {
@@ -157,7 +164,13 @@ async function handle(req, res, url, store, io) {
     }
   }
 
-  if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/api/v1/newsletter/unsubscribe') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/newsletter/unsubscribe') {
+    const token = url.searchParams.get('token') || '';
+    const action = `/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
+    return io.html(res, 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title><body><main><h1>Unsubscribe from OpsCore updates</h1><p>Press the button to confirm you want to stop receiving these messages.</p><form method="post" action="${action}"><button type="submit">Unsubscribe</button></form></main></body></html>`, { 'cache-control': 'no-store' });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/unsubscribe') {
     const token = url.searchParams.get('token') || '';
     const sql = resolveSql(store);
     if (!sql) {
