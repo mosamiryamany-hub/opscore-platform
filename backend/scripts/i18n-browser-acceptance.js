@@ -139,7 +139,7 @@ function normalize(value) {
         let node;
         while ((node = walker.nextNode())) {
           const parent = node.parentElement;
-          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n],[data-i18n-legacy-provenance]')) continue;
+          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-branding-platform],[data-i18n],[data-i18n-legacy-provenance]')) continue;
           if (!parent.getClientRects().length) continue;
           const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
           if (value) values.push(value);
@@ -220,7 +220,7 @@ function normalize(value) {
             let node;
             while ((node = walker.nextNode())) {
               const parent = node.parentElement;
-              if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n],[data-i18n-legacy-provenance]')) continue;
+              if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-branding-platform],[data-i18n],[data-i18n-legacy-provenance]')) continue;
               if (!parent.getClientRects().length) continue;
               const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
               if (value) values.push(value);
@@ -295,7 +295,7 @@ function normalize(value) {
         let node;
         while ((node = walker.nextNode())) {
           const parent = node.parentElement;
-          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n],[data-i18n-legacy-provenance]')) continue;
+          if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-branding-platform],[data-i18n],[data-i18n-legacy-provenance]')) continue;
           if (!parent.getClientRects().length) continue;
           const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
           if (value) values.push(value);
