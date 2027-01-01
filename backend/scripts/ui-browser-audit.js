@@ -17,6 +17,18 @@ const viewports = [
   { name: 'desktop', width: 1440, height: 900 }
 ];
 const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html', 'portal.html', 'customer-admin.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html', 'world-control-room.html']);
+async function waitForArabicLocale(page) {
+  await page.waitForFunction(() => Boolean(window.OpsCoreI18n && window.OpsCoreI18n.ready), null, { timeout: 15000 });
+  await page.evaluate(() => window.OpsCoreI18n.ready);
+  await page.waitForFunction(() =>
+    window.OpsCoreI18n?.locale === 'ar' &&
+    document.documentElement.lang === 'ar' &&
+    document.documentElement.dir === 'rtl',
+    null,
+    { timeout: 10000 }
+  );
+}
+
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -160,6 +172,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+        await waitForArabicLocale(page);
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
             document.getElementById('loginPanel').hidden = true;
@@ -198,6 +211,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       if (['commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html'].includes(file)) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+        await waitForArabicLocale(page);
         const rtlSurface = await page.evaluate(() => ({
           lang: document.documentElement.lang,
           dir: document.documentElement.dir,
