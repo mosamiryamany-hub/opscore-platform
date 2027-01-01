@@ -61,7 +61,7 @@ async function boot(pagePath, supported) {
   const select = created.find(element => element.id === 'opscorePlatformLanguage');
   const notice = created.find(element => element.attributes['data-i18n-legacy-provenance'] !== undefined);
   assert.ok(select, 'global language selector must be mounted');
-  assert.ok(notice, 'machine translation notice must be mounted');
+  assert.equal(notice, undefined, 'no provenance placeholder is mounted in customer UI');
   return { select, notice, i18n, windowListeners, get noticeApplications() { return noticeApplications; } };
 }
 
@@ -73,8 +73,7 @@ test('website language selector uses the approved 23-locale allowlist and hides 
   assert.equal(app.select.children.length, 23);
   assert.equal(app.select.value, 'en');
   assert.equal(app.noticeApplications, 1);
-  assert.equal(app.notice.textContent, '');
-  assert.equal(app.notice.hidden, true);
+  assert.equal(app.notice, undefined);
   app.windowListeners['opscore:localechange'][0]();
   assert.equal(app.noticeApplications, 2);
 });
