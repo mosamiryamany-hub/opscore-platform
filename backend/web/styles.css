@@ -52,10 +52,11 @@ kbd{
 .shell{position:relative; z-index:1; max-width:1460px; margin:0 auto; padding:var(--pad) var(--pad) 72px}
 .shell--wide{max-width:1720px}
 .skip{
-  position:absolute; inset-inline-start:-9999px; top:8px; z-index:99; padding:10px 16px;
-  background:var(--cy); color:#001018; border-radius:10px; font-weight:600
+  position:absolute; inset-inline-start:16px; top:8px; z-index:99; padding:10px 16px;
+  background:var(--cy); color:#001018; border-radius:10px; font-weight:600;
+  transform:translateY(calc(-100% - 16px))
 }
-.skip:focus{inset-inline-start:16px}
+.skip:focus{transform:none}
 
 .topbar{
   display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:clamp(18px,2.4vw,30px);

@@ -21,8 +21,23 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   document.documentElement.setAttribute('lang', rtl ? 'ar' : 'en');
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
+  syncMapControlPositions();
 });
-const state = { map: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], fleetPoints: [], showFleetTelemetry: true, spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0, h3Features: { type: 'FeatureCollection', features: [] } };
+const state = { map: null, navigationControl: null, scaleControl: null, controlDirection: null, showCheckins: true, showSpatialFeatures: true, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], fleetPoints: [], showFleetTelemetry: true, spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, geofences: { type: 'FeatureCollection', features: [] }, showGeofences: true, geofenceSequence: 0, operationalFeatures: { type: 'FeatureCollection', features: [] }, showOperationalLayer: true, operationalSequence: 0, lastAppliedOperationalSequence: 0, operationalSourceReady: false, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0, routeFeature: { type: 'FeatureCollection', features: [] }, routeSequence: 0, h3Features: { type: 'FeatureCollection', features: [] } };
+function syncMapControlPositions() {
+  if (!state.map || !maplibregl) return;
+  const rtl = document.documentElement.getAttribute('dir') === 'rtl';
+  const direction = rtl ? 'rtl' : 'ltr';
+  if (state.controlDirection === direction && state.navigationControl && state.scaleControl) return;
+  if (state.navigationControl) state.map.removeControl(state.navigationControl);
+  if (state.scaleControl) state.map.removeControl(state.scaleControl);
+  state.navigationControl = new maplibregl.NavigationControl({ showCompass: true });
+  state.scaleControl = new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' });
+  state.map.addControl(state.navigationControl, rtl ? 'top-left' : 'top-right');
+  state.map.addControl(state.scaleControl, rtl ? 'bottom-right' : 'bottom-left');
+  state.controlDirection = direction;
+}
+window.addEventListener('opscore:localechange', syncMapControlPositions);
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -516,8 +531,7 @@ async function ensureMap() {
     // Normal application sessions retain MapLibre's default buffer behavior.
     preserveDrawingBuffer: new URLSearchParams(window.location.search).get('e2e') === '1'
   });
-  state.map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
-  state.map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
+  syncMapControlPositions();
   state.map.on('load', () => {
     if (state.map.getSource('technician-checkins')) return;
     state.map.addSource('technician-checkins', {

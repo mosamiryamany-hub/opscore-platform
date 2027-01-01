@@ -24,7 +24,7 @@ test('Contact Center uses shared Command Fabric shell and all runtime selectors 
 
 test('Contact Center customer actions remain consented and require real backend configuration', () => {
   assert.match(html, /id="interfaceLanguageSelect"/);
-  assert.match(html, /data-i18n-machine-notice/);
+  assert.doesNotMatch(html, /data-i18n-machine-notice|data-i18n-legacy-provenance|machine-notice/i, 'customer-facing Contact Center must not expose translation provenance copy');
   assert.match(html, /data-i18n="customer\.consentText"/);
   assert.match(script, /status\?\.enabled/);
   assert.match(script, /status\?\.encryptionConfigured/);

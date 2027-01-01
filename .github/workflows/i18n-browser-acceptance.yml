@@ -1,0 +1,64 @@
+name: OpsCore Full Website i18n Browser Acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'backend/web/**'
+      - 'backend/scripts/i18n-browser-acceptance.js'
+      - 'backend/scripts/validate-visible-string-map-source.js'
+      - 'backend/test/i18n-single-source-2027.test.js'
+      - '.github/workflows/i18n-browser-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opscore-i18n-browser-acceptance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website-i18n:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.24.0'
+      - name: Install pinned Playwright browser audit tools
+        working-directory: backend
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.1
+      - name: Install Chromium
+        working-directory: backend
+        run: npx playwright install --with-deps chromium
+      - name: Start static website server
+        run: |
+          python3 -m http.server 4173 --directory backend/web > /tmp/opscore-i18n-http.log 2>&1 &
+          echo $! > /tmp/opscore-i18n-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/opscore-i18n-http.log
+          exit 1
+      - name: Validate current visible source strings against the source map
+        env:
+          OPSC_I18N_ARTIFACT_DIR: ${{ github.workspace }}/i18n-browser-artifacts
+        run: node backend/scripts/validate-visible-string-map-source.js
+      - name: Run 22 pages × 23 locales, English reset, RTL and network diagnostics
+        env:
+          OPSC_UI_BASE_URL: http://127.0.0.1:4173
+          OPSC_I18N_ARTIFACT_DIR: ${{ github.workspace }}/i18n-browser-artifacts
+        run: node backend/scripts/i18n-browser-acceptance.js
+      - name: Upload i18n browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-i18n-browser-acceptance
+          path: i18n-browser-artifacts/
+          if-no-files-found: warn
+          retention-days: 30

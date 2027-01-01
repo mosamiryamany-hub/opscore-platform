@@ -21,7 +21,7 @@ function showAuth(id){['#setupPanel','#loginPanel'].forEach(x=>setVisible(x,fals
 function setMsg(id,msg){$(id).textContent=msg||'';}
 
 function applyUiLocale(mode){
-  // Prefer the shared i18n loader (all languages + machine-translation notice) when present.
+  // Prefer the shared i18n loader for the canonical locale catalogue when present.
   if (window.OpsCoreI18n && typeof window.OpsCoreI18n.setLocale === 'function') {
     window.OpsCoreI18n.setLocale(mode);
     return;

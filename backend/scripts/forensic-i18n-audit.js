@@ -195,22 +195,25 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
   return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, machineDrafts: counts.draft_translation_pending_native_review, englishFallbacks: counts.english_fallback_pending, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
 });
 
-round('04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION', 'Machine-translation notice is wired into the contact-center runtime safely', () => {
-  assert(html.includes('data-i18n-machine-notice'), 'VISIBLE_MACHINE_TRANSLATION_NOTICE_MISSING');
+round('04_RUNTIME_PROVENANCE_COPY_REMOVAL_AND_SAFE_INTEGRATION', 'Customer-facing provenance copy is absent while Contact Center localization remains wired', () => {
+  assert(!html.includes('data-i18n-legacy-provenance') && !html.includes('data-i18n-machine-notice') && !html.includes('machine-notice'), 'LEGACY_PROVENANCE_PLACEHOLDER_SHIPPED');
   assert(html.indexOf('/i18n/i18n-loader.js') >= 0 && html.indexOf('/i18n/i18n-loader.js') < html.indexOf('/contact-center.js'), 'I18N_LOADER_SCRIPT_ORDER_INVALID');
-  assert(loader.includes('const MACHINE_NOTICE =') && loader.includes('machineNotice(locale)'), 'MACHINE_NOTICE_MAP_OR_APPLY_FUNCTION_MISSING');
-  assert(loader.includes('element.textContent = machineNotice(locale)'), 'MACHINE_NOTICE_NOT_RENDERED_AS_TEXT');
-  assert(!/\binnerHTML\s*=/.test(loader), 'UNSAFE_INNERHTML_ASSIGNMENT_IN_LOADER');
+  assert(loader.includes('function clearLegacyProvenance()'), 'NOTICE_CLEANUP_FUNCTION_MISSING');
+  assert(loader.includes("element.textContent = ''"), 'LEGACY_NOTICE_TEXT_NOT_CLEARED');
+  assert(loader.includes("element.removeAttribute('data-i18n-provenance')"), 'LEGACY_PROVENANCE_ATTRIBUTE_NOT_REMOVED');
+  assert(loader.includes('element.hidden = true'), 'LEGACY_NOTICE_TARGET_NOT_HIDDEN');
+  assert(!/MACHINE_NOTICE|machineNotice|machine translation|machine-generated/i.test(loader), 'CUSTOMER_LOADER_CONTAINS_PROVENANCE_COPY');
+  assert(!/\\binnerHTML\\s*=/.test(loader), 'UNSAFE_INNERHTML_ASSIGNMENT_IN_LOADER');
   assert(fs.existsSync(path.join(root, 'test', 'contact_center_i18n.test.js')), 'I18N_RUNTIME_TEST_MISSING');
   assert(fs.existsSync(path.join(root, 'test', 'contact_center_i18n_completion.test.js')), 'I18N_COMPLETION_TEST_MISSING');
-  return { localizedNoticeSelector: true, scriptOrder: 'loader-before-contact-center', textContentRendering: true, unsafeInnerHtmlAssignment: false, testFilesPresent: 2 };
+  return { legacyNoticeTargetShipped: false, legacyProvenanceCleanupAvailable: true, provenanceAttributeRemoved: true, customerFacingProvenanceCopy: false, scriptOrder: 'loader-before-contact-center', unsafeInnerHtmlAssignment: false, testFilesPresent: 2 };
 });
 
 const report = {
   schemaVersion: 'opscore.i18n-forensic-audit.v1',
   generatedAt: new Date().toISOString(),
   release: pkg.version,
-  auditScope: 'locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring',
+  auditScope: 'locale file integrity, structural completeness, registry alignment, and runtime-safe provenance-copy removal',
   explicitNonClaims: ['No native-speaker linguistic approval is asserted.', 'No ASR/TTS or live provider quality is asserted.', 'This report is not a production certification.'],
   totalRounds: 4,
   passedRounds: rounds.filter(x => x.status === 'PASS').length,
