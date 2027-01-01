@@ -1,99 +1,73 @@
-# OpsCore — Language single source & translation evidence (2027-01-01)
+# OpsCore — Language single source & acceptance evidence
+**Updated:** 2027-01-01  
+**Status:** PARTIAL — no merge, no deployment, no database changes.
 
-**Verdict: PARTIAL — do not treat as closure.** This document records what was
-changed on branch `opscore/i18n-single-source-20270101` (base `main` = `52ffbc09`)
-and, with equal weight, what is still **UNVERIFIED**.
+## 1. Website language policy
 
-## 1. Single source of truth
+- Website selector source: `backend/web/i18n/site-locales.json`.
+- Website allowlist: 23 locales: en, ar, pt, yue, zh, zu, fr, de, it, hi, ru, ja, tr, ko, id, nl, pl, bn, ur, vi, th, uk, el.
+- Contact Center remains independent with its own 100-language catalog. Its extended list must not be used by the website selector.
+- RTL site locales: ar and ur. Contact Center has its own additional RTL locales.
 
-- `backend/web/i18n/site-locales.json` — the only declared list for the website language switcher.
-  - 23 locales, `nativeName`, `dir` (rtl/ltr), `webSelectable`.
-  - RTL locales in the site list: **ar, ur**.
-- `backend/web/platform-language.js` now fetches `/i18n/site-locales.json` (falls back to
-  the contact-center manifest only if that file is missing) and builds the option list from it,
-  intersected with the runtime allowlist.
-- `backend/web/i18n/i18n-loader.js` still holds `SITE_SUPPORTED` (23) and `SUPPORTED` (100);
-  parity between the JSON and the loader array is enforced by
-  `backend/test/i18n-single-source-2027.test.js` (drift fails the test).
-- **Residual:** the list is duplicated in two places (JSON + loader array) with a parity test,
-  not truly derived at runtime by the loader (it must stay synchronous). This is a known,
-  tested duplication — not a hidden one.
+## 2. Translation provenance
 
-## 2. Contact Center separation
+Customer-facing notice text is hidden and cleared by the loader. Translation provenance remains in release evidence and bundle metadata:
+- non-English visible bundles: `machine_draft`
+- human review status: `not_native_reviewed`
+- native-speaker review evidence: 0/23 site locales.
 
-- Contact Center keeps its own extended catalogue: **100 locales** (`locales/manifest.json`, `localeCount: 100`).
-- The site list is a strict subset; no contact-center locale leaks into it (`test: contact center keeps its own extended list`).
-- The contact-center selector is independent and does not change the platform language.
+This is a provenance disclosure in release evidence, not a claim of human approval.
 
-## 3. Translation provenance (kept, not shown)
+## 3. Visible translation bundle inventory — corrected
 
-- The visible "machine translation" badge was **removed from customer-facing UI**:
-  the notice element is now emptied, hidden, and its text is stored as
-  `data-i18n-provenance` metadata.
-- Provenance is **retained** here and in `locales/manifest.json`:
-  `translationProvenance = machine_assisted_draft`, `nativeReviewStatus = not_native_reviewed`.
-- Human linguistic review: **0 of 23 site locales** have a documented native-speaker review.
-  These translations were produced automatically and are **not** approved by a human reviewer.
+The previous sentence claiming that 12 of 23 site locales had no visible-translation bundle was incorrect and is superseded by this inventory.
 
-## 4. Page inventory (24 HTML surfaces)
+A direct repository-tree inspection at candidate commit `164a66a3806c192ac3a444defd6432ae7a8a2fc9` found exactly 23 files under `backend/web/i18n/visible-translations/`, one for every website locale. Each bundle was fetched and its JSON metadata checked:
+- 23/23 bundles present.
+- 1,195 visible keys in each bundle.
+- All 23 bundles declare `sourceCommit = cd3f2e25ded4a3ba79b06d3c593363683978fc6e`.
+- English is marked `source`; the other 22 are `machine_draft` and `not_native_reviewed`.
 
-| page | i18n wired | language list | data-i18n attrs |
+**Important limitation:** presence and key count do not prove that the map still matches every current source string. The map and all bundles remain pinned to the older source commit above. Regenerating the source map and all translations against the current HTML/JS source is still open; do not change the SHA metadata without regenerating and validating the artifacts.
+
+## 4. Browser acceptance evidence
+
+Chromium/Playwright run recorded in `I18N_BROWSER_ACCEPTANCE_2027-01-01.json`:
+- 22 non-Contact-Center pages × 23 locales = 506 combinations.
+- 506/506 recorded pass at the DOM-contract level.
+- Language selector mounted with 23 options on 22/22 pages.
+- Locale persisted across reload on 22/22 pages.
+- Form probe text survived switching on 22/22 pages.
+- Switching back to English left 10 residual text nodes across 8 pages:
+  - control-room.html: 1
+  - control-rooms.html: 1
+  - decision-simulation-room.html: 1
+  - digital-twin-room.html: 1
+  - executive-command-room.html: 2
+  - index.html: 2
+  - workflow-command-room.html: 1
+  - world-control-room.html: 1
+
+The initial run claiming 506 failures and a missing selector on 20 pages is superseded. Its cause was the audit reading before the asynchronously injected selector mounted and incorrectly requiring English to change its own text.
+
+**Interpretation:** 506/506 is not a full language-quality or full-page visual acceptance result. It does not waive the 10 residual text nodes, the stale source SHA, or the visual RTL checks.
+
+## 5. Open browser and localization items
+
+| ID | Item | State | Required closure evidence |
 |---|---|---|---|
-| `contact-center-room.html` | yes | contact-center-extended | 0 |
-| `contact-center.html` | yes | contact-center-extended | 70 |
-| `control-plane.html` | yes | site-23 | 0 |
-| `control-room.html` | yes | site-23 | 0 |
-| `control-rooms.html` | yes | site-23 | 0 |
-| `customer-admin.html` | yes | site-23 | 0 |
-| `customer-support.html` | yes | site-23 | 0 |
-| `decision-simulation-room.html` | yes | site-23 | 10 |
-| `digital-twin-room.html` | yes | site-23 | 0 |
-| `dispatcher-map.html` | yes | site-23 | 0 |
-| `executive-command-room.html` | yes | site-23 | 0 |
-| `index.html` | yes | site-23 | 0 |
-| `legal.html` | yes | site-23 | 0 |
-| `offline.html` | yes | site-23 | 0 |
-| `order-fulfillment.html` | yes | site-23 | 58 |
-| `portal.html` | yes | site-23 | 77 |
-| `privacy.html` | yes | site-23 | 0 |
-| `refund.html` | yes | site-23 | 0 |
-| `security.html` | yes | site-23 | 0 |
-| `store.html` | yes | site-23 | 32 |
-| `supply-chain.html` | yes | site-23 | 215 |
-| `terms.html` | yes | site-23 | 0 |
-| `workflow-command-room.html` | yes | site-23 | 13 |
-| `world-control-room.html` | yes | site-23 | 0 |
+| BR-1 | English reset leaves 10 foreign residual text nodes on 8 pages | OPEN | Capture exact node text, selector/path, source owner; fix the source or lifecycle defect; rerun locale round-trip |
+| BR-2 | `networkidle` timeout root cause | OPEN | Capture request/response timeline and pending requests; distinguish intentional polling/streaming from a stuck request; document and test the correct readiness condition |
+| BR-3 | RTL visual geometry | OPEN | Real viewport checks for alignment, arrows, table direction, map controls and mobile breakpoints; visual assertions plus screenshots |
+| BR-4 | Screenshots per acceptance case | OPEN | Save reproducible screenshots for representative LTR/RTL and mobile/desktop cases, linked from the report |
+| I18N-SHA | Source map and bundles still pinned to old source commit | OPEN | Regenerate extraction manifest, source map and all locale bundles from current source; validate exact key parity and placeholder parity |
+| I18N-WL | White-label pages | OPEN / NOT PRESENT | Inventory customer-specific surfaces when implemented; do not count absent pages as tested |
+| I18N-HR | Native-speaker review | BUYER RESIDUAL | Record reviewer, locale, scope, date and approval evidence; currently 0/23 reviewed |
 
-Pages **not present** in the repo and therefore not covered: a dedicated standalone
-error page, an empty-state page, and per-customer white-label pages
-(see "Unresolved" below). A link existing is not evidence of coverage.
+## 6. Pages and scope
 
-## 5. Key coverage
+The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2 Contact Center pages. The 22-page Playwright report excludes Contact Center by design. Dedicated standalone error/empty-state pages and per-customer white-label pages are not present in the audited repository inventory and are therefore not certified.
 
-- Visible string map: **1196** entries, **1195** distinct keys, pinned to `sourceCommit cd3f2e25ded4a3ba79b06d3c593363683978fc6e`.
-- Visible translation bundles present for: ar (1195), bn (1195), de (1195), el (1195), en (1195), fr (1195), hi (1195), id (1195), it (1195), ja (1195), ko (1195), nl (1195), pl (1195), pt (1195), ru (1195), th (1195), tr (1195), uk (1195), ur (1195), vi (1195), yue (1195), zh (1195), zu (1195).
-- 12 of the 23 site locales have **no** visible-translation bundle at all — for those the page
-  falls back to English text. Recorded as an open gap, not as a pass.
+## 7. No false closure
 
-## 6. What was actually executed on this branch
-
-| check | result |
-|---|---|
-| `node --test backend/test/i18n-single-source-2027.test.js` | see branch log (5 assertions) |
-| existing i18n suites (contact_center_i18n, …_completion, i18n-strict-coverage, platform-language-contract, surface-i18n-parity) | re-run, see branch log |
-| Playwright real browser (23 pages x 23 locales, console/network, RTL screenshots) | **NOT RUN — UNVERIFIED** |
-| RTL/LTR layout test on real viewport | **NOT RUN — UNVERIFIED** |
-| 22 other closure items in the directive (store, GIS, PITR, mobile, integrations, observability, white label, …) | **NOT STARTED — UNRESOLVED** |
-
-Base: `main` = `52ffbc0951dd6c2bb1ad3853c889a6d70d113545` at time of writing. No push to `main`, no production deploy, no DB change.
-
-## 7. Unresolved (named, with reason)
-
-| id | item | reason | owner |
-|---|---|---|---|
-| I18N-1 | Real-browser switch test per page/locale | Playwright browser + running API session not available in this sandbox | engineering |
-| I18N-2 | 12 site locales lack visible-translation bundles | no translated bundle exists; fallback to English is currently silent | content/engineering |
-| I18N-3 | RTL visual review (alignment, arrows, tables, maps, small screens) | requires browser render | QA |
-| I18N-4 | White-label per-customer pages | no such pages exist in the repo | product |
-| I18N-5 | `networkidle` timeout root cause | not reproduced in this session | engineering |
-| I18N-6 | Native-speaker review of translations | 0/23 reviewed; machine drafts only | buyer |
+No merge, production deployment, or database change is part of this remediation branch. Do not claim full i18n closure until BR-1 through BR-4 and I18N-SHA are closed with repeatable evidence. Contact Center's 100-language capability remains a separate scope.
