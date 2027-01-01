@@ -85,19 +85,19 @@ test('geocode HTTP route requires a session and read scope, and never accesses t
   const marker = "if (req.method === 'GET' && url.pathname === '/api/v1/map/geocode')";
   const start = source.indexOf(marker);
   assert.notEqual(start, -1, 'the source-derived geocode route must exist');
-  const end = source.indexOf("\\n  if (req.method", start + marker.length);
+  const end = source.indexOf("\n  if (req.method", start + marker.length);
   assert.notEqual(end, -1, 'geocode handler must end before the next API route');
   const handler = source.slice(start, end);
-  assert.match(handler, /requireCtx\\(req, res\\)/, 'geocode requires an authenticated request context');
-  assert.match(handler, /requireScope\\(c, 'read'\\)/, 'geocode is read-scoped');
-  assert.match(handler, /mapGeocode\\.readMaptilerKey\\(process\\.env\\)/, 'provider key is read server-side');
-  assert.match(handler, /mapGeocode\\.maptilerGeocodeUrl\\(q, key, 5\\)/, 'query is bounded/encoded by the provider URL builder');
-  assert.match(handler, /normalizeGeocodeResponse\\(payload\\)/, 'upstream response is reduced to normalized public fields');
+  assert.match(handler, /requireCtx\(req, res\)/, 'geocode requires an authenticated request context');
+  assert.match(handler, /requireScope\(c, 'read'\)/, 'geocode is read-scoped');
+  assert.match(handler, /mapGeocode\.readMaptilerKey\(process\.env\)/, 'provider key is read server-side');
+  assert.match(handler, /mapGeocode\.maptilerGeocodeUrl\(q, key, 5\)/, 'query is bounded/encoded by the provider URL builder');
+  assert.match(handler, /normalizeGeocodeResponse\(payload\)/, 'upstream response is reduced to normalized public fields');
   assert.match(handler, /private, max-age=60/, 'results use private caching');
   assert.match(handler, /MAP_GEOCODE_PROVIDER_UNCONFIGURED/);
   assert.match(handler, /MAP_GEOCODE_QUERY_INVALID/);
-  assert.doesNotMatch(handler, /store\\.|db\\./, 'this endpoint must not read or mutate tenant database records');
-  assert.doesNotMatch(handler, /console\\.(?:log|info|warn|error)/, 'raw geocode queries must not be written to application logs');
+  assert.doesNotMatch(handler, /store\.|db\./, 'this endpoint must not read or mutate tenant database records');
+  assert.doesNotMatch(handler, /console\.(?:log|info|warn|error)/, 'raw geocode queries must not be written to application logs');
   assert.equal(manifest.routes.some(route => route.method === 'GET' && route.path === '/api/v1/map/geocode'), false,
     'geocoding remains outside the signed tenant database-operation manifest because it does not access tenant records');
 });
