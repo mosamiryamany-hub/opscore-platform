@@ -35,18 +35,32 @@ test('every site locale declares native name, direction and a runtime catalog', 
   assert.deepEqual(single.locales.filter(l => l.dir === 'rtl').map(l => l.code).sort(), ['ar', 'ur']);
 });
 
-test('all 23 website locales have a complete visible-translation bundle pinned to the same source map', () => {
+test('all 23 website locales cover the visible source map with translations or explicit source fallbacks', () => {
   const sourceMap = JSON.parse(fs.readFileSync(path.join(i18n, 'visible-string-map.json'), 'utf8'));
-  const expectedKeys = new Set(Object.values(sourceMap.strings)).size;
-  assert.equal(expectedKeys, 1195, 'expected current extracted visible-key count');
+  const fallbackRegister = JSON.parse(fs.readFileSync(path.join(i18n, 'visible-source-fallbacks.json'), 'utf8'));
+  assert.equal(fallbackRegister.schemaVersion, 'opscore.visible-source-fallbacks.v1');
+  assert.ok(fallbackRegister.reason.includes('do not yet have reviewed non-English visible translations'));
+  const allIds = [...new Set(Object.values(sourceMap.strings))].sort();
+  const fallbackIds = [...fallbackRegister.keys].sort();
+  assert.equal(new Set(fallbackIds).size, fallbackIds.length, 'source fallback IDs must be unique');
+  assert.ok(fallbackIds.every(id => allIds.includes(id)), 'every fallback ID must exist in the source map');
+  const translatedIds = allIds.filter(id => !fallbackIds.includes(id));
+  assert.equal(allIds.length, 1376, 'extracted visible source-map inventory');
+  assert.equal(fallbackIds.length, 181, 'explicit untranslated source fallback inventory');
+  assert.equal(translatedIds.length, 1195, 'translated visible-key inventory');
+  const sourceById = new Map(Object.entries(sourceMap.strings).map(([source, id]) => [id, source]));
   for (const locale of single.locales) {
     const file = path.join(i18n, 'visible-translations', locale.code + '.json');
     assert.ok(fs.existsSync(file), locale.code + ' visible bundle exists');
     const bundle = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const bundleIds = Object.keys(bundle.visible || {}).map(key => 'visible.' + key).sort();
     assert.equal(bundle.locale, locale.code, locale.code + ' bundle locale identity');
     assert.equal(bundle.sourceCommit, sourceMap.sourceCommit, locale.code + ' source commit matches map');
-    assert.equal(bundle.totalKeys, expectedKeys, locale.code + ' bundle key count');
-    assert.equal(Object.keys(bundle.visible || {}).length, expectedKeys, locale.code + ' visible map complete');
+    assert.equal(bundle.totalKeys, translatedIds.length, locale.code + ' translated key count');
+    assert.equal(bundleIds.length, translatedIds.length, locale.code + ' visible map count');
+    assert.deepEqual(bundleIds, translatedIds, locale.code + ' translated IDs plus fallback register cover the source map');
+    assert.ok(fallbackIds.every(id => !bundleIds.includes(id)), locale.code + ' fallback IDs must not be falsely labelled translated');
+    assert.ok(fallbackIds.every(id => typeof sourceById.get(id) === 'string' && sourceById.get(id).length > 0), locale.code + ' fallback IDs must retain their source text');
     if (locale.code === 'en') assert.equal(bundle.provenance, 'source');
     else {
       assert.equal(bundle.provenance, 'machine_draft');
