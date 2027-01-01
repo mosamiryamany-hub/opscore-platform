@@ -164,7 +164,7 @@ test('explicit package locale codes can be selected independently of browser loc
   }
 });
 
-test('every one of the 100 locales loads, carries a localized machine notice or declared English notice, and sets direction', async () => {
+test('every one of the 100 Contact Center locales loads and sets direction without customer-facing provenance copy', async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(localeRoot, 'manifest.json'), 'utf8'));
   assert.equal(manifest.locales.length, 100);
   for (const entry of manifest.locales) {
@@ -173,6 +173,7 @@ test('every one of the 100 locales loads, carries a localized machine notice or 
     const active = await harness.window.OpsCoreI18n.setLocale(entry.code);
     assert.equal(active, entry.code);
     assert.equal(harness.html.dir, entry.dir, `${entry.code} direction`);
-    assert.ok(harness.window.OpsCoreI18n.machineNotice(entry.code).length > 10, `${entry.code} notice`);
+    assert.equal(typeof harness.window.OpsCoreI18n.machineNotice, 'undefined');
   }
+  assert.doesNotMatch(loaderSource, /MACHINE_NOTICE|machineNotice|machine translation|machine-generated/i);
 });
