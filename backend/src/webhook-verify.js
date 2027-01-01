@@ -158,7 +158,7 @@ async function verifyWebhookDeliveryAsync(input) {
 
   const retention = Number(evidenceRetentionSeconds);
   const base = Number.isFinite(nowMs) ? nowMs : Date.now();
-  const expiresAt = base + (Number.isFinite(retention) ? retention : DEFAULT_TOLERANCE_SECONDS * 0 + 86400) * 1000;
+  const expiresAt = base + (Number.isFinite(retention) ? retention : 86400) * 1000;
 
   const claim = await replayStore.reserve(verified.deliveryId, expiresAt);
   if (!claim || claim.firstDelivery !== true) {
