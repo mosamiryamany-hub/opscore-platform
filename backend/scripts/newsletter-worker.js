@@ -42,24 +42,21 @@ const sql = (text, params) => pool.query(text, params);
 function log(entry) { console.log(JSON.stringify({ at: new Date().toISOString(), campaign: campaignId, ...entry })); }
 
 async function loadApprovedCampaign() {
-  const result = await sql(
-    `SELECT subject, body, content_revision, status, approval_status
-       FROM public.newsletter_campaigns WHERE id = $1`, [campaignId]
-  );
+  const result = await sql('SELECT * FROM public.opscore_newsletter_worker_preflight($1)', [campaignId]);
   const campaign = result.rows && result.rows[0];
   if (!campaign) throw new Error('NEWSLETTER_CAMPAIGN_NOT_FOUND');
   if (campaign.status !== 'queued' || campaign.approval_status !== 'approved') throw new Error('NEWSLETTER_CAMPAIGN_NOT_APPROVED');
   if (!String(campaign.subject || '').trim() || !String(campaign.body || '').trim() || !String(campaign.content_revision || '').trim()) throw new Error('NEWSLETTER_CAMPAIGN_CONTENT_INCOMPLETE');
+  campaign.queued_count = Number(campaign.queued_count || 0);
   return campaign;
 }
 
 async function run() {
-  const status = await sql('SELECT count(*)::int AS n FROM public.newsletter_send_queue WHERE campaign_id=$1 AND status=$2', [campaignId, 'queued']);
-  const queued = status.rows[0] ? status.rows[0].n : 0;
+  const campaign = await loadApprovedCampaign();
+  const queued = campaign.queued_count;
   const provider = String(process.env.OPSC_NOTIFY_EMAIL_PROVIDER || 'none').toLowerCase();
   const gate = preflight({ provider, ratePerSecond: rate, recipientCount: queued });
   if (!gate.ok) { log({ event: 'preflight_failed', problems: gate.problems, queued }); process.exit(3); }
-  const campaign = await loadApprovedCampaign();
   log({ event: 'worker_start', queued, rate_per_second: rate, limit, content_revision: campaign.content_revision });
 
   let idle = 0;
@@ -76,8 +73,8 @@ async function run() {
       await new Promise(r => setTimeout(r, 15000));
     } else { idle = 0; }
   }
-  const remaining = await sql('SELECT count(*)::int AS n FROM public.newsletter_send_queue WHERE campaign_id=$1 AND status=$2', [campaignId, 'queued']);
-  log({ event: 'worker_done', remaining_queued: remaining.rows[0] ? remaining.rows[0].n : 0 });
+  const remaining = await sql('SELECT queued_count FROM public.opscore_newsletter_worker_preflight($1)', [campaignId]);
+  log({ event: 'worker_done', remaining_queued: remaining.rows[0] ? remaining.rows[0].queued_count : 0 });
   await pool.end();
 }
 
