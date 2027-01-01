@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" dir="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1224">
+  <meta name="description" content="OpsCore Warehouse Console — live stock, warehouses, items, suppliers, purchase orders and cycle counts for the warehouse team.">
+  <title>OpsCore Warehouse Console</title>
+  <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/design-tokens.css">
+  <link rel="stylesheet" href="/warehouse-console.css">
+  <script src="/i18n/i18n-loader.js"></script>
+</head>
+<body class="wc" data-opscore-surface="warehouse-console">
+  <a class="hub-skip" href="#wcMain">Skip to content</a>
+  <header class="wc-top">
+    <div class="wc-brand"><span class="wc-mark" aria-hidden="true"></span><span><b>OpsCore</b><small>Warehouse Console</small></span></div>
+    <nav class="wc-nav" aria-label="Warehouse console sections">
+      <button type="button" class="wc-tab" data-view="stock" aria-current="page">Stock</button>
+      <button type="button" class="wc-tab" data-view="warehouses">Warehouses</button>
+      <button type="button" class="wc-tab" data-view="items">Items</button>
+      <button type="button" class="wc-tab" data-view="bins">Bins</button>
+      <button type="button" class="wc-tab" data-view="suppliers">Suppliers</button>
+      <button type="button" class="wc-tab" data-view="supplier-offers">Supplier offers</button>
+      <button type="button" class="wc-tab" data-view="purchase-orders">Purchase orders</button>
+      <button type="button" class="wc-tab" data-view="cycle-counts">Cycle counts</button>
+    </nav>
+    <button id="wcSignOut" type="button" class="wc-signout">Sign out</button>
+  </header>
+  <main id="wcMain" class="wc-main">
+    <noscript><p role="alert">OpsCore needs JavaScript for live data. Enable it to use this surface.</p></noscript>
+    <section id="wcLogin" class="wc-login" aria-labelledby="wcLoginTitle">
+      <p class="wc-eyebrow">EMPLOYEE WORKSPACE</p>
+      <h1 id="wcLoginTitle">Warehouse console</h1>
+      <p class="wc-lead">Inventory, warehouses, items, suppliers, purchase orders and cycle counts. Employee accounts only.</p>
+      <form id="wcLoginForm" class="wc-form">
+        <label for="wcEmail">Email <input id="wcEmail" name="email" type="email" autocomplete="username" required></label>
+        <label for="wcPassword">Password <input id="wcPassword" name="password" type="password" autocomplete="current-password" required></label>
+        <label for="wcOrg">Organization ID <small>(optional)</small><input id="wcOrg" name="organizationId" autocomplete="off"></label>
+        <button type="submit" class="wc-btn wc-btn--primary">Secure sign in</button>
+        <p id="wcLoginMsg" role="status" aria-live="polite" class="wc-msg"></p>
+      </form>
+    </section>
+    <section id="wcWorkspace" class="wc-workspace" hidden>
+      <div class="wc-hero">
+        <div><p class="wc-eyebrow">LIVE WAREHOUSE OPERATIONS</p><h1 id="wcViewTitle">Stock</h1><p class="wc-lead" id="wcViewLead">Live stock position by warehouse.</p></div>
+        <button id="wcRefresh" type="button" class="wc-btn">Refresh</button>
+      </div>
+      <div id="wcHost" aria-live="polite"></div>
+      <p id="wcToast" class="hub-toast" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="/hub-kit.js"></script>
+  <script src="/warehouse-console.js"></script>
+</body>
+</html>
