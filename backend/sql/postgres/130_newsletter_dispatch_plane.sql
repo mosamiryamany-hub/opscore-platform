@@ -204,9 +204,6 @@ BEGIN
 END
 $fn$;
 
-REVOKE ALL ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) TO opscore_runtime;
-
 -- Unsubscribe for addresses whose raw token is carried inside an HMAC-signed link.
 -- Signature verification happens in the application (newsletter.verifySignedUnsubscribe).
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_unsubscribe_email(p_email text)
