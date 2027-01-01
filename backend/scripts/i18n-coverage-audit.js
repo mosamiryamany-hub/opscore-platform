@@ -8,7 +8,7 @@
  * turns a missing translation into a pass.
  *
  * Exit code 0 always (a register, not a gate) unless --strict is passed, in
- * which case it fails on missing locale catalogs/notices/bundles, source-SHA drift,
+ * which case it fails on missing locale catalogs/bundles, source-SHA drift,
  * incomplete visible-text maps or per-page/per-locale keys, unknown map entries,
  * placeholder mismatches, and pages that do not load the localization runtime.
  */
