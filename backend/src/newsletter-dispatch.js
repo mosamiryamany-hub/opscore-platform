@@ -52,10 +52,11 @@ function preflight({ provider, ratePerSecond, recipientCount }) {
   return { ok: problems.length === 0, problems };
 }
 
-async function dispatchBatch({ sql, send, limit = 50, ratePerSecond = 5, worker = 'newsletter-worker', baseUrl, secret, log = () => {} }) {
+async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond = 5, worker = 'newsletter-worker', baseUrl, secret, log = () => {} }) {
+  if (!String(campaignId || '').trim()) throw new Error('NEWSLETTER_CAMPAIGN_REQUIRED');
   const rate = clampRate(ratePerSecond);
   const spacingMs = Math.ceil(1000 / rate);
-  const claimed = await sql('SELECT campaign_id, email FROM public.opscore_newsletter_claim($1,$2)', [limit, worker]);
+  const claimed = await sql('SELECT campaign_id, email FROM public.opscore_newsletter_claim($1,$2,$3)', [String(campaignId), limit, worker]);
   const rows = (claimed && claimed.rows) || [];
   const report = { claimed: rows.length, sent: 0, retried: 0, failed: 0, suppressed: 0 };
 
