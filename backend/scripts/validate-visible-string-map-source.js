@@ -14,9 +14,11 @@ function collectSourceFiles(directory, out = []) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) {
-      if (['i18n', 'vendor', 'node_modules'].includes(entry.name)) continue;
+      if (['vendor', 'node_modules', 'visible-translations'].includes(entry.name)) continue;
       collectSourceFiles(absolute, out);
-    } else if (/\.(html|js|mjs|css|json|svg)$/.test(entry.name)) {
+    } else if (/\.(html|js|mjs|css|json|svg)$/.test(entry.name) &&
+        entry.name !== 'visible-string-map.json' &&
+        (!absolute.includes(path.join('i18n', 'locales')) || ['en.json', 'manifest.json'].includes(entry.name))) {
       out.push(absolute);
     }
   }
