@@ -42,7 +42,7 @@ test('Resend adapter sends the owner approval email and reports provider configu
       subject: 'OpsCore sign-in approval required',
       text: 'Approve this sign-in request.'
     });
-    assert.deepEqual(result, { provider: 'resend', status: 'accepted', statusCode: 202 });
+    assert.deepEqual(result, { provider: 'resend', status: 'accepted', statusCode: 202, id: 'email_test_123' });
     assert.equal(requestOptions.hostname, 'api.resend.com');
     assert.equal(requestOptions.path, '/emails');
     assert.equal(requestOptions.headers.authorization, 'Bearer test-resend-key');
