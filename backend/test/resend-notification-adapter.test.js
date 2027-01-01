@@ -347,3 +347,59 @@ test('Gmail adapter keeps successful acceptance when Google omits a message ID',
     https.request = originalRequest;
   }
 });
+
+
+test('Gmail OAuth transport timeout and network errors fail closed', async () => {
+  const originalRequest = https.request;
+  for (const mode of ['timeout', 'error']) {
+    https.request = () => {
+      const req = new EventEmitter();
+      req.write = () => {};
+      req.destroy = () => {};
+      req.end = () => process.nextTick(() => {
+        if (mode === 'timeout') req.emit('timeout');
+        else req.emit('error', Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }));
+      });
+      return req;
+    };
+    await assert.rejects(
+      sendEmail({ to: 'buyer@example.test', subject: 'Test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh-token', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === (mode === 'timeout' ? 'NOTIFY_TIMEOUT' : 'ECONNRESET')
+    );
+  }
+  https.request = originalRequest;
+});
+
+test('Gmail adapter rejects malformed OAuth response without exposing provider payload', async () => {
+  const originalRequest = https.request;
+  https.request = (options, callback) => {
+    const req = new EventEmitter();
+    req.write = () => {};
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 200;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from('not-json'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'buyer@example.test', subject: 'Test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh-token', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'GMAIL_OAUTH_TOKEN_REJECTED' &&
+        error.details?.statusCode === 200 && error.details?.providerError === ''
+    );
+  } finally {
+    https.request = originalRequest;
+  }
+});
