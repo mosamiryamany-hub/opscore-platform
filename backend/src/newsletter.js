@@ -125,6 +125,33 @@ function buildSignedUnsubscribeUrl(baseUrl, email, secret) {
   return `${String(baseUrl).replace(/\/+$/, '')}/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(signUnsubscribeToken(email, secret))}`;
 }
 
+/** Verify Resend/Svix webhook signatures over the exact raw request bytes. */
+function verifyResendWebhook(rawBody, headers, secret, now = Date.now()) {
+  if (!secret) return { ok: false, code: 'NEWSLETTER_WEBHOOK_SECRET_MISSING' };
+  const id = String(headers && headers['svix-id'] || '').trim();
+  const timestamp = String(headers && headers['svix-timestamp'] || '').trim();
+  const signatureHeader = String(headers && headers['svix-signature'] || '').trim();
+  if (!id || !timestamp || !signatureHeader) return { ok: false, code: 'NEWSLETTER_WEBHOOK_HEADERS_MISSING' };
+  if (!/^[0-9]+$/.test(timestamp)) return { ok: false, code: 'NEWSLETTER_WEBHOOK_TIMESTAMP_INVALID' };
+  const seconds = Number(timestamp);
+  if (!Number.isSafeInteger(seconds) || Math.abs(Math.floor(now / 1000) - seconds) > 300) {
+    return { ok: false, code: 'NEWSLETTER_WEBHOOK_TIMESTAMP_STALE' };
+  }
+  const encodedSecret = String(secret).startsWith('whsec_') ? String(secret).slice(6) : String(secret);
+  let key;
+  try { key = Buffer.from(encodedSecret, 'base64'); } catch { return { ok: false, code: 'NEWSLETTER_WEBHOOK_SECRET_INVALID' }; }
+  if (!key.length) return { ok: false, code: 'NEWSLETTER_WEBHOOK_SECRET_INVALID' };
+  const signed = Buffer.concat([Buffer.from(id + '.' + timestamp + '.', 'utf8'), Buffer.from(rawBody)]);
+  const expected = crypto.createHmac('sha256', key).update(signed).digest('base64');
+  const candidates = signatureHeader.split(/\s+/).map(part => part.split(',')).filter(parts => parts.length === 2 && parts[0] === 'v1').map(parts => parts[1]);
+  const expectedBytes = Buffer.from(expected);
+  const valid = candidates.some(value => {
+    const supplied = Buffer.from(value);
+    return supplied.length === expectedBytes.length && crypto.timingSafeEqual(supplied, expectedBytes);
+  });
+  return valid ? { ok: true, id } : { ok: false, code: 'NEWSLETTER_WEBHOOK_SIGNATURE_INVALID' };
+}
+
 module.exports = {
   MAX_EMAIL_LENGTH,
   CONFIRM_TTL_MS,
@@ -142,5 +169,6 @@ module.exports = {
   buildUnsubscribeUrl,
   signUnsubscribeToken,
   verifySignedUnsubscribe,
-  buildSignedUnsubscribeUrl
+  buildSignedUnsubscribeUrl,
+  verifyResendWebhook
 };
