@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "opscore.visible-source-fallbacks.v1",
+  "reason": "Source strings are mapped for deterministic extraction but do not yet have reviewed non-English visible translations. The runtime intentionally keeps the English source text until translation is supplied.",
+  "localeCodes": [
+    "ar",
+    "bn",
+    "de",
+    "el",
+    "en",
+    "fr",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "yue",
+    "zh",
+    "zu"
+  ],
+  "keys": [
+    "visible.1196",
+    "visible.1197",
+    "visible.1198"
+  ]
+}
