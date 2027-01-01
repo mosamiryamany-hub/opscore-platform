@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'platform-langu
 
 function makeElement() {
   return {
-    dataset: {}, children: [], listeners: Object.create(null), attributes: Object.create(null),
+    dataset: {}, children: [], listeners: Object.create(null), attributes: Object.create(null), textContent: '', hidden: false,
     setAttribute(name, value) { this.attributes[name] = String(value); },
     appendChild(child) { this.children.push(child); return child; },
     append(...children) { this.children.push(...children); },
@@ -68,20 +68,24 @@ async function boot(pagePath, supported) {
 const webLocales = ['en','ar','pt','yue','zh','zu','fr','de','it','hi','ru','ja','tr','ko','id','nl','pl','bn','ur','vi','th','uk','el'];
 const contactCenterLocales = Array.from({ length: 100 }, (_, index) => 'cc-' + index);
 
-test('website language selector uses the approved 23-locale allowlist and applies the active-language notice', async () => {
+test('website language selector uses the approved 23-locale allowlist and hides legacy provenance copy', async () => {
   const app = await boot('/store.html', webLocales);
   assert.equal(app.select.children.length, 23);
   assert.equal(app.select.value, 'en');
   assert.equal(app.noticeApplications, 1);
+  assert.equal(app.notice.textContent, '');
+  assert.equal(app.notice.hidden, true);
   app.windowListeners['opscore:localechange'][0]();
   assert.equal(app.noticeApplications, 2);
 });
 
-test('contact-center room selects all 100 locales and keeps notice localization active', async () => {
+test('contact-center room selects all 100 locales without rendering provenance copy', async () => {
   const app = await boot('/contact-center-room.html', contactCenterLocales);
   assert.equal(app.select.children.length, 100);
   assert.equal(app.select.value, 'en');
   assert.equal(app.noticeApplications, 1);
+  assert.equal(app.notice.textContent, '');
+  assert.equal(app.notice.hidden, true);
   app.windowListeners['opscore:localechange'][0]();
   assert.equal(app.noticeApplications, 2);
 });
