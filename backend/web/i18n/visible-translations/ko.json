@@ -6,7 +6,7 @@
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
   "generatedAt": "2027-01-01T09:17:42.000Z",
-  "totalKeys": 1197,
+  "totalKeys": 1195,
   "visible": {
     "1000": "Sort records",
     "1001": "Source commit",
@@ -1202,8 +1202,6 @@
     "0996": "SMS notifications",
     "0997": "Snapshot freshness",
     "0998": "Snapshot history",
-    "0999": "Sort queue",
-    "fix0041": "Overview",
-    "fix0044": "Work orders"
+    "0999": "Sort queue"
   }
 }

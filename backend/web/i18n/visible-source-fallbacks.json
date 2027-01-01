@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.visible-source-fallbacks.v1",
-  "reason": "These 62 visible source strings are identical to their English source text in all 23 approved website locale bundles and have no reviewed non-English translation. The runtime intentionally falls back to source text until reviewed translations are supplied.",
+  "reason": "These 64 visible source strings are identical to their English source text in all 23 approved website locale bundles and have no reviewed non-English translation. The runtime intentionally falls back to source text until reviewed translations are supplied.",
   "localeCodes": [
     "ar",
     "bn",
@@ -70,8 +70,10 @@
     "visible.fix0038",
     "visible.fix0039",
     "visible.fix0040",
+    "visible.fix0041",
     "visible.fix0042",
     "visible.fix0043",
+    "visible.fix0044",
     "visible.fix0045",
     "visible.fix0046",
     "visible.fix0047",

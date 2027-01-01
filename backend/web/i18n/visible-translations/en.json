@@ -1201,9 +1201,7 @@
     "0996": "SMS notifications",
     "0997": "Snapshot freshness",
     "0998": "Snapshot history",
-    "0999": "Sort queue",
-    "fix0041": "Overview",
-    "fix0044": "Work orders"
+    "0999": "Sort queue"
   },
-  "totalKeys": 1197
+  "totalKeys": 1195
 }

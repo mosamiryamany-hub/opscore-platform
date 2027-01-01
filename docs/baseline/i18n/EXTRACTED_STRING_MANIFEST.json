@@ -4,8 +4,8 @@
   "baseLocale": "en",
   "totals": {
     "pageCount": 31,
-    "uniqueStrings": 1197,
-    "sourceEntries": 1198
+    "uniqueStrings": 1195,
+    "sourceEntries": 1196
   },
   "pages": [
     {
@@ -4886,14 +4886,6 @@
     {
       "key": "visible.1195",
       "sourceText": "Organization"
-    },
-    {
-      "key": "visible.fix0041",
-      "sourceText": "Overview"
-    },
-    {
-      "key": "visible.fix0044",
-      "sourceText": "Work orders"
     }
   ]
 }
