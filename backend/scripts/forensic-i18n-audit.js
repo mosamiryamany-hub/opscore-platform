@@ -196,7 +196,7 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
 });
 
 round('04_RUNTIME_PROVENANCE_COPY_REMOVAL_AND_SAFE_INTEGRATION', 'Customer-facing provenance copy is absent while Contact Center localization remains wired', () => {
-  assert(html.includes('data-i18n-legacy-provenance'), 'LEGACY_NOTICE_TARGET_MISSING');
+  assert(!html.includes('data-i18n-legacy-provenance') && !html.includes('data-i18n-machine-notice') && !html.includes('machine-notice'), 'LEGACY_PROVENANCE_PLACEHOLDER_SHIPPED');
   assert(html.indexOf('/i18n/i18n-loader.js') >= 0 && html.indexOf('/i18n/i18n-loader.js') < html.indexOf('/contact-center.js'), 'I18N_LOADER_SCRIPT_ORDER_INVALID');
   assert(loader.includes('function clearLegacyProvenance()'), 'NOTICE_CLEANUP_FUNCTION_MISSING');
   assert(loader.includes("element.textContent = ''"), 'LEGACY_NOTICE_TEXT_NOT_CLEARED');
@@ -206,14 +206,14 @@ round('04_RUNTIME_PROVENANCE_COPY_REMOVAL_AND_SAFE_INTEGRATION', 'Customer-facin
   assert(!/\\binnerHTML\\s*=/.test(loader), 'UNSAFE_INNERHTML_ASSIGNMENT_IN_LOADER');
   assert(fs.existsSync(path.join(root, 'test', 'contact_center_i18n.test.js')), 'I18N_RUNTIME_TEST_MISSING');
   assert(fs.existsSync(path.join(root, 'test', 'contact_center_i18n_completion.test.js')), 'I18N_COMPLETION_TEST_MISSING');
-  return { legacyNoticeTargetCleared: true, provenanceAttributeRemoved: true, customerFacingProvenanceCopy: false, scriptOrder: 'loader-before-contact-center', unsafeInnerHtmlAssignment: false, testFilesPresent: 2 };
+  return { legacyNoticeTargetShipped: false, legacyProvenanceCleanupAvailable: true, provenanceAttributeRemoved: true, customerFacingProvenanceCopy: false, scriptOrder: 'loader-before-contact-center', unsafeInnerHtmlAssignment: false, testFilesPresent: 2 };
 });
 
 const report = {
   schemaVersion: 'opscore.i18n-forensic-audit.v1',
   generatedAt: new Date().toISOString(),
   release: pkg.version,
-  auditScope: 'locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring',
+  auditScope: 'locale file integrity, structural completeness, registry alignment, and runtime-safe provenance-copy removal',
   explicitNonClaims: ['No native-speaker linguistic approval is asserted.', 'No ASR/TTS or live provider quality is asserted.', 'This report is not a production certification.'],
   totalRounds: 4,
   passedRounds: rounds.filter(x => x.status === 'PASS').length,
