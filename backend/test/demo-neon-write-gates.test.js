@@ -30,6 +30,9 @@ test('Demo migration writes remain dispatch-only and target the authorized isola
 
   const dryRun = stepBlock('Verify migration plan and run dry-run');
   assert.doesNotMatch(dryRun, /^\s+if:/m, 'push and dispatch must both retain the read-only dry-run');
+  assert.match(dryRun, /runtimeRolePreflight/, 'dry-run evidence must state whether the restricted runtime role exists');
+  assert.match(dryRun, /GITHUB_EVENT_NAME.*workflow_dispatch/, 'manual apply must be blocked unless runtime role preflight passes');
+  assert.match(dryRun, /ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY/, 'a read-only PR dry-run may report a missing runtime role without pretending it is ready');
 
   const confirmation = stepBlock('Require explicit Demo write confirmation');
   assert.match(confirmation, /if: github\.event_name == 'workflow_dispatch'/);
