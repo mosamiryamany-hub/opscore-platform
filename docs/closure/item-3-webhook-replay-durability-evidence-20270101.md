@@ -63,10 +63,41 @@ Implementation contract:
 - the verifier must expose an async entry point; the current synchronous
   `verifyWebhookDelivery` must keep working unchanged for existing callers and tests
 
-## 4. Why no patch was committed in this step
+## 4. Implementation landed on the isolated branch (not merged, not deployed)
 
-Changing the verifier's storage contract touches every receiver caller. Committing an
-unwired implementation or an unrunnable test would be exactly the "closed by writing code"
-failure the owner prohibited. The next step is: enumerate the callers of
-`verifyWebhookDelivery`, add the async path, wire callers one at a time, and attach a
-concurrent-duplicate plus restart test as before/after evidence.
+Commits on `audit/backend-infrastructure-backlog-20270101`:
+
+| File | Commit | Purpose |
+|---|---|---|
+| `backend/src/webhook-replay-store.js` | `117b9060435d` | durable store: atomic claim, expiry reclaim, purge |
+| `backend/sql/postgres/129_webhook_replay_keys.sql` | `61923f3c2e78` | `webhook_replay_keys` table, PK uniqueness, expiry index |
+| `backend/src/webhook-verify.js` | `e3987e790c31` | `verifyWebhookDeliveryAsync`, signature checked before the claim |
+| `backend/test/webhook-replay-store.test.js` | `32b9b0c6aa4c` | duplicate, 25-way race, expiry reclaim, purge, forged delivery, legacy regression |
+
+The synchronous `verifyWebhookDelivery` and `createMemoryReplayStore` are unchanged, so
+existing receivers keep working; the async path is opt-in.
+
+### Behaviour actually executed (not asserted from reading)
+
+The committed sources were loaded and run against a Postgres stand-in:
+
+| Case | Result |
+|---|---|
+| first claim | `firstDelivery: true` |
+| immediate duplicate | `firstDelivery: false` |
+| 25 concurrent claims of one id | exactly **1** first delivery |
+| async verify, valid delivery | `ok: true` |
+| async verify, same delivery again | `WEBHOOK_REPLAY_DETECTED` |
+| async verify, tampered signature | `WEBHOOK_SIGNATURE_MISMATCH`, **0** keys written |
+| legacy memory store, valid then repeat | `ok: true` then `WEBHOOK_REPLAY_DETECTED` (no regression) |
+
+### Still open for item 3
+
+1. The migration must be applied to a real database and the table inspected before this is
+   claimed as deployed. It has not been applied anywhere.
+2. No production receiver currently injects a shared store: a repository search for
+   `verifyWebhookDelivery` returns only the module itself and one test. Wiring the real
+   receiver to `verifyWebhookDeliveryAsync` + `createDurableReplayStore` is the next step.
+3. The purge must be scheduled (worker cron) or expired rows accumulate.
+4. `backend/test/*.test.js` has not been executed here; the sandbox proved the logic, CI
+   must prove the suite.
