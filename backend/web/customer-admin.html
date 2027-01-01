@@ -3,10 +3,13 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b18"><title>OpsCore · Customer Access Administration</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/design-tokens.css"><link rel="stylesheet" href="/supply-chain.css">  <link rel="stylesheet" href="/platform-language.css">
 <style>
 /* Keep the customer sign-in form within narrow RTL viewports. */
-html,body{width:100%;max-width:100%;overflow-x:clip}
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+body{margin:0}
+.sc-top,.sc-top>*{min-width:0;max-width:100%;box-sizing:border-box}
 .sc-shell{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.sc-login,.sc-login form,.sc-login label,.sc-login input,.sc-login button{min-width:0;max-width:100%;box-sizing:border-box}
-.sc-login{width:100%;margin-inline:auto}
+.sc-login,.sc-login form,.sc-login label,.sc-login input,.sc-login button{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.sc-login label{overflow-wrap:anywhere;word-break:normal}
+.sc-login{margin-inline:auto}
 </style>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
