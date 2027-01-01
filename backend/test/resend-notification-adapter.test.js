@@ -145,3 +145,76 @@ test('Resend adapter preserves the RESEND_API_KEY alias for independent notifica
     }
   }
 });
+
+
+test('Gmail adapter forwards List-Unsubscribe headers into the RFC 5322 message', async () => {
+  const originalRequest = https.request;
+  const requests = [];
+  https.request = (options, callback) => {
+    const request = { options, body: '' };
+    requests.push(request);
+    const req = new EventEmitter();
+    req.write = chunk => { request.body += chunk.toString(); };
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 200;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from(requests.length === 1
+          ? '{"access_token":"test-access-token","expires_in":3600}'
+          : '{"id":"gmail-message-test"}'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    const result = await sendEmail({
+      to: 'subscriber@example.test',
+      subject: 'OpsCore newsletter',
+      text: 'Approved newsletter content.',
+      headers: {
+        'List-Unsubscribe': '<https://example.test/unsubscribe?token=opaque>',
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        'Precedence': 'bulk'
+      }
+    }, {
+      provider: 'gmail',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      refreshToken: 'test-refresh-token',
+      from: 'owner@gmail.com'
+    });
+    assert.equal(result.provider, 'gmail');
+    assert.equal(result.status, 'accepted');
+    assert.equal(result.messageId, 'gmail-message-test');
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].options.hostname, 'gmail.googleapis.com');
+    const raw = JSON.parse(requests[1].body).raw;
+    const mime = Buffer.from(raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+    assert.match(mime, /^List-Unsubscribe: <https:\/\/example\.test\/unsubscribe\?token=opaque>$/m);
+    assert.match(mime, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click$/m);
+    assert.match(mime, /^Precedence: bulk$/m);
+  } finally {
+    https.request = originalRequest;
+  }
+});
+
+test('Gmail adapter rejects unsafe custom headers before making network requests', async () => {
+  const originalRequest = https.request;
+  let calls = 0;
+  https.request = () => { calls += 1; throw new Error('NETWORK_MUST_NOT_BE_CALLED'); };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'subscriber@example.test', subject: 'Test', text: 'Body', headers: { 'List-Unsubscribe': '<https://x.test>\\r\\nBcc: victim@example.test' } }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'EMAIL_HEADERS_INVALID'
+    );
+    assert.equal(calls, 0);
+  } finally {
+    https.request = originalRequest;
+  }
+});
