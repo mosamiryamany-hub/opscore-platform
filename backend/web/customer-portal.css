@@ -47,3 +47,6 @@ body.cp { margin:0; background:var(--cp-bg); color:var(--cp-ink); font:16px/1.5 
 .cp-detail summary { cursor:pointer; font-weight:600; font-size:14px; }
 .cp-detail[open] summary { margin-bottom:10px; }
 .cp-kpi-strip:empty { display:none; }
+
+/* Shared runtime metadata must retain readable contrast on the light portal surface. */
+body.cp .hub-meta{color:var(--cp-muted)}
