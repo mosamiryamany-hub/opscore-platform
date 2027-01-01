@@ -93,17 +93,19 @@ let jsBad=0;
 for(const f of js){ const r=cp.spawnSync(process.execPath,['--check',f],{encoding:'utf8'}); if(r.status!==0){jsBad++;fail.push(`syntax: ${path.relative(B,f)}`);} }
 ok.push(`syntax: ${js.length-jsBad}/${js.length} JS files parse`);
 
-// 7. dir/lang wiring + notice
+// 7. dir/lang wiring + no customer-facing provenance copy
 const html=fs.readFileSync(path.join(B,'web','contact-center.html'),'utf8');
 if(!/<html lang="en" dir="ltr">/.test(html)) fail.push('html lang/dir baseline missing');
 if(!html.includes('id="interfaceLanguageSelect"')) fail.push('interface switcher missing');
-if(!html.includes('data-i18n-machine-notice')) fail.push('machine-translation notice missing');
+if(/data-i18n-legacy-provenance|data-i18n-machine-notice|machine-notice/i.test(html)) fail.push('legacy provenance placeholder remains in customer HTML');
 const iface=((/<select id="interfaceLanguageSelect"[\s\S]*?<\/select>/.exec(html))||[''])[0];
 if(/<option/.test(iface)) fail.push('hardcoded <option> inside interfaceLanguageSelect');
-if(!loader.includes('applyNotice()')) fail.push('notice not applied by loader');
+if(!loader.includes('function clearLegacyProvenance()')) fail.push('legacy provenance cleanup missing from loader');
+if(!loader.includes("element.textContent = ''")) fail.push('legacy provenance text cleanup missing');
+if(!loader.includes("element.removeAttribute('data-i18n-provenance')")) fail.push('legacy provenance attribute cleanup missing');
 if(!loader.includes("document.documentElement.dir = RTL.has(locale) ? 'rtl' : 'ltr'")) fail.push('dir not switched per locale');
-if(!fs.readFileSync(path.join(B,'web','contact-center.css'),'utf8').includes('.machine-notice')) fail.push('notice CSS missing');
-ok.push('UI: switcher built from manifest, dir/lang switched, localized notice wired');
+if(fs.readFileSync(path.join(B,'web','contact-center.css'),'utf8').includes('.machine-notice')) fail.push('obsolete provenance notice CSS remains');
+ok.push('UI: switcher built from manifest, dir/lang switched, no provenance placeholder/copy shipped');
 
 // 8. sector neutrality of shipped runtime copy
 const sector=/\b(fiber|fibre|FTTH|GPON|OLT|ONT|OTDR|optical|splitter)\b/i;
