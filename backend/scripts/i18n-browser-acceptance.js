@@ -200,6 +200,25 @@ function normalize(value) {
 
       const rtlChecks = [];
       await page.evaluate(async () => window.OpsCoreI18n.setLocale('ar'));
+      const visualGeometry = await page.evaluate(() => {
+        const arrow = document.querySelector('.surface__go');
+        const table = [...document.querySelectorAll('table')].find(item => !item.closest('[dir="ltr"]'));
+        const cell = table?.querySelector('th,td');
+        return {
+          arrowPresent: Boolean(arrow),
+          arrowContent: arrow ? getComputedStyle(arrow, '::after').content : null,
+          tablePresent: Boolean(table),
+          tableDirection: table ? getComputedStyle(table).direction : null,
+          tableCellAlignment: cell ? getComputedStyle(cell).textAlign : null
+        };
+      });
+      if (visualGeometry.arrowPresent && !String(visualGeometry.arrowContent).includes('←')) {
+        report.failures.push({ file, kind: 'rtl-arrow-direction', visualGeometry });
+      }
+      if (visualGeometry.tablePresent &&
+          (visualGeometry.tableDirection !== 'rtl' || !['start', 'right'].includes(visualGeometry.tableCellAlignment))) {
+        report.failures.push({ file, kind: 'rtl-table-direction-or-alignment', visualGeometry });
+      }
       for (const viewport of [{ name: 'mobile', width: 390, height: 844 }, { name: 'tablet', width: 768, height: 1024 }, { name: 'desktop', width: 1440, height: 900 }]) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         const layout = await page.evaluate(() => ({
@@ -232,6 +251,7 @@ function normalize(value) {
         localePersistence,
         englishResidualCount: foreignResiduals.length,
         rtlChecks,
+        visualGeometry,
         networkIdle
       });
       await context.close();
