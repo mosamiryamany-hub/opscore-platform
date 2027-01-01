@@ -52,9 +52,11 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
     calls.push(text);
     sqlParams.push(params);
     if (text.includes('opscore_newsletter_claim')) {
-      return { rows: [{ campaign_id: 'c1', email: 'a@example.test' }, { campaign_id: 'c1', email: 'b@example.test' }] };
+      return { rows: [{ campaign_id: 'c1', email: 'a@example.test', attempts: 0, lease_token: 'lease-a' }, { campaign_id: 'c1', email: 'b@example.test', attempts: 0, lease_token: 'lease-b' }] };
     }
-    return { rows: [{ status: 'ok' }] };
+    if (text.includes('opscore_newsletter_mark_sent')) return { rows: [{ opscore_newsletter_mark_sent: 'sent' }] };
+    if (text.includes('opscore_newsletter_suppress')) return { rows: [{ opscore_newsletter_suppress: 'suppressed' }] };
+    return { rows: [{ opscore_newsletter_mark_failed: 'recorded' }] };
   };
   const send = async ({ to, headers }) => {
     seen.push({ to, headers });
@@ -78,9 +80,38 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
     assert.equal(m.headers['Precedence'], 'bulk');
   }
   assert.ok(calls.some(c => c.includes('opscore_newsletter_claim($1,$2,$3)')));
-  assert.ok(calls.some(c => c.includes('opscore_newsletter_mark_sent')));
+  assert.ok(calls.some(c => c.includes('opscore_newsletter_mark_sent($1,$2,$3,$4,$5)')));
+  assert.ok(sqlParams.some(params => Array.isArray(params) && params[3] === 'w1' && params[4] === 'lease-a'), 'mark-sent must be bound to the claim lease');
   assert.ok(sqlParams.some(params => Array.isArray(params) && params[2] === 'msg_1'), 'provider messageId must be persisted');
   assert.ok(calls.some(c => c.includes('opscore_newsletter_suppress')));
+});
+
+test('transient failures schedule exponential retry and require the active lease', async () => {
+  const calls = [];
+  const before = Date.now();
+  const report = await d.dispatchBatch({
+    campaignId: 'retry-campaign',
+    worker: 'worker-9',
+    baseUrl: 'https://opscore.example',
+    secret: 'test-secret',
+    sql: async (query, params) => {
+      calls.push({ query, params });
+      if (query.includes('opscore_newsletter_claim')) {
+        return { rows: [{ campaign_id: 'retry-campaign', email: 'retry@example.test', attempts: 0, lease_token: 'lease-9' }] };
+      }
+      return { rows: [{ opscore_newsletter_mark_failed: 'recorded' }] };
+    },
+    send: async () => { const err = new Error('temporary network outage'); err.code = 'NOTIFY_NETWORK_ERROR'; throw err; }
+  });
+  assert.deepEqual(report, { claimed: 1, sent: 0, retried: 1, failed: 0, suppressed: 0 });
+  const failed = calls.find(x => x.query.includes('opscore_newsletter_mark_failed'));
+  assert.ok(failed, 'failed transition must be persisted');
+  assert.ok(failed.query.includes('opscore_newsletter_mark_failed($1,$2,$3,$4,$5,$6,$7)'));
+  assert.equal(failed.params[0], 'retry-campaign');
+  assert.equal(failed.params[3], false);
+  assert.ok(Date.parse(failed.params[4]) >= before + 29000, 'first retry must be delayed by about 30 seconds');
+  assert.equal(failed.params[5], 'worker-9');
+  assert.equal(failed.params[6], 'lease-9');
 });
 
 test('signed unsubscribe token round-trips and rejects tampering', () => {
@@ -105,8 +136,8 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
   assert.ok(sql.includes('FOR UPDATE SKIP LOCKED'));
   assert.ok(sql.includes('SET search_path = pg_catalog, public, pg_temp'));
   assert.ok(sql.includes('SET row_security = off'));
-  for (const fn of ['opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text)',
-    'opscore_newsletter_mark_failed(text,text,text,boolean)', 'opscore_newsletter_suppress(text,text)',
+  for (const fn of ['opscore_newsletter_worker_preflight(text)', 'opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text,text,text)',
+    'opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)', 'opscore_newsletter_suppress(text,text)',
     'opscore_newsletter_unsubscribe_email(text)']) {
     assert.ok(sql.includes(`GRANT EXECUTE ON FUNCTION public.${fn} TO opscore_runtime`), fn);
   }
@@ -115,7 +146,10 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
 
 test('the worker script fails closed when required configuration is missing', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'newsletter-worker.js'), 'utf8');
-  for (const code of ['NEWSLETTER_CAMPAIGN_REQUIRED', 'NEWSLETTER_SUBJECT_REQUIRED', 'NEWSLETTER_DATABASE_URL_MISSING',
+  assert.ok(src.includes('opscore_newsletter_worker_preflight'), 'campaign metadata must be read through the definer helper');
+  assert.ok(src.includes('text: campaign.body'), 'worker must send the approved campaign body');
+  assert.equal(src.includes('FROM public.newsletter_send_queue WHERE campaign_id'), false, 'worker must not directly read forced-RLS queue tables');
+  for (const code of ['NEWSLETTER_CAMPAIGN_REQUIRED', 'NEWSLETTER_CAMPAIGN_NOT_APPROVED', 'NEWSLETTER_CAMPAIGN_CONTENT_INCOMPLETE', 'NEWSLETTER_DATABASE_URL_MISSING',
     'NEWSLETTER_PUBLIC_ORIGIN_MISSING', 'NEWSLETTER_SIGNING_SECRET_MISSING']) {
     assert.ok(src.includes(code), code);
   }

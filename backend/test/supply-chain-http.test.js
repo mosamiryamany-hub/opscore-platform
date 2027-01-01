@@ -27,7 +27,7 @@ function cookieFrom(header) { return String(header||'').split(';')[0]; }
 test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifecycle work end-to-end',async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-supply-http-'));
   const db=path.join(dir,'supply.sqlite');
-  const port=32000+Math.floor(Math.random()*10000);
+  const port=0; // Let the OS allocate a unique ephemeral port; avoids CI worker collisions.
   const child=spawn(process.execPath,['src/server.js'],{
     cwd:path.resolve(__dirname,'..'),
     env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',SQLITE_PATH:db,OPSC_REPOSITORY_PATH:path.join(dir,'files')},
