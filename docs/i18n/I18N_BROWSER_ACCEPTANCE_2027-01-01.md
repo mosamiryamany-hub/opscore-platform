@@ -35,6 +35,6 @@ Run 1 artifacts (`I18N_BROWSER_ACCEPTANCE_2027-01-01.*` first version) are super
 | BR-2 | `networkidle` hang | bypassed with domcontentloaded+waitForFunction, never root-caused |
 | BR-3 | RTL layout geometry (alignment, arrow direction, table mirroring, map controls, small screens) | only `getComputedStyle(body).direction` asserted |
 | BR-4 | screenshots per acceptance case | not captured in this pass |
-| BR-5 | 12 of 23 site locales have no visible-translation bundle | unchanged from PR #1348 report |
+| BR-5 | Visible translation bundle presence | CLOSED — inventory correction only | Repository-tree and bundle metadata inspection confirmed 23/23 site bundles, each with 1,195 keys. This does not resolve the separate stale sourceCommit issue (I18N-SHA).
 
-Verdict: §5.D browser behaviour **passes at the DOM-contract level (506/506)**; closure is **NOT** granted — BR-1..BR-5 remain.
+Verdict: §5.D browser behaviour **passes at the DOM-contract level (506/506)**; closure is **NOT** granted — BR-1..BR-4 and I18N-SHA remain open. BR-5's earlier missing-bundle claim was false and is superseded by the 23/23 inventory.
