@@ -67,7 +67,7 @@ async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond 
     headers['Precedence'] = 'bulk';
     try {
       const result = await send({ to: row.email, headers, campaignId: row.campaign_id });
-      await sql('SELECT public.opscore_newsletter_mark_sent($1,$2,$3)', [row.campaign_id, row.email, String(result && result.id || '')]);
+      await sql('SELECT public.opscore_newsletter_mark_sent($1,$2,$3)', [row.campaign_id, row.email, String(result && (result.id || result.messageId || result.message_id) || '')]);
       report.sent += 1;
     } catch (err) {
       const failure = classifyFailure(err);
