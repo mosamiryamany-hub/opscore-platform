@@ -13,6 +13,7 @@
  */
 
 const nl = require('./newsletter');
+const { sendEmail } = require('./adapters/notifications');
 
 const SIGNUP_PAGE = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>\u0627\u0634\u062a\u0631\u0643 \u0641\u064a \u0627\u0644\u0646\u0634\u0631\u0629</title>
@@ -147,8 +148,26 @@ async function handle(req, res, url, store, io) {
       if (status === 'pending') {
         const confirmUrl = nl.buildConfirmUrl(origin, confirmToken);
         const unsubscribeUrl = nl.buildUnsubscribeUrl(origin, unsubscribeToken);
-        if (typeof store.sendNewsletterConfirmation === 'function') {
-          await store.sendNewsletterConfirmation({ email, confirmUrl, unsubscribeUrl });
+        const headers = nl.listUnsubscribeHeaders({ unsubscribeUrl, postUrl: unsubscribeUrl });
+        try {
+          await sendEmail({
+            to: email,
+            subject: 'Confirm your OpsCore newsletter subscription',
+            text: [
+              'Please confirm your subscription to the OpsCore newsletter.',
+              '',
+              confirmUrl,
+              '',
+              'If you did not request this subscription, you can ignore this message.',
+              'Unsubscribe: ' + unsubscribeUrl
+            ].join('\n'),
+            headers
+          });
+        } catch (deliveryError) {
+          // Signup rotated the stored token before sending; a retry creates a fresh
+          // token and attempts delivery again. Never report pending confirmation as
+          // successful when no provider accepted the confirmation message.
+          return json(res, 503, { error: { code: 'NEWSLETTER_CONFIRMATION_DELIVERY_FAILED' } }, { 'cache-control': 'no-store' });
         }
       }
       // Never reveal whether the address already existed.
