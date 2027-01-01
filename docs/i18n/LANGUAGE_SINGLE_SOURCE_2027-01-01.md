@@ -11,10 +11,11 @@
 
 ## 2. Translation provenance
 
-Customer-facing notice text is hidden and cleared by the loader. Translation provenance remains in release evidence and bundle metadata:
+Customer-facing translation-provenance notices and their localized copy are removed from the loader/DOM. Translation provenance remains only in release evidence and visible-bundle metadata:
 - non-English visible bundles: `machine_draft`
 - human review status: `not_native_reviewed`
 - native-speaker review evidence: 0/23 site locales.
+- the legacy `data-i18n-provenance` DOM attribute is removed; provenance is not exposed through hidden customer-page metadata.
 
 This is a provenance disclosure in release evidence, not a claim of human approval.
 
@@ -72,6 +73,7 @@ The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2
 
 - Added a regression contract asserting that all 23 site locales have a visible bundle with 1,195 unique keys and matching source-map SHA metadata.
 - Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.
+- Removed the localized translation-provenance notice dictionary and its DOM metadata output; provenance remains in release evidence and bundle metadata only.
 - Added a test contract for the recovery path.
 - The runtime Playwright suite has not yet been rerun against this patch. CI and browser evidence are still required before marking BR-1 closed.
 
