@@ -79,3 +79,10 @@ test('translation provenance is retained in release documentation and bundle met
   assert.equal(manifest.translationProvenance, 'machine_assisted_draft');
   assert.equal(manifest.nativeReviewStatus, 'not_native_reviewed');
 });
+
+test('dynamic visible text nodes can recover their canonical source after replacement', () => {
+  assert.match(loader, /visibleSourceById/);
+  assert.match(loader, /visibleTextReverse/);
+  assert.match(loader, /rememberVisibleTextTranslations\(visibleBundle\)/);
+  assert.match(loader, /visibleTextReverse\.get/);
+});
