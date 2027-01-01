@@ -65,7 +65,7 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
     return { id: 'msg_1' };
   };
   const report = await d.dispatchBatch({
-    sql, send, limit: 2, ratePerSecond: 250, baseUrl: 'https://opscore.example',
+    sql, send, campaignId: 'c1', limit: 2, ratePerSecond: 250, baseUrl: 'https://opscore.example',
     secret: 'test-secret', worker: 'w1'
   });
   assert.deepEqual(report, { claimed: 2, sent: 1, retried: 0, failed: 0, suppressed: 1 });
@@ -75,6 +75,7 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
     assert.equal(m.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
     assert.equal(m.headers['Precedence'], 'bulk');
   }
+  assert.ok(calls.some(c => c.includes('opscore_newsletter_claim($1,$2,$3)')));
   assert.ok(calls.some(c => c.includes('opscore_newsletter_mark_sent')));
   assert.ok(calls.some(c => c.includes('opscore_newsletter_suppress')));
 });
@@ -101,7 +102,7 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
   assert.ok(sql.includes('FOR UPDATE SKIP LOCKED'));
   assert.ok(sql.includes('SET search_path = pg_catalog, public, pg_temp'));
   assert.ok(sql.includes('SET row_security = off'));
-  for (const fn of ['opscore_newsletter_claim(integer,text)', 'opscore_newsletter_mark_sent(text,text,text)',
+  for (const fn of ['opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text)',
     'opscore_newsletter_mark_failed(text,text,text,boolean)', 'opscore_newsletter_suppress(text,text)',
     'opscore_newsletter_unsubscribe_email(text)']) {
     assert.ok(sql.includes(`GRANT EXECUTE ON FUNCTION public.${fn} TO opscore_runtime`), fn);
@@ -115,4 +116,22 @@ test('the worker script fails closed when required configuration is missing', ()
     'NEWSLETTER_PUBLIC_ORIGIN_MISSING', 'NEWSLETTER_SIGNING_SECRET_MISSING']) {
     assert.ok(src.includes(code), code);
   }
+});
+
+
+test('dispatchBatch requires and forwards the exact campaign scope to the database claim', async () => {
+  await assert.rejects(
+    d.dispatchBatch({ sql: async () => ({ rows: [] }), send: async () => ({}), baseUrl: 'https://opscore.example', secret: 's' }),
+    err => err && err.message === 'NEWSLETTER_CAMPAIGN_REQUIRED'
+  );
+  let params;
+  const report = await d.dispatchBatch({
+    sql: async (_query, values) => { params = values; return { rows: [] }; },
+    send: async () => ({}),
+    campaignId: 'campaign-safe-42',
+    baseUrl: 'https://opscore.example',
+    secret: 's'
+  });
+  assert.equal(report.claimed, 0);
+  assert.deepEqual(params, ['campaign-safe-42', 50, 'newsletter-worker']);
 });
