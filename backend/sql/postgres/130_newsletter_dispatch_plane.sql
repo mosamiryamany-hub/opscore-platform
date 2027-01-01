@@ -18,6 +18,10 @@ CREATE TABLE IF NOT EXISTS public.newsletter_campaigns (
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_at TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS provider_message_id TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_by TEXT;
+
+-- Cover the queue-to-subscriber email foreign key for delete/update checks and joins.
+CREATE INDEX IF NOT EXISTS newsletter_send_queue_email_idx
+  ON public.newsletter_send_queue (email);
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS lease_token TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS available_at TEXT;
 
