@@ -37,4 +37,8 @@ Run 1 artifacts (`I18N_BROWSER_ACCEPTANCE_2027-01-01.*` first version) are super
 | BR-4 | screenshots per acceptance case | not captured in this pass |
 | BR-5 | Visible translation bundle presence | CLOSED — inventory correction only | Repository-tree and bundle metadata inspection confirmed 23/23 site bundles, each with 1,195 keys. This does not resolve the separate stale sourceCommit issue (I18N-SHA).
 
-Verdict: §5.D browser behaviour **passes at the DOM-contract level (506/506)**; closure is **NOT** granted — BR-1..BR-4 and I18N-SHA remain open. BR-5's earlier missing-bundle claim was false and is superseded by the 23/23 inventory.
+## Remediation harness added (runtime result pending)
+
+A dedicated Playwright workflow and `backend/scripts/i18n-browser-acceptance.js` were added to exercise all 22 root website pages across the 23 approved website locales (506 combinations), test English reset residuals, preserve a form probe across locale changes, verify RTL direction and horizontal overflow at mobile/tablet/desktop viewports, capture representative screenshots, and record pending network requests when `networkidle` times out. This is a new acceptance harness, not a test result. Its CI run must complete successfully before any of these checks are marked closed.
+
+Verdict: §5.D browser behaviour **previously passed only at the DOM-contract level (506/506)**; closure is **NOT** granted — BR-1..BR-4 and I18N-SHA remain open until the new browser report is produced and reviewed. BR-5's earlier missing-bundle claim was false and is superseded by the 23/23 inventory.
