@@ -131,6 +131,9 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
   const sql = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '130_newsletter_dispatch_plane.sql'), 'utf8');
   assert.ok(sql.includes('ALTER TABLE public.newsletter_campaigns ENABLE ROW LEVEL SECURITY'));
   assert.ok(sql.includes('ALTER TABLE public.newsletter_campaigns FORCE ROW LEVEL SECURITY'));
+  assert.ok(sql.includes('ALTER TABLE public.newsletter_provider_events ENABLE ROW LEVEL SECURITY'));
+  assert.ok(sql.includes('ALTER TABLE public.newsletter_provider_events FORCE ROW LEVEL SECURITY'));
+  assert.ok(sql.includes('REVOKE ALL ON TABLE public.newsletter_provider_events FROM PUBLIC'));
   assert.ok(sql.includes('REVOKE ALL ON TABLE public.newsletter_campaigns FROM PUBLIC'));
   assert.equal((sql.match(/GRANT [^\n]+ TO PUBLIC/g) || []).length, 0);
   assert.ok(sql.includes('FOR UPDATE SKIP LOCKED'));
@@ -138,7 +141,7 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
   assert.ok(sql.includes('SET row_security = off'));
   for (const fn of ['opscore_newsletter_worker_preflight(text)', 'opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text,text,text)',
     'opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)', 'opscore_newsletter_suppress(text,text)',
-    'opscore_newsletter_unsubscribe_email(text)']) {
+    'opscore_newsletter_unsubscribe_email(text)', 'opscore_newsletter_process_provider_event(text,text,text,text)']) {
     assert.ok(sql.includes(`GRANT EXECUTE ON FUNCTION public.${fn} TO opscore_runtime`), fn);
   }
   assert.equal(sql.includes('CREATE POLICY'), false);
