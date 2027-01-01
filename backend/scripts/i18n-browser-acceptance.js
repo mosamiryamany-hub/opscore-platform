@@ -41,6 +41,7 @@ function normalize(value) {
     failures: [],
     networkDiagnostics: [],
     pageResults: [],
+    localeResults: [],
     screenshots: []
   };
 
@@ -193,6 +194,16 @@ function normalize(value) {
             const foundCount = currentCounts.get(translated) || 0;
             if (foundCount < requiredCount) missingTranslatedNodes.push({ translated, requiredCount, foundCount });
           }
+          const missingTranslationCount = missingTranslatedNodes.reduce((sum, item) => sum + Math.max(0, item.requiredCount - item.foundCount), 0);
+          report.localeResults.push({
+            file,
+            locale: locale.code,
+            mappedTextNodes,
+            expectedTranslatedNodes,
+            verifiedTranslatedNodes: Math.max(0, expectedTranslatedNodes - missingTranslationCount),
+            missingTranslationCount,
+            direction: state.dir
+          });
           if (locale.code !== 'en' && mappedTextNodes > 0 && expectedTranslatedNodes === 0) {
             throw new Error('NO_VISIBLE_TEXT_TRANSLATION_APPLIED');
           }
