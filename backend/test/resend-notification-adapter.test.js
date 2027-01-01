@@ -145,3 +145,71 @@ test('Resend adapter preserves the RESEND_API_KEY alias for independent notifica
     }
   }
 });
+
+
+test('Gmail API adapter refreshes OAuth credentials and sends through the Gmail API', async () => {
+  const originalRequest = https.request;
+  const requests = [];
+  https.request = (options, callback) => {
+    const request = { options, body: '' };
+    requests.push(request);
+    const req = new EventEmitter();
+    req.write = chunk => { request.body += chunk.toString(); };
+    req.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = requests.length === 1 ? 200 : 200;
+      callback(response);
+      process.nextTick(() => {
+        response.emit('data', Buffer.from(requests.length === 1
+          ? '{"access_token":"test-access-token","expires_in":3600}'
+          : '{"id":"gmail-message-123"}'));
+        response.emit('end');
+      });
+    };
+    req.destroy = () => {};
+    return req;
+  };
+  try {
+    const result = await sendEmail({
+      to: 'buyer@example.test',
+      subject: 'OpsCore source-code opportunity',
+      text: 'A short, individually reviewed message.'
+    }, {
+      provider: 'gmail',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      refreshToken: 'test-refresh-token',
+      from: 'owner@gmail.com'
+    });
+    assert.deepEqual(result, {
+      provider: 'gmail',
+      status: 'accepted',
+      statusCode: 200,
+      messageId: 'gmail-message-123'
+    });
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].options.hostname, 'oauth2.googleapis.com');
+    assert.equal(requests[0].options.path, '/token');
+    assert.match(requests[0].body, /grant_type=refresh_token/);
+    assert.equal(requests[1].options.hostname, 'gmail.googleapis.com');
+    assert.equal(requests[1].options.path, '/gmail/v1/users/me/messages/send');
+    assert.equal(requests[1].options.headers.authorization, 'Bearer test-access-token');
+    const payload = JSON.parse(requests[1].body);
+    assert.equal(typeof payload.raw, 'string');
+    assert.ok(payload.raw.length > 0);
+    const mime = Buffer.from(payload.raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+    assert.match(mime, /To: buyer@example\.test/);
+    assert.match(mime, /OpsCore source-code opportunity/);
+    assert.match(mime, /A short, individually reviewed message\./);
+  } finally {
+    https.request = originalRequest;
+  }
+});
+
+test('Gmail API adapter fails closed when OAuth credentials are missing', async () => {
+  await assert.rejects(
+    sendEmail({ to: 'buyer@example.test', subject: 'Test', text: 'No send.' }, { provider: 'gmail' }),
+    error => error && error.code === 'EMAIL_PROVIDER_CREDENTIALS_MISSING'
+  );
+});
+
