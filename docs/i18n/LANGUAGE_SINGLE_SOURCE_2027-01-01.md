@@ -75,7 +75,7 @@ The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2
 - Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.
 - Removed the localized translation-provenance notice dictionary and its DOM metadata output; provenance remains in release evidence and bundle metadata only.
 - Added a test contract for the recovery path.
-- The runtime Playwright suite has not yet been rerun against this patch. CI and browser evidence are still required before marking BR-1 closed.
+- A dedicated Playwright CI workflow now checks every mapped visible text node across all 506 page-locale combinations, English reset residuals, locale persistence, form-state persistence, RTL arrows/tables/overflow, representative screenshots and network-pending diagnostics. Its latest-head run is still pending; this harness is not yet accepted as PASS.
 
 ## 8. No false closure
 
