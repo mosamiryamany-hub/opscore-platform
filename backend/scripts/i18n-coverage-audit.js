@@ -8,7 +8,7 @@
  * turns a missing translation into a pass.
  *
  * Exit code 0 always (a register, not a gate) unless --strict is passed, in
- * which case it fails on missing locale catalogs/notices/bundles, source-SHA drift,
+ * which case it fails on missing locale catalogs/bundles, source-SHA drift,
  * incomplete visible-text maps or per-page/per-locale keys, unknown map entries,
  * placeholder mismatches, and pages that do not load the localization runtime.
  */
@@ -21,13 +21,8 @@ const LOCALES = path.join(WEB, 'i18n', 'locales');
 const VISIBLE_TRANSLATIONS = path.join(WEB, 'i18n', 'visible-translations');
 const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
-const loaderSource = fs.readFileSync(path.join(WEB, 'i18n', 'i18n-loader.js'), 'utf8');
-const noticeBlock = loaderSource.match(/const MACHINE_NOTICE = \{([\s\S]*?)\n  \};/);
-const machineNoticeEntries = new Map(noticeBlock ? [...noticeBlock[1].matchAll(/^\s*"([^"]+)":\s*"([^"]*)",?$/gm)].filter((match) => match[2].trim()).map((match) => [match[1], match[2]]) : []);
-const machineNoticeCodes = new Set(machineNoticeEntries.keys());
 const localeManifestPath = path.join(LOCALES, 'manifest.json');
 const localeManifest = JSON.parse(fs.readFileSync(localeManifestPath, 'utf8'));
-const localeMetadata = new Map((localeManifest.locales || []).map((locale) => [locale.code, locale]));
 const extractedManifestPath = path.join(OUT_DIR, 'EXTRACTED_STRING_MANIFEST.json');
 const extractedManifest = fs.existsSync(extractedManifestPath)
   ? JSON.parse(fs.readFileSync(extractedManifestPath, 'utf8'))
@@ -224,10 +219,10 @@ const localeRows = locales.map((f) => {
     coverageOfEnglish: enKeys.length ? +(keys.length / enKeys.length * 100).toFixed(1) : 0,
     nonEmpty,
     identicalToEnglish: identicalToEn,
-    provenance: localeMetadata.get(code)?.status || 'unknown',
-    nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
-    machineNotice: machineNoticeCodes.has(code) && Boolean(machineNoticeEntries.get(code)?.trim()),
-    machineNoticeStatus: !visibleBundles[code] ? 'bundle_missing' : !machineNoticeEntries.get(code)?.trim() ? 'notice_missing' : visibleBundles[code].provenance === 'machine_draft' ? 'machine_draft_notice_present' : 'source_language_notice_present',
+    provenance: code === localeManifest.baseLocale ? 'source' : 'machine_draft',
+    nativeReviewStatus: code === localeManifest.baseLocale ? 'source_language' : 'not_native_reviewed',
+    machineNotice: false,
+    machineNoticeStatus: 'not_exposed_by_customer_ui_policy',
     visibleBundleParsed: Boolean(visibleBundles[code]),
     visibleBundleKeys: Object.keys(visibleFlats[code] || {}).length
   };
@@ -242,14 +237,13 @@ const totals = {
   locales: localeRows.length,
   localesParsed: localeRows.filter((l) => l.parsed).length,
   englishCatalogKeys: enKeys.length,
-  machineNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'machine_draft' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
-  sourceNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'source' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
-  localesMissingMachineNotice: localeRows.filter((l) => !visibleBundles[l.code] || !machineNoticeEntries.get(l.code)?.trim()).length,
+  customerFacingProvenanceNotices: 0,
+  provenanceDisclosure: 'release_documentation_and_bundle_metadata_only',
   sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
   machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length
 };
 
-const pageLocaleCoverage = (extractedManifest.strings || []).flatMap((entry) =>
+const pageLocaleCoverage = (extractedManifest.strings || []).filter((entry) => !fallbackKeys.has(entry.key)).flatMap((entry) =>
   (entry.pages || []).map((page) => ({
     page,
     key: entry.key,
@@ -295,10 +289,10 @@ md.push('', '## Per page', '', '| Page | Wired | Keyed | Hardcoded | Missing in 
 for (const r of rows.sort((a, b) => b.hardcodedStrings - a.hardcodedStrings)) {
   md.push(`| ${r.page} | ${r.wired ? 'yes' : 'NO'} | ${r.keyedStrings} | ${r.hardcodedStrings} | ${r.keysMissingFromEn} | ${r.rtlAware ? 'yes' : 'no'} |`);
 }
-md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Machine notice | Provenance | Human review | Visible strings |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+md.push('', '## Per locale', '', '| Locale | Parsed | Keys | % of en | Identical to en | Customer notice policy | Provenance | Human review | Visible strings |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const l of localeRows) {
   const visible = visibleCoverageByLocale.find(item => item.locale === l.code);
-  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys.length} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNotice ? 'yes' : 'no'} | ${l.provenance} | ${l.nativeReviewStatus} | ${visible?.translated || 0}/${visible?.total || 0} (${visible?.percent || 0}%) |`);
+  md.push(`| ${l.code} | ${l.parsed ? 'yes' : 'NO'} | ${l.keys.length} | ${l.coverageOfEnglish}% | ${l.identicalToEnglish} | ${l.machineNoticeStatus} | ${l.provenance} | ${l.nativeReviewStatus} | ${visible?.translated || 0}/${visible?.total || 0} (${visible?.percent || 0}%) |`);
 }
 fs.writeFileSync(path.join(OUT_DIR, 'I18N_COVERAGE_REGISTER.md'), md.join('\n') + '\n');
 
@@ -313,11 +307,40 @@ if (strict) {
   if (approvedWebLocales.slice().sort().join('|') !== expectedApprovedWebLocales.join('|')) {
     problems.push('APPROVED_WEB_LOCALE_SCOPE_INVALID');
   }
-  const expectedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
-  const expectedShortKeys = new Set([...expectedKeys].map((key) => key.slice('visible.'.length)));
   const visibleStringMapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
   let visibleStringMap = null;
   try { visibleStringMap = JSON.parse(fs.readFileSync(visibleStringMapPath, 'utf8')); } catch { /* strict gate reports the missing map */ }
+  const expectedKeys = new Set(visibleStringMap && visibleStringMap.strings && typeof visibleStringMap.strings === 'object'
+    ? Object.values(visibleStringMap.strings).filter((key) => typeof key === 'string')
+    : []);
+  const extractedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
+  const fallbackRegisterPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
+  let fallbackRegister = null;
+  try { fallbackRegister = JSON.parse(fs.readFileSync(fallbackRegisterPath, 'utf8')); } catch { /* strict gate reports the missing register */ }
+  const fallbackKeys = new Set(fallbackRegister && Array.isArray(fallbackRegister.keys) ? fallbackRegister.keys : []);
+  if (!fallbackRegister || fallbackRegister.schemaVersion !== 'opscore.visible-source-fallbacks.v1') {
+    problems.push('VISIBLE_SOURCE_FALLBACK_REGISTER_MISSING_OR_INVALID');
+  } else {
+    if (!fallbackRegister.reason || !/do not yet have reviewed non-English visible translations/.test(fallbackRegister.reason)) {
+      problems.push('VISIBLE_SOURCE_FALLBACK_REASON_MISSING');
+    }
+    for (const key of fallbackKeys) {
+      if (!expectedKeys.has(key)) problems.push(`VISIBLE_SOURCE_FALLBACK_UNKNOWN_KEY:${key}`);
+    }
+    if (fallbackKeys.size !== fallbackRegister.keys.length) problems.push('VISIBLE_SOURCE_FALLBACK_DUPLICATE_KEYS');
+  }
+  for (const key of extractedKeys) {
+    if (!expectedKeys.has(key)) problems.push(`EXTRACTED_KEY_NOT_IN_VISIBLE_MAP:${key}`);
+    if (fallbackKeys.has(key)) problems.push(`EXTRACTED_KEY_MARKED_AS_SOURCE_FALLBACK:${key}`);
+  }
+  for (const key of expectedKeys) {
+    if (!extractedKeys.has(key) && !fallbackKeys.has(key)) problems.push(`VISIBLE_KEY_UNREGISTERED_IN_EXTRACTED_OR_FALLBACK_MANIFEST:${key}`);
+  }
+  // Explicitly registered source fallbacks are intentionally absent from translated bundles.
+  // Keep them in the source-map integrity check, but do not misclassify them as missing translations.
+  const expectedShortKeys = new Set([...expectedKeys]
+    .filter((key) => !fallbackKeys.has(key))
+    .map((key) => key.slice('visible.'.length)));
   const placeholderTokens = (value) => [...String(value).matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}|\[[A-Z][A-Z0-9_:-]{1,80}\]/g)].map((match) => match[0]).sort();
 
   if (!visibleStringMap || visibleStringMap.schemaVersion !== 'opscore.visible-string-map.v1') {
@@ -345,7 +368,6 @@ if (strict) {
   }
   for (const code of expectedLocales) {
     if (!localeRows.some((locale) => locale.code === code)) problems.push(`LOCALE_CATALOG_MISSING:${code}`);
-    if (!machineNoticeEntries.get(code)?.trim()) problems.push(`MACHINE_NOTICE_MISSING_OR_EMPTY:${code}`);
   }
   for (const locale of localeRows) {
     if (!expectedLocaleSet.has(locale.code)) problems.push(`UNDECLARED_LOCALE_FILE:${locale.code}`);
@@ -361,7 +383,7 @@ if (strict) {
     if (bundle.schemaVersion !== 'opscore.visible-translations.v1') problems.push(`VISIBLE_BUNDLE_SCHEMA_INVALID:${locale.code}`);
     if (bundle.locale !== locale.code) problems.push(`VISIBLE_BUNDLE_LOCALE_MISMATCH:${locale.code}:${bundle.locale}`);
     if (bundle.sourceCommit !== extractedManifest.sourceCommit) problems.push(`VISIBLE_BUNDLE_SOURCE_COMMIT_MISMATCH:${locale.code}`);
-    const expectedProvenance = localeMetadata.get(locale.code)?.status || 'unknown';
+    const expectedProvenance = locale.code === localeManifest.baseLocale ? 'source' : 'machine_draft';
     if (bundle.provenance !== expectedProvenance) problems.push(`VISIBLE_BUNDLE_PROVENANCE_MISMATCH:${locale.code}:${bundle.provenance}:${expectedProvenance}`);
     if (typeof bundle.generatedAt !== 'string' || !Number.isFinite(Date.parse(bundle.generatedAt))) problems.push(`VISIBLE_BUNDLE_GENERATED_AT_INVALID:${locale.code}`);
     if (typeof bundle.provider !== 'string' || !bundle.provider.trim()) problems.push(`VISIBLE_BUNDLE_PROVIDER_MISSING:${locale.code}`);
