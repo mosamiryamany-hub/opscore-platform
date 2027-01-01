@@ -78,8 +78,13 @@ test('translation provenance is retained in release documentation and bundle met
   assert.match(doc, /machine_draft/);
   assert.match(doc, /not_native_reviewed/);
   assert.match(doc, /0\/23/);
-  assert.equal(manifest.translationProvenance, 'machine_assisted_draft');
-  assert.equal(manifest.nativeReviewStatus, 'not_native_reviewed');
+  assert.equal(manifest.translationProvenance, undefined, 'runtime manifest must not expose translation provenance');
+  assert.equal(manifest.nativeReviewStatus, undefined, 'runtime manifest must not expose native-review status');
+  assert.equal(manifest.note, undefined, 'runtime manifest must not expose release provenance notes');
+  assert.ok(manifest.locales.every(locale => locale.status === undefined && locale.webApprovalStatus === undefined));
+  const releaseRegister = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'contact-center', 'I18N_COMPLETION_REGISTER.json'), 'utf8'));
+  assert.equal(releaseRegister.translationProvenance, 'machine_assisted_draft');
+  assert.equal(releaseRegister.nativeReviewStatus, 'not_native_reviewed');
 });
 
 test('dynamic visible text nodes can recover their canonical source after replacement', () => {
