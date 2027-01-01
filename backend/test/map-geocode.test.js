@@ -96,6 +96,8 @@ test('geocode HTTP route requires a session and read scope, and never accesses t
   assert.match(handler, /private, max-age=60/, 'results use private caching');
   assert.match(handler, /MAP_GEOCODE_PROVIDER_UNCONFIGURED/);
   assert.match(handler, /MAP_GEOCODE_QUERY_INVALID/);
+  assert.match(handler, /AbortSignal\\.timeout\\(5000\\)/, 'provider calls have a bounded timeout');
+  assert.match(handler, /noStoreHeaders/, 'provider/configuration errors are not cached');
   assert.doesNotMatch(handler, /store\.|db\./, 'this endpoint must not read or mutate tenant database records');
   assert.doesNotMatch(handler, /console\.(?:log|info|warn|error)/, 'raw geocode queries must not be written to application logs');
   assert.equal(manifest.routes.some(route => route.method === 'GET' && route.path === '/api/v1/map/geocode'), false,
