@@ -337,8 +337,15 @@
   /* ---------- submit ---------- */
   function newKey() {
     if (state.idempotencyKey) return state.idempotencyKey;
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') state.idempotencyKey = window.crypto.randomUUID();
-    else state.idempotencyKey = 'cs-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      state.idempotencyKey = window.crypto.randomUUID();
+    } else if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      var bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      state.idempotencyKey = 'cs-' + Array.prototype.map.call(bytes, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+    } else {
+      throw new Error('SECURE_RANDOM_UNAVAILABLE');
+    }
     return state.idempotencyKey;
   }
   function submitOrder() {
