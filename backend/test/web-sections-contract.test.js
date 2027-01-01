@@ -16,6 +16,12 @@ const PAGES = {
   'storefront.html': ['storefront.js', 'storefront.css']
 };
 
+test('storefront purchase idempotency keys require cryptographic randomness', () => {
+  const storefront = read('storefront.js');
+  assert.doesNotMatch(storefront, /Math\\.random\\s*\\(/);
+  assert.match(storefront, /getRandomValues/);
+});
+
 test('each section ships its own page, script and stylesheet and links the shared kit', () => {
   for (const [page, assets] of Object.entries(PAGES)) {
     const html = read(page);
