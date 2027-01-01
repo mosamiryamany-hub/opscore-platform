@@ -14,6 +14,10 @@ ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_at TEXT
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS provider_message_id TEXT;
 ALTER TABLE public.newsletter_send_queue ADD COLUMN IF NOT EXISTS locked_by TEXT;
 
+-- Cover the queue-to-subscriber email foreign key for delete/update checks and joins.
+CREATE INDEX IF NOT EXISTS newsletter_send_queue_email_idx
+  ON public.newsletter_send_queue (email);
+
 REVOKE ALL ON TABLE public.newsletter_campaigns FROM PUBLIC;
 ALTER TABLE public.newsletter_campaigns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_campaigns FORCE ROW LEVEL SECURITY;
