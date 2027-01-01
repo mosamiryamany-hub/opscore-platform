@@ -95,11 +95,31 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       }
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        const layout = await page.evaluate(() => ({
-          viewportWidth: document.documentElement.clientWidth,
-          documentWidth: document.documentElement.scrollWidth,
-          bodyWidth: document.body.scrollWidth
-        }));
+        const layout = await page.evaluate(() => {
+          const viewportWidth = document.documentElement.clientWidth;
+          const offenders = [...document.querySelectorAll('body *')].map(el => {
+            const rect = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            return {
+              tag: el.tagName.toLowerCase(),
+              id: el.id || '',
+              className: typeof el.className === 'string' ? el.className.slice(0, 120) : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              minWidth: css.minWidth,
+              whiteSpace: css.whiteSpace,
+              overflowX: css.overflowX
+            };
+          }).filter(item => item.right > viewportWidth + 1 || item.left < -1)
+            .sort((a, b) => b.right - a.right).slice(0, 12);
+          return {
+            viewportWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            offenders
+          };
+        });
         const overflow = Math.max(layout.documentWidth, layout.bodyWidth) > layout.viewportWidth + 1;
         if (overflow) report.failures.push({ file, kind: 'horizontal-overflow', viewport: viewport.name, layout });
         if (screenshotPages.has(file)) await page.screenshot({ path: path.join(outputDir, file.replaceAll('/', '_') + '-' + viewport.name + '.png'), fullPage: true });
