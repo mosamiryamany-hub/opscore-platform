@@ -227,14 +227,41 @@ async function waitForArabicLocale(page) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
         await waitForArabicLocale(page);
-        const rtlSurface = await page.evaluate(() => ({
-          lang: document.documentElement.lang,
-          dir: document.documentElement.dir,
-          viewportWidth: document.documentElement.clientWidth,
-          documentWidth: document.documentElement.scrollWidth,
-          hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
-          mainId: document.querySelector('main')?.id || ''
-        }));
+        const rtlSurface = await page.evaluate(() => {
+          const viewportWidth = document.documentElement.clientWidth;
+          const offenders = [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            const css = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || '',
+              className: typeof element.className === 'string' ? element.className.slice(0, 160) : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              minWidth: css.minWidth,
+              maxWidth: css.maxWidth,
+              whiteSpace: css.whiteSpace,
+              position: css.position,
+              display: css.display,
+              overflowX: css.overflowX
+            };
+          }).filter(element => element.width > 0 &&
+            (element.right > viewportWidth + 1 || element.left < -1 || element.width > viewportWidth + 1))
+            .sort((a, b) => b.right - a.right || b.width - a.width).slice(0, 20);
+          return {
+            lang: document.documentElement.lang,
+            dir: document.documentElement.dir,
+            viewportWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            hasArabic: /[\\u0600-\\u06FF]/.test(document.body.innerText),
+            mainId: document.querySelector('main')?.id || '',
+            offenders
+          };
+        });
         report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
         if (rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
           report.failures.push({ file, kind: 'standalone-surface-rtl-localization', rtlSurface });
@@ -264,7 +291,10 @@ async function waitForArabicLocale(page) {
         };
       });
       report.axe.push({ file, ...axe });
-      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({ file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id, nodes: violation.nodes });
+      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({
+        file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id,
+        nodes: violation.nodes, examples: violation.examples
+      });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
       await context.close();
     }
