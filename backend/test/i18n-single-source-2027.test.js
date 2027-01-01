@@ -12,7 +12,7 @@ const single = JSON.parse(fs.readFileSync(path.join(i18n, 'site-locales.json'), 
 const manifest = JSON.parse(fs.readFileSync(path.join(i18n, 'locales', 'manifest.json'), 'utf8'));
 
 function loaderList(name) {
-  const m = loader.match(new RegExp(`const ${name} = \\\\[([^\\\\]]*)\\\\]`));
+const m = loader.match(new RegExp('const ' + name + ' = \\[([^\\]]*)\\]'));
   assert.ok(m, name + ' must exist in loader');
   return m[1].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
 }
