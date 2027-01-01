@@ -129,6 +129,14 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.code = 'EMAIL_ADDRESS_INVALID';
     throw err;
   }
+  const rawSubject = String(subject || '(no subject)');
+  if (/[\r\n]/.test(rawSubject)) {
+    const err = new Error('EMAIL_ADDRESS_INVALID');
+    err.code = 'EMAIL_ADDRESS_INVALID';
+    throw err;
+  }
+  const safeSubject = rawSubject.slice(0, 998);
+
   const tokenResponse = await postForm('https://oauth2.googleapis.com/token', {
     client_id: clientId, client_secret: clientSecret,
     refresh_token: refreshToken, grant_type: 'refresh_token'
@@ -141,13 +149,6 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.details = { statusCode: tokenResponse.statusCode, providerError: String(tokenPayload.error || '').slice(0, 80) };
     throw err;
   }
-  const rawSubject = String(subject || '(no subject)');
-  if (/[\r\n]/.test(rawSubject)) {
-    const err = new Error('EMAIL_ADDRESS_INVALID');
-    err.code = 'EMAIL_ADDRESS_INVALID';
-    throw err;
-  }
-  const safeSubject = rawSubject.slice(0, 998);
   const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
   const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
   const mime = [
