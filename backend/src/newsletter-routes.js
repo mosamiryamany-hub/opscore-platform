@@ -160,7 +160,7 @@ async function handle(req, res, url, store, io) {
               '',
               'If you did not request this subscription, you can ignore this message.',
               'Unsubscribe: ' + unsubscribeUrl
-            ].join('\\n'),
+            ].join('\n'),
             headers
           });
         } catch (deliveryError) {
