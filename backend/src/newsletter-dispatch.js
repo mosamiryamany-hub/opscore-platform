@@ -76,8 +76,8 @@ async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond 
         await sql('SELECT public.opscore_newsletter_suppress($1,$2)', [row.email, failure.reason]);
         report.suppressed += 1;
       } else {
-        const retryAt = failure.retryable ? new Date(Date.now() + retryDelayMs(Number(row.attempts || 0) + 1)).toISOString() : null;
-        const marked = await sql('SELECT public.opscore_newsletter_mark_failed($1,$2,$3,$4,$5,$6)', [row.campaign_id, row.email, failure.reason, !failure.retryable, retryAt, worker, row.lease_token]);
+        const retryAt = failure.retryable ? new Date(Date.now() + retryDelayMs(Number(row.attempts || 0))).toISOString() : null;
+        const marked = await sql('SELECT public.opscore_newsletter_mark_failed($1,$2,$3,$4,$5,$6,$7)', [row.campaign_id, row.email, failure.reason, !failure.retryable, retryAt, worker, row.lease_token]);
         if (marked && marked.rows && marked.rows[0] && marked.rows[0].opscore_newsletter_mark_failed !== 'recorded') throw new Error('NEWSLETTER_LEASE_LOST');
         if (failure.retryable) report.retried += 1; else report.failed += 1;
       }
