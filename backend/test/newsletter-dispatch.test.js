@@ -47,8 +47,10 @@ test('preflight refuses a provider-less or over-ceiling run, and flags Resend fr
 test('dispatchBatch sends only claimed rows, carries one-click headers, and opens bounces', async () => {
   const seen = [];
   const calls = [];
+  const sqlParams = [];
   const sql = async (text, params) => {
     calls.push(text);
+    sqlParams.push(params);
     if (text.includes('opscore_newsletter_claim')) {
       return { rows: [{ campaign_id: 'c1', email: 'a@example.test' }, { campaign_id: 'c1', email: 'b@example.test' }] };
     }
@@ -62,7 +64,7 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
       err.details = { statusCode: 422, body: 'recipient mailbox unavailable' };
       throw err;
     }
-    return { id: 'msg_1' };
+    return { messageId: 'msg_1' };
   };
   const report = await d.dispatchBatch({
     sql, send, campaignId: 'c1', limit: 2, ratePerSecond: 250, baseUrl: 'https://opscore.example',
@@ -77,6 +79,7 @@ test('dispatchBatch sends only claimed rows, carries one-click headers, and open
   }
   assert.ok(calls.some(c => c.includes('opscore_newsletter_claim($1,$2,$3)')));
   assert.ok(calls.some(c => c.includes('opscore_newsletter_mark_sent')));
+  assert.ok(sqlParams.some(params => Array.isArray(params) && params[2] === 'msg_1'), 'provider messageId must be persisted');
   assert.ok(calls.some(c => c.includes('opscore_newsletter_suppress')));
 });
 
