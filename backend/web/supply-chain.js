@@ -1,4 +1,5 @@
 'use strict';
+function setHeading(id,tag){var el=document.getElementById(id);if(!el||el.tagName.toLowerCase()===tag)return;var next=document.createElement(tag);for(var i=0;i<el.attributes.length;i++){next.setAttribute(el.attributes[i].name,el.attributes[i].value);}while(el.firstChild)next.appendChild(el.firstChild);el.replaceWith(next);}
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tr=(key,fallback,params)=>window.OpsCoreI18n?.t(key,params,fallback)||fallback;
@@ -54,7 +55,7 @@
   catch(e){msg(e.message,'error');}finally{b.disabled=false;}
  }
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await api('/api/v1/auth/login',{method:'POST',body:JSON.stringify(formData(e.target))});await establish();}catch(err){$('loginMessage').textContent=err.message;}finally{b.disabled=false;}});
- async function establish(){await window.OpsCoreI18n?.ready;try{state.identity=await api('/api/v1/me');$('identity').textContent=(state.identity.organization?.name||'Organization')+' · '+(state.identity.role||'member');$('loginPanel').hidden=true;$('appPanel').hidden=false;await load();}catch(e){$('loginPanel').hidden=false;$('appPanel').hidden=true;if(e.status!==401)$('loginMessage').textContent=e.message;}}
+ async function establish(){await window.OpsCoreI18n?.ready;try{state.identity=await api('/api/v1/me');$('identity').textContent=(state.identity.organization?.name||'Organization')+' · '+(state.identity.role||'member');$('loginPanel').hidden=true;$('appPanel').hidden=false;setHeading('scLoginTitle','h2');setHeading('scAppTitle','h1');await load();}catch(e){$('loginPanel').hidden=false;$('appPanel').hidden=true;setHeading('scLoginTitle','h1');setHeading('scAppTitle','h2');if(e.status!==401)$('loginMessage').textContent=e.message;}}
  $('itemForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/items',v=>({...v,listPrice:0,reorderPoint:Number(v.reorderPoint||0),published:false}), tr('surfaces.inventoryItemCreated','Inventory item created.'))});
  $('warehouseForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/warehouses',v=>v,tr('surfaces.warehouseRegistered','Warehouse registered.'))});
  $('binForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/bins',v=>({...v,capacityUnits:num(v.capacityUnits)}),tr('surfaces.storageBinCreated','Storage bin created.'))});
