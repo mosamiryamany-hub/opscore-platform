@@ -114,11 +114,21 @@
     });
   }
 
+  function secureIdempotencyKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      var bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      return 'sf-' + Array.prototype.map.call(bytes, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+    }
+    throw new Error('SECURE_RANDOM_UNAVAILABLE');
+  }
+
   submitBtn.addEventListener('click', function () {
     var lines = Array.from(state.cart.values());
     if (!lines.length) return;
     var currency = lines[0].currency || 'USD';
-    if (!state.idempotencyKey) state.idempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('sf-' + Date.now());
+    if (!state.idempotencyKey) state.idempotencyKey = secureIdempotencyKey();
     submitBtn.disabled = true;
     hub.toast(cartMsg, 'Submitting…');
     hub.api('/api/v1/commerce/store/orders', {
