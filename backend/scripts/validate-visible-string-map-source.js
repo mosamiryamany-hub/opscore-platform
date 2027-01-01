@@ -120,13 +120,23 @@ const unmappedCurrentVisibleStrings = [...currentVisibleStrings]
   .sort();
 
 let currentHead = null;
-try { currentHead = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* local archive may omit .git */ }
+let sourceCommitIsAncestor = null;
+try {
+  currentHead = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', visibleMap.sourceCommit, 'HEAD'], { stdio: 'ignore' });
+    sourceCommitIsAncestor = true;
+  } catch {
+    sourceCommitIsAncestor = false;
+  }
+} catch { /* local archive may omit .git */ }
 
 const report = {
   schemaVersion: 'opscore.visible-string-map-source-validation.v1',
   generatedAt: new Date().toISOString(),
   sourceCommit: visibleMap.sourceCommit,
   currentHead,
+  sourceCommitIsAncestor,
   sourceFiles: sourceFiles.length,
   htmlFiles: htmlFiles.length,
   sourceMapEntries: sourceEntries.length,
@@ -135,7 +145,7 @@ const report = {
   unmappedCurrentVisibleStrings,
   orphanedSourceMapEntries: orphanedSourceEntries.length,
   orphanedSample: orphanedSourceEntries.slice(0, 30),
-  status: unmappedCurrentVisibleStrings.length ? 'FAIL' : 'PASS_WITH_ORPHAN_REVIEW'
+  status: unmappedCurrentVisibleStrings.length ? 'FAIL' : sourceCommitIsAncestor === false ? 'PASS_SOURCE_COVERAGE_BUT_SOURCE_SHA_STALE' : 'PASS_WITH_ORPHAN_REVIEW'
 };
 
 fs.mkdirSync(artifactDir, { recursive: true });
