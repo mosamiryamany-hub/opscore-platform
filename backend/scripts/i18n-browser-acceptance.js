@@ -178,7 +178,7 @@ function normalize(value) {
               const parent = node.parentElement;
               if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-machine-notice]')) continue;
               if (!parent.getClientRects().length) continue;
-              const value = (node.nodeValue || '').replace(/\\s+/g, ' ').trim();
+              const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
               if (value) values.push(value);
             }
             return values;
