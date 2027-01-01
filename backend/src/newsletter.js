@@ -143,7 +143,7 @@ function verifyResendWebhook(rawBody, headers, secret, now = Date.now()) {
   if (!key.length) return { ok: false, code: 'NEWSLETTER_WEBHOOK_SECRET_INVALID' };
   const signed = Buffer.concat([Buffer.from(id + '.' + timestamp + '.', 'utf8'), Buffer.from(rawBody)]);
   const expected = crypto.createHmac('sha256', key).update(signed).digest('base64');
-  const candidates = signatureHeader.split(/\\s+/).map(part => part.split(',')).filter(parts => parts.length === 2 && parts[0] === 'v1').map(parts => parts[1]);
+  const candidates = signatureHeader.split(/\s+/).map(part => part.split(',')).filter(parts => parts.length === 2 && parts[0] === 'v1').map(parts => parts[1]);
   const expectedBytes = Buffer.from(expected);
   const valid = candidates.some(value => {
     const supplied = Buffer.from(value);
