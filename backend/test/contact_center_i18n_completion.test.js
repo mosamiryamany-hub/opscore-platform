@@ -59,7 +59,7 @@ test('no user-visible English copy remains hardcoded in contact-center.html', ()
     const openTag = html.slice(openTagStart, match.index + 1);
     // <option> content is replaced at runtime by the locale loader from manifest.json.
     if (/<option\b/.test(openTag)) continue;
-    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key|-machine-notice)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
+    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key|-legacy-provenance)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
   }
   assert.deepEqual(findings, [], `unkeyed English copy in contact-center.html: ${findings.join(' | ')}`);
 });
