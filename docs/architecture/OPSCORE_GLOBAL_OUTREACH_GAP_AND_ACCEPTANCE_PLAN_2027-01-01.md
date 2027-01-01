@@ -157,3 +157,66 @@ For every gate attach:
 - known limitations and remediation owner.
 
 Do not copy a test result from a PR description as a verified result without rerunning or inspecting authoritative CI evidence.
+
+
+## 8. Follow-up code review findings (2027-01-01)
+
+The following findings were observed directly in the PR #1338/#1339 source snapshots. They are blockers, not inferred production incidents.
+
+### PR #1338 — newsletter dispatch
+
+**F-1338-01 — Campaign isolation is not enforced in the claim path (critical).**
+- `newsletter-dispatch.js` calls `opscore_newsletter_claim(limit, worker)` without a campaign identifier.
+- The SQL function claims every eligible queued row, with no `campaign_id` predicate.
+- The worker's initial queue count is campaign-scoped, but the subsequent dispatch claim is global. Therefore a worker invoked for one campaign can claim rows belonging to other campaigns.
+- Required fix: include and validate campaign scope in the claim function signature and query, pass it from worker through dispatchBatch, and test two campaigns with concurrent workers.
+
+**F-1338-02 — Campaign content is not represented in the dispatch data model (high).**
+- The worker accepts a subject argument and calls `sendEmail({ to, subject, text: subject, headers })`.
+- The campaign table stores only `subject`; there is no approved body/template revision in the inspected migration.
+- This sends the subject as the body and cannot represent an owner-reviewed message body or immutable template revision.
+- Required fix: add versioned subject/body/template content and bind the exact revision hash to an explicit approval record before dispatch.
+
+**F-1338-03 — Retry scheduling is not actually implemented (high).**
+- `retryDelayMs()` exists but the dispatch path does not use it.
+- Failed transient tasks are returned to `queued` immediately by `opscore_newsletter_mark_failed`; there is no `available_at`/next-attempt timestamp or durable delayed retry.
+- Required fix: persist next-attempt time, honor provider Retry-After, apply capped exponential backoff with jitter, and prove retry behavior under repeated 429/5xx.
+
+**F-1338-04 — Provider message ID normalization mismatch (medium).**
+- Dispatch reads `result.id`; the Gmail adapter returns `messageId`, and the inspected notification adapters do not consistently return a common `id`.
+- Required fix: define a normalized adapter response contract and persist provider message identifiers consistently.
+
+**F-1338-05 — Queue claim is not campaign-scoped and does not bind completion to a lease owner (high).**
+- Claim marks `locked_by`, but mark-sent/mark-failed functions update by campaign/email/status without checking worker identity or lease token.
+- Required fix: use task IDs plus unguessable lease tokens, validate lease ownership on completion, and test stale-worker completion races.
+
+**F-1338-06 — Confirmation link is a state-changing GET (medium).**
+- `GET /confirm?token=...` confirms the subscription. Link scanners and email security prefetchers may visit GET links automatically.
+- Required fix: use a safe confirmation landing page and require an explicit user POST action to confirm, or document and mitigate scanner behavior with a robust challenge.
+
+**F-1338-07 — No provider webhook event ingestion (high).**
+- The PR itself acknowledges bounce/complaint webhook ingestion is absent. Queue states cannot be treated as delivery truth.
+- Required fix: signed provider-specific webhook ingress, replay defense, deduplication, event normalization and reconciliation.
+
+**F-1338-08 — Public newsletter routes do not constitute B2B campaign management (scope gap).**
+- The inspected routes cover public subscribe/confirm/unsubscribe; no authenticated lead management, campaign composer, reviewer workflow, or campaign analytics was identified in this PR diff.
+- Required fix: build owner-only campaign and lead workspaces separately, with permission and approval controls.
+
+### PR #1339 — Gmail provider
+
+**F-1339-01 — Malformed source in notifications.js (critical).**
+- The PR head contains a broken fragment beginning with a duplicate `postFormBasic` declaration followed by escaped source text and an undefined `lines` reference.
+- This is a source-integrity/syntax blocker. PR #1344 contains a separate repair branch based on the PR #1339 head, rebuilt from the clean main adapter baseline.
+- PR #1344 remains draft; no test result is claimed until CI or a controlled Node test run confirms it.
+
+**F-1339-02 — Gmail readiness is configuration-only (medium).**
+- Presence of OAuth values does not prove refresh-token validity, sender authorization, OAuth app state, Gmail API access or delivery.
+- Required fix: preserve readiness wording as credentials-present/connectivity-unverified; add owner-authorized connectivity smoke and explicit sender verification without exposing tokens.
+
+**F-1339-03 — No OAuth consent/callback lifecycle (scope gap).**
+- Setup documentation explicitly states token acquisition and consent UI are not included.
+- Required fix: implement secure state/nonce-bound authorization-code flow, exact redirect allowlist, encrypted refresh-token storage, revocation/reconnect lifecycle, and least-privilege scope review; otherwise retain a documented owner-managed setup procedure.
+
+### Immediate acceptance blockers
+
+Do not merge PR #1338 or PR #1339 based only on `mergeable=true`. Do not run worker or apply migrations to production. Resolve critical/high findings, add targeted regression tests, and obtain green authoritative CI before any merge consideration. PR #1344 is a repair proposal, not yet verified.
