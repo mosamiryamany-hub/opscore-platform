@@ -23,13 +23,14 @@ This is a provenance disclosure in release evidence, not a claim of human approv
 
 The previous sentence claiming that 12 of 23 site locales had no visible-translation bundle was incorrect and is superseded by this inventory.
 
-A direct repository-tree inspection at candidate commit `164a66a3806c192ac3a444defd6432ae7a8a2fc9` found exactly 23 files under `backend/web/i18n/visible-translations/`, one for every website locale. Each bundle was fetched and its JSON metadata checked:
-- 23/23 bundles present.
-- 1,195 visible keys in each bundle.
-- All 23 bundles declare `sourceCommit = cd3f2e25ded4a3ba79b06d3c593363683978fc6e`.
-- English is marked `source`; the other 22 are `machine_draft` and `not_native_reviewed`.
+A direct read of the current remediation branch found 23 files under `backend/web/i18n/visible-translations/`, one for every website locale. The visible-text inventory is split:
+- 1,195 IDs are present in each locale bundle.
+- 181 additional IDs (`visible.1196` through `visible.1376`) are registered in `visible-source-fallbacks.json` and intentionally display the English source until translations are supplied.
+- The source map contains 1,376 unique visible IDs (1,377 source-string entries, with one shared ID).
+- The map and all bundles declare `sourceCommit = cd3f2e25ded4a3ba79b06d3c593363683978fc6e`.
+- English is marked `source`; the other 22 bundles are `machine_draft` and `not_native_reviewed`.
 
-**Important limitation:** presence and key count do not prove that the map still matches every current source string. The map and all bundles remain pinned to the older source commit above. Regenerating the source map and all translations against the current HTML/JS source is still open; do not change the SHA metadata without regenerating and validating the artifacts.
+**Important limitation:** these are not 1,376 translated strings per locale. Only 1,195 IDs are translated in the visible bundles; 181 remain explicit English source fallbacks. No translation quality or native-speaker approval is inferred. The map and bundles also remain pinned to the older source commit above. Regenerating the extraction manifest, source map and locale bundles against the current HTML/JS source—and supplying translations for the 181 fallbacks—remains open; do not change SHA metadata without regenerating and validating the artifacts.
 
 ## 4. Browser acceptance evidence
 
@@ -61,7 +62,7 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 | BR-2 | `networkidle` timeout root cause | OPEN | Capture request/response timeline and pending requests; distinguish intentional polling/streaming from a stuck request; document and test the correct readiness condition |
 | BR-3 | RTL visual geometry | PATCH IMPLEMENTED — browser proof pending | Playwright checks now assert root/body direction, mobile/tablet/desktop overflow, RTL arrow glyph and table direction/alignment; Dispatcher Map navigation/scale controls are repositioned to RTL logical corners on locale changes. Review the new screenshots and live browser report before closing |
 | BR-4 | Screenshots per acceptance case | OPEN | Save reproducible screenshots for representative LTR/RTL and mobile/desktop cases, linked from the report |
-| I18N-SHA | Source map and bundles still pinned to old source commit | OPEN | Regenerate extraction manifest, source map and all locale bundles from current source; validate exact key parity and placeholder parity |
+| I18N-SHA | Source map and bundles still pinned to old source commit; 181 visible strings remain English source fallbacks | OPEN | Regenerate extraction manifest, source map and locale bundles from current source; supply translations for all 181 fallback IDs; validate exact key parity and placeholder parity |
 | I18N-WL | White-label pages | OPEN / NOT PRESENT | Inventory customer-specific surfaces when implemented; do not count absent pages as tested |
 | I18N-HR | Native-speaker review | BUYER RESIDUAL | Record reviewer, locale, scope, date and approval evidence; currently 0/23 reviewed |
 
@@ -71,11 +72,11 @@ The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2
 
 ## 7. Remediation branch changes (not yet runtime-accepted)
 
-- Added a regression contract asserting that all 23 site locales have a visible bundle with 1,195 unique keys and matching source-map SHA metadata.
+- Updated the regression contract to require exact coverage of the 1,376-ID source map by 1,195 translated bundle IDs plus 181 explicit source-fallback IDs; it rejects false claims that fallback text is translated.
 - Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.
 - Removed the localized translation-provenance notice dictionary and its DOM metadata output; provenance remains in release evidence and bundle metadata only.
 - Added a test contract for the recovery path.
-- A dedicated Playwright CI workflow now checks every mapped visible text node across all 506 page-locale combinations, English reset residuals, locale persistence, form-state persistence, RTL arrows/tables/overflow, representative screenshots and network-pending diagnostics. Its latest-head run is still pending; this harness is not yet accepted as PASS.
+- A dedicated Playwright CI workflow checks every mapped visible text node across all 506 page-locale combinations, English reset residuals, locale persistence, form-state persistence, RTL arrows/tables/overflow, representative screenshots and network-pending diagnostics. Registered source-fallback-only page/locale combinations are reported separately with visible-translation coverage; their English fallback is not reported as a translated string. Latest-head browser proof remains pending.
 
 ## 8. No false closure
 
