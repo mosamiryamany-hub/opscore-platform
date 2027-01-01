@@ -84,6 +84,19 @@ function validateAppRolePostconditions(post) {
   &&Number(post.app_incoming_membership_count)===0
   &&Number(post.app_neon_superuser_membership_count)<=1;
 }
+function validateRuntimeRolePreflight(role, apply) {
+  if (!role) {
+    if (apply) throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
+    return { status: 'ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY', roleExists: false };
+  }
+  const bool = value => value === true || value === 'true' || value === 't';
+  if (!bool(role.rolcanlogin) || bool(role.rolinherit) || bool(role.rolsuper) ||
+      bool(role.rolbypassrls) || bool(role.rolcreaterole) || bool(role.rolcreatedb) ||
+      Number(role.elevated_membership_count) !== 0) {
+    throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
+  }
+  return { status: 'PASS', roleExists: true, login: true, inherit: false, elevatedMemberships: 0 };
+}
 function readMigrations(){return fs.readdirSync(DIR).filter(parseMigrationFilename).sort(compareMigrationFilenames).map(filename=>{const content=fs.readFileSync(path.join(DIR,filename),'utf8');return{filename,content,sha256:hash(content)};});}
 function unwrapOuterTransaction(content, filename='unknown') {
  const source=String(content);
@@ -455,12 +468,12 @@ async function main(){
   const expectedOwnerRole=selfHostedSwitchEarly?'neondb_owner':configuredOwnerRole;
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
-  const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
+  const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolinherit,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
     (SELECT count(*) FROM pg_roles elevated
      WHERE (elevated.rolsuper OR elevated.rolbypassrls OR elevated.rolcreaterole OR elevated.rolcreatedb)
        AND pg_has_role(r.rolname,elevated.oid,'MEMBER')) AS elevated_membership_count
     FROM pg_roles r WHERE r.rolname='opscore_runtime'`)).rows[0];
-  if(!runtimePreflight||!runtimePreflight.rolcanlogin||runtimePreflight.rolsuper||runtimePreflight.rolbypassrls||runtimePreflight.rolcreaterole||runtimePreflight.rolcreatedb||Number(runtimePreflight.elevated_membership_count)!==0)throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
+  const runtimeRolePreflight=validateRuntimeRolePreflight(runtimePreflight,apply);
  // 063 executes CREATE SCHEMA opscore_security AUTHORIZATION opscore_auth_definer and
  // 082 alters that role's default privileges. PostgreSQL then requires the applying
  // role to hold a SET-capable, INHERIT membership in opscore_auth_definer; without it
@@ -582,7 +595,7 @@ const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
         AND membership.member=(SELECT oid FROM pg_roles WHERE rolname=current_user)),false) AS current_user_admin_option`)).rows[0];
   const appRoleRepairPending=plan.pending.some(x=>x.filename===APP_ROLE_REPAIR_MIGRATION);
   const appRolePreflight=validateAppRolePreflight(appPreflight,appRoleRepairPending);
-  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
+  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,runtimeRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. If runtimeRolePreflight is ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY, provision the least-privilege runtime role through the separately confirmed Demo bootstrap before --apply.'});return;}
   const applied=[];
   for(const migration of plan.pending){
    await client.query('BEGIN');
@@ -802,4 +815,4 @@ async function verifyMigrationLedgerPortableOwner(client){
   if(!policies||Number(policies.n)<1)return {...base,reason:'MIGRATION_LEDGER_OWNER_POLICY_ABSENT'};
   return {...base,verified:true,reason:'ledger-rls-forced-and-owner-policy-present'};
 }
-module.exports = { readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
+module.exports = { readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions, validateRuntimeRolePreflight };

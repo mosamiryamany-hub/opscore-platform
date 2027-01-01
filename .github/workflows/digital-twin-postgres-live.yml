@@ -165,7 +165,7 @@ jobs:
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           CREATE ROLE opscore_runtime NOLOGIN
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
-          ALTER ROLE opscore_runtime WITH LOGIN PASSWORD :'runtime_password' INHERIT;
+          ALTER ROLE opscore_runtime WITH LOGIN PASSWORD :'runtime_password' NOINHERIT;
           GRANT CONNECT ON DATABASE opscore_test TO opscore_app, opscore_runtime;
           GRANT USAGE ON SCHEMA public TO opscore_app, opscore_runtime;
           ALTER DEFAULT PRIVILEGES IN SCHEMA public
@@ -191,6 +191,8 @@ jobs:
             echo "OPSC_TENANT_MATRIX_DATABASE_URL=postgresql://opscore_runtime:${runtime_password}@127.0.0.1:5432/opscore_matrix_test"
           } >> "$GITHUB_ENV"
           docker exec -e PGPASSWORD=postgres "${cid}"             psql -U postgres -d opscore_test -Atc             "SELECT rolname||' login='||rolcanlogin||' super='||rolsuper||' bypass='||rolbypassrls||' inherit='||rolinherit FROM pg_roles WHERE rolname IN ('neondb_owner','opscore_app','opscore_runtime') ORDER BY rolname"
+          runtime_posture="$(docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d opscore_test -Atc "SELECT CASE WHEN rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolinherit THEN 'PASS' ELSE 'FAIL' END FROM pg_roles WHERE rolname='opscore_runtime'")"
+          test "${runtime_posture}" = "PASS" || { echo "OPscore_RUNTIME_ROLE_POSTURE_NOT_LEAST_PRIVILEGED" >&2; exit 1; }
       - name: Initialize extension set on both disposable acceptance databases
         run: |
           set -euo pipefail

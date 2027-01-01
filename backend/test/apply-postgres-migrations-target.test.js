@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { assertTarget, expectedMigrationOwnerRole, extractNeonEndpointId, readMigrations, unwrapOuterTransaction, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, verifyLegacyAppRoleOptionalCatalog, verifyCanonical000TechnicianTrailReconciliation } = require('../scripts/apply-postgres-migrations');
+const { assertTarget, expectedMigrationOwnerRole, extractNeonEndpointId, readMigrations, unwrapOuterTransaction, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateRuntimeRolePreflight, verifyLegacyAppRoleOptionalCatalog, verifyCanonical000TechnicianTrailReconciliation } = require('../scripts/apply-postgres-migrations');
 
 const database = 'opscore_acceptance';
 const projectId = 'summer-leaf-18448271';
@@ -296,6 +296,37 @@ test('runner requires a least-privilege runtime role before migration work', () 
 });
 
 
+
+
+test('missing runtime role is explicit on read-only dry-run but blocks apply; existing role must be least privilege', () => {
+  assert.deepEqual(validateRuntimeRolePreflight(undefined, false), {
+    status: 'ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY',
+    roleExists: false
+  });
+  assert.throws(
+    () => validateRuntimeRolePreflight(undefined, true),
+    /MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED/
+  );
+  const safeRole = {
+    rolcanlogin: true,
+    rolinherit: false,
+    rolsuper: false,
+    rolbypassrls: false,
+    rolcreaterole: false,
+    rolcreatedb: false,
+    elevated_membership_count: '0'
+  };
+  assert.equal(validateRuntimeRolePreflight(safeRole, false).status, 'PASS');
+  assert.equal(validateRuntimeRolePreflight(safeRole, true).status, 'PASS');
+  assert.throws(
+    () => validateRuntimeRolePreflight({ ...safeRole, rolinherit: true }, false),
+    /MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED/
+  );
+  assert.throws(
+    () => validateRuntimeRolePreflight({ ...safeRole, elevated_membership_count: '1' }, false),
+    /MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED/
+  );
+});
 
 test('runner safely unwraps every checked-in migration transaction before adding its ledger row', () => {
   const migrations = readMigrations();

@@ -119,7 +119,8 @@ function postFormBasic(urlString, username, password, form, timeoutMs = 10000) {
   });
 }
 
-async function sendEmail({ to, subject, text, html }, cfg = {}) {
+async function sendEmail({ to, subject, text, html, headers }, cfg = {}) {
+  const extraHeaders = headers && typeof headers === 'object' ? headers : null;
   const provider = (cfg.provider || env('OPSC_NOTIFY_EMAIL_PROVIDER', 'none')).toLowerCase();
   if (provider === 'none' || provider === '') {
     const err = new Error('EMAIL_PROVIDER_NOT_CONFIGURED');
@@ -142,7 +143,8 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
         to: [to],
         subject: subject || '(no subject)',
         text: text || '',
-        ...(html ? { html } : {})
+        ...(html ? { html } : {}),
+        ...(extraHeaders ? { headers: extraHeaders } : {})
       }
     );
     if (r.statusCode >= 200 && r.statusCode < 300) {
@@ -163,7 +165,8 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
         subject: subject || '(no subject)',
         content: [{ type: 'text/plain', value: text || '' }].concat(
           html ? [{ type: 'text/html', value: html }] : []
-        )
+        ),
+        ...(extraHeaders ? { headers: extraHeaders } : {})
       }
     );
     if (r.statusCode >= 200 && r.statusCode < 300) {
@@ -185,7 +188,7 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
       `https://api.mailgun.net/v3/${domain}/messages`,
       'api',
       apiKey,
-      { from, to, subject: subject || '(no subject)', text: text || '' }
+      { from, to, subject: subject || '(no subject)', text: text || '', ...(extraHeaders ? Object.fromEntries(Object.entries(extraHeaders).map(([k, v]) => ['h:' + k, v])) : {}) }
     );
     if (r.statusCode >= 200 && r.statusCode < 300) {
       return { provider: 'mailgun', status: 'accepted', statusCode: r.statusCode };

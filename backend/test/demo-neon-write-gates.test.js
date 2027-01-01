@@ -10,7 +10,7 @@ const WORKFLOW_PATH = path.resolve(
   '../../.github/workflows/opscore-customer-demo-neon-migrations.yml'
 );
 const WORKFLOW = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-still-firefly-bcf423rm opscore_demo';
+const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-solitary-paper-bl38xdgr opscore_demo';
 
 function stepBlock(name) {
   const marker = `      - name: ${name}\n`;
@@ -22,6 +22,7 @@ function stepBlock(name) {
 
 test('Demo migration writes remain dispatch-only and target the authorized isolated branch', () => {
   assert.match(WORKFLOW, /workflow_dispatch:\s*\n\s+inputs:\s*\n\s+confirmation:/);
+  assert.ok(WORKFLOW.includes(`description: Type ${DEMO_CONFIRMATION} to authorize writes`), 'dispatch input must describe the exact pinned Demo target');
   assert.ok(
     WORKFLOW.includes("if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))"),
     'workflow dispatch and push must be restricted to main; pull requests remain read-only'
@@ -29,6 +30,9 @@ test('Demo migration writes remain dispatch-only and target the authorized isola
 
   const dryRun = stepBlock('Verify migration plan and run dry-run');
   assert.doesNotMatch(dryRun, /^\s+if:/m, 'push and dispatch must both retain the read-only dry-run');
+  assert.match(dryRun, /runtimeRolePreflight/, 'dry-run evidence must state whether the restricted runtime role exists');
+  assert.match(dryRun, /GITHUB_EVENT_NAME.*workflow_dispatch/, 'manual apply must be blocked unless runtime role preflight passes');
+  assert.match(dryRun, /ABSENT_REQUIRES_BOOTSTRAP_BEFORE_APPLY/, 'a read-only PR dry-run may report a missing runtime role without pretending it is ready');
 
   const confirmation = stepBlock('Require explicit Demo write confirmation');
   assert.match(confirmation, /if: github\.event_name == 'workflow_dispatch'/);
