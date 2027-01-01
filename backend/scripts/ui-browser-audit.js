@@ -190,7 +190,7 @@ async function waitForArabicLocale(page) {
           await page.waitForFunction(() => {
             const panel = document.getElementById('appPanel');
             return panel && !panel.hidden && document.getElementById('inventory-tab')?.getClientRects().length > 0;
-          }, { timeout: 5000 }).catch(() => {});
+          }, null, { timeout: 5000 }).catch(() => {});
         }
         const rtlSurface = await page.evaluate(() => ({
           lang: document.documentElement.lang,
