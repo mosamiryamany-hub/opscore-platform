@@ -150,8 +150,9 @@ async function main() {
          JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = 'public' AND p.prosecdef`
     )).rows[0];
-    // Migration 118 adds eight owner-approval entry points; the newsletter
-    // dispatch plane adds 7 more in this branch. Every public definer must pin search_path.
+    // Baseline public SECURITY DEFINER count on main is 19 (owner-approval + ledger helpers).
+    // Newsletter adds 8 pinned definers: 3 consent/suppression (129) + 5 dispatch plane (130).
+    // 19 + 8 = 27. Every public definer must pin search_path.
     add('all_public_security_definer_paths_pinned',
       definerPaths.total === 27 && definerPaths.pinned === 27);
 
