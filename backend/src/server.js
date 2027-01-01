@@ -4005,21 +4005,30 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       requireScope(c, 'read');
       const q = String(url.searchParams.get('q') || url.searchParams.get('query') || '').trim();
       const key = mapGeocode.readMaptilerKey(process.env);
-      if (!key) return json(res, 503, { error: { code: 'MAP_GEOCODE_PROVIDER_UNCONFIGURED' } });
+      const noStoreHeaders = { 'cache-control': 'no-store' };
+      if (!key) return json(res, 503, { error: { code: 'MAP_GEOCODE_PROVIDER_UNCONFIGURED' } }, noStoreHeaders);
       const target = mapGeocode.maptilerGeocodeUrl(q, key, 5);
-      if (!target) return json(res, 400, { error: { code: 'MAP_GEOCODE_QUERY_INVALID' } });
+      if (!target) return json(res, 400, { error: { code: 'MAP_GEOCODE_QUERY_INVALID' } }, noStoreHeaders);
       return (async () => {
         try {
-          const upstream = await fetch(target, { headers: { Accept: 'application/json' } });
+          // Only the sanitized search string is sent to MapTiler; tenant IDs and records are never forwarded.
+          const upstream = await fetch(target, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(5000)
+          });
           if (!upstream.ok) {
-            return json(res, 502, { error: { code: 'MAP_GEOCODE_UPSTREAM_FAILED', status: upstream.status } });
+            return json(res, 502, { error: { code: 'MAP_GEOCODE_UPSTREAM_FAILED', status: upstream.status } }, noStoreHeaders);
           }
           const payload = await upstream.json();
           return json(res, 200, mapGeocode.normalizeGeocodeResponse(payload), {
             'cache-control': 'private, max-age=60'
           });
         } catch (e) {
-          return json(res, 500, { error: { code: 'MAP_GEOCODE_FAILED' } });
+          return json(res, e && e.name === 'TimeoutError'
+            ? 504
+            : 502,
+            { error: { code: e && e.name === 'TimeoutError' ? 'MAP_GEOCODE_UPSTREAM_TIMEOUT' : 'MAP_GEOCODE_FAILED' } },
+            noStoreHeaders);
         }
       })();
     } catch (e) { return fail(res, e); }
