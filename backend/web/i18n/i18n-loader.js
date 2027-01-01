@@ -278,7 +278,7 @@
   function applyNotice() {
     // Remove legacy customer-facing provenance notices. Translation provenance is
     // retained only in release evidence and bundle metadata, never in the DOM.
-    document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
+    document.querySelectorAll('[data-i18n-legacy-provenance]').forEach(element => {
       element.textContent = '';
       element.removeAttribute('data-i18n-provenance');
       element.hidden = true;
