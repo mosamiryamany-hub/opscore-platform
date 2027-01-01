@@ -148,7 +148,12 @@ async function sendEmail({ to, subject, text, html, headers }, cfg = {}) {
       }
     );
     if (r.statusCode >= 200 && r.statusCode < 300) {
-      return { provider: 'resend', status: 'accepted', statusCode: r.statusCode };
+      let providerMessageId = '';
+      try {
+        const response = JSON.parse(r.body || '{}');
+        if (response && typeof response.id === 'string') providerMessageId = response.id;
+      } catch {}
+      return { provider: 'resend', status: 'accepted', statusCode: r.statusCode, id: providerMessageId };
     }
     const err = new Error(`EMAIL_PROVIDER_REJECTED:${r.statusCode}`);
     err.code = 'EMAIL_PROVIDER_REJECTED';
