@@ -218,3 +218,22 @@ test('Gmail adapter rejects unsafe custom headers before making network requests
     https.request = originalRequest;
   }
 });
+
+
+test('Gmail adapter rejects non-newsletter transport headers', async () => {
+  const originalRequest = https.request;
+  let calls = 0;
+  https.request = () => { calls += 1; throw new Error('NETWORK_MUST_NOT_BE_CALLED'); };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'subscriber@example.test', subject: 'Test', text: 'Body', headers: { Bcc: 'hidden@example.test' } }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'EMAIL_HEADERS_INVALID'
+    );
+    assert.equal(calls, 0);
+  } finally {
+    https.request = originalRequest;
+  }
+});
