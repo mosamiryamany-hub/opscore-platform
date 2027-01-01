@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const nl = require('../src/newsletter');
@@ -93,6 +94,22 @@ test('confirmation and unsubscribe URLs carry the opaque token, never an email',
   assert.equal(confirm.includes('@'), false);
   assert.equal(unsub.includes('@'), false);
   assert.throws(() => nl.buildConfirmUrl('', token), err => err.code === 'NEWSLETTER_BASE_URL_MISSING');
+});
+
+test('Resend Svix webhook verification authenticates exact raw bytes and rejects stale or tampered events', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const secret = 'whsec_' + Buffer.from('unit-test-webhook-secret').toString('base64');
+  const id = 'evt_test_123';
+  const timestamp = String(Math.floor(now / 1000));
+  const raw = Buffer.from(JSON.stringify({ type: 'email.bounced', data: { to: ['buyer@example.test'] } }));
+  const signed = Buffer.concat([Buffer.from(id + '.' + timestamp + '.', 'utf8'), raw]);
+  const signature = crypto.createHmac('sha256', Buffer.from(secret.slice(6), 'base64')).update(signed).digest('base64');
+  const headers = { 'svix-id': id, 'svix-timestamp': timestamp, 'svix-signature': 'v1,' + signature };
+  assert.deepEqual(nl.verifyResendWebhook(raw, headers, secret, now), { ok: true, id });
+  assert.equal(nl.verifyResendWebhook(Buffer.from(raw.toString() + ' '), headers, secret, now).code, 'NEWSLETTER_WEBHOOK_SIGNATURE_INVALID');
+  assert.equal(nl.verifyResendWebhook(raw, headers, secret, now + 301000).code, 'NEWSLETTER_WEBHOOK_TIMESTAMP_STALE');
+  assert.equal(nl.verifyResendWebhook(raw, { 'svix-id': id }, secret, now).code, 'NEWSLETTER_WEBHOOK_HEADERS_MISSING');
+  assert.equal(nl.verifyResendWebhook(raw, headers, '', now).code, 'NEWSLETTER_WEBHOOK_SECRET_MISSING');
 });
 
 test('migration 129 keeps forced RLS, denies PUBLIC and pins SECURITY DEFINER helpers', () => {

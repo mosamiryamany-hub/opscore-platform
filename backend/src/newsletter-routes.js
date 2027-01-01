@@ -4,8 +4,9 @@
  *
  * Routes (all public, all rate-limit shaped, none trust the caller's identity):
  *   POST /api/v1/newsletter/subscribe        -> 202 {status}
- *   GET  /api/v1/newsletter/confirm?token=   -> 200 {status}
- *   GET  /api/v1/newsletter/unsubscribe?token= -> 200 {status}
+ *   GET  /api/v1/newsletter/confirm?token=   -> inert confirmation form (no mutation)
+ *   POST /api/v1/newsletter/confirm?token=  -> 200 {status}
+ *   GET  /api/v1/newsletter/unsubscribe?token= -> inert opt-out form (no mutation)
  *   POST /api/v1/newsletter/unsubscribe?token= -> 200 {status}  (RFC 8058 one-click)
  *
  * Fail-closed: no database handle -> 503 NEWSLETTER_DB_UNAVAILABLE, never a silent 200.
@@ -29,7 +30,8 @@ button{margin-top:1rem;width:100%;padding:.85rem;border:0;border-radius:10px;bac
 const PUBLIC_PATHS = new Set([
   '/api/v1/newsletter/subscribe',
   '/api/v1/newsletter/confirm',
-  '/api/v1/newsletter/unsubscribe'
+  '/api/v1/newsletter/unsubscribe',
+  '/api/v1/newsletter/webhooks/resend'
 ]);
 
 function resolveSql(store) {
@@ -38,6 +40,21 @@ function resolveSql(store) {
   if (db && db.pool && typeof db.pool.query === 'function') return db.pool.query.bind(db.pool);
   if (store && typeof store.pgQuery === 'function') return store.pgQuery.bind(store);
   return null;
+}
+
+async function readRawBody(req, limit = 64 * 1024) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) {
+      const err = new Error('NEWSLETTER_BODY_TOO_LARGE');
+      err.code = 'NEWSLETTER_BODY_TOO_LARGE';
+      throw err;
+    }
+    chunks.push(Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
 }
 
 async function readJsonBody(req, limit = 8 * 1024) {
@@ -141,7 +158,13 @@ async function handle(req, res, url, store, io) {
     }
   }
 
-  if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/api/v1/newsletter/confirm') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/newsletter/confirm') {
+    const token = url.searchParams.get('token') || '';
+    const action = `/api/v1/newsletter/confirm?token=${encodeURIComponent(token)}`;
+    return io.html(res, 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm subscription</title><body><main><h1>Confirm your subscription</h1><p>Press the button to confirm this email address.</p><form method="post" action="${action}"><button type="submit">Confirm subscription</button></form></main></body></html>`, { 'cache-control': 'no-store' });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/confirm') {
     const token = url.searchParams.get('token') || '';
     const sql = resolveSql(store);
     if (!sql) {
@@ -157,7 +180,13 @@ async function handle(req, res, url, store, io) {
     }
   }
 
-  if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/api/v1/newsletter/unsubscribe') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/newsletter/unsubscribe') {
+    const token = url.searchParams.get('token') || '';
+    const action = `/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
+    return io.html(res, 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title><body><main><h1>Unsubscribe from OpsCore updates</h1><p>Press the button to confirm you want to stop receiving these messages.</p><form method="post" action="${action}"><button type="submit">Unsubscribe</button></form></main></body></html>`, { 'cache-control': 'no-store' });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/unsubscribe') {
     const token = url.searchParams.get('token') || '';
     const sql = resolveSql(store);
     if (!sql) {
@@ -183,6 +212,43 @@ async function handle(req, res, url, store, io) {
       return json(res, status === 'unsubscribed' ? 200 : 422, { status: status || 'token_not_found' }, { 'cache-control': 'no-store' });
     } catch (e) {
       return json(res, 422, { status: 'token_invalid' }, { 'cache-control': 'no-store' });
+    }
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/newsletter/webhooks/resend') {
+    let raw;
+    try { raw = await readRawBody(req); }
+    catch (e) { return json(res, 413, { error: { code: e.code || 'NEWSLETTER_BODY_INVALID' } }, { 'cache-control': 'no-store' }); }
+    const secret = (process.env.OPSC_NOTIFY_RESEND_WEBHOOK_SECRET || '').trim();
+    const verified = nl.verifyResendWebhook(raw, req.headers || {}, secret);
+    if (!verified.ok) return json(res, 401, { error: { code: verified.code } }, { 'cache-control': 'no-store' });
+    let event;
+    try { event = JSON.parse(raw.toString('utf8')); }
+    catch { return json(res, 400, { error: { code: 'NEWSLETTER_WEBHOOK_JSON_INVALID' } }, { 'cache-control': 'no-store' }); }
+    const reasonByType = { 'email.bounced': 'bounced', 'email.complained': 'complained' };
+    const reason = reasonByType[String(event && event.type || '')];
+    if (!reason) return json(res, 202, { status: 'ignored_event' }, { 'cache-control': 'no-store' });
+    const recipients = Array.isArray(event.data && event.data.to) ? event.data.to : [event.data && (event.data.to || event.data.email)];
+    const emails = [...new Set(recipients.filter(Boolean).map(value => {
+      try { return nl.normalizeEmail(value); } catch { return ''; }
+    }).filter(Boolean))];
+    if (!emails.length || emails.length > 100) {
+      return json(res, 422, { error: { code: 'NEWSLETTER_WEBHOOK_RECIPIENTS_INVALID' } }, { 'cache-control': 'no-store' });
+    }
+    const sql = resolveSql(store);
+    if (!sql) return json(res, 503, { error: { code: 'NEWSLETTER_DB_UNAVAILABLE' } }, { 'cache-control': 'no-store' });
+    try {
+      const statuses = [];
+      for (const email of emails) {
+        const out = await sql(
+          'SELECT public.opscore_newsletter_process_provider_event($1,$2,$3,$4) AS status',
+          ['resend', verified.id, reason, email]
+        );
+        statuses.push(out && out.rows && out.rows[0] && out.rows[0].status || 'unknown');
+      }
+      return json(res, 200, { status: statuses.every(x => x === 'duplicate') ? 'duplicate' : 'processed' }, { 'cache-control': 'no-store' });
+    } catch (e) {
+      return json(res, 503, { error: { code: 'NEWSLETTER_WEBHOOK_PROCESSING_FAILED' } }, { 'cache-control': 'no-store' });
     }
   }
 

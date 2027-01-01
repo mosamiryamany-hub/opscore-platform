@@ -140,21 +140,42 @@ async function main() {
       attestation.latest_filename === latestMigrationFilename() &&
       Number(attestation.migration_count) >= 58);
 
+    const newsletterDefinerNames = [
+      'opscore_newsletter_signup',
+      'opscore_newsletter_confirm',
+      'opscore_newsletter_unsubscribe',
+      'opscore_newsletter_worker_preflight',
+      'opscore_newsletter_claim',
+      'opscore_newsletter_mark_sent',
+      'opscore_newsletter_mark_failed',
+      'opscore_newsletter_suppress',
+      'opscore_newsletter_process_provider_event',
+      'opscore_newsletter_unsubscribe_email'
+    ];
     const definerPaths = (await client.query(
       `SELECT count(*)::integer AS total,
               count(*) FILTER (WHERE EXISTS (
                 SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) AS settings(setting_value)
                 WHERE settings.setting_value = 'search_path=pg_catalog, public, pg_temp'
-              ))::integer AS pinned
+              ))::integer AS pinned,
+              count(*) FILTER (WHERE p.proname = ANY($1::text[]))::integer AS newsletter_total,
+              count(*) FILTER (WHERE p.proname = ANY($1::text[]) AND EXISTS (
+                SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) AS settings(setting_value)
+                WHERE settings.setting_value = 'search_path=pg_catalog, public, pg_temp'
+              ))::integer AS newsletter_pinned
          FROM pg_proc p
          JOIN pg_namespace n ON n.oid = p.pronamespace
-        WHERE n.nspname = 'public' AND p.prosecdef`
+        WHERE n.nspname = 'public' AND p.prosecdef`,
+      [newsletterDefinerNames]
     )).rows[0];
-    // Baseline public SECURITY DEFINER count on main is 19 (owner-approval + ledger helpers).
-    // Newsletter adds 8 pinned definers: 3 consent/suppression (129) + 5 dispatch plane (130).
-    // 19 + 8 = 27. Every public definer must pin search_path.
+    // Every public SECURITY DEFINER must pin search_path. Keep the 19-function
+    // baseline intact and explicitly require all 10 newsletter definer functions
+    // added across migrations 129 and 130, rather than hard-coding a stale total.
     add('all_public_security_definer_paths_pinned',
-      definerPaths.total === 27 && definerPaths.pinned === 27);
+      Number(definerPaths.total) >= 19 + newsletterDefinerNames.length &&
+      Number(definerPaths.total) === Number(definerPaths.pinned) &&
+      Number(definerPaths.newsletter_total) === newsletterDefinerNames.length &&
+      Number(definerPaths.newsletter_pinned) === newsletterDefinerNames.length);
 
     const otherCaller = (await client.query(
       "SELECT pg_has_role(current_user, 'neondb_owner', 'MEMBER') AS runtime_is_neondb_owner_member"
