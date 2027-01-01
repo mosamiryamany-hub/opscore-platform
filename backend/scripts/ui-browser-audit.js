@@ -29,7 +29,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       const page = await browser.newPage({ viewport: viewports[0] });
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
-      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'networkidle', timeout: 30000 });
+      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
       const structure = await page.evaluate(() => ({
         mainCount: document.querySelectorAll('#main').length,
@@ -89,7 +89,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       await page.setViewportSize({ width: 1440, height: 900 });
       if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
-        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
             document.getElementById('loginPanel').hidden = true;
