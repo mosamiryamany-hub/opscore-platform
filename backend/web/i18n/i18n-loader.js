@@ -137,6 +137,7 @@
   let visibleMapPromise;
   let visibleTextMap = {};
   const visibleTextOriginals = new WeakMap();
+  let visibleTextReverse = new Map();
   let changeListenerAttached = false;
 
   function lookup(key) {
@@ -244,7 +245,13 @@
       if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
-      const source = record && current === record.rendered ? record.source : current;
+      // Frameworks and page scripts can replace a translated text node. In that case
+      // the new node has no WeakMap record; recover its canonical source only when
+      // the active locale's reverse index maps the rendered string unambiguously.
+      const recoveredSource = visibleTextReverse.get(current);
+      const source = record && current === record.rendered
+        ? record.source
+        : (typeof recoveredSource === 'string' ? recoveredSource : current);
       const normalized = source.replace(/\s+/g, ' ').trim();
       const key = visibleTextMap[normalized];
       const translated = key ? lookup(key) : undefined;
@@ -320,6 +327,19 @@
     if (generation !== requestGeneration) return locale;
     locale = selectedLocale;
     dict = selectedDict;
+    // Build a reverse index for recreated text nodes. Duplicate translations are
+    // deliberately excluded so we never guess which source string was intended.
+    const reverseCandidates = new Map();
+    for (const [sourceText, key] of Object.entries(visibleTextMap)) {
+      const translated = lookup(key);
+      if (typeof translated !== 'string' || !translated.trim()) continue;
+      const prior = reverseCandidates.get(translated);
+      if (prior === undefined) reverseCandidates.set(translated, sourceText);
+      else if (prior !== sourceText) reverseCandidates.set(translated, null);
+    }
+    visibleTextReverse = new Map(
+      [...reverseCandidates].filter(([, sourceText]) => typeof sourceText === 'string')
+    );
     if (options.emit && selectedLocale !== candidate) {
       try { localStorage.setItem('opscore.locale', selectedLocale); } catch { /* storage can be blocked */ }
     }
