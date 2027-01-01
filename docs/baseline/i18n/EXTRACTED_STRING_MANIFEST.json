@@ -4,8 +4,8 @@
   "baseLocale": "en",
   "totals": {
     "pageCount": 27,
-    "uniqueStrings": 1198,
-    "sourceEntries": 1199
+    "uniqueStrings": 1196,
+    "sourceEntries": 1197
   },
   "pages": [
     {
@@ -4874,18 +4874,6 @@
     {
       "key": "visible.1195",
       "sourceText": "Organization"
-    },
-    {
-      "key": "visible.1196",
-      "sourceText": "Place search"
-    },
-    {
-      "key": "visible.1197",
-      "sourceText": "Search places via the platform geocoder (MapTiler on the server). The API key never loads in the browser."
-    },
-    {
-      "key": "visible.1198",
-      "sourceText": "Query"
     }
   ]
 }
