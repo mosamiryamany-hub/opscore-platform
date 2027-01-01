@@ -105,7 +105,7 @@
     if (root === document) {
       document.documentElement.lang = locale;
       document.documentElement.dir = RTL.has(locale) ? 'rtl' : 'ltr';
-      applyNotice();
+      clearLegacyProvenance();
     }
   }
   // Re-translate explicitly marked controls created after initial page load.
@@ -275,7 +275,7 @@
     return init(canonical, { emit: true });
   }
 
-  function applyNotice() {
+  function clearLegacyProvenance() {
     // Remove legacy customer-facing provenance notices. Translation provenance is
     // retained only in release evidence and bundle metadata, never in the DOM.
     document.querySelectorAll('[data-i18n-legacy-provenance]').forEach(element => {
@@ -284,7 +284,7 @@
       element.hidden = true;
     });
   }
-  const api = { get locale() { return locale; }, applyNotice, t, apply, reapply: apply, init, setLocale, supported: ACTIVE_SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };
+  const api = { get locale() { return locale; }, clearLegacyProvenance, t, apply, reapply: apply, init, setLocale, supported: ACTIVE_SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };
   window.OpsCoreI18n = api;
   const initialReady = init();
 })();
