@@ -26,7 +26,7 @@ function makeElement() {
   };
 }
 
-async function boot(pagePath, supported) {
+async function boot(pagePath, supported, options = {}) {
   const header = makeElement();
   const body = makeElement();
   const head = makeElement();
@@ -50,10 +50,19 @@ async function boot(pagePath, supported) {
     OpsCoreI18n: i18n,
     addEventListener(name, callback) { (windowListeners[name] ||= []).push(callback); }
   };
-  const locales = supported.map(code => ({ code, nativeName: code, webSelectable: supported.length === 23 }));
+  const siteLocales = options.siteLocales || supported.map(code => ({ code, nativeName: code, webSelectable: supported.length === 23 }));
+  const manifestLocales = options.manifestLocales || siteLocales;
   const context = {
     document, window, location: { pathname: pagePath },
-    fetch: async () => ({ ok: true, json: async () => ({ locales }) }),
+    fetch: async url => {
+      if (url === '/i18n/site-locales.json') {
+        return options.siteLocalesUnavailable
+          ? { ok: false, json: async () => ({ locales: [] }) }
+          : { ok: true, json: async () => ({ locales: siteLocales }) };
+      }
+      if (url === '/i18n/locales/manifest.json') return { ok: true, json: async () => ({ locales: manifestLocales }) };
+      return { ok: false, json: async () => ({ locales: [] }) };
+    },
     console, Promise
   };
   vm.runInNewContext(source, context, { filename: 'platform-language.js' });
@@ -76,6 +85,29 @@ test('website language selector uses the approved 23-locale allowlist without a 
   assert.equal(app.notice, undefined);
   app.windowListeners['opscore:localechange'][0]();
   assert.equal(app.cleanupApplications, 2);
+});
+
+test('website fallback filters the 100-language Contact Center manifest to the 23 approved site locales', async () => {
+  const manifestLocales = contactCenterLocales.map(code => ({
+    code,
+    nativeName: code,
+    webSelectable: webLocales.includes(code)
+  }));
+  const app = await boot('/store.html', webLocales, {
+    siteLocalesUnavailable: true,
+    manifestLocales
+  });
+  assert.equal(app.select.children.length, 23);
+  assert.deepEqual(app.select.children.map(option => option.value).sort(), webLocales.slice().sort());
+});
+
+test('Contact Center fallback retains all 100 language options', async () => {
+  const manifestLocales = contactCenterLocales.map(code => ({ code, nativeName: code, webSelectable: false }));
+  const app = await boot('/contact-center.html', contactCenterLocales, {
+    siteLocalesUnavailable: true,
+    manifestLocales
+  });
+  assert.equal(app.select.children.length, 100);
 });
 
 test('contact-center room selects all 100 locales without rendering provenance copy', async () => {
