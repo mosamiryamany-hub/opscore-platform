@@ -22,15 +22,15 @@
 <section class="world-section" id="map"><h2>Unified operational map</h2><p class="world-note">The embedded map uses the current Dispatcher page and its protected contracts. Layer visibility follows session permissions and available data and map provider setup. No demo locations or synthetic movements are created.</p><iframe class="world-map" src="/dispatcher-map.html" title="Map OpsCore protected operational" loading="lazy" referrerpolicy="same-origin"></iframe></section>
 <section class="world-section" id="field"><h2>Field workforce management</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">Contract partially present</span><h3>Technicians and attendance</h3><p>Latest attendance check-in, linked work order, appointment status, and recorded location per tenant permissions.</p></article>
-<article class="world-module"><span class="world-state pending">Completion required</span><h3>Live technician tracking</h3><p>Requires an app that sends location updates with explicit consent, frequency and retention policy, pause/stop tracking, and secure multi-consumer streamingtenants.</p></article>
-<article class="world-module"><span class="world-state pending">Advisory planning · awaiting acceptance</span><h3>Dispatch distribution proposal tasks</h3><p>Rank candidates by skills, distance, load, and availability. Planning does not change assignment or send notifications; supervisor approval is required to execution.</p>
+<article class="world-module"><span class="world-state pending">Completion required</span><h3>Live technician tracking</h3><p>Requires an app that sends location updates with explicit consent, frequency and retention policy, pause/stop tracking, and secure multi-consumer streaming across tenants.</p></article>
+<article class="world-module"><span class="world-state pending">Advisory planning · awaiting acceptance</span><h3>Dispatch distribution proposal tasks</h3><p>Rank candidates by skills, distance, load, and availability. Planning does not change assignment or send notifications; supervisor approval is required before execution.</p>
 <form id="fieldDispatchPlanForm" style="display:grid;gap:8px"><label for="fieldDispatchWorkOrderId">Work order ID</label><input id="fieldDispatchWorkOrderId" required maxlength="128" autocomplete="off" placeholder="Enter a work-order identifier"/><button type="submit">Candidate ranking and recommendation</button></form><p id="fieldDispatchPlanStatus" role="status">No plan calculated yet.</p><div id="fieldDispatchPlanResult" aria-live="polite"></div></article>
 </div></section>
 <section class="world-section" id="delivery"><h2>Delivery, fleet, and movement</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">API management partially available</span><h3>Delivery agents</h3><p>Manage agents bound to tenant membership and the assign-shipment cycle through accept, pickup, deliver, fail, and return. GPS tracking for agentsagent app and proof-of-delivery flows are not certified yet.</p></article>
 <article class="world-module"><span class="world-state ready">Vehicle registry partially available</span><h3>Vehicles and fleet</h3><p>Vehicle registry linked to delivery assignments is available via API. GPS/telematics devices, device identity, trips, maintenance, and live movement history still not connected.</p></article>
-<article class="world-module"><span class="world-state ready">Assignment cycle partially available</span><h3>Shipment and trip management</h3><p>Assign shipment plus accept, pickup, in-transit, fail, retry, deliver, and return are available. Proof of delivery and stop locationslive trips not completed.</p></article>
-<article class="world-module"><span class="world-state pending">OSRM provider required</span><h3>Routing and ETA</h3><p>Real road routes, time/distance matrix, vehicle constraints, stop optimization, and a clear statement that ETA is not live traffic unless a provider is availableprovider available.</p></article>
+<article class="world-module"><span class="world-state ready">Assignment cycle partially available</span><h3>Shipment and trip management</h3><p>Assign shipment plus accept, pickup, in-transit, fail, retry, deliver, and return are available. Proof of delivery and stop locations and live trips not completed.</p></article>
+<article class="world-module"><span class="world-state pending">OSRM provider required</span><h3>Routing and ETA</h3><p>Real road routes, time/distance matrix, vehicle constraints, stop optimization, and a clear statement that ETA is not live traffic unless a provider is available.</p></article>
 <article class="world-module"><span class="world-state ready">Technical contract present</span><h3>H3 and spatial analysis</h3><p>Spatial aggregation of authorized sites, demand density, zone coverage, and analysis without exposing sensitive coordinates to an external provider.</p></article>
 <article class="world-module"><span class="world-state pending">Field runtime not proven</span><h3>IoT and live events</h3><p>MQTT/TLS bridge and retry queue exist in the repository and emit spatial alerts only. There is no proven deployment or live device connection; and no vehicle telematics claim is made.</p></article>
 </div></section>
@@ -47,13 +47,13 @@
  <article class="world-module"><h3>Add Agent</h3><form id="deliveryAgentForm">
  <label for="deliveryAgentUser">Tenant member user ID</label><input id="deliveryAgentUser" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <label for="deliveryAgentCode">Agent code</label><input id="deliveryAgentCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
- <label for="deliveryAgentName">Name View</label><input id="deliveryAgentName" required maxlength="120" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+ <label for="deliveryAgentName">Name</label><input id="deliveryAgentName" required maxlength="120" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <label for="deliveryAgentPhone">Phone in international format (optional)</label><input id="deliveryAgentPhone" maxlength="32" placeholder="+201000000000" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <button class="world-link" type="submit">Create agent</button>
  </form></article>
  <article class="world-module"><h3>Add Vehicle</h3><form id="deliveryVehicleForm">
  <label for="deliveryVehicleCode">Vehicle code</label><input id="deliveryVehicleCode" required maxlength="64" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
- <label for="deliveryPlate">Number Panel</label><input id="deliveryPlate" required maxlength="32" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
+ <label for="deliveryPlate">License plate</label><input id="deliveryPlate" required maxlength="32" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <label for="deliveryVehicleType">Type</label><select id="deliveryVehicleType" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="van">Van</option><option value="truck">Truck</option><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="bicycle">Bicycle</option><option value="other">Other</option></select>
  <label for="deliveryCapacity">Load in kilograms (optional)</label><input id="deliveryCapacity" type="number" min="0.001" max="100000" step="0.001" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <button class="world-link" type="submit">Create vehicle</button>
@@ -66,7 +66,7 @@
  </form></article>
  <article class="world-module"><h3>Update assignment status</h3><form id="deliveryTransitionForm">
  <label for="deliveryAssignmentId">Assignment ID</label><input id="deliveryAssignmentId" required maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
- <label for="deliveryTargetStatus">Target status</label><select id="deliveryTargetStatus" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="accepted">Accept</option><option value="picked_up">requestNo</option><option value="in_transit">In transit / Retry</option><option value="delivered">Deliver</option><option value="failed">Fail</option><option value="returned">Return</option><option value="cancelled">Cancel</option></select>
+ <label for="deliveryTargetStatus">Target status</label><select id="deliveryTargetStatus" style="display:block;width:100%;margin:6px 0 10px;padding:9px"><option value="accepted">Accept</option><option value="picked_up">Pick up</option><option value="in_transit">In transit / Retry</option><option value="delivered">Deliver</option><option value="failed">Fail</option><option value="returned">Return</option><option value="cancelled">Cancel</option></select>
  <label for="deliveryFailureReason">Failure reason (if needed)</label><input id="deliveryFailureReason" maxlength="500" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <button class="world-link" type="submit">Update status</button>
  </form></article>
@@ -101,11 +101,11 @@
  <p class="world-note">Coordinates are sent to OSRM only after the owner declares the endpoint is owned and managed in-infrastructure via OSRM_PROVIDER_OWNEDD=true and with allowlist Production. Coordinates must not be sent to an unapproved external map provider. time OSRM Route estimate only, not Live Traffic.</p>
  <form id="routePlanForm" class="world-module" style="max-width:900px">
  <label for="routeProfile">Routing profile</label>
- <select id="routeProfile" style="display:block;width:100%;margin:6px 0 12px;padding:9px"><option value="driving">Driving</option><option value="cycling">bikes</option><option value="walking">walking</option></select>
+ <select id="routeProfile" style="display:block;width:100%;margin:6px 0 12px;padding:9px"><option value="driving">Driving</option><option value="cycling">Cycling</option><option value="Walking">Walking</option></select>
  <div class="world-grid">
  <div><label for="routeOriginLat">Origin latitude</label><input id="routeOriginLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
  <div><label for="routeOriginLon">Origin longitude</label><input id="routeOriginLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
- <div><label for="routeDestinationLat">line View Destination</label><input id="routeDestinationLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
+ <div><label for="routeDestinationLat">Destination latitude</label><input id="routeDestinationLat" type="number" step="any" min="-90" max="90" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
  <div><label for="routeDestinationLon">Longitude Destination</label><input id="routeDestinationLon" type="number" step="any" min="-180" max="180" required style="display:block;width:100%;margin:6px 0 12px;padding:9px"></div>
  </div>
  <button class="world-link" type="submit">Calculate route and ETA</button>
@@ -115,22 +115,22 @@
 </section>
 <section class="world-section" id="resource-live">
  <h2>Operational resources linked to the tenant</h2>
- <p class="world-note">Direct reads from technician, work-order, customer, site, asset, and warehouse APIs. Each list is independent; inability to access one resource does not does not fall back to demo spatial data.</p>
+ <p class="world-note">Direct reads from technician, work-order, customer, site, asset, and warehouse APIs. Each list is independent; inability to access one resource does not fall back to demo spatial data.</p>
  <div class="world-grid">
- <article class="world-module"><h3>Technicians and teams</h3><p id="resourceTechnicians">In progress Load…</p></article>
- <article class="world-module"><h3>Work orders</h3><p id="resourceWorkOrders">In progress Load…</p></article>
- <article class="world-module"><h3>customerNo</h3><p id="resourceCustomers">In progress Load…</p></article>
- <article class="world-module"><h3>Branches and sites</h3><p id="resourceSites">In progress Load…</p></article>
- <article class="world-module"><h3>Assets and equipment</h3><p id="resourceAssets">In progress Load…</p></article>
- <article class="world-module"><h3>Warehouses</h3><p id="resourceWarehouses">In progress Load…</p></article>
+ <article class="world-module"><h3>Technicians and teams</h3><p id="resourceTechnicians">Loading…</p></article>
+ <article class="world-module"><h3>Work orders</h3><p id="resourceWorkOrders">Loading…</p></article>
+ <article class="world-module"><h3>Customers</h3><p id="resourceCustomers">Loading…</p></article>
+ <article class="world-module"><h3>Branches and sites</h3><p id="resourceSites">Loading…</p></article>
+ <article class="world-module"><h3>Assets and equipment</h3><p id="resourceAssets">Loading…</p></article>
+ <article class="world-module"><h3>Warehouses</h3><p id="resourceWarehouses">Loading…</p></article>
  </div>
  <p id="resourceLiveStatus" role="status" aria-live="polite">Loading resources…</p>
 </section>
 <section class="world-section" id="geospatial-events">
  <h2>Geographic zones, events, and alerts</h2>
- <p class="world-note">Zones and events below are read from the tenant API. Geofence transition history is stored with content fingerprint verification. Escalation ack or resolve is availablevia permissions API; an event is not converted Geofence into an auto-acknowledgeable incident without a trusted source binding.</p>
+ <p class="world-note">Zones and events below are read from the tenant API. Geofence transition history is stored with content fingerprint verification. Escalation ack or resolve is available via permissions API; an event is not converted Geofence into an auto-acknowledgeable incident without a trusted source binding.</p>
  <div class="world-grid">
- <article class="world-module"><h3>Geographic zones</h3><p id="geofenceList">In progress Load…</p></article>
+ <article class="world-module"><h3>Geographic zones</h3><p id="geofenceList">Loading…</p></article>
  <article class="world-module"><h3>Create geographic zone</h3>
  <form id="geofenceCreateForm">
  <label for="geofenceCreateName">Zone name</label><input id="geofenceCreateName" maxlength="120" required style="display:block;width:100%;margin:6px 0 10px;padding:9px">
@@ -143,7 +143,7 @@
  <label for="geofenceQueryId">Zone ID</label><input id="geofenceQueryId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <button id="geofenceEventsRefresh" class="world-link" type="button">Load Events</button><p id="geofenceEvents">Events not loaded.</p>
  </article>
- <article class="world-module"><h3>Operational escalations</h3><p id="escalationList">In progress Load…</p>
+ <article class="world-module"><h3>Operational escalations</h3><p id="escalationList">Loading…</p>
  <label for="escalationId">Escalation ID to acknowledge or resolve</label><input id="escalationId" maxlength="100" style="display:block;width:100%;margin:6px 0 10px;padding:9px">
  <div class="world-actions"><button id="escalationAcknowledge" class="world-link" type="button">Acknowledge</button><button id="escalationResolve" class="world-link" type="button">resolve</button></div><button id="escalationEvaluate" class="world-link" type="button" style="margin-top:10px">Evaluate current escalation signals</button>
  </article>
@@ -152,7 +152,7 @@
 </section>
 <section class="world-section" id="assets"><h2>sites, assets, and geographic zones</h2><div class="world-grid">
 <article class="world-module"><span class="world-state ready">interfaces API connected</span><h3>Sites and facilities</h3><p>Sites, branches, and warehouses are shown from authorized tenant APIs; resources outside session permissions stay hidden.</p></article>
-<article class="world-module"><span class="world-state ready">API and event log are connected</span><h3>Geofences</h3><p>Zones and enter/exit transitions are stored with tenant isolation and event fingerprint checks; linking them to acknowledgeable alerts needs a contract additional operationally.</p></article>
+<article class="world-module"><span class="world-state ready">API and event log are connected</span><h3>Geofences</h3><p>Zones and enter/exit transitions are stored with tenant isolation and event fingerprint checks; linking them to acknowledgeable alerts needs a an additional operational contract.</p></article>
 <article class="world-module"><span class="world-state pending">Integration required</span><h3>Assets and equipment</h3><p>Bind asset records to location, status, maintenance, and sensor events with clear ownership and a trusted source for every coordinate.</p></article>
 <article class="world-module"><span class="world-state pending">Build required</span><h3>Incidents and alerts</h3><p>Route deviation, long stop, zone enter/exit, signal loss, SLA delay, and escalation per approved rules.</p></article>
 <article class="world-module"><span class="world-state pending">Build required</span><h3>Analytics and reports</h3><p>Coverage, productivity, time-to-arrive, route adherence, first-time delivery, and audit trail indicators.</p></article>
@@ -165,13 +165,13 @@
  <div class="world-module" style="max-width:760px">
  <label for="trackingPurpose">Operational purpose</label>
  <select id="trackingPurpose" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
- <option value="dispatch">Task assignment and follow-up</option><option value="safety">No technician</option><option value="service_execution">Execute work order</option>
+ <option value="dispatch">Task assignment and follow-up</option><option value="safety">Worker safety</option><option value="service_execution">Execute work order</option>
  </select>
  <label for="trackingDuration">Session duration</label>
  <select id="trackingDuration" style="display:block;width:100%;margin:8px 0 14px;padding:10px;border-radius:8px;background:#102338;color:#e8f1fb;border:1px solid #45617d">
  <option value="30">30 minute</option><option value="60">hour</option><option value="120">two hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="720">12 hour</option>
  </select>
- <label style="display:flex;align-items:flex-start;gap:10px;line-height:1.8"><input id="trackingConsent" type="checkbox" style="margin-top:7px;width:18px;height:18px"> I explicitly consent to share my location during the work session for this purpose, understand each point is sent manually on press, and that I maycan stop the session at any time.</label>
+ <label style="display:flex;align-items:flex-start;gap:10px;line-height:1.8"><input id="trackingConsent" type="checkbox" style="margin-top:7px;width:18px;height:18px"> I explicitly consent to share my location during the work session for this purpose, understand each point is sent manually on press, and that I may stop the session at any time.</label>
  <div class="world-actions">
  <button id="trackingStart" type="button" class="world-link" style="background:#123c35;color:#b8f3df;cursor:pointer">Start session with my consent</button>
  <button id="trackingPoint" type="button" class="world-link" style="cursor:pointer" disabled>Record my location now</button>
@@ -181,7 +181,7 @@
  </div>
 </section>
 <section class="world-section"><h2>Operations and security controls</h2><p class="world-note">Every spatial query or event must carry a trusted tenant context from the session and is enforced in the server and database. No location sharing workers except for a declared operational purpose with consent/appropriate policy. Customer or worker coordinates are not sent to the map provider. audit logs, retention minimization, transport encryption, rate limits, and analytics anonymization is required before continuous tracking.</p></section>
-<section class="world-section" id="live-ops"><h2>Operational KPI panel from API</h2><p class="world-note">These figures are read from the current user session and tenant API. The room does not show demo data when connectivity fails or permissions are missinglive.</p><div class="world-kpis" aria-live="polite"><article class="world-kpi"><span>Status Noconnection</span><strong id="liveConnection">In progress Noconnection…</strong><span id="liveUpdated">—</span></article><article class="world-kpi"><span>Stored technician location points</span><strong id="liveTechnicians">—</strong><span>From a field-operations snapshot; not continuous GPS streaming</span></article><article class="world-kpi"><span>Open work orders</span><strong id="liveWorkOrders">—</strong><span>from a field-operations snapshot</span></article><article class="world-kpi"><span>hazard events and geographic constraints</span><strong id="liveHazards">—</strong><span>from active geofence events</span></article></div><p class="world-note" id="liveTrackingTruth">Tracking status: verifying source contract…</p><p class="world-note" id="liveError" role="status" hidden></p></section>
+<section class="world-section" id="live-ops"><h2>Operational KPI panel from API</h2><p class="world-note">These figures are read from the current user session and tenant API. The room does not show demo data when connectivity fails or permissions are missing live data.</p><div class="world-kpis" aria-live="polite"><article class="world-kpi"><span>Status Noconnection</span><strong id="liveConnection">Checking connection…</strong><span id="liveUpdated">—</span></article><article class="world-kpi"><span>Stored technician location points</span><strong id="liveTechnicians">—</strong><span>From a field-operations snapshot; not continuous GPS streaming</span></article><article class="world-kpi"><span>Open work orders</span><strong id="liveWorkOrders">—</strong><span>from a field-operations snapshot</span></article><article class="world-kpi"><span>hazard events and geographic constraints</span><strong id="liveHazards">—</strong><span>from active geofence events</span></article></div><p class="world-note" id="liveTrackingTruth">Tracking status: verifying source contract…</p><p class="world-note" id="liveError" role="status" hidden></p></section>
 </main>
 <script src="/world-control-room.js" defer></script>
 <footer class="world-footer">OpsCore · World Command Control Room · the room UI does not claim sources that are not proven live.</footer>
