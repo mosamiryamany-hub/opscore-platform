@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const baseURL = process.env.OPSC_UI_BASE_URL || 'http://127.0.0.1:4173';
 const pages = [
-  'index.html', 'portal.html', 'store.html', 'customer-admin.html', 'control-plane.html', 'control-rooms.html',
+  'index.html', 'portal.html', 'store.html', 'commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html', 'customer-admin.html', 'control-plane.html', 'control-rooms.html',
   'contact-center.html', 'contact-center-room.html', 'control-room.html', 'world-control-room.html', 'decision-simulation-room.html', 'dispatcher-map.html', 'executive-command-room.html', 'offline.html', 'workflow-command-room.html', 'supply-chain.html', 'digital-twin-room.html', 'legal.html',
   'privacy.html', 'refund.html', 'security.html', 'terms.html',
   'verify/database.html', 'verify/deployment.html', 'verify/release.html'
@@ -16,7 +16,19 @@ const viewports = [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 }
 ];
-const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'customer-admin.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html', 'world-control-room.html']);
+const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html', 'portal.html', 'customer-admin.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html', 'world-control-room.html']);
+async function waitForArabicLocale(page) {
+  await page.waitForFunction(() => Boolean(window.OpsCoreI18n && window.OpsCoreI18n.ready), null, { timeout: 15000 });
+  await page.evaluate(() => window.OpsCoreI18n.ready);
+  await page.waitForFunction(() =>
+    window.OpsCoreI18n?.locale === 'ar' &&
+    document.documentElement.lang === 'ar' &&
+    document.documentElement.dir === 'rtl',
+    null,
+    { timeout: 10000 }
+  );
+}
+
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -26,21 +38,62 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
   fs.mkdirSync(outputDir, { recursive: true });
   try {
     for (const file of pages) {
-      const page = await browser.newPage({ viewport: viewports[0] });
+      const context = await browser.newContext({ viewport: viewports[0], serviceWorkers: 'block' });
+      const page = await context.newPage();
       const pageErrors = [];
+      const navigationEvents = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
-      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'networkidle', timeout: 30000 });
+      page.on('request', request => navigationEvents.push({ event: 'request', url: request.url(), resourceType: request.resourceType() }));
+      page.on('response', response => navigationEvents.push({ event: 'response', url: response.url(), status: response.status() }));
+      page.on('requestfailed', request => navigationEvents.push({ event: 'requestfailed', url: request.url(), failure: request.failure()?.errorText || 'unknown' }));
+      await page.route('**/*', route => {
+        const requestUrl = new URL(route.request().url());
+        if (requestUrl.origin !== new URL(baseURL).origin) return route.abort();
+        // Static visual/accessibility harness only: provide an inert, empty API response.
+        // Backend integration and tenant-data proofs run in their separate live-Postgres jobs.
+        if (requestUrl.pathname.startsWith('/api/')) {
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: true, data: [], items: [], results: [] })
+          });
+        }
+        return route.continue();
+      });
+      let response;
+      try {
+        response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      } catch (error) {
+        const navigationState = await page.evaluate(() => ({
+          readyState: document.readyState,
+          title: document.title,
+          bodyTextLength: document.body?.innerText?.length || 0,
+          scripts: [...document.scripts].map(script => ({ src: script.src || '(inline)', defer: script.defer, async: script.async, type: script.type || 'classic' })),
+          resources: performance.getEntriesByType('resource').slice(-50).map(entry => ({ name: entry.name, durationMs: Math.round(entry.duration), transferSize: entry.transferSize || 0 }))
+        })).catch(stateError => ({ snapshotError: String(stateError) }));
+        throw new Error('BROWSER_NAVIGATION_DIAGNOSTIC:' + JSON.stringify({ file, error: String(error), navigationState, navigationEvents: navigationEvents.slice(-80), pageErrors }));
+      }
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
-      const structure = await page.evaluate(() => ({
-        mainCount: document.querySelectorAll('#main').length,
-        skipCount: [...document.querySelectorAll('a.skip')].filter(a => a.getAttribute('href') === '#main').length,
-        skipTarget: Boolean(document.querySelector('#main')),
-        title: document.title
-      }));
+      const structure = await page.evaluate(() => {
+        const main = document.querySelector('main');
+        const skipLinks = [...document.querySelectorAll('a.skip, a.cs-skip, a.hub-skip')];
+        const validSkip = skipLinks.find(a => {
+          const href = a.getAttribute('href') || '';
+          return href.startsWith('#') && Boolean(document.getElementById(href.slice(1)));
+        });
+        return {
+          mainCount: document.querySelectorAll('main').length,
+          skipCount: validSkip ? 1 : 0,
+          skipTarget: Boolean(validSkip),
+          skipHref: validSkip?.getAttribute('href') || null,
+          mainId: main?.id || null,
+          title: document.title
+        };
+      });
       if (structure.mainCount !== 1 || structure.skipCount !== 1 || !structure.skipTarget) report.failures.push({ file, kind: 'landmark-or-skip-link', structure });
       await page.keyboard.press('Tab');
       const firstFocus = await page.evaluate(() => ({
-        isSkip: document.activeElement?.matches('a.skip') || false,
+        isSkip: document.activeElement?.matches('a.skip, a.cs-skip, a.hub-skip') || false,
         visible: Boolean(document.activeElement && document.activeElement.getClientRects().length)
       }));
       if (!firstFocus.isSkip || !firstFocus.visible) report.failures.push({ file, kind: 'keyboard-skip-link', firstFocus });
@@ -48,6 +101,15 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         const sharedStateAvailable = await page.evaluate(() => Boolean(window.OpscSurfaceState && typeof window.OpscSurfaceState.setState === 'function'));
         if (!sharedStateAvailable) report.failures.push({ file, kind: 'shared-surface-state-runtime-missing' });
       }
+      if (['customer-portal.html', 'warehouse-console.html', 'storefront.html'].includes(file)) {
+        const sharedKitAvailable = await page.evaluate(() => Boolean(window.OpsHub && typeof window.OpsHub.api === 'function'));
+        if (!sharedKitAvailable) report.failures.push({ file, kind: 'shared-hub-runtime-missing' });
+      }
+      if (file === 'commerce-store.html') {
+        const standaloneRuntimeAvailable = await page.evaluate(() => Boolean(window.OpsStoreLocale && typeof window.OpsStoreLocale.t === 'function'));
+        if (!standaloneRuntimeAvailable) report.failures.push({ file, kind: 'commerce-store-localization-runtime-missing' });
+      }
+
       if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
         await page.evaluate(() => {
           document.getElementById('loginPanel').hidden = true;
@@ -76,11 +138,31 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       }
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        const layout = await page.evaluate(() => ({
-          viewportWidth: document.documentElement.clientWidth,
-          documentWidth: document.documentElement.scrollWidth,
-          bodyWidth: document.body.scrollWidth
-        }));
+        const layout = await page.evaluate(() => {
+          const viewportWidth = document.documentElement.clientWidth;
+          const offenders = [...document.querySelectorAll('body *')].map(el => {
+            const rect = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            return {
+              tag: el.tagName.toLowerCase(),
+              id: el.id || '',
+              className: typeof el.className === 'string' ? el.className.slice(0, 120) : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              minWidth: css.minWidth,
+              whiteSpace: css.whiteSpace,
+              overflowX: css.overflowX
+            };
+          }).filter(item => item.right > viewportWidth + 1 || item.left < -1)
+            .sort((a, b) => b.right - a.right).slice(0, 12);
+          return {
+            viewportWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            offenders
+          };
+        });
         const overflow = Math.max(layout.documentWidth, layout.bodyWidth) > layout.viewportWidth + 1;
         if (overflow) report.failures.push({ file, kind: 'horizontal-overflow', viewport: viewport.name, layout });
         if (screenshotPages.has(file)) await page.screenshot({ path: path.join(outputDir, file.replaceAll('/', '_') + '-' + viewport.name + '.png'), fullPage: true });
@@ -89,7 +171,16 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       await page.setViewportSize({ width: 1440, height: 900 });
       if (['store.html', 'portal.html', 'order-fulfillment.html', 'supply-chain.html'].includes(file)) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
-        await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+        await waitForArabicLocale(page);
+        // A reload returns the static page to the unauthenticated state. Re-open the
+        // workspace panel before exercising its RTL tab keyboard interaction.
+        if (file === 'supply-chain.html') {
+          await page.evaluate(() => {
+            document.getElementById('loginPanel').hidden = true;
+            document.getElementById('appPanel').hidden = false;
+          });
+        }
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
             document.getElementById('loginPanel').hidden = true;
@@ -102,7 +193,22 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
           hasArabic: /[\u0600-\u06FF]/.test(document.body.innerText),
-          heroText: document.querySelector('h1')?.textContent.trim() || ''
+          heroText: document.querySelector('h1')?.textContent.trim() || '',
+          overflowOffenders: [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || '',
+              className: typeof element.className === 'string' ? element.className : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              position: getComputedStyle(element).position,
+              display: getComputedStyle(element).display,
+              visibility: getComputedStyle(element).visibility
+            };
+          }).filter(element => element.width > 0 && (element.right > document.documentElement.clientWidth + 1 || element.left < -1))
+            .sort((a, b) => b.right - a.right).slice(0, 12)
         }));
         const expectedHero = {
           'store.html': 'المنتجات والتوريد والطلبات.',
@@ -115,14 +221,91 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
           report.failures.push({ file, kind: 'surface-rtl-localization', rtlSurface });
         }
         if (file === 'supply-chain.html') {
+          await page.evaluate(() => {
+            window.__opscoreTabKeyTrace = [];
+            document.addEventListener('keydown', event => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                window.__opscoreTabKeyTrace.push({
+                  key: event.key,
+                  targetId: event.target?.id || '',
+                  activeIdAtBubble: document.activeElement?.id || '',
+                  direction: document.documentElement.dir,
+                  defaultPrevented: event.defaultPrevented
+                });
+              }
+            });
+          });
           await page.locator('#inventory-tab').focus();
+          const rtlFocusBeforeLeft = await page.evaluate(() => ({
+            activeId: document.activeElement?.id || '',
+            direction: document.documentElement.dir,
+            tabCount: document.querySelectorAll('[role="tab"][data-tab]').length,
+            appPanelHidden: document.getElementById('appPanel')?.hidden,
+            targetRectCount: document.getElementById('inventory-tab')?.getClientRects().length || 0
+          }));
           await page.keyboard.press('ArrowLeft');
-          const rtlArrowLeft = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
-          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', result: rtlArrowLeft });
+          const rtlArrowLeft = await page.evaluate(() => ({
+            focused: document.activeElement?.id || '',
+            selected: document.activeElement?.getAttribute('aria-selected') ?? null,
+            trace: window.__opscoreTabKeyTrace.slice()
+          }));
+          if (rtlArrowLeft.focused !== 'warehouses-tab' || rtlArrowLeft.selected !== 'true') {
+            report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-left', before: rtlFocusBeforeLeft, result: rtlArrowLeft });
+          }
           await page.keyboard.press('ArrowRight');
-          const rtlArrowRight = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
-          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
-          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlArrowLeft, rtlArrowRight });
+          const rtlArrowRight = await page.evaluate(() => ({
+            focused: document.activeElement?.id || '',
+            selected: document.activeElement?.getAttribute('aria-selected') ?? null,
+            trace: window.__opscoreTabKeyTrace.slice()
+          }));
+          if (rtlArrowRight.focused !== 'inventory-tab' || rtlArrowRight.selected !== 'true') {
+            report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlArrowRight });
+          }
+          report.pages.push({ file, viewport: 'rtl-keyboard-tabs', rtlFocusBeforeLeft, rtlArrowLeft, rtlArrowRight });
+        }
+      }
+      if (['commerce-store.html', 'customer-portal.html', 'warehouse-console.html', 'storefront.html'].includes(file)) {
+        await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+        await waitForArabicLocale(page);
+        const rtlSurface = await page.evaluate(() => {
+          const viewportWidth = document.documentElement.clientWidth;
+          const offenders = [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            const css = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || '',
+              className: typeof element.className === 'string' ? element.className.slice(0, 160) : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              minWidth: css.minWidth,
+              maxWidth: css.maxWidth,
+              whiteSpace: css.whiteSpace,
+              position: css.position,
+              display: css.display,
+              overflowX: css.overflowX
+            };
+          }).filter(element => element.width > 0 &&
+            (element.right > viewportWidth + 1 || element.left < -1 || element.width > viewportWidth + 1))
+            .sort((a, b) => b.right - a.right || b.width - a.width).slice(0, 20);
+          return {
+            lang: document.documentElement.lang,
+            dir: document.documentElement.dir,
+            viewportWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            hasArabic: /[\\u0600-\\u06FF]/.test(document.body.innerText),
+            mainId: document.querySelector('main')?.id || '',
+            offenders
+          };
+        });
+        report.pages.push({ file, viewport: 'rtl-desktop', ...rtlSurface, overflow: rtlSurface.documentWidth > rtlSurface.viewportWidth + 1 });
+        if (rtlSurface.dir !== 'rtl' || !rtlSurface.hasArabic || rtlSurface.documentWidth > rtlSurface.viewportWidth + 1) {
+          report.failures.push({ file, kind: 'standalone-surface-rtl-localization', rtlSurface });
         }
       }
       if (file === 'contact-center.html') {
@@ -149,9 +332,12 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
         };
       });
       report.axe.push({ file, ...axe });
-      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({ file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id, nodes: violation.nodes });
+      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({
+        file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id,
+        nodes: violation.nodes, examples: violation.examples
+      });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
-      await page.close();
+      await context.close();
     }
   } finally { await browser.close(); }
   const out = path.join(outputDir, 'report.json');

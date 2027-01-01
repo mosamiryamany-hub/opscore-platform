@@ -32,6 +32,9 @@ jobs:
             backend/test/signed-tenant-context-policy.test.js \
             backend/test/branding_config.test.js \
             backend/test/api-security-contract.test.js \
+            backend/test/commerce-store-section-contract.test.js \
+            backend/test/store-locale-section-contract.test.js \
+            backend/test/web-sections-contract.test.js \
             backend/test/closure-gates.test.js \
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \

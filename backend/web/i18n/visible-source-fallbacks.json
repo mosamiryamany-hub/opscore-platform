@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "opscore.visible-source-fallbacks.v1",
+  "reason": "Source strings registered here do not yet have reviewed non-English visible translations; this branch currently has no source-fallback exclusions, so every mapped visible key remains in the extracted manifest.",
+  "localeCodes": [
+    "ar",
+    "bn",
+    "de",
+    "el",
+    "en",
+    "fr",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "yue",
+    "zh",
+    "zu"
+  ],
+  "keys": []
+}

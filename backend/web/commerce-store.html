@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" dir="auto" data-store-shell="standalone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="OpsCore Commerce Store — a standalone storefront: instant search, a persistent cart and idempotent purchase requests.">
+  <title data-i18n="visible.fix0003">OpsCore Commerce Store</title>
+  <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/commerce-store.css">
+  <script defer src="/i18n/i18n-loader.js"></script>
+</head>
+<body class="cs" data-opscore-surface="commerce-store">
+  <a class="cs-skip" href="#csCatalogTitle" data-i18n="visible.fix0004">Skip to the catalog</a>
+
+  <header class="cs-header">
+    <div class="cs-brand">
+      <span class="cs-mark" aria-hidden="true">OC</span>
+      <span class="cs-brand-text"><b>OpsCore</b><small>Commerce Store</small></span>
+    </div>
+    <form class="cs-search" id="csSearchForm" role="search">
+      <label class="cs-sr" for="csQuery" data-i18n="visible.fix0005">Search products by name, SKU or category</label>
+      <input id="csQuery" name="q" type="search" autocomplete="off" spellcheck="false" data-store-i18n-placeholder="search"
+             placeholder="Search products, SKU or category  (press /)" aria-describedby="csSearchHint">
+      <p id="csSearchHint" class="cs-sr" data-i18n="visible.fix0006">Results update as you type.</p>
+    </form>
+    <button id="csCartButton" class="cs-cart-button" type="button" aria-haspopup="dialog"
+            aria-controls="csDrawer" aria-expanded="false">
+      <span data-store-i18n="cart" data-i18n="visible.fix0007">Cart</span> <span id="csCartCount" class="cs-badge" aria-hidden="true">0</span>
+      <span id="csCartCountLabel" class="cs-sr" data-i18n="visible.fix0008">0 items in cart</span>
+    </button>
+  </header>
+
+  <main id="csMain">
+    <section class="cs-hero" aria-labelledby="csHeroTitle">
+      <h1 id="csHeroTitle" data-i18n="visible.fix0009">Order in seconds. No refresh, no lost cart.</h1>
+      <p class="cs-hero-lead">The catalog ships 24 cards at a time, search answers as you type, and the cart is
+        stored in this browser so a reload never empties it. Every purchase request carries one idempotency key,
+        so a retry after a dropped connection can never create a duplicate order.</p>
+      <dl class="cs-facts">
+        <div><dt>Cart</dt><dd data-i18n="visible.fix0010">persistent</dd></div>
+        <div><dt>Search</dt><dd data-i18n="visible.fix0011">debounced</dd></div>
+        <div><dt data-i18n="visible.fix0012">Submit</dt><dd data-i18n="visible.fix0013">idempotent</dd></div>
+        <div><dt data-i18n="visible.fix0014">Scripts</dt><dd data-i18n="visible.fix0015">same-origin</dd></div>
+      </dl>
+    </section>
+
+    <section class="cs-catalog" aria-labelledby="csCatalogTitle">
+      <div class="cs-catalog-head">
+        <h2 id="csCatalogTitle" data-store-i18n="catalog" data-i18n="visible.fix0016">Catalog</h2>
+        <p id="csCount" class="cs-count" role="status" aria-live="polite" data-i18n="visible.fix0017">Loading catalog…</p>
+      </div>
+      <div class="cs-controls">
+        <div id="csChips" class="cs-chips" role="group" aria-label="Filter by category"></div>
+        <label class="cs-sort" for="csSort" data-i18n="visible.fix0018">Sort
+          <select id="csSort">
+            <option value="name">Name</option>
+            <option value="price-asc" data-i18n="visible.fix0019">Price, low to high</option>
+            <option value="price-desc" data-i18n="visible.fix0020">Price, high to low</option>
+          </select>
+        </label>
+      </div>
+      <p id="csError" class="cs-state cs-state--error" role="alert" hidden></p>
+      <p id="csEmpty" class="cs-state" hidden data-i18n="visible.fix0021">No products match that search.</p>
+      <div id="csGrid" class="cs-grid" aria-busy="true">
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+        <article class="cs-card cs-skeleton" aria-hidden="true"><div class="cs-card-media"></div><div class="cs-skel-line"></div><div class="cs-skel-line cs-skel-line--short"></div></article>
+      </div>
+      <button id="csMore" class="cs-btn cs-btn--ghost" type="button" hidden data-i18n="visible.fix0022">Show more products</button>
+    </section>
+
+    <section class="cs-orders" aria-labelledby="csOrdersTitle">
+      <div class="cs-catalog-head">
+        <h2 id="csOrdersTitle" data-store-i18n="requests" data-i18n="visible.fix0023">My requests</h2>
+        <button id="csRefresh" class="cs-btn cs-btn--ghost" type="button">Refresh</button>
+      </div>
+      <div id="csOrders" class="cs-orders-body" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <aside id="csDrawer" class="cs-drawer" role="dialog" aria-modal="true" aria-labelledby="csDrawerTitle" hidden>
+    <div class="cs-drawer-head">
+      <h2 id="csDrawerTitle">Cart</h2>
+      <button id="csClose" class="cs-btn cs-btn--ghost" type="button" aria-label="Close the cart" data-i18n="visible.fix0024">Close</button>
+    </div>
+    <ul id="csCartLines" class="cs-cart-lines"></ul>
+    <p id="csCartTotal" class="cs-cart-total" data-i18n="visible.fix0025">Total: —</p>
+    <label class="cs-notes-label" for="csNotes" data-i18n="visible.fix0026">Notes for the warehouse</label>
+    <textarea id="csNotes" data-store-i18n-placeholder="lead" rows="2" placeholder="Delivery window, site contact, anything the picker should know"></textarea>
+    <button id="csSubmit" class="cs-btn cs-btn--primary" type="button" disabled>Submit purchase request</button>
+    <p id="csCartMsg" class="cs-state" role="status" aria-live="polite"></p>
+  </aside>
+
+  <div id="csToast" class="cs-toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="cs-noscript" data-i18n="visible.1301">This storefront renders in the browser. Without JavaScript the catalog stays available at /api/v1/commerce/store/catalog and your requests at /api/v1/commerce/store/orders.</p>
+  </noscript>
+
+  <script src="/store-locale.js"></script>
+  <script src="/commerce-store.js"></script>
+</body>
+</html>
