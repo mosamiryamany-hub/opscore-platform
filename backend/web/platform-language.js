@@ -8,7 +8,7 @@
   const tools=doc.createElement('div'); tools.className='platform-language-tools';
   tools.setAttribute('aria-label','Platform language and account actions');
   const select=doc.createElement('select'); select.className='platform-language-select'; select.id='opscorePlatformLanguage'; select.setAttribute('aria-label','Interface language');
-  const notice=doc.createElement('span'); notice.className='platform-machine-translation'; notice.setAttribute('data-i18n-machine-notice','');
+  const notice=doc.createElement('span'); notice.className='platform-provenance-placeholder'; notice.setAttribute('data-i18n-legacy-provenance','');
   tools.append(select,notice);
   if(header) header.appendChild(tools);
   else if(mount===doc.body){
