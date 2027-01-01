@@ -4,7 +4,7 @@
  * Newsletter queue worker.
  *
  * Usage:
- *   node scripts/newsletter-worker.js --campaign=<id> --subject="..." --limit=100 --rate=5 [--once]
+ *   node scripts/newsletter-worker.js --campaign=<id> --limit=100 --rate=5 [--once]
  *
  * Env: DATABASE_URL (or OPSC_DATABASE_URL), OPSC_NEWSLETTER_PUBLIC_ORIGIN,
  *      OPSC_NEWSLETTER_SIGNING_SECRET, OPSC_NOTIFY_EMAIL_* (provider credentials).
@@ -23,7 +23,6 @@ const args = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('
 }));
 
 const campaignId = String(args.campaign || '').trim();
-const subject = String(args.subject || '').trim();
 const limit = Math.max(1, Math.min(500, Number(args.limit || 50)));
 const rate = clampRate(args.rate || process.env.OPSC_NEWSLETTER_RATE_PER_SECOND || 5);
 const once = args.once === 'true';
