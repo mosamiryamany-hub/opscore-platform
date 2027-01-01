@@ -10,7 +10,7 @@ const WORKFLOW_PATH = path.resolve(
   '../../.github/workflows/opscore-customer-demo-neon-migrations.yml'
 );
 const WORKFLOW = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-still-firefly-bcf423rm opscore_demo';
+const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-solitary-paper-bl38xdgr opscore_demo';
 
 function stepBlock(name) {
   const marker = `      - name: ${name}\n`;
@@ -22,6 +22,7 @@ function stepBlock(name) {
 
 test('Demo migration writes remain dispatch-only and target the authorized isolated branch', () => {
   assert.match(WORKFLOW, /workflow_dispatch:\s*\n\s+inputs:\s*\n\s+confirmation:/);
+  assert.ok(WORKFLOW.includes(`description: Type ${DEMO_CONFIRMATION} to authorize writes`), 'dispatch input must describe the exact pinned Demo target');
   assert.ok(
     WORKFLOW.includes("if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))"),
     'workflow dispatch and push must be restricted to main; pull requests remain read-only'
