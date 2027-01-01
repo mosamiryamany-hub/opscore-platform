@@ -29,7 +29,11 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       const context = await browser.newContext({ viewport: viewports[0], serviceWorkers: 'block' });
       const page = await context.newPage();
       const pageErrors = [];
+      const navigationEvents = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
+      page.on('request', request => navigationEvents.push({ event: 'request', url: request.url(), resourceType: request.resourceType() }));
+      page.on('response', response => navigationEvents.push({ event: 'response', url: response.url(), status: response.status() }));
+      page.on('requestfailed', request => navigationEvents.push({ event: 'requestfailed', url: request.url(), failure: request.failure()?.errorText || 'unknown' }));
       await page.route('**/*', route => {
         const requestUrl = new URL(route.request().url());
         if (requestUrl.origin !== new URL(baseURL).origin) return route.abort();
@@ -44,7 +48,19 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
         }
         return route.continue();
       });
-      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      let response;
+      try {
+        response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      } catch (error) {
+        const navigationState = await page.evaluate(() => ({
+          readyState: document.readyState,
+          title: document.title,
+          bodyTextLength: document.body?.innerText?.length || 0,
+          scripts: [...document.scripts].map(script => ({ src: script.src || '(inline)', defer: script.defer, async: script.async, type: script.type || 'classic' })),
+          resources: performance.getEntriesByType('resource').slice(-50).map(entry => ({ name: entry.name, durationMs: Math.round(entry.duration), transferSize: entry.transferSize || 0 }))
+        })).catch(stateError => ({ snapshotError: String(stateError) }));
+        throw new Error('BROWSER_NAVIGATION_DIAGNOSTIC:' + JSON.stringify({ file, error: String(error), navigationState, navigationEvents: navigationEvents.slice(-80), pageErrors }));
+      }
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
       const structure = await page.evaluate(() => {
         const main = document.querySelector('main');
