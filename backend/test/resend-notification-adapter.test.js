@@ -213,3 +213,29 @@ test('Gmail API adapter fails closed when OAuth credentials are missing', async 
   );
 });
 
+
+
+test('Gmail adapter rejects malformed recipients and header injection before network access', async () => {
+  const originalRequest = https.request;
+  let calls = 0;
+  https.request = () => { calls += 1; throw new Error('NETWORK_MUST_NOT_BE_CALLED'); };
+  try {
+    await assert.rejects(
+      sendEmail({ to: 'not an address', subject: 'Test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'EMAIL_ADDRESS_INVALID'
+    );
+    await assert.rejects(
+      sendEmail({ to: 'buyer@example.test', subject: 'Bad\\r\\nBcc: x@example.test', text: 'Body' }, {
+        provider: 'gmail', clientId: 'id', clientSecret: 'secret',
+        refreshToken: 'refresh', from: 'owner@gmail.com'
+      }),
+      error => error && error.code === 'EMAIL_ADDRESS_INVALID'
+    );
+    assert.equal(calls, 0);
+  } finally {
+    https.request = originalRequest;
+  }
+});
