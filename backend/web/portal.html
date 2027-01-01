@@ -80,7 +80,7 @@
         <div id="caseDetail" data-i18n="surfaces.chooseCaseToViewMessages">Choose a case to view its messages.</div>
         <form id="caseReplyForm" hidden>
           <label for="caseReplyBody" data-i18n="surfaces.replyToSupport">Reply to support</label>
-          <textarea id="caseReplyBody" name="body" required maxlength="4000" rows="3"></textarea>
+          <textarea id="caseReplyBody" name="body" required maxlength="4000" rows="3" aria-label="Reply body"></textarea>
           <button class="btn btn--primary" type="submit" data-i18n="surfaces.sendReply">Send reply</button>
         </form>
       </section>
@@ -90,7 +90,7 @@
       <p class="muted" data-i18n="surfaces.customerDocumentsDescription">Upload and retrieve documents associated with your customer account. Files are type-checked and integrity-verified.</p>
       <form id="portalDocumentForm" class="sc-form">
         <label for="portalDocumentFile" data-i18n="surfaces.chooseDocument">Choose a document</label>
-        <input id="portalDocumentFile" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json" required>
+        <input id="portalDocumentFile" name="document" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json" required aria-label="Upload document">
         <button class="btn btn--primary" type="submit" data-i18n="surfaces.uploadDocument">Upload document</button>
       </form>
       <p id="portalDocumentsMessage" class="msg" role="status" aria-live="polite"></p>

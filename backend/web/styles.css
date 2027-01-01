@@ -31,7 +31,7 @@ body{
 }
 body::before{ /* grain */
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.35'/></svg>");
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);
 }
 h1,h2,h3,h4{margin:0 0 .35em; font-weight:650; letter-spacing:-.028em; line-height:1.12}
 h1{font-size:clamp(30px,4.4vw,60px)}
