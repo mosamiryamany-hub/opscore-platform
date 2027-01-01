@@ -174,6 +174,14 @@ function completeLocalCopy(pageFile, keys) {
   return { status: 'complete', missing: [] };
 }
 
+const visibleBundles = {};
+for (const file of locales) {
+  const code = file.replace(/\.json$/, '');
+  const bundlePath = path.join(VISIBLE_TRANSLATIONS, `${code}.json`);
+  try { visibleBundles[code] = JSON.parse(fs.readFileSync(bundlePath, 'utf8')); } catch { visibleBundles[code] = null; }
+}
+const visibleFlats = Object.fromEntries(Object.entries(visibleBundles).map(([code, bundle]) => [code, flat(bundle && bundle.visible ? { visible: bundle.visible } : {})]));
+
 const rows = [];
 for (const file of pageFiles()) {
   const html = fs.readFileSync(file, 'utf8');
@@ -183,9 +191,12 @@ for (const file of pageFiles()) {
   const wiredLoader = html.includes('i18n-loader.js');
   const wiredSwitcher = html.includes('platform-language.js');
   const localCopyResolution = completeLocalCopy(file, keys);
+  // data-i18n may resolve from either the legacy locale catalog or the
+  // dedicated visible-text bundle merged into the locale dictionary at runtime.
+  const englishVisibleFlat = visibleFlats.en || {};
   const missingInEn = localCopyResolution && localCopyResolution.status === 'complete'
     ? []
-    : [...keys].filter((k) => !(k in enFlat));
+    : [...keys].filter((k) => !(k in enFlat) && !(k in englishVisibleFlat));
   const rtlAware = /dir\s*=\s*["']rtl|setAttribute\(\s*['"]dir['"]/.test(html) || wiredLoader;
   rows.push({
     page: rel,
@@ -201,14 +212,6 @@ for (const file of pageFiles()) {
     rtlAware
   });
 }
-
-const visibleBundles = {};
-for (const file of locales) {
-  const code = file.replace(/\.json$/, '');
-  const bundlePath = path.join(VISIBLE_TRANSLATIONS, `${code}.json`);
-  try { visibleBundles[code] = JSON.parse(fs.readFileSync(bundlePath, 'utf8')); } catch { visibleBundles[code] = null; }
-}
-const visibleFlats = Object.fromEntries(Object.entries(visibleBundles).map(([code, bundle]) => [code, flat(bundle && bundle.visible ? { visible: bundle.visible } : {})]));
 
 const localeRows = locales.map((f) => {
   const code = f.replace(/\.json$/, '');
