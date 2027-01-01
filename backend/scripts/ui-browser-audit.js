@@ -32,7 +32,17 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       page.on('pageerror', error => pageErrors.push(String(error)));
       await page.route('**/*', route => {
         const requestUrl = new URL(route.request().url());
-        return requestUrl.origin === new URL(baseURL).origin ? route.continue() : route.abort();
+        if (requestUrl.origin !== new URL(baseURL).origin) return route.abort();
+        // Static visual/accessibility harness only: provide an inert, empty API response.
+        // Backend integration and tenant-data proofs run in their separate live-Postgres jobs.
+        if (requestUrl.pathname.startsWith('/api/')) {
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: true, data: [], items: [], results: [] })
+          });
+        }
+        return route.continue();
       });
       const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
