@@ -136,7 +136,7 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
   assert.ok(sql.includes('FOR UPDATE SKIP LOCKED'));
   assert.ok(sql.includes('SET search_path = pg_catalog, public, pg_temp'));
   assert.ok(sql.includes('SET row_security = off'));
-  for (const fn of ['opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text,text,text)',
+  for (const fn of ['opscore_newsletter_worker_preflight(text)', 'opscore_newsletter_claim(text,integer,text)', 'opscore_newsletter_mark_sent(text,text,text,text,text)',
     'opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)', 'opscore_newsletter_suppress(text,text)',
     'opscore_newsletter_unsubscribe_email(text)']) {
     assert.ok(sql.includes(`GRANT EXECUTE ON FUNCTION public.${fn} TO opscore_runtime`), fn);
