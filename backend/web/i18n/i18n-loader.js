@@ -136,8 +136,31 @@
   let manifestPromise;
   let visibleMapPromise;
   let visibleTextMap = {};
+  const visibleSourceById = new Map();
+  const visibleTextReverse = new Map();
+  const ambiguousVisibleText = new Set();
   const visibleTextOriginals = new WeakMap();
   let changeListenerAttached = false;
+
+  // Dynamic application code can replace a translated text node. Keep a reverse
+  // index of translations already loaded in this session so a later locale switch
+  // can recover the canonical source even when the original node was recreated.
+  function rememberVisibleTextTranslations(bundle) {
+    if (!bundle || !bundle.visible || typeof bundle.visible !== 'object') return;
+    for (const [id, translated] of Object.entries(bundle.visible)) {
+      const source = visibleSourceById.get(id);
+      if (typeof source !== 'string' || typeof translated !== 'string') continue;
+      const normalized = translated.replace(/\s+/g, ' ').trim();
+      if (!normalized || ambiguousVisibleText.has(normalized)) continue;
+      const previous = visibleTextReverse.get(normalized);
+      if (previous && previous !== source) {
+        visibleTextReverse.delete(normalized);
+        ambiguousVisibleText.add(normalized);
+      } else {
+        visibleTextReverse.set(normalized, source);
+      }
+    }
+  }
 
   function lookup(key) {
     if (typeof key !== 'string' || !key || key.length > 180) return undefined;
@@ -229,6 +252,14 @@
     if (!visibleMapPromise) {
       visibleMapPromise = fetchJson('visible-string-map.json').then(data => {
         if (!data || data.schemaVersion !== 'opscore.visible-string-map.v1' || !data.strings || typeof data.strings !== 'object') throw new Error('I18N_VISIBLE_MAP_INVALID');
+        visibleSourceById.clear();
+        for (const [source, key] of Object.entries(data.strings)) {
+          if (typeof source === 'string' && typeof key === 'string' && key.startsWith('visible.')) {
+            const id = key.slice('visible.'.length);
+            if (!visibleSourceById.has(id)) visibleSourceById.set(id, source);
+            else if (visibleSourceById.get(id) !== source) visibleSourceById.delete(id);
+          }
+        }
         return data;
       }).catch(() => null);
     }
@@ -244,7 +275,15 @@
       if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
-      const source = record && current === record.rendered ? record.source : current;
+      let source = record && current === record.rendered ? record.source : current;
+      if (!record || current !== record.rendered) {
+        const recovered = visibleTextReverse.get(current.replace(/\s+/g, ' ').trim());
+        if (recovered) {
+          const leading = (current.match(/^\s*/) || [''])[0];
+          const trailing = (current.match(/\s*$/) || [''])[0];
+          source = leading + recovered + trailing;
+        }
+      }
       const normalized = source.replace(/\s+/g, ' ').trim();
       const key = visibleTextMap[normalized];
       const translated = key ? lookup(key) : undefined;
@@ -315,6 +354,7 @@
       const visibleBundle = await fetchJson('visible-translations/' + selectedLocale + '.json');
       if (visibleBundle?.locale === selectedLocale && visibleBundle?.sourceCommit === visibleMap?.sourceCommit && visibleBundle?.visible && typeof visibleBundle.visible === 'object') {
         selectedDict.visible = visibleBundle.visible;
+        rememberVisibleTextTranslations(visibleBundle);
       }
     } catch { /* locales without a completed visible-text bundle remain visibly untranslated */ }
     if (generation !== requestGeneration) return locale;
