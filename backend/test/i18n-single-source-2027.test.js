@@ -37,7 +37,7 @@ test('every site locale declares native name, direction and a runtime catalog', 
 
 test('all 23 website locales have a complete visible-translation bundle pinned to the same source map', () => {
   const sourceMap = JSON.parse(fs.readFileSync(path.join(i18n, 'visible-string-map.json'), 'utf8'));
-  const expectedKeys = Object.keys(sourceMap.strings).length - 1;
+  const expectedKeys = new Set(Object.values(sourceMap.strings)).size;
   assert.equal(expectedKeys, 1195, 'expected current extracted visible-key count');
   for (const locale of single.locales) {
     const file = path.join(i18n, 'visible-translations', locale.code + '.json');
@@ -68,7 +68,7 @@ test('contact center keeps its own extended list and never leaks into the site l
 test('machine-translation wording is not rendered in customer-facing UI', () => {
   assert.ok(loader.includes("element.textContent = ''"), 'notice element is emptied');
   assert.ok(loader.includes('data-i18n-provenance'), 'provenance kept as metadata');
-  assert.equal(/element\\.textContent\\s*=\\s*machineNotice/.test(loader), false, 'no visible notice text assignment');
+  assert.equal(/element\.textContent\s*=\s*machineNotice/.test(loader), false, 'no visible notice text assignment');
 });
 
 test('translation provenance is retained in release documentation and bundle metadata', () => {
