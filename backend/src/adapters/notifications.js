@@ -152,10 +152,12 @@ function validateEmailHeaders(headers) {
   if (typeof headers !== 'object' || Array.isArray(headers)) {
     const err = new Error('EMAIL_HEADERS_INVALID'); err.code = 'EMAIL_HEADERS_INVALID'; throw err;
   }
+  const allowed = new Set(['list-unsubscribe', 'list-unsubscribe-post', 'precedence']);
   return Object.entries(headers).map(([name, value]) => {
     const key = String(name);
     const val = String(value);
-    if (!/^[A-Za-z0-9-]{1,78}$/.test(key) || /[\r\n]/.test(val) || val.length > 2000) {
+    if (!/^[A-Za-z0-9-]{1,78}$/.test(key) || !allowed.has(key.toLowerCase()) ||
+        /[\r\n]/.test(val) || val.length > 2000) {
       const err = new Error('EMAIL_HEADERS_INVALID'); err.code = 'EMAIL_HEADERS_INVALID'; throw err;
     }
     return [key, val];
@@ -224,7 +226,8 @@ async function sendGmailEmail({ to, subject, text, headers }, cfg = {}) {
 }
 
 async function sendEmail({ to, subject, text, html, headers }, cfg = {}) {
-  const extraHeaders = headers && typeof headers === 'object' ? headers : null;
+  const validatedHeaders = validateEmailHeaders(headers);
+  const extraHeaders = validatedHeaders.length ? Object.fromEntries(validatedHeaders) : null;
   const provider = (cfg.provider || env('OPSC_NOTIFY_EMAIL_PROVIDER', 'none')).toLowerCase();
   if (provider === 'none' || provider === '') {
     const err = new Error('EMAIL_PROVIDER_NOT_CONFIGURED');
