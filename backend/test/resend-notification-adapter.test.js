@@ -228,7 +228,7 @@ test('Gmail adapter rejects malformed recipients and header injection before net
       error => error && error.code === 'EMAIL_ADDRESS_INVALID'
     );
     await assert.rejects(
-      sendEmail({ to: 'buyer@example.test', subject: 'Bad\\r\\nBcc: x@example.test', text: 'Body' }, {
+      sendEmail({ to: 'buyer@example.test', subject: 'Bad\r\nBcc: x@example.test', text: 'Body' }, {
         provider: 'gmail', clientId: 'id', clientSecret: 'secret',
         refreshToken: 'refresh', from: 'owner@gmail.com'
       }),
