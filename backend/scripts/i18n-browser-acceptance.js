@@ -356,6 +356,49 @@ function normalize(value) {
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
           bodyWidth: document.body.scrollWidth,
+          rootMetrics: {
+            htmlClientWidth: document.documentElement.clientWidth,
+            htmlOffsetWidth: document.documentElement.offsetWidth,
+            bodyClientWidth: document.body.clientWidth,
+            bodyOffsetWidth: document.body.offsetWidth,
+            bodyRect: (() => { const rect = document.body.getBoundingClientRect(); return { left: rect.left, right: rect.right, width: rect.width }; })(),
+            bodyBoxSizing: getComputedStyle(document.body).boxSizing,
+            bodyWidthStyle: getComputedStyle(document.body).width,
+            bodyPadding: getComputedStyle(document.body).paddingInline,
+            bodyMargin: getComputedStyle(document.body).marginInline,
+            bodyOverflowX: getComputedStyle(document.body).overflowX
+          },
+          directChildren: [...document.body.children].map(element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(), id: element.id || '',
+              className: typeof element.className === 'string' ? element.className : '',
+              left: Math.round(rect.left * 100) / 100,
+              right: Math.round(rect.right * 100) / 100,
+              width: Math.round(rect.width * 100) / 100,
+              scrollWidth: element.scrollWidth, clientWidth: element.clientWidth,
+              boxSizing: style.boxSizing, widthStyle: style.width,
+              marginInline: style.marginInline, paddingInline: style.paddingInline,
+              overflowX: style.overflowX, position: style.position
+            };
+          }),
+          scrollOverflowCandidates: [...document.body.querySelectorAll('*')].map(element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(), id: element.id || '',
+              className: typeof element.className === 'string' ? element.className : '',
+              left: Math.round(rect.left * 100) / 100,
+              right: Math.round(rect.right * 100) / 100,
+              width: Math.round(rect.width * 100) / 100,
+              scrollWidth: element.scrollWidth, clientWidth: element.clientWidth,
+              delta: element.scrollWidth - element.clientWidth,
+              overflowX: style.overflowX, whiteSpace: style.whiteSpace,
+              position: style.position, display: style.display
+            };
+          }).filter(element => element.scrollWidth > element.clientWidth + 1)
+            .sort((a, b) => b.delta - a.delta).slice(0, 20),
           overflowOffenders: [...document.body.querySelectorAll('*')].map(element => {
             const rect = element.getBoundingClientRect();
             const style = getComputedStyle(element);
