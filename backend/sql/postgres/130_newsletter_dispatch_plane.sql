@@ -160,6 +160,53 @@ BEGIN
 END
 $fn$;
 
+CREATE TABLE IF NOT EXISTS public.newsletter_provider_events (
+  provider TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  email TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  PRIMARY KEY (provider, event_id, email)
+);
+REVOKE ALL ON TABLE public.newsletter_provider_events FROM PUBLIC;
+ALTER TABLE public.newsletter_provider_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.newsletter_provider_events FORCE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.opscore_newsletter_process_provider_event(
+  p_provider text, p_event_id text, p_event_type text, p_email text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+SET row_security = off
+AS $fn$
+DECLARE
+  v_provider text := lower(COALESCE(p_provider, ''));
+  v_event_id text := COALESCE(p_event_id, '');
+  v_event_type text := lower(COALESCE(p_event_type, ''));
+  v_email text := lower(btrim(COALESCE(p_email, '')));
+  v_reason text;
+  v_inserted integer;
+  v_now text := to_char((now() AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+BEGIN
+  IF v_provider <> 'resend' OR char_length(v_event_id) < 1 OR char_length(v_event_id) > 255 THEN
+    RAISE EXCEPTION 'NEWSLETTER_PROVIDER_EVENT_INVALID';
+  END IF;
+  IF v_event_type NOT IN ('bounced', 'complained') OR char_length(v_email) < 5 OR char_length(v_email) > 320 OR position('@' in v_email) < 2 THEN
+    RAISE EXCEPTION 'NEWSLETTER_PROVIDER_EVENT_PAYLOAD_INVALID';
+  END IF;
+  v_reason := v_event_type;
+  INSERT INTO public.newsletter_provider_events(provider, event_id, event_type, email, received_at)
+  VALUES (v_provider, v_event_id, v_event_type, v_email, v_now)
+  ON CONFLICT (provider, event_id, email) DO NOTHING;
+  GET DIAGNOSTICS v_inserted = ROW_COUNT;
+  IF v_inserted = 0 THEN RETURN 'duplicate'; END IF;
+  PERFORM public.opscore_newsletter_suppress(v_email, v_reason);
+  RETURN 'processed';
+END
+$fn$;
+
+REVOKE ALL ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) TO opscore_runtime;
+
 -- Unsubscribe for addresses whose raw token is carried inside an HMAC-signed link.
 -- Signature verification happens in the application (newsletter.verifySignedUnsubscribe).
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_unsubscribe_email(p_email text)
@@ -189,11 +236,13 @@ REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text,text,t
 REVOKE ALL ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_suppress(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.opscore_newsletter_unsubscribe_email(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_claim(text,integer,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_sent(text,text,text,text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_suppress(text,text) TO opscore_runtime;
 GRANT EXECUTE ON FUNCTION public.opscore_newsletter_unsubscribe_email(text) TO opscore_runtime;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_process_provider_event(text,text,text,text) TO opscore_runtime;
 
 DO $verify$
 DECLARE forced boolean;
@@ -205,6 +254,8 @@ BEGIN
               WHERE schemaname='public' AND tablename='newsletter_campaigns') THEN
     RAISE EXCEPTION 'NEWSLETTER_CAMPAIGN_POLICY_NOT_ALLOWED';
   END IF;
+  SELECT relforcerowsecurity INTO forced FROM pg_catalog.pg_class WHERE oid = 'public.newsletter_provider_events'::regclass;
+  IF forced IS DISTINCT FROM true THEN RAISE EXCEPTION 'NEWSLETTER_PROVIDER_EVENTS_RLS_REQUIRED'; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
                   WHERE n.nspname='public' AND p.proname='opscore_newsletter_claim' AND p.prosecdef) THEN
     RAISE EXCEPTION 'NEWSLETTER_CLAIM_FN_MISSING';
