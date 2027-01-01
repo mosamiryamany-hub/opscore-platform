@@ -220,3 +220,13 @@ The following findings were observed directly in the PR #1338/#1339 source snaps
 ### Immediate acceptance blockers
 
 Do not merge PR #1338 or PR #1339 based only on `mergeable=true`. Do not run worker or apply migrations to production. Resolve critical/high findings, add targeted regression tests, and obtain green authoritative CI before any merge consideration. PR #1344 is a repair proposal, not yet verified.
+
+
+## 9. Remediation branches opened (2027-01-01)
+
+- **PR #1344** — `fix/gmail-provider-source-integrity-20270101`: rebuilds the Gmail adapter section from the clean main adapter, removes the malformed duplicate fragment, corrects MIME/base64url escaping and recipient/header-injection validation, and adds a mock regression test. Current head: `4a2ea33df6ed391842c8f61c02eae67767bf512f`. At the latest check snapshot, SonarQube was queued; no completed passing test result was available. This remains draft and unverified.
+- **PR #1345** — `fix/newsletter-campaign-scope-20270101`: adds campaign ID to the dispatch claim contract, filters the SQL claim by that ID, forwards it from the worker, and adds a regression test. Current head: `f32a80ac9cdf0d8be58e4376a7083f0d68d9473c`. At the latest check snapshot, 25 checks were present, most queued and one in progress; no final green result was available. This remains draft and unverified.
+- **PR #1342** remains the documentation/gap-analysis PR and is draft. Its head includes this review update.
+- PR #1338 and #1339 have top-level audit comments documenting blockers. Automated review-request actions are not available to the repository author on their own PRs; comments were used instead.
+
+No merge, production deployment, database migration, worker invocation, credential setup, or live outbound send was performed. GitHub checks that are queued/in progress must not be reported as passed.
