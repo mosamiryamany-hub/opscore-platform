@@ -10,6 +10,13 @@
   var pageSize = 24;
   var locale = document.documentElement.lang || 'en';
 
+  /* localized labels come from /store-locale.js (one dictionary, 23 site locales) */
+  function T(key, fallback) {
+    var api = window.OpsStoreLocale;
+    var value = api && typeof api.t === 'function' ? api.t(key, fallback) : null;
+    return value || fallback || key;
+  }
+
   var state = {
     catalog: [],
     cart: new Map(),
@@ -162,8 +169,8 @@
     cartCount.textContent = String(qty);
     cartCountLabel.textContent = qty + (qty === 1 ? ' item in cart' : ' items in cart');
     submitBtn.disabled = lines.length === 0 || state.submitting;
-    submitBtn.textContent = state.submitting ? 'Submitting…' : 'Submit purchase request';
-    if (!lines.length) { cartTotal.textContent = 'Total: —'; return; }
+    submitBtn.textContent = state.submitting ? 'Submitting…' : T('submit', 'Submit purchase request');
+    if (!lines.length) { cartTotal.textContent = T('total', 'Total') + ': —'; return; }
     lines.forEach(function (l) {
       cartLines.appendChild(el('li', { class: 'cs-cart-line' }, [
         el('div', {}, [
@@ -179,7 +186,7 @@
           } })
       ]));
     });
-    cartTotal.textContent = 'Total: ' + money(cartAmount(), cartCurrency());
+    cartTotal.textContent = T('total', 'Total') + ': ' + money(cartAmount(), cartCurrency());
   }
 
   function addToCart(product, qty) {
@@ -234,7 +241,7 @@
     var available = Number(p.available_quantity) || 0;
     var qty = el('input', { type: 'number', min: '1', step: '1', value: '1', class: 'cs-qty',
       'aria-label': 'Quantity for ' + (p.name || 'product') });
-    var add = el('button', { type: 'button', class: 'cs-btn cs-btn--primary', text: 'Add',
+    var add = el('button', { type: 'button', class: 'cs-btn cs-btn--primary', text: T('add', 'Add'),
       onclick: function () { addToCart(p, Math.max(1, Math.floor(Number(qty.value) || 1))); } });
     return el('article', { class: 'cs-card' }, [
       el('div', { class: 'cs-card-media', 'aria-hidden': 'true', text: String(p.sku || p.category_code || 'OC').slice(0, 6) }),
@@ -394,6 +401,10 @@
     e.preventDefault();
     queryEl.focus();
   });
+
+  if (window.OpsStoreLocale && typeof window.OpsStoreLocale.onChange === 'function') {
+    window.OpsStoreLocale.onChange(function () { renderChips(); renderCatalog(); renderCart(); });
+  }
 
   restoreCart();
   renderCart();

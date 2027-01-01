@@ -19,13 +19,13 @@
     </div>
     <form class="cs-search" id="csSearchForm" role="search">
       <label class="cs-sr" for="csQuery">Search products by name, SKU or category</label>
-      <input id="csQuery" name="q" type="search" autocomplete="off" spellcheck="false"
+      <input id="csQuery" name="q" type="search" autocomplete="off" spellcheck="false" data-store-i18n-placeholder="search"
              placeholder="Search products, SKU or category  (press /)" aria-describedby="csSearchHint">
       <p id="csSearchHint" class="cs-sr">Results update as you type.</p>
     </form>
     <button id="csCartButton" class="cs-cart-button" type="button" aria-haspopup="dialog"
             aria-controls="csDrawer" aria-expanded="false">
-      Cart <span id="csCartCount" class="cs-badge" aria-hidden="true">0</span>
+      <span data-store-i18n="cart">Cart</span> <span id="csCartCount" class="cs-badge" aria-hidden="true">0</span>
       <span id="csCartCountLabel" class="cs-sr">0 items in cart</span>
     </button>
   </header>
@@ -46,7 +46,7 @@
 
     <section class="cs-catalog" aria-labelledby="csCatalogTitle">
       <div class="cs-catalog-head">
-        <h2 id="csCatalogTitle">Catalog</h2>
+        <h2 id="csCatalogTitle" data-store-i18n="catalog">Catalog</h2>
         <p id="csCount" class="cs-count" role="status" aria-live="polite">Loading catalog…</p>
       </div>
       <div class="cs-controls">
@@ -74,7 +74,7 @@
 
     <section class="cs-orders" aria-labelledby="csOrdersTitle">
       <div class="cs-catalog-head">
-        <h2 id="csOrdersTitle">My requests</h2>
+        <h2 id="csOrdersTitle" data-store-i18n="requests">My requests</h2>
         <button id="csRefresh" class="cs-btn cs-btn--ghost" type="button">Refresh</button>
       </div>
       <div id="csOrders" class="cs-orders-body" aria-live="polite"></div>
@@ -89,7 +89,7 @@
     <ul id="csCartLines" class="cs-cart-lines"></ul>
     <p id="csCartTotal" class="cs-cart-total">Total: —</p>
     <label class="cs-notes-label" for="csNotes">Notes for the warehouse</label>
-    <textarea id="csNotes" rows="2" placeholder="Delivery window, site contact, anything the picker should know"></textarea>
+    <textarea id="csNotes" data-store-i18n-placeholder="lead" rows="2" placeholder="Delivery window, site contact, anything the picker should know"></textarea>
     <button id="csSubmit" class="cs-btn cs-btn--primary" type="button" disabled>Submit purchase request</button>
     <p id="csCartMsg" class="cs-state" role="status" aria-live="polite"></p>
   </aside>
@@ -101,6 +101,7 @@
       available at /api/v1/commerce/store/catalog and your requests at /api/v1/commerce/store/orders.</p>
   </noscript>
 
+  <script src="/store-locale.js"></script>
   <script src="/commerce-store.js"></script>
 </body>
 </html>
