@@ -1,0 +1,14 @@
+{
+  "name": "opscore-consent-outreach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Permission-first outreach pipeline: explicit consent -> double opt-in -> Resend batch send -> webhook suppression, born from the Resend Acceptable Use Policy.",
+  "scripts": {
+    "test": "node --test test/",
+    "serve": "node scripts/collect-consent-server.js",
+    "export": "node scripts/export-contacts.js",
+    "send": "node scripts/send-campaign.js --dry-run",
+    "report": "node scripts/report.js"
+  }
+}

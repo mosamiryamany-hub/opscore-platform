@@ -1,0 +1,18 @@
+{
+  "campaignId": "2026-12-30-launch-consent-v1",
+  "sender": {
+    "name": "Yaman Mohamed",
+    "address": "Cairo, Egypt",
+    "replyTo": "hello@opscore-platform.example"
+  },
+  "offer": {
+    "priceUsd": 224,
+    "listPriceUsd": 6000,
+    "expiresAtUtc": "2027-01-15T23:59:00Z",
+    "checkoutUrl": "https://payhip.com/b/nWARy",
+    "siteUrl": "https://opscore-platform.vercel.app"
+  },
+  "subject": "OpsCore Enterprise — the platform we spoke about",
+  "html": "<!doctype html><html><body style=\"font-family:Arial,sans-serif;line-height:1.5;color:#1b1f24\"><p>Hi {{company}} team,</p><p>You asked to hear about OpsCore Enterprise. Here it is, short.</p><p><strong>One platform. Eight operational workspaces.</strong> Commerce Storefront, Warehouse Management, Order Fulfilment, GIS &amp; Field Dispatch, Digital Twin, AI Contact Center, Customer Portal and the Enterprise Control Plane — running on Node.js 22 and PostgreSQL 18 with row-level security per tenant.</p><p>You can check the live release yourself: <a href=\"{{site_url}}/api/health\">{{site_url}}/api/health</a> and <a href=\"{{site_url}}/api/verify/release\">{{site_url}}/api/verify/release</a>.</p><p>Launch price: <strong>$224 USD</strong> (list price $6,000) until {{expires_at}}. <a href=\"{{checkout_url}}\">Checkout link</a>.</p><p>Reply to this email if you want a walkthrough or the architecture document.</p><p>— {{sender_name}}<br>{{sender_address}}</p><hr><p style=\"font-size:12px;color:#57606a\">You are receiving this because you signed up at {{site_url}} on {{reason_date}} and confirmed your address. {{sender_name}}, {{sender_address}}.<br><a href=\"{{unsubscribe_url}}\">Unsubscribe with one click</a> — we stop immediately.</p></body></html>",
+  "text": "Hi {{company}} team,\n\nYou asked to hear about OpsCore Enterprise. Here it is, short.\n\nOne platform. Eight operational workspaces: Commerce Storefront, Warehouse Management, Order Fulfilment, GIS & Field Dispatch, Digital Twin, AI Contact Center, Customer Portal and the Enterprise Control Plane — Node.js 22 and PostgreSQL 18 with row-level security per tenant.\n\nCheck the live release yourself: {{site_url}}/api/health and {{site_url}}/api/verify/release\n\nLaunch price: $224 USD (list price $6,000) until {{expires_at}}.\nCheckout: {{checkout_url}}\n\nReply to this email for a walkthrough or the architecture document.\n\n— {{sender_name}}\n{{sender_address}}\n\nYou are receiving this because you signed up at {{site_url}} on {{reason_date}} and confirmed your address.\nUnsubscribe with one click: {{unsubscribe_url}}\n"
+}
