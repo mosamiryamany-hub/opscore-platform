@@ -56,7 +56,7 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 
 | ID | Item | State | Required closure evidence |
 |---|---|---|---|
-| BR-1 | English reset leaves 10 foreign residual text nodes on 8 pages | OPEN | Capture exact node text, selector/path, source owner; fix the source or lifecycle defect; rerun locale round-trip |
+| BR-1 | English reset leaves 10 foreign residual text nodes on 8 pages | PATCH IMPLEMENTED — runtime recheck pending | Loader now retains a reverse index of previously loaded locale strings and recovers canonical source text when application code replaces a translated text node. A browser rerun must prove the 10 residuals are gone; this patch is not yet accepted as PASS |
 | BR-2 | `networkidle` timeout root cause | OPEN | Capture request/response timeline and pending requests; distinguish intentional polling/streaming from a stuck request; document and test the correct readiness condition |
 | BR-3 | RTL visual geometry | OPEN | Real viewport checks for alignment, arrows, table direction, map controls and mobile breakpoints; visual assertions plus screenshots |
 | BR-4 | Screenshots per acceptance case | OPEN | Save reproducible screenshots for representative LTR/RTL and mobile/desktop cases, linked from the report |
@@ -68,6 +68,6 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 
 The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2 Contact Center pages. The 22-page Playwright report excludes Contact Center by design. Dedicated standalone error/empty-state pages and per-customer white-label pages are not present in the audited repository inventory and are therefore not certified.
 
-## 7. No false closure
+## 7. Remediation branch changes (not yet runtime-accepted)\n\n- Added a regression contract asserting that all 23 site locales have a visible bundle with 1,195 unique keys and matching source-map SHA metadata.\n- Added loader recovery for dynamic text nodes recreated after translation: previously loaded locale text is reverse-mapped to its canonical source before the next locale is applied. Ambiguous reverse mappings are deliberately not guessed.\n- Added a test contract for the recovery path.\n- The runtime Playwright suite has not yet been rerun against this patch. CI and browser evidence are still required before marking BR-1 closed.\n\n## 8. No false closure
 
 No merge, production deployment, or database change is part of this remediation branch. Do not claim full i18n closure until BR-1 through BR-4 and I18N-SHA are closed with repeatable evidence. Contact Center's 100-language capability remains a separate scope.
