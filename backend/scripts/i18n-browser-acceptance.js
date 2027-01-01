@@ -401,6 +401,11 @@ function normalize(value) {
     combinations: report.combinations,
     passes: report.passes,
     failures: report.failures.length,
+    sourceFallbackOnlyCombinations: report.localeResults.filter(item => item.sourceFallbackOnly).length,
+    sourceFallbackVisibleNodes: report.localeResults.reduce((sum, item) => sum + item.sourceFallbackNodes, 0),
+    minimumNonEnglishVisibleTranslationCoverage: Math.min(...report.localeResults
+      .filter(item => item.locale !== 'en' && item.mappedTextNodes > 0)
+      .map(item => item.visibleTranslationCoverage)),
     networkIdleTimeouts: report.networkDiagnostics.filter(item => !item.reached).length,
     screenshots: report.screenshots.length,
     report: output
