@@ -27,8 +27,8 @@
     const frag=doc.createDocumentFragment();
     for(const code of available){const o=doc.createElement('option');o.value=code;o.textContent=(names.get(code)||code)+' ('+code+')';frag.appendChild(o);}
     select.replaceChildren(frag);select.value=available.includes(i18n.locale)?i18n.locale:'en';
-    select.addEventListener('change',()=>i18n.setLocale(select.value).then(()=>{select.value=i18n.locale;i18n.clearLegacyProvenance();}).catch(()=>{select.value=i18n.locale;i18n.clearLegacyProvenance();}));
-    window.addEventListener('opscore:localechange',()=>{select.value=i18n.locale;i18n.clearLegacyProvenance();});
-    i18n.clearLegacyProvenance();
+    select.addEventListener('change',()=>i18n.setLocale(select.value).then(()=>{select.value=i18n.locale;i18n.clearLegacyProvenance?.();}).catch(()=>{select.value=i18n.locale;i18n.clearLegacyProvenance?.();}));
+    window.addEventListener('opscore:localechange',()=>{select.value=i18n.locale;i18n.clearLegacyProvenance?.();});
+    i18n.clearLegacyProvenance?.();
   })
 })();
