@@ -8,6 +8,14 @@ const DeliveryOperations = require('./delivery-operations');
 const FleetTelemetry = require('./fleet-telemetry');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { isAllowedMapUpstreamHost, resolveMapUpstreamTarget: resolveMapProxyTarget } = require('./map-proxy-policy');
+let _maptilerStreetsStyleCache = null;
+function loadMaptilerStreetsSameOriginStyle() {
+  if (_maptilerStreetsStyleCache) return _maptilerStreetsStyleCache;
+  const stylePath = require('path').join(__dirname, 'map-styles', 'maptiler-streets-v2.same-origin.json');
+  const raw = require('fs').readFileSync(stylePath, 'utf8');
+  _maptilerStreetsStyleCache = JSON.parse(raw);
+  return _maptilerStreetsStyleCache;
+}
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
 const {assertRuntimeConfiguration} = require('./runtime-contract');
@@ -159,19 +167,36 @@ function browserDirectMapAssetsEnabled() {
 }
 
 function buildDispatcherStreetLayers() {
+  // Compact OpenMapTiles-compatible fallback used only when MapTiler key is absent
+  // or the vendored full Streets style cannot be loaded. Intentionally light so the
+  // map does not render as a near-black empty canvas with sparse lines.
   return [
-    { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
-    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
-    { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
-    { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
-    { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
-    { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
-    { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
+    { id: 'background', type: 'background', paint: { 'background-color': '#f2efe9' } },
+    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#aadaff' } },
+    { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#d0e8c8', 'fill-opacity': 0.55 } },
+    { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#e6e2d6', 'fill-opacity': 0.45 } },
+    { id: 'park', type: 'fill', source: 'openmaptiles', 'source-layer': 'park', paint: { 'fill-color': '#c8e6c9', 'fill-opacity': 0.6 } },
+    { id: 'roads-casing', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#ffffff', 'line-width': 2.4 } },
+    { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#8b8b8b', 'line-width': 1.15 } },
+    { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#d9d0c3', 'fill-opacity': 0.85 } },
+    { id: 'boundary', type: 'line', source: 'openmaptiles', 'source-layer': 'boundary', paint: { 'line-color': '#9e9e9e', 'line-width': 0.8, 'line-dasharray': [2, 1] } },
+    { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-size': 12 }, paint: { 'text-color': '#333333', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } }
   ];
 }
 
 function buildSameOriginBasemapStyle() {
   const key = dispatcherStreetMapKey();
+  // When a MapTiler key is configured, serve the full Streets v2 style (≈90 layers)
+  // rewritten to same-origin upstream proxy. The previous 7-layer dark style looked
+  // like an empty/black map with a few lines and is retained only as no-key fallback.
+  if (key) {
+    try {
+      const full = loadMaptilerStreetsSameOriginStyle();
+      return full;
+    } catch (err) {
+      // Fall through to compact style if the vendored full style is missing.
+    }
+  }
   const provider = key ? 'maptiler' : 'openfreemap';
   return {
     version: 8,
