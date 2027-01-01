@@ -205,6 +205,14 @@ for (const file of locales) {
 }
 const visibleFlats = Object.fromEntries(Object.entries(visibleBundles).map(([code, bundle]) => [code, flat(bundle && bundle.visible ? { visible: bundle.visible } : {})]));
 
+// Source fallbacks are classified before report construction as well as in strict mode.
+// Missing/invalid registration remains a strict-gate failure; the non-strict register
+// simply treats the set as empty instead of throwing a ReferenceError.
+const fallbackRegisterPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
+let fallbackRegister = null;
+try { fallbackRegister = JSON.parse(fs.readFileSync(fallbackRegisterPath, 'utf8')); } catch { /* strict gate reports the missing register */ }
+const fallbackKeys = new Set(fallbackRegister && Array.isArray(fallbackRegister.keys) ? fallbackRegister.keys : []);
+
 const localeRows = locales.map((f) => {
   const code = f.replace(/\.json$/, '');
   const cat = catalogs[code];
@@ -314,10 +322,7 @@ if (strict) {
     ? Object.values(visibleStringMap.strings).filter((key) => typeof key === 'string')
     : []);
   const extractedKeys = new Set((extractedManifest.strings || []).map((entry) => entry.key));
-  const fallbackRegisterPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
-  let fallbackRegister = null;
-  try { fallbackRegister = JSON.parse(fs.readFileSync(fallbackRegisterPath, 'utf8')); } catch { /* strict gate reports the missing register */ }
-  const fallbackKeys = new Set(fallbackRegister && Array.isArray(fallbackRegister.keys) ? fallbackRegister.keys : []);
+  // Reuse the globally parsed fallback registry used by the report projection above.
   if (!fallbackRegister || fallbackRegister.schemaVersion !== 'opscore.visible-source-fallbacks.v1') {
     problems.push('VISIBLE_SOURCE_FALLBACK_REGISTER_MISSING_OR_INVALID');
   } else {
