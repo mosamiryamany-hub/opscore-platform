@@ -61,6 +61,15 @@ test('the store page loads the locale dictionary and marks its controls', () => 
   assert.ok(js.includes('onChange('), 'labels must refresh when the locale changes');
 });
 
+
+test('locale mutation observer is idempotent and cannot recurse on same-value lang writes', () => {
+  assert.match(src, /getAttribute\('lang'\) !== loc/);
+  assert.match(src, /getAttribute\('dir'\) !== direction/);
+  assert.match(src, /new MutationObserver\(function \(\) \{ refresh\(\); \}\)/);
+  assert.match(src, /attributeFilter: \['lang'\]/);
+  assert.doesNotMatch(src, /setAttribute\('lang', loc\);\s*document\.documentElement\.setAttribute\('dir', RTL/);
+});
+
 test('the locale layer is same-origin and injection-free', () => {
   assert.ok(!/innerHTML/.test(src));
   assert.ok(!/\beval\s*\(/.test(src));
