@@ -59,7 +59,7 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 |---|---|---|---|
 | BR-1 | English reset leaves 10 foreign residual text nodes on 8 pages | PATCH IMPLEMENTED — runtime recheck pending | Loader now retains a reverse index of previously loaded locale strings and recovers canonical source text when application code replaces a translated text node. A browser rerun must prove the 10 residuals are gone; this patch is not yet accepted as PASS |
 | BR-2 | `networkidle` timeout root cause | OPEN | Capture request/response timeline and pending requests; distinguish intentional polling/streaming from a stuck request; document and test the correct readiness condition |
-| BR-3 | RTL visual geometry | OPEN | Real viewport checks for alignment, arrows, table direction, map controls and mobile breakpoints; visual assertions plus screenshots |
+| BR-3 | RTL visual geometry | PATCH IMPLEMENTED — browser proof pending | Playwright checks now assert root/body direction, mobile/tablet/desktop overflow, RTL arrow glyph and table direction/alignment; Dispatcher Map navigation/scale controls are repositioned to RTL logical corners on locale changes. Review the new screenshots and live browser report before closing |
 | BR-4 | Screenshots per acceptance case | OPEN | Save reproducible screenshots for representative LTR/RTL and mobile/desktop cases, linked from the report |
 | I18N-SHA | Source map and bundles still pinned to old source commit | OPEN | Regenerate extraction manifest, source map and all locale bundles from current source; validate exact key parity and placeholder parity |
 | I18N-WL | White-label pages | OPEN / NOT PRESENT | Inventory customer-specific surfaces when implemented; do not count absent pages as tested |
