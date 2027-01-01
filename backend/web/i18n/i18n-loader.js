@@ -348,8 +348,13 @@
     return MACHINE_NOTICE.en || 'Machine translation — not yet reviewed by a native speaker.';
   }
   function applyNotice() {
+    // Provenance is metadata, not customer-facing copy: the notice is never rendered as
+    // visible text. It is kept as a data attribute so release documentation and tests
+    // can still prove the translation source (docs/i18n/LANGUAGE_SINGLE_SOURCE_2027-01-01.md).
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
-      element.textContent = machineNotice(locale);
+      element.textContent = '';
+      element.setAttribute('data-i18n-provenance', machineNotice(locale));
+      element.hidden = true;
     });
   }
   const api = { get locale() { return locale; }, machineNotice, applyNotice, t, apply, reapply: apply, init, setLocale, supported: ACTIVE_SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };

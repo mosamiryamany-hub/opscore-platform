@@ -5,7 +5,7 @@
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "Contact Center retains all 100 language catalogs unchanged. Website visible UI: English source plus approved machine-translated languages with fixed notice «ترجمة آلية». Native review remains REMAINING_BUYER.",
+  "note": "Contact Center retains all 100 language catalogs unchanged. Website visible UI: English source plus approved machine-translated languages. The machine-translation badge is no longer rendered in customer-facing UI; provenance is retained in release documentation. Native review remains REMAINING_BUYER.",
   "locales": [
     {
       "code": "af",

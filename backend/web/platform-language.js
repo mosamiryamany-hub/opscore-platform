@@ -20,9 +20,9 @@
   const isContactCenter = /(?:^|\/)contact-center(?:-room)?(?:\.html)?$/i.test(location.pathname);
   loadLoader().then(async i18n=>{
     await i18n.ready;let entries=[];
-    try{const r=await fetch('/i18n/locales/manifest.json',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const m=await r.json();entries=Array.isArray(m.locales)?m.locales:[];}catch(_){}
+    try{const r=await fetch('/i18n/site-locales.json',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const m=await r.json();entries=(Array.isArray(m.locales)?m.locales:[]).filter(x=>x&&x.code);}catch(_){try{const r2=await fetch('/i18n/locales/manifest.json',{headers:{Accept:'application/json'}});if(!r2.ok)throw Error();const m2=await r2.json();entries=Array.isArray(m2.locales)?m2.locales:[];}catch(_2){}}
     const names=new Map(entries.map(x=>[x.code,x.nativeName]));
-    const available=i18n.supported;
+    const avail=i18n.supported;const single=entries.map(x=>x.code);const available=single.length?single.filter(c=>avail.includes(c)):avail;
     if(!isContactCenter&&!available.length)throw new Error('APPROVED_WEB_LOCALES_UNAVAILABLE');
     if(!isContactCenter&&!available.includes(i18n.locale))await i18n.setLocale('en');
     const frag=doc.createDocumentFragment();
