@@ -130,3 +130,17 @@ Do not write the canonical map or stamp a new `sourceCommit` until the combined 
 ### Latest CI state
 
 At the time of this addendum, PR #1354 latest-head workflows are still running. Closure Security and Disaster Recovery have completed successfully; OpsCore CI verification, PostGIS acceptance, CodeQL, and both browser/accessibility workflows are not yet complete. No queued, skipped, or in-progress check is counted as PASS.
+
+
+## Addendum — responsive acceptance failure isolated
+
+Latest-head UI Browser & Accessibility Acceptance on PR #1354 reported one failure: `supply-chain.html` at a 390px mobile viewport. The report measured a 1,111px stock table and a 564px document width. The failing page and stylesheet are unchanged between PR #1343 and PR #1354; the defect is in the #1343 warehouse surface's mobile table layout, not the locale JSON edits.
+
+A separate draft PR #1355 was created from the #1343 head to constrain the warehouse table at narrow viewports:
+- Branch: `fix/warehouse-mobile-table-overflow-20270101`
+- Commit: `bbf9d610cc18aa4be47653fa7f349b428f9c29c0`
+- PR: https://github.com/mosamiryamany-hub/opscore-platform/pull/1355
+- Change: mobile-only fixed table layout and wrapping for table headers/cells.
+- Latest-head browser workflows are not yet complete; no PASS claim is made.
+
+PR #1354 remains draft and unmerged. Its CodeQL, Closure Security, Disaster Recovery Operational Acceptance, and one UI Accessibility workflow completed successfully; OpsCore CI and PostGIS acceptance remain in progress, and the UI Browser & Accessibility workflow failed on the separate warehouse overflow described above. The second browser/accessibility workflow passed.
