@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0c0f0a">
   <meta name="description" content="OpsCore Storefront — browse the live catalog, build a cart and submit a purchase request that the warehouse fulfils.">
-  <title>OpsCore Storefront</title>
+  <title data-i18n="visible.fix0052">OpsCore Storefront</title>
   <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/design-tokens.css">
@@ -15,30 +15,30 @@
 <body class="sf" data-opscore-surface="storefront">
   <a class="hub-skip" href="#sfMain">Skip to content</a>
   <header class="sf-top">
-    <div class="sf-brand"><span class="sf-mark" aria-hidden="true"></span><span><b>OpsCore</b><small>Storefront</small></span></div>
-    <p class="sf-search"><label for="sfQuery">Search the catalog</label><input id="sfQuery" type="search" placeholder="SKU, name or category" autocomplete="off"></p>
+    <div class="sf-brand"><span class="sf-mark" aria-hidden="true"></span><span><b>OpsCore</b><small data-i18n="visible.fix0053">Storefront</small></span></div>
+    <p class="sf-search"><label for="sfQuery" data-i18n="visible.fix0054">Search the catalog</label><input id="sfQuery" type="search" placeholder="SKU, name or category" autocomplete="off"></p>
     <nav class="sf-nav" aria-label="Storefront navigation">
-      <a class="sf-link" href="/customer-portal.html">My portal</a>
+      <a class="sf-link" href="/customer-portal.html" data-i18n="visible.fix0055">My portal</a>
       <a class="sf-link" href="/">Home</a>
     </nav>
   </header>
   <main id="sfMain" class="sf-main">
     <noscript><p role="alert">OpsCore needs JavaScript for live data. Enable it to use this surface.</p></noscript>
     <section class="sf-hero">
-      <p class="sf-eyebrow">LIVE CATALOG</p>
-      <h1>Order from the warehouse that actually holds the stock</h1>
-      <p class="sf-lead">Prices and availability come from the same inventory the warehouse team works in. A submitted request becomes a real order you can follow in the customer portal.</p>
+      <p class="sf-eyebrow" data-i18n="visible.fix0056">LIVE CATALOG</p>
+      <h1 data-i18n="visible.fix0057">Order from the warehouse that actually holds the stock</h1>
+      <p class="sf-lead" data-i18n="visible.1202">Prices and availability come from the same inventory the warehouse team works in. A submitted request becomes a real order you can follow in the customer portal.</p>
     </section>
     <div class="sf-layout">
       <section class="sf-panel" aria-labelledby="sfCatalogTitle">
-        <div class="sf-panel-head"><h2 id="sfCatalogTitle">Catalog</h2><span id="sfCount" class="sf-count">—</span></div>
+        <div class="sf-panel-head"><h2 id="sfCatalogTitle" data-i18n="visible.fix0016">Catalog</h2><span id="sfCount" class="sf-count">—</span></div>
         <div id="sfCatalog" aria-live="polite"></div>
       </section>
       <aside class="sf-panel sf-cart" aria-labelledby="sfCartTitle">
-        <div class="sf-panel-head"><h2 id="sfCartTitle">Your request</h2><span id="sfCartCount" class="sf-count">0</span></div>
+        <div class="sf-panel-head"><h2 id="sfCartTitle" data-i18n="visible.fix0059">Your request</h2><span id="sfCartCount" class="sf-count">0</span></div>
         <ul id="sfCartLines" class="sf-cart-lines"></ul>
-        <p id="sfCartTotal" class="sf-total">Total: —</p>
-        <label class="sf-notes" for="sfNotes">Notes for the warehouse (optional)
+        <p id="sfCartTotal" class="sf-total" data-i18n="visible.fix0025">Total: —</p>
+        <label class="sf-notes" for="sfNotes" data-i18n="visible.fix0060">Notes for the warehouse (optional)
           <textarea id="sfNotes" rows="3" maxlength="500"></textarea>
         </label>
         <button id="sfSubmit" type="button" class="sf-btn sf-btn--primary" disabled>Submit purchase request</button>
@@ -46,7 +46,7 @@
       </aside>
     </div>
     <section class="sf-panel" aria-labelledby="sfOrdersTitle">
-      <div class="sf-panel-head"><h2 id="sfOrdersTitle">Your submitted requests</h2><button id="sfRefreshOrders" type="button" class="sf-btn sf-btn--ghost">Refresh</button></div>
+      <div class="sf-panel-head"><h2 id="sfOrdersTitle" data-i18n="visible.fix0061">Your submitted requests</h2><button id="sfRefreshOrders" type="button" class="sf-btn sf-btn--ghost">Refresh</button></div>
       <div id="sfOrders" aria-live="polite"></div>
     </section>
   </main>
