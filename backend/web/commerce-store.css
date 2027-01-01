@@ -33,6 +33,7 @@ body.cs {
   position: absolute; inset-inline-start: 0; inset-block-start: 0; z-index: 40;
   width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  background: var(--cs-accent); color: #04101f;
 }
 .cs-skip:focus {
   inset-inline-start: 8px; inset-block-start: 8px; width: auto; height: auto;
