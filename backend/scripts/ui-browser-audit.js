@@ -173,6 +173,14 @@ async function waitForArabicLocale(page) {
         await page.evaluate(() => localStorage.setItem('opscore.locale', 'ar'));
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
         await waitForArabicLocale(page);
+        // A reload returns the static page to the unauthenticated state. Re-open the
+        // workspace panel before exercising its RTL tab keyboard interaction.
+        if (file === 'supply-chain.html') {
+          await page.evaluate(() => {
+            document.getElementById('loginPanel').hidden = true;
+            document.getElementById('appPanel').hidden = false;
+          });
+        }
         if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
           await page.evaluate(() => {
             document.getElementById('loginPanel').hidden = true;
