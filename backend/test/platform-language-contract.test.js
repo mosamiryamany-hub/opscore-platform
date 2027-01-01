@@ -83,8 +83,7 @@ test('contact-center room selects all 100 locales without rendering provenance c
   assert.equal(app.select.children.length, 100);
   assert.equal(app.select.value, 'en');
   assert.equal(app.cleanupApplications, 1);
-  assert.equal(app.notice.textContent, '');
-  assert.equal(app.notice.hidden, true);
+  assert.equal(app.notice, undefined);
   app.windowListeners['opscore:localechange'][0]();
   assert.equal(app.cleanupApplications, 2);
 });
