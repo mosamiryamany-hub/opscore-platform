@@ -56,7 +56,7 @@ async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond 
   if (!String(campaignId || '').trim()) throw new Error('NEWSLETTER_CAMPAIGN_REQUIRED');
   const rate = clampRate(ratePerSecond);
   const spacingMs = Math.ceil(1000 / rate);
-  const claimed = await sql('SELECT campaign_id, email FROM public.opscore_newsletter_claim($1,$2,$3)', [String(campaignId), limit, worker]);
+  const claimed = await sql('SELECT campaign_id, email, attempts, lease_token FROM public.opscore_newsletter_claim($1,$2,$3)', [String(campaignId), limit, worker]);
   const rows = (claimed && claimed.rows) || [];
   const report = { claimed: rows.length, sent: 0, retried: 0, failed: 0, suppressed: 0 };
 
@@ -67,7 +67,8 @@ async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond 
     headers['Precedence'] = 'bulk';
     try {
       const result = await send({ to: row.email, headers, campaignId: row.campaign_id });
-      await sql('SELECT public.opscore_newsletter_mark_sent($1,$2,$3)', [row.campaign_id, row.email, String(result && (result.id || result.messageId || result.message_id) || '')]);
+      const marked = await sql('SELECT public.opscore_newsletter_mark_sent($1,$2,$3,$4,$5)', [row.campaign_id, row.email, String(result && (result.id || result.messageId || result.message_id) || ''), worker, row.lease_token]);
+      if (marked && marked.rows && marked.rows[0] && marked.rows[0].opscore_newsletter_mark_sent !== 'sent') throw new Error('NEWSLETTER_LEASE_LOST');
       report.sent += 1;
     } catch (err) {
       const failure = classifyFailure(err);
@@ -75,7 +76,9 @@ async function dispatchBatch({ sql, send, campaignId, limit = 50, ratePerSecond 
         await sql('SELECT public.opscore_newsletter_suppress($1,$2)', [row.email, failure.reason]);
         report.suppressed += 1;
       } else {
-        await sql('SELECT public.opscore_newsletter_mark_failed($1,$2,$3,$4)', [row.campaign_id, row.email, failure.reason, !failure.retryable]);
+        const retryAt = failure.retryable ? new Date(Date.now() + retryDelayMs(Number(row.attempts || 0) + 1)).toISOString() : null;
+        const marked = await sql('SELECT public.opscore_newsletter_mark_failed($1,$2,$3,$4,$5,$6)', [row.campaign_id, row.email, failure.reason, !failure.retryable, retryAt, worker, row.lease_token]);
+        if (marked && marked.rows && marked.rows[0] && marked.rows[0].opscore_newsletter_mark_failed !== 'recorded') throw new Error('NEWSLETTER_LEASE_LOST');
         if (failure.retryable) report.retried += 1; else report.failed += 1;
       }
       log({ event: 'dispatch_error', email_domain: String(row.email).split('@')[1] || '', reason: failure.reason, retryable: failure.retryable });
