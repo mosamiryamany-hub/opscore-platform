@@ -23,7 +23,6 @@ const OUT_DIR = path.join(REPO, 'docs', 'baseline', 'i18n');
 const strict = process.argv.includes('--strict');
 const localeManifestPath = path.join(LOCALES, 'manifest.json');
 const localeManifest = JSON.parse(fs.readFileSync(localeManifestPath, 'utf8'));
-const localeMetadata = new Map((localeManifest.locales || []).map((locale) => [locale.code, locale]));
 const extractedManifestPath = path.join(OUT_DIR, 'EXTRACTED_STRING_MANIFEST.json');
 const extractedManifest = fs.existsSync(extractedManifestPath)
   ? JSON.parse(fs.readFileSync(extractedManifestPath, 'utf8'))
@@ -220,8 +219,8 @@ const localeRows = locales.map((f) => {
     coverageOfEnglish: enKeys.length ? +(keys.length / enKeys.length * 100).toFixed(1) : 0,
     nonEmpty,
     identicalToEnglish: identicalToEn,
-    provenance: localeMetadata.get(code)?.status || 'unknown',
-    nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
+    provenance: code === localeManifest.baseLocale ? 'source' : 'machine_draft',
+    nativeReviewStatus: code === localeManifest.baseLocale ? 'source_language' : 'not_native_reviewed',
     machineNotice: false,
     machineNoticeStatus: 'not_exposed_by_customer_ui_policy',
     visibleBundleParsed: Boolean(visibleBundles[code]),
@@ -355,7 +354,7 @@ if (strict) {
     if (bundle.schemaVersion !== 'opscore.visible-translations.v1') problems.push(`VISIBLE_BUNDLE_SCHEMA_INVALID:${locale.code}`);
     if (bundle.locale !== locale.code) problems.push(`VISIBLE_BUNDLE_LOCALE_MISMATCH:${locale.code}:${bundle.locale}`);
     if (bundle.sourceCommit !== extractedManifest.sourceCommit) problems.push(`VISIBLE_BUNDLE_SOURCE_COMMIT_MISMATCH:${locale.code}`);
-    const expectedProvenance = localeMetadata.get(locale.code)?.status || 'unknown';
+    const expectedProvenance = locale.code === localeManifest.baseLocale ? 'source' : 'machine_draft';
     if (bundle.provenance !== expectedProvenance) problems.push(`VISIBLE_BUNDLE_PROVENANCE_MISMATCH:${locale.code}:${bundle.provenance}:${expectedProvenance}`);
     if (typeof bundle.generatedAt !== 'string' || !Number.isFinite(Date.parse(bundle.generatedAt))) problems.push(`VISIBLE_BUNDLE_GENERATED_AT_INVALID:${locale.code}`);
     if (typeof bundle.provider !== 'string' || !bundle.provider.trim()) problems.push(`VISIBLE_BUNDLE_PROVIDER_MISSING:${locale.code}`);
