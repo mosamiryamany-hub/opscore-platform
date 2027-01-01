@@ -26,9 +26,14 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
   fs.mkdirSync(outputDir, { recursive: true });
   try {
     for (const file of pages) {
-      const page = await browser.newPage({ viewport: viewports[0] });
+      const context = await browser.newContext({ viewport: viewports[0], serviceWorkers: 'block' });
+      const page = await context.newPage();
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
+      await page.route('**/*', route => {
+        const requestUrl = new URL(route.request().url());
+        return requestUrl.origin === new URL(baseURL).origin ? route.continue() : route.abort();
+      });
       const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
       const structure = await page.evaluate(() => {
@@ -206,7 +211,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'commerce-store.htm
       report.axe.push({ file, ...axe });
       for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({ file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id, nodes: violation.nodes });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
-      await page.close();
+      await context.close();
     }
   } finally { await browser.close(); }
   const out = path.join(outputDir, 'report.json');
