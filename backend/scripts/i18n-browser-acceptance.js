@@ -124,6 +124,22 @@ function normalize(value) {
         return values;
       });
       const baselineSet = new Set(baseline);
+      const baselineMappedCounts = new Map();
+      for (const sourceText of baseline) {
+        if (!visibleStringMap.strings[normalize(sourceText)]) continue;
+        const key = normalize(sourceText);
+        baselineMappedCounts.set(key, (baselineMappedCounts.get(key) || 0) + 1);
+      }
+      const nonEnglishTranslationValues = new Set();
+      for (const locale of locales.filter(item => item.code !== 'en')) {
+        for (const [key, value] of Object.entries(visibleBundles[locale.code].visible || {})) {
+          const normalized = normalize(value);
+          const sourceText = Object.keys(visibleStringMap.strings).find(source => visibleStringMap.strings[source] === 'visible.' + key);
+          if (normalized && sourceText && normalized !== normalize(sourceText) && !baselineSet.has(normalized)) {
+            nonEnglishTranslationValues.add(normalized);
+          }
+        }
+      }
 
       const formProbe = await page.evaluate(() => {
         const element = [...document.querySelectorAll('input[type="text"],input:not([type]),textarea')]
@@ -242,7 +258,7 @@ function normalize(value) {
       await page.evaluate(async () => window.OpsCoreI18n.setLocale('en'));
       await page.waitForFunction(() => window.OpsCoreI18n?.locale === 'en' && document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
 
-      const residual = await page.evaluate(() => {
+      const englishTextNodes = await page.evaluate(() => {
         const values = [];
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         let node;
@@ -251,13 +267,32 @@ function normalize(value) {
           if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-i18n-legacy-provenance]')) continue;
           if (!parent.getClientRects().length) continue;
           const value = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
-          if (value && /[^\u0000-\u007F]/.test(value)) values.push(value);
+          if (value) values.push(value);
         }
         return values;
       });
-      const foreignResiduals = [...new Set(residual.filter(value => !baselineSet.has(value)))];
-      if (foreignResiduals.length) {
-        report.failures.push({ file, kind: 'english-reset-foreign-residuals', count: foreignResiduals.length, values: foreignResiduals.slice(0, 20) });
+      const englishCounts = new Map();
+      for (const value of englishTextNodes) {
+        const key = normalize(value);
+        englishCounts.set(key, (englishCounts.get(key) || 0) + 1);
+      }
+      const missingMappedEnglish = [];
+      for (const [sourceText, requiredCount] of baselineMappedCounts) {
+        const foundCount = englishCounts.get(sourceText) || 0;
+        if (foundCount < requiredCount) missingMappedEnglish.push({ sourceText, requiredCount, foundCount });
+      }
+      const translatedResiduals = [...new Set(englishTextNodes.map(normalize).filter(value =>
+        nonEnglishTranslationValues.has(value) && !baselineSet.has(value)
+      ))];
+      const englishResidualCount = missingMappedEnglish.length + translatedResiduals.length;
+      if (englishResidualCount) {
+        report.failures.push({
+          file,
+          kind: 'english-reset-visible-residuals',
+          missingMappedEnglish: missingMappedEnglish.slice(0, 20),
+          translatedResiduals: translatedResiduals.slice(0, 20),
+          count: englishResidualCount
+        });
       }
 
       const rtlChecks = [];
@@ -312,7 +347,7 @@ function normalize(value) {
         formProbePresent: Boolean(formProbe),
         formPersisted: !formProbe || formAfterSwitches === formProbe.value,
         localePersistence,
-        englishResidualCount: foreignResiduals.length,
+        englishResidualCount,
         rtlChecks,
         visualGeometry,
         networkIdle
