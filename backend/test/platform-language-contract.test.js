@@ -101,13 +101,13 @@ test('website fallback filters the 100-language Contact Center manifest to the 2
   assert.deepEqual(app.select.children.map(option => option.value).sort(), webLocales.slice().sort());
 });
 
-test('Contact Center fallback retains all 100 language options', async () => {
-  const manifestLocales = contactCenterLocales.map(code => ({ code, nativeName: code, webSelectable: false }));
-  const app = await boot('/contact-center.html', contactCenterLocales, {
+test('Contact Center global interface fallback remains limited to 23 website locales', async () => {
+  const manifestLocales = contactCenterLocales.map(code => ({ code, nativeName: code, webSelectable: webLocales.includes(code) }));
+  const app = await boot('/contact-center.html', webLocales, {
     siteLocalesUnavailable: true,
     manifestLocales
   });
-  assert.equal(app.select.children.length, 100);
+  assert.equal(app.select.children.length, 23);
 });
 
 test('contact-center room selects all 100 locales without rendering provenance copy', async () => {
