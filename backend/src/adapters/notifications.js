@@ -141,7 +141,13 @@ async function sendGmailEmail({ to, subject, text }, cfg = {}) {
     err.details = { statusCode: tokenResponse.statusCode, providerError: String(tokenPayload.error || '').slice(0, 80) };
     throw err;
   }
-  const safeSubject = String(subject || '(no subject)').replace(/[\r\n]/g, ' ').slice(0, 998);
+  const rawSubject = String(subject || '(no subject)');
+  if (/[\r\n]/.test(rawSubject)) {
+    const err = new Error('EMAIL_ADDRESS_INVALID');
+    err.code = 'EMAIL_ADDRESS_INVALID';
+    throw err;
+  }
+  const safeSubject = rawSubject.slice(0, 998);
   const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
   const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
   const mime = [
