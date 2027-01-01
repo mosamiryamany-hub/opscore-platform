@@ -146,6 +146,9 @@ test('migration 130 keeps the same lockdown and exposes the dispatch functions',
 
 test('the worker script fails closed when required configuration is missing', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'newsletter-worker.js'), 'utf8');
+  assert.ok(src.includes('opscore_newsletter_worker_preflight'), 'campaign metadata must be read through the definer helper');
+  assert.ok(src.includes('text: campaign.body'), 'worker must send the approved campaign body');
+  assert.equal(src.includes('FROM public.newsletter_send_queue WHERE campaign_id'), false, 'worker must not directly read forced-RLS queue tables');
   for (const code of ['NEWSLETTER_CAMPAIGN_REQUIRED', 'NEWSLETTER_CAMPAIGN_NOT_APPROVED', 'NEWSLETTER_CAMPAIGN_CONTENT_INCOMPLETE', 'NEWSLETTER_DATABASE_URL_MISSING',
     'NEWSLETTER_PUBLIC_ORIGIN_MISSING', 'NEWSLETTER_SIGNING_SECRET_MISSING']) {
     assert.ok(src.includes(code), code);
