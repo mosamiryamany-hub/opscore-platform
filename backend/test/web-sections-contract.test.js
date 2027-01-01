@@ -18,7 +18,7 @@ const PAGES = {
 
 test('storefront purchase idempotency keys require cryptographic randomness', () => {
   const storefront = read('storefront.js');
-  assert.doesNotMatch(storefront, /Math\\.random\\s*\\(/);
+  assert.doesNotMatch(storefront, /Math\.random\s*\(/);
   assert.match(storefront, /getRandomValues/);
 });
 
