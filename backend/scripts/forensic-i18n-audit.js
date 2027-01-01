@@ -198,7 +198,7 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
 round('04_RUNTIME_PROVENANCE_COPY_REMOVAL_AND_SAFE_INTEGRATION', 'Customer-facing provenance copy is absent while Contact Center localization remains wired', () => {
   assert(html.includes('data-i18n-legacy-provenance'), 'LEGACY_NOTICE_TARGET_MISSING');
   assert(html.indexOf('/i18n/i18n-loader.js') >= 0 && html.indexOf('/i18n/i18n-loader.js') < html.indexOf('/contact-center.js'), 'I18N_LOADER_SCRIPT_ORDER_INVALID');
-  assert(loader.includes('function applyNotice()'), 'NOTICE_CLEANUP_FUNCTION_MISSING');
+  assert(loader.includes('function clearLegacyProvenance()'), 'NOTICE_CLEANUP_FUNCTION_MISSING');
   assert(loader.includes("element.textContent = ''"), 'LEGACY_NOTICE_TEXT_NOT_CLEARED');
   assert(loader.includes("element.removeAttribute('data-i18n-provenance')"), 'LEGACY_PROVENANCE_ATTRIBUTE_NOT_REMOVED');
   assert(loader.includes('element.hidden = true'), 'LEGACY_NOTICE_TARGET_NOT_HIDDEN');
