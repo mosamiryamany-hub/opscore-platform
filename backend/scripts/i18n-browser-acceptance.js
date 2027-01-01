@@ -56,10 +56,24 @@ function normalize(value) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
       const page = await context.newPage();
       const pending = new Map();
+      const requestHistory = [];
       const pageErrors = [];
-      page.on('request', request => pending.set(request, { url: request.url(), startedAt: Date.now() }));
-      page.on('requestfinished', request => pending.delete(request));
-      page.on('requestfailed', request => pending.delete(request));
+      page.on('request', request => {
+        const item = { url: request.url(), method: request.method(), startedAt: Date.now() };
+        pending.set(request, item);
+        requestHistory.push({ event: 'request', url: item.url, method: item.method, at: item.startedAt });
+      });
+      page.on('requestfinished', request => {
+        pending.delete(request);
+        requestHistory.push({ event: 'finished', url: request.url(), method: request.method(), at: Date.now() });
+      });
+      page.on('requestfailed', request => {
+        pending.delete(request);
+        requestHistory.push({ event: 'failed', url: request.url(), method: request.method(), failure: request.failure()?.errorText || 'unknown', at: Date.now() });
+      });
+      page.on('response', response => {
+        requestHistory.push({ event: 'response', url: response.url(), status: response.status(), at: Date.now() });
+      });
       page.on('pageerror', error => pageErrors.push(String(error)));
 
       await page.route('**/*', async route => {
@@ -101,6 +115,7 @@ function normalize(value) {
           pendingMs: Date.now() - item.startedAt
         }));
       }
+      networkIdle.requestTimeline = requestHistory.slice(-100);
       report.networkDiagnostics.push({ file, ...networkIdle });
 
       const picker = await page.locator('#opscorePlatformLanguage').evaluate(element => ({
