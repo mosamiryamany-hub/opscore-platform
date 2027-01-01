@@ -248,10 +248,14 @@
       // Frameworks and page scripts can replace a translated text node. In that case
       // the new node has no WeakMap record; recover its canonical source only when
       // the active locale's reverse index maps the rendered string unambiguously.
-      const recoveredSource = visibleTextReverse.get(current);
+      const currentNormalized = current.replace(/\s+/g, ' ').trim();
+      const recoveredSource = visibleTextReverse.get(currentNormalized);
+      const recoveredWithSpacing = typeof recoveredSource === 'string'
+        ? (current.match(/^\s*/) || [''])[0] + recoveredSource + (current.match(/\s*$/) || [''])[0]
+        : current;
       const source = record && current === record.rendered
         ? record.source
-        : (typeof recoveredSource === 'string' ? recoveredSource : current);
+        : recoveredWithSpacing;
       const normalized = source.replace(/\s+/g, ' ').trim();
       const key = visibleTextMap[normalized];
       const translated = key ? lookup(key) : undefined;
