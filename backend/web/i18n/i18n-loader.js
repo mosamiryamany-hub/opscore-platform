@@ -169,7 +169,7 @@
     const visit = (node) => {
       if (!node || node.nodeType !== 3) return;
       const parent = node.parentElement;
-      if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
+      if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"],[data-branding-platform]')) return;
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
       let source = record && current === record.rendered ? record.source : current;
