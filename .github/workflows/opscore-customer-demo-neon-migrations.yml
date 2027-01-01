@@ -130,7 +130,6 @@ jobs:
               return urllib.parse.urlunsplit(parsed._replace(query=urllib.parse.urlencode(params,doseq=True)))
           owner_connection=connection_for('neondb_owner')
           print('::add-mask::'+owner_connection)
-          print('::add-mask::'+runtime_connection)
           with open(os.environ['GITHUB_ENV'],'a') as f:
               f.write('OPSC_MIGRATION_DATABASE_URL='+owner_connection+'\n')
               f.write('OPSC_BOOTSTRAP_DATABASE_URL='+owner_connection+'\n')
@@ -234,8 +233,8 @@ jobs:
           runtime=urllib.parse.urlunsplit(parsed._replace(query=urllib.parse.urlencode(params,doseq=True)))
           print('::add-mask::'+runtime)
           with open(os.environ['GITHUB_ENV'],'a') as f:
-              f.write('OPSC_PG_ACCEPTANCE_URL='+runtime+'\\n')
-              f.write('OPSC_DATABASE_URL='+runtime+'\\n')
+              f.write('OPSC_PG_ACCEPTANCE_URL='+runtime+'\n')
+              f.write('OPSC_DATABASE_URL='+runtime+'\n')
           print('DEMO_RUNTIME_ROLE_CONNECTION=PASS role=opscore_runtime host='+parsed.hostname+' database=opscore_demo')
           PY
 
