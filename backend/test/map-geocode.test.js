@@ -1,6 +1,8 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const g = require('../src/map-geocode');
 
 test('sanitizeQuery trims and rejects control characters', () => {
@@ -74,4 +76,45 @@ test('normalizeGeocodeResponse bounds provider results and field lengths', () =>
   assert.equal(out.features[0].properties.placeName.length, 200);
   assert.equal(out.features[0].properties.kind.length, 40);
   assert.deepEqual(g.normalizeGeocodeResponse({ features: 'not-an-array' }).features, []);
+});
+
+
+test('geocode HTTP route requires a session and read scope, and never accesses tenant records', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'verification', 'SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json'), 'utf8'));
+  const marker = "if (req.method === 'GET' && url.pathname === '/api/v1/map/geocode')";
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, 'the source-derived geocode route must exist');
+  const end = source.indexOf("\\n  if (req.method", start + marker.length);
+  assert.notEqual(end, -1, 'geocode handler must end before the next API route');
+  const handler = source.slice(start, end);
+  assert.match(handler, /requireCtx\\(req, res\\)/, 'geocode requires an authenticated request context');
+  assert.match(handler, /requireScope\\(c, 'read'\\)/, 'geocode is read-scoped');
+  assert.match(handler, /mapGeocode\\.readMaptilerKey\\(process\\.env\\)/, 'provider key is read server-side');
+  assert.match(handler, /mapGeocode\\.maptilerGeocodeUrl\\(q, key, 5\\)/, 'query is bounded/encoded by the provider URL builder');
+  assert.match(handler, /normalizeGeocodeResponse\\(payload\\)/, 'upstream response is reduced to normalized public fields');
+  assert.match(handler, /private, max-age=60/, 'results use private caching');
+  assert.match(handler, /MAP_GEOCODE_PROVIDER_UNCONFIGURED/);
+  assert.match(handler, /MAP_GEOCODE_QUERY_INVALID/);
+  assert.doesNotMatch(handler, /store\\.|db\\./, 'this endpoint must not read or mutate tenant database records');
+  assert.doesNotMatch(handler, /console\\.(?:log|info|warn|error)/, 'raw geocode queries must not be written to application logs');
+  assert.equal(manifest.routes.some(route => route.method === 'GET' && route.path === '/api/v1/map/geocode'), false,
+    'geocoding remains outside the signed tenant database-operation manifest because it does not access tenant records');
+});
+
+test('normalized geocode responses never echo provider credentials or arbitrary upstream properties', () => {
+  const secret = 'test_maptiler_secret_987654';
+  const out = g.normalizeGeocodeResponse({
+    features: [{
+      id: 'cairo',
+      center: [31.23, 30.04],
+      place_name: 'Cairo, Egypt',
+      properties: { kind: 'place', apiKey: secret, raw: 'sensitive-upstream-field' },
+      access_token: secret
+    }]
+  });
+  const serialized = JSON.stringify(out);
+  assert.equal(serialized.includes(secret), false);
+  assert.equal(serialized.includes('sensitive-upstream-field'), false);
+  assert.deepEqual(Object.keys(out.features[0].properties).sort(), ['kind', 'placeName']);
 });
