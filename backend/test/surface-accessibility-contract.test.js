@@ -92,3 +92,10 @@ test('shared warehouse tab controller supports ArrowLeft, ArrowRight, Home and E
   assert.match(controller, /typeof document === 'undefined'/);
   assert.doesNotMatch(controller, /tab\.click\(\)/);
 });
+
+test('browser audit waits for warehouse session bootstrap and verifies RTL keyboard direction', () => {
+  const audit = fs.readFileSync(path.join(root, 'scripts', 'ui-browser-audit.js'), 'utf8');
+  assert.match(audit, /loginMessage/);
+  assert.match(audit, /warehouse-tab-rtl-arrow-right/);
+  assert.match(audit, /rtlRight\.focused !== 'cycle-counts-tab'/);
+});
