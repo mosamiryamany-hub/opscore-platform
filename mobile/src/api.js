@@ -97,6 +97,8 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
+    e.code = data?.error?.code || null;
+    e.details = data?.error?.details || null;
     if (r.status === 401 && !portalSession) {
       // Notify the application once for every API surface, not only network
       // reconnect handlers, so in-screen writes cannot leave an expired session
