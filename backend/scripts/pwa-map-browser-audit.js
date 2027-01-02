@@ -86,13 +86,44 @@ const check = (name, ok, details = null) => {
       const updateCheck = await page.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration('/');
         if (!reg || !reg.active) throw new Error('ACTIVE_SERVICE_WORKER_REQUIRED_BEFORE_UPDATE');
+        const previousActive = reg.active;
         const scope = reg.scope;
+        const activated = new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('UPDATED_SERVICE_WORKER_ACTIVATION_TIMEOUT')), 15000);
+          const onUpdateFound = () => {
+            const candidate = reg.installing;
+            if (!candidate) return;
+            const onStateChange = () => {
+              if (candidate.state === 'activated' && reg.active === candidate) {
+                clearTimeout(timeout);
+                candidate.removeEventListener('statechange', onStateChange);
+                resolve({ previousActiveReplaced: previousActive !== candidate, state: candidate.state });
+              } else if (candidate.state === 'redundant') {
+                clearTimeout(timeout);
+                candidate.removeEventListener('statechange', onStateChange);
+                reject(new Error('UPDATED_SERVICE_WORKER_BECAME_REDUNDANT'));
+              }
+            };
+            candidate.addEventListener('statechange', onStateChange);
+            onStateChange();
+          };
+          reg.addEventListener('updatefound', onUpdateFound, { once: true });
+        });
         await reg.update();
-        return { scope, updateViaCache: reg.updateViaCache };
+        const activation = await activated;
+        return { scope, updateViaCache: reg.updateViaCache, ...activation };
       });
       await page.waitForFunction(async expected => (await caches.keys()).includes(expected), updateCacheName, { timeout: 15000 });
+      // Cache creation occurs during install, before activate cleanup. Wait for
+      // the actual replacement worker to activate before asserting old-cache deletion.
+      await page.waitForFunction(async ({ oldName, newName }) => {
+        const reg = await navigator.serviceWorker.getRegistration('/');
+        const keys = await caches.keys();
+        return Boolean(reg?.active && reg.active.state === 'activated' && !reg.installing && !reg.waiting
+          && keys.includes(newName) && !keys.includes(oldName));
+      }, { oldName: oldCacheName, newName: updateCacheName }, { timeout: 15000 });
       const updateCacheKeys = await page.evaluate(async () => caches.keys());
-      check('Chromium installs and activates a changed app service worker', updateAttempted && updateCacheKeys.includes(updateCacheName), {
+      check('Chromium installs and activates a changed app service worker', updateAttempted && updateCacheKeys.includes(updateCacheName) && updateCheck.previousActiveReplaced, {
         ...updateCheck, cacheKeys: updateCacheKeys
       });
       check('updated worker activation removes the previous app cache', !updateCacheKeys.includes(oldCacheName), updateCacheKeys);
