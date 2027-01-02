@@ -81,6 +81,7 @@
     }
     if (tab.getAttribute('aria-controls')) tab.click();
   }
+  if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') return;
   document.addEventListener('keydown', function (event) {
     var current = event.target && event.target.closest
       ? event.target.closest('[role="tab"]')
