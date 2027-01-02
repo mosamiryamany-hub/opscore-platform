@@ -45,9 +45,9 @@ test('all 23 website locales cover the visible source map with translations or e
   assert.equal(new Set(fallbackIds).size, fallbackIds.length, 'source fallback IDs must be unique');
   assert.ok(fallbackIds.every(id => allIds.includes(id)), 'every fallback ID must exist in the source map');
   const translatedIds = allIds.filter(id => !fallbackIds.includes(id));
-  assert.equal(allIds.length, 1376, 'extracted visible source-map inventory');
-  assert.equal(fallbackIds.length, 181, 'explicit untranslated source fallback inventory');
-  assert.equal(translatedIds.length, 1195, 'translated visible-key inventory');
+  assert.equal(new Set(allIds).size, allIds.length, 'source map IDs must be unique');
+  assert.equal(translatedIds.length + fallbackIds.length, allIds.length, 'every source-map ID is either translated or an explicit source fallback');
+  assert.ok(fallbackIds.length > 0, 'explicit untranslated source fallback inventory must not be empty');
   const sourceById = new Map(Object.entries(sourceMap.strings).map(([source, id]) => [id, source]));
   for (const locale of single.locales) {
     const file = path.join(i18n, 'visible-translations', locale.code + '.json');

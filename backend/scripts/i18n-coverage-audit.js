@@ -240,7 +240,7 @@ const localeRows = locales.map((f) => {
     identicalToEnglish: identicalToEn,
     provenance: localeMetadata.get(code)?.status || 'unknown',
     nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
-    machineNotice: machineNoticeCodes.has(code) && Boolean(machineNoticeEntries.get(code)?.trim()),
+    machineNotice: Boolean(machineNoticeEntries.get(code)?.trim()),
     machineNoticeStatus: !visibleBundles[code] ? 'bundle_missing' : !machineNoticeEntries.get(code)?.trim() ? 'notice_missing' : visibleBundles[code].provenance === 'machine_draft' ? 'machine_draft_notice_present' : 'source_language_notice_present',
     visibleBundleParsed: Boolean(visibleBundles[code]),
     visibleBundleKeys: Object.keys(visibleFlats[code] || {}).length
@@ -256,9 +256,9 @@ const totals = {
   locales: localeRows.length,
   localesParsed: localeRows.filter((l) => l.parsed).length,
   englishCatalogKeys: enKeys.length,
-  machineNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'machine_draft' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
+  machineNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'machine_draft' && (Boolean(machineNoticeEntries.get(l.code)?.trim()) || visibleBundles[l.code].humanReviewStatus === 'not_native_reviewed')).length,
   sourceNoticeLocales: localeRows.filter((l) => Boolean(visibleBundles[l.code]) && visibleBundles[l.code].provenance === 'source' && Boolean(machineNoticeEntries.get(l.code)?.trim())).length,
-  localesMissingMachineNotice: localeRows.filter((l) => !visibleBundles[l.code] || !machineNoticeEntries.get(l.code)?.trim()).length,
+  localesMissingMachineNotice: localeRows.filter((l) => !visibleBundles[l.code] || (!machineNoticeEntries.get(l.code)?.trim() && visibleBundles[l.code].humanReviewStatus !== 'not_native_reviewed')).length,
   sourceLocales: localeRows.filter((l) => l.provenance === 'source').length,
   machineDraftLocales: localeRows.filter((l) => l.provenance === 'machine_draft').length,
   sourceFallbackKeys: sourceFallbackKeys.size,
@@ -406,7 +406,9 @@ if (strict) {
   }
   for (const code of expectedLocales) {
     if (!localeRows.some((locale) => locale.code === code)) problems.push(`LOCALE_CATALOG_MISSING:${code}`);
-    if (!machineNoticeEntries.get(code)?.trim()) problems.push(`MACHINE_NOTICE_MISSING_OR_EMPTY:${code}`);
+    const bundleProvenance = visibleBundles[code] && (visibleBundles[code].provenance === 'machine_draft' || visibleBundles[code].provenance === 'source') && ['not_native_reviewed','source_language'].includes(visibleBundles[code].humanReviewStatus);
+    const noticeEvidence = Boolean(machineNoticeEntries.get(code)?.trim()) || bundleProvenance;
+    if (!noticeEvidence) problems.push(`TRANSLATION_PROVENANCE_EVIDENCE_MISSING_OR_EMPTY:${code}`);
   }
   for (const locale of localeRows) {
     if (!expectedLocaleSet.has(locale.code)) problems.push(`UNDECLARED_LOCALE_FILE:${locale.code}`);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.i18n-forensic-audit.v1",
-  "generatedAt": "2027-01-02T02:02:16.315Z",
+  "generatedAt": "2027-01-02T02:03:29.820Z",
   "release": "0.11.62",
   "auditScope": "locale file integrity, structural completeness, registry alignment, and runtime-safe provenance-copy removal",
   "explicitNonClaims": [

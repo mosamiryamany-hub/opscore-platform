@@ -1,6 +1,6 @@
 # i18n Coverage Register
 
-Generated: 2027-01-02T02:02:34.613Z
+Generated: 2027-01-02T02:03:48.728Z
 
 This register is evidence, not a claim. A page counts as translated only when its visible
 strings are keyed and every locale resolves those keys; a locale selector alone proves nothing.
@@ -17,12 +17,12 @@ strings are keyed and every locale resolves those keys; a locale selector alone 
 | locales | 100 |
 | localesParsed | 100 |
 | englishCatalogKeys | 499 |
-| machineNoticeLocales | 0 |
+| machineNoticeLocales | 22 |
 | sourceNoticeLocales | 0 |
-| localesMissingMachineNotice | 100 |
+| localesMissingMachineNotice | 78 |
 | sourceLocales | 0 |
 | machineDraftLocales | 0 |
-| sourceFallbackKeys | 64 |
+| sourceFallbackKeys | 243 |
 | sourceFallbackAliases | 64 |
 
 ## Per page
