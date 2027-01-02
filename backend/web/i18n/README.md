@@ -2,7 +2,8 @@ OpsCore i18n
 
 - Website UI: **23** locales (`SITE_SUPPORTED`).
 - Contact Center: **100** locales (`SUPPORTED`).
-- Machine-translation notice is localized per active language.
+- Single source of truth for the website switcher: `backend/web/i18n/site-locales.json` (23 locales, dir, nativeName).
+- Machine-translation provenance is NOT rendered in customer-facing UI (no badge, no notice text); it is kept as a `data-i18n-provenance` attribute and in release documentation.
 
 # Contact Center localization — current integrated scope
 

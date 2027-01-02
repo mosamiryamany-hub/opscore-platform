@@ -1,6 +1,6 @@
 # i18n Coverage Register
 
-Generated: 2026-12-26T18:49:28.720Z
+Generated: 2027-01-01T08:05:19.344Z
 
 This register is evidence, not a claim. A page counts as translated only when its visible
 strings are keyed and every locale resolves those keys; a locale selector alone proves nothing.

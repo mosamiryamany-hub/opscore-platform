@@ -137,6 +137,7 @@
   let visibleMapPromise;
   let visibleTextMap = {};
   const visibleTextOriginals = new WeakMap();
+  let visibleTextReverse = new Map();
   let changeListenerAttached = false;
 
   function lookup(key) {
@@ -244,7 +245,17 @@
       if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,pre,code,[contenteditable="true"]')) return;
       const current = node.nodeValue || '';
       const record = visibleTextOriginals.get(node);
-      const source = record && current === record.rendered ? record.source : current;
+      // Frameworks and page scripts can replace a translated text node. In that case
+      // the new node has no WeakMap record; recover its canonical source only when
+      // the active locale's reverse index maps the rendered string unambiguously.
+      const currentNormalized = current.replace(/\s+/g, ' ').trim();
+      const recoveredSource = visibleTextReverse.get(currentNormalized);
+      const recoveredWithSpacing = typeof recoveredSource === 'string'
+        ? (current.match(/^\s*/) || [''])[0] + recoveredSource + (current.match(/\s*$/) || [''])[0]
+        : current;
+      const source = record && current === record.rendered
+        ? record.source
+        : recoveredWithSpacing;
       const normalized = source.replace(/\s+/g, ' ').trim();
       const key = visibleTextMap[normalized];
       const translated = key ? lookup(key) : undefined;
@@ -320,6 +331,15 @@
     if (generation !== requestGeneration) return locale;
     locale = selectedLocale;
     dict = selectedDict;
+    // Keep reverse mappings across locale switches: a page script may recreate a
+    // node using text from the locale that was active immediately before this one.
+    // Ambiguous translations are marked null and are never guessed.
+    for (const [sourceText, key] of Object.entries(visibleTextMap)) {
+      const translated = lookup(key);
+      if (typeof translated !== 'string' || !translated.trim()) continue;
+      if (!visibleTextReverse.has(translated)) visibleTextReverse.set(translated, sourceText);
+      else if (visibleTextReverse.get(translated) !== sourceText) visibleTextReverse.set(translated, null);
+    }
     if (options.emit && selectedLocale !== candidate) {
       try { localStorage.setItem('opscore.locale', selectedLocale); } catch { /* storage can be blocked */ }
     }
@@ -348,8 +368,13 @@
     return MACHINE_NOTICE.en || 'Machine translation — not yet reviewed by a native speaker.';
   }
   function applyNotice() {
+    // Provenance is metadata, not customer-facing copy: the notice is never rendered as
+    // visible text. It is kept as a data attribute so release documentation and tests
+    // can still prove the translation source (docs/i18n/LANGUAGE_SINGLE_SOURCE_2027-01-01.md).
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
-      element.textContent = machineNotice(locale);
+      element.textContent = '';
+      element.setAttribute('data-i18n-provenance', machineNotice(locale));
+      element.hidden = true;
     });
   }
   const api = { get locale() { return locale; }, machineNotice, applyNotice, t, apply, reapply: apply, init, setLocale, supported: ACTIVE_SUPPORTED.slice(), get ready() { return initialReady; }, get currentLocale() { return locale; } };

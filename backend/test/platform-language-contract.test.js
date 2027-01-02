@@ -90,5 +90,6 @@ test('platform language controller never hardcodes an Arabic translation notice'
   assert.doesNotMatch(source, /ترجمة آلية/);
   assert.match(source, /contact-center\(\?:-room\)\?/);
   assert.match(source, /i18n\.applyNotice\(\)/);
-  assert.match(source, /const available=i18n\.supported/);
+  assert.match(source, /site-locales\.json/);
+  assert.match(source, /const available=/);
 });
