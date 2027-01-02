@@ -1,7 +1,7 @@
 # OpsCore observability stack
 
 This directory contains the self-hosted observability stack: a durable metrics collector,
-Prometheus rules, Alertmanager routing, Grafana dashboards, SLO budgets, load profiles,
+Prometheus rules with runtime environment expansion, Alertmanager routing, Grafana dashboards, SLO budgets, load profiles,
 chaos scenarios, and a Loki + Promtail log pipeline.
 
 ## Components
