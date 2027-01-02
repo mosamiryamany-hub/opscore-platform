@@ -1,6 +1,12 @@
 name: Dispatcher Map Browser Acceptance
 
 on:
+  pull_request:
+    paths:
+      - 'backend/web/dispatcher-map.js'
+      - 'backend/scripts/dispatcher-map-browser-acceptance.js'
+      - 'backend/test/dispatcher-map-rtl-controls.test.js'
+      - '.github/workflows/dispatcher-map-browser-acceptance.yml'
   push:
     branches:
       - release/client-clean-delivery-20261225

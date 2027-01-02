@@ -112,6 +112,7 @@
 .railnav a.is-active{color:#04101c; background:linear-gradient(135deg,var(--cy),var(--vi)); box-shadow:0 10px 30px -12px rgba(77,226,255,.8)}
 @media (max-width:900px){.railnav{position:static; flex-direction:row; justify-content:space-between}
  .railnav a{aspect-ratio:auto; padding:10px}}
+@media (max-width:900px){.railnav a{width:auto;min-width:0;flex:1 1 0}}
 
 .deck__head{
   display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;

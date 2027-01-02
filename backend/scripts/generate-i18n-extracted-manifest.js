@@ -11,6 +11,13 @@ const mapPath = path.join(WEB, 'i18n', 'visible-string-map.json');
 const manifestPath = path.join(WEB, 'i18n', 'locales', 'manifest.json');
 const visibleMap = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
 const localeManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const fallbackPath = path.join(WEB, 'i18n', 'visible-source-fallbacks.json');
+const fallbackRegister = JSON.parse(fs.readFileSync(fallbackPath, 'utf8'));
+if (fallbackRegister.schemaVersion !== 'opscore.visible-source-fallbacks.v1' ||
+    !Array.isArray(fallbackRegister.keys)) {
+  throw new Error('VISIBLE_SOURCE_FALLBACK_REGISTER_INVALID');
+}
+const sourceFallbackKeys = new Set(fallbackRegister.keys);
 
 if (visibleMap.schemaVersion !== 'opscore.visible-string-map.v1' ||
     !visibleMap.strings || typeof visibleMap.strings !== 'object' ||
@@ -35,7 +42,12 @@ function pageFiles() {
   return pages.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+// Keep intentionally untranslated source fallbacks out of the extracted
+// translation manifest. They remain explicitly registered and are validated
+// by the strict audit; otherwise the same key is incorrectly both extracted
+// and declared as a source fallback.
 const strings = Object.entries(visibleMap.strings)
+  .filter(([, key]) => !sourceFallbackKeys.has(key))
   .map(([sourceText, key]) => ({ key, sourceText }))
   .sort((a, b) => a.key.localeCompare(b.key) || a.sourceText.localeCompare(b.sourceText));
 const pages = pageFiles().map(page => ({ page }));

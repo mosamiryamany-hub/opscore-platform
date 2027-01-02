@@ -122,9 +122,14 @@ function passingEvidence() {
 
 test('source-derived Production route plan is exact, unique, and safe for all scoped writes', () => {
   const plan = policy.buildRouteProbePlan(inventory);
-  assert.equal(plan.length, inventory.routeCount);
+  assert.equal(plan.length, 477, 'source-derived inventory includes the verified map geocode route');
+  assert.equal(inventory.routeCount, 477);
   assert.equal(new Set(plan.map(row => row.key)).size, inventory.routes.length);
   assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 39);
+  const geocode = plan.find(row => row.key === 'GET /api/v1/map/geocode');
+  assert.ok(geocode, 'map geocoding is included in the production route inventory');
+  assert.equal(geocode.auth, 'required');
+  assert.equal(geocode.contract.kind, 'required');
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
   assert.equal(bootstrap.contract.body, null, 'production bootstrap is never given a payload');

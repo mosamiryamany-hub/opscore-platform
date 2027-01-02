@@ -135,11 +135,17 @@ try {
   if ([...selectableWebCodes].sort().join('|') !== [...approvedWebCodes].sort().join('|')) fail('Manifest must expose only English plus the approved website languages');
   for (const item of manifest.locales) {
     if (!item || typeof item.code !== 'string') continue;
-    if (!approvedWebCodes.includes(item.code) && (item.webSelectable !== false || item.webApprovalStatus !== 'draft_not_approved')) {
-      fail(`Non-approved locale ${item.code} must remain draft-only outside Contact Center`);
+    if (!approvedWebCodes.includes(item.code) && item.webSelectable !== false) {
+      fail(`Non-approved locale ${item.code} must remain unavailable to the website selector`);
+    }
+    if (approvedWebCodes.includes(item.code) && item.webSelectable !== true) {
+      fail(`Approved website locale ${item.code} must remain explicitly selectable`);
     }
   }
-  if (!manifest.note || !manifest.note.includes('Contact Center retains all 100 language catalogs')) fail('Manifest must explicitly preserve Contact Center language scope');
+  if (manifest.note !== undefined || manifest.translationProvenance !== undefined || manifest.nativeReviewStatus !== undefined) {
+    fail('Customer-facing Contact Center manifest must not expose translation provenance or review claims');
+  }
+  if (manifest.locales.length !== 100 || manifest.localeCount !== 100) fail('Contact Center manifest must retain all 100 conversation languages');
   const loaderIndex = html.indexOf('/i18n/i18n-loader.js');
   const appIndex = html.indexOf('/contact-center.js');
   if (loaderIndex < 0 || appIndex < 0 || loaderIndex > appIndex) fail('i18n loader must be loaded before contact-center.js');
