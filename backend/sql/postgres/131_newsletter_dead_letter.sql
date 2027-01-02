@@ -79,13 +79,29 @@ SET search_path = pg_catalog, public, pg_temp
 SET row_security = off
 AS $fn$
 DECLARE
-  v_updated integer;
+  v_dlq_status text;
+  v_queue_rows integer;
+  v_dlq_rows integer;
 BEGIN
   IF COALESCE(btrim(p_operator), '') = '' THEN
     RAISE EXCEPTION 'NEWSLETTER_REPLAY_OPERATOR_REQUIRED';
   END IF;
 
-  UPDATE public.newsletter_send_queue q
+  -- Lock order matches mark_failed (queue row first, then dead-letter row), so a
+  -- concurrent replay, discard or failure cannot deadlock each other.
+  PERFORM 1 FROM public.newsletter_send_queue
+   WHERE campaign_id = p_campaign AND email = p_email
+   FOR UPDATE;
+
+  SELECT status INTO v_dlq_status FROM public.newsletter_dead_letter
+   WHERE campaign_id = p_campaign AND email = p_email
+   FOR UPDATE;
+
+  IF v_dlq_status IS DISTINCT FROM 'quarantined' THEN
+    RETURN 'not_quarantined';
+  END IF;
+
+  UPDATE public.newsletter_send_queue
      SET status = 'queued',
          attempts = 0,
          last_error = NULL,
@@ -93,28 +109,24 @@ BEGIN
          locked_at = NULL,
          locked_by = NULL,
          lease_token = NULL
-   WHERE q.campaign_id = p_campaign AND q.email = p_email AND q.status = 'failed'
-     AND EXISTS (
-       SELECT 1
-         FROM public.newsletter_dead_letter d
-        WHERE d.campaign_id = p_campaign
-          AND d.email = p_email
-          AND d.status = 'quarantined'
-     );
-  GET DIAGNOSTICS v_updated = ROW_COUNT;
-  IF v_updated = 0 THEN
+   WHERE campaign_id = p_campaign AND email = p_email AND status = 'failed';
+  GET DIAGNOSTICS v_queue_rows = ROW_COUNT;
+  IF v_queue_rows = 0 THEN
     RETURN 'not_quarantined';
   END IF;
 
   UPDATE public.newsletter_dead_letter
      SET status = 'replayed', replayed_at = now(), replayed_by = btrim(p_operator)
    WHERE campaign_id = p_campaign AND email = p_email AND status = 'quarantined';
+  GET DIAGNOSTICS v_dlq_rows = ROW_COUNT;
+  IF v_dlq_rows <> 1 THEN
+    RAISE EXCEPTION 'NEWSLETTER_REPLAY_DLQ_RACE';
+  END IF;
 
   RETURN 'replayed';
 END
 $fn$;
 
--- Operator discard: keep the evidence, never send it again.
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter(
   p_campaign text, p_email text, p_operator text
 ) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
@@ -122,17 +134,21 @@ SET search_path = pg_catalog, public, pg_temp
 SET row_security = off
 AS $fn$
 DECLARE
-  v_updated integer;
+  v_rows integer;
 BEGIN
   IF COALESCE(btrim(p_operator), '') = '' THEN
     RAISE EXCEPTION 'NEWSLETTER_DISCARD_OPERATOR_REQUIRED';
   END IF;
 
+  PERFORM 1 FROM public.newsletter_dead_letter
+   WHERE campaign_id = p_campaign AND email = p_email
+   FOR UPDATE;
+
   UPDATE public.newsletter_dead_letter
      SET status = 'discarded', replayed_at = now(), replayed_by = btrim(p_operator)
    WHERE campaign_id = p_campaign AND email = p_email AND status = 'quarantined';
-  GET DIAGNOSTICS v_updated = ROW_COUNT;
-  IF v_updated = 0 THEN
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN
     RETURN 'not_quarantined';
   END IF;
 
