@@ -158,35 +158,17 @@ function browserDirectMapAssetsEnabled() {
     !mapProxyModeEnabled();
 }
 
+const mapBasemapStyle = require('./map-basemap-style');
+const mapGeocode = require('./map-geocode');
+
+// Thin wrappers keep historical function names for contract tests while the
+  // implementation lives in map-basemap-style.js (full Streets v2 + compact fallback).
 function buildDispatcherStreetLayers() {
-  return [
-    { id: 'background', type: 'background', paint: { 'background-color': '#07111f' } },
-    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#0b2a3d' } },
-    { id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', paint: { 'fill-color': '#0d1b2a', 'fill-opacity': 0.4 } },
-    { id: 'landuse', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', paint: { 'fill-color': '#122033', 'fill-opacity': 0.35 } },
-    { id: 'roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#3d5a73', 'line-width': 1.2 } },
-    { id: 'buildings', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', paint: { 'fill-color': '#152536', 'fill-opacity': 0.6 } },
-    { id: 'place-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'], 'text-size': 12 }, paint: { 'text-color': '#9db4c8', 'text-halo-color': '#07111f', 'text-halo-width': 1 } }
-  ];
+  return mapBasemapStyle.buildCompactStreetLayers();
 }
 
 function buildSameOriginBasemapStyle() {
-  const key = dispatcherStreetMapKey();
-  const provider = key ? 'maptiler' : 'openfreemap';
-  return {
-    version: 8,
-    name: key ? 'OpsCore Streets (same-origin MapTiler proxy)' : 'OpsCore Streets (same-origin OpenFreeMap proxy)',
-    sources: {
-      openmaptiles: {
-        type: 'vector',
-        url: '/api/v1/map/upstream/tiles.json?provider=' + provider
-      }
-    },
-    glyphs: '/api/v1/map/upstream/glyphs/{fontstack}/{range}.pbf?provider=' + provider,
-    sprite: '/api/v1/map/upstream/sprite/sprite?provider=' + provider,
-    layers: buildDispatcherStreetLayers(),
-    metadata: { 'opscore:mode': 'same-origin-proxy', 'opscore:provider': provider }
-  };
+  return mapBasemapStyle.buildSameOriginBasemapStyle(process.env);
 }
 
 function resolveMapUpstreamTarget(reqUrl) {
@@ -2544,6 +2526,8 @@ function route(req, res) {
     });
   }
 
+
+
   if (req.method === 'GET' && url.pathname === '/api/v1/map/basemap-style') {
     const style = buildSameOriginBasemapStyle();
     return json(res, 200, style, {
@@ -4013,6 +3997,41 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     try { const c=requireCtx(req,res); if(!c)return; requireScope(c,'read');
       return body(req).then(b=>osrmRoute(b,c).then(out=>json(res,200,out))).catch(e=>fail(res,e));
     } catch(e){ return fail(res,e); }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/map/geocode') {
+    try {
+      const c = requireCtx(req, res);
+      if (!c) return;
+      requireScope(c, 'read');
+      const q = String(url.searchParams.get('q') || url.searchParams.get('query') || '').trim();
+      const key = mapGeocode.readMaptilerKey(process.env);
+      const noStoreHeaders = { 'cache-control': 'no-store' };
+      if (!key) return json(res, 503, { error: { code: 'MAP_GEOCODE_PROVIDER_UNCONFIGURED' } }, noStoreHeaders);
+      const target = mapGeocode.maptilerGeocodeUrl(q, key, 5);
+      if (!target) return json(res, 400, { error: { code: 'MAP_GEOCODE_QUERY_INVALID' } }, noStoreHeaders);
+      return (async () => {
+        try {
+          // Only the sanitized search string is sent to MapTiler; tenant IDs and records are never forwarded.
+          const upstream = await fetch(target, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(5000)
+          });
+          if (!upstream.ok) {
+            return json(res, 502, { error: { code: 'MAP_GEOCODE_UPSTREAM_FAILED', status: upstream.status } }, noStoreHeaders);
+          }
+          const payload = await upstream.json();
+          return json(res, 200, mapGeocode.normalizeGeocodeResponse(payload), {
+            'cache-control': 'private, max-age=60'
+          });
+        } catch (e) {
+          return json(res, e && e.name === 'TimeoutError'
+            ? 504
+            : 502,
+            { error: { code: e && e.name === 'TimeoutError' ? 'MAP_GEOCODE_UPSTREAM_TIMEOUT' : 'MAP_GEOCODE_FAILED' } },
+            noStoreHeaders);
+        }
+      })();
+    } catch (e) { return fail(res, e); }
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/invoices/stripe/payment-intent') {
     try { const c=requireCtx(req,res); if(!c)return; requireScope(c,'write');

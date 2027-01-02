@@ -1,13 +1,16 @@
 {
   "schemaVersion": "opscore.extracted-visible-string-manifest.v1",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "baseLocale": "en",
   "totals": {
-    "pageCount": 27,
+    "pageCount": 31,
     "uniqueStrings": 1195,
-    "sourceEntries": 1196
+    "sourceEntries": 1195
   },
   "pages": [
+    {
+      "page": "commerce-store.html"
+    },
     {
       "page": "contact-center-room.html"
     },
@@ -25,6 +28,9 @@
     },
     {
       "page": "customer-admin.html"
+    },
+    {
+      "page": "customer-portal.html"
     },
     {
       "page": "customer-support.html"
@@ -69,6 +75,9 @@
       "page": "store.html"
     },
     {
+      "page": "storefront.html"
+    },
+    {
       "page": "supply-chain.html"
     },
     {
@@ -82,6 +91,9 @@
     },
     {
       "page": "verify/release.html"
+    },
+    {
+      "page": "warehouse-console.html"
     },
     {
       "page": "workflow-command-room.html"
@@ -3406,10 +3418,6 @@
     {
       "key": "visible.0829",
       "sourceText": "Recorded positions & GIS features"
-    },
-    {
-      "key": "visible.0829",
-      "sourceText": "Recorded positions &amp; GIS features"
     },
     {
       "key": "visible.0830",

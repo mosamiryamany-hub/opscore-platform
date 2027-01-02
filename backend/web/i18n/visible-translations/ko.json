@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "ko",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "GeoJSON(다각형 또는 MultiPolygon)",
     "1192": "와제하트 API 동영상",
     "1193": "OSRM 테스트에 대한 자세한 내용은 다음과 같습니다. 나는 당신의 이야기를 이해했습니다.",
+    "1194": "새 계정과 접근은 OpsCore 소유자의 승인이 필요합니다. 소유자에게 초대를 요청하세요. 외부 IdP나 셀프서비스 계정 생성은 사용하지 않습니다.",
+    "1195": "조직",
     "0001": "--:--:-- UTC",
     "0002": "— 권리 보유자가 다음을 참조하는 서면 라이선스 일정을 실행하기 전까지는 라이선스가 부여되지 않습니다.",
     "0003": "— 법적 조언이 아닌 자리 표시자 발판이며 게시된 상업적 용어가 아닙니다.",
@@ -1200,8 +1202,6 @@
     "0996": "SMS 알림",
     "0997": "스냅샷 최신성",
     "0998": "스냅샷 기록",
-    "0999": "대기열 정렬",
-    "1194": "새 계정과 접근은 OpsCore 소유자의 승인이 필요합니다. 소유자에게 초대를 요청하세요. 외부 IdP나 셀프서비스 계정 생성은 사용하지 않습니다.",
-    "1195": "조직"
+    "0999": "대기열 정렬"
   }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "pt",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "Geometria GeoJSON (Polígono ou MultiPolígono)",
     "1192": "Interfaces API ligadas",
     "1193": "Requer um serviço OSRM alojado e configurado; não há qualquer garantia de tráfego real.",
+    "1194": "Novas contas e acessos permanecem sujeitos à aprovação do proprietário do OpsCore. Solicite um convite ao proprietário do OpsCore; nenhum provedor de identidade externo ou criação de conta por autoatendimento é usado.",
+    "1195": "Organização",
     "0001": "--:--:-- UTC",
     "0002": "— não é concedida qualquer licença até que o titular dos direitos assine um Anexo de Licença por escrito que faça referência a",
     "0003": "— estrutura provisória, não constitui aconselhamento jurídico, nem termos comerciais publicados.",
@@ -1200,8 +1202,6 @@
     "0996": "Notificações por SMS",
     "0997": "Atualização instantânea",
     "0998": "Histórico de instantâneos",
-    "0999": "Ordenar fila",
-    "1194": "Novas contas e acessos permanecem sujeitos à aprovação do proprietário do OpsCore. Solicite um convite ao proprietário do OpsCore; nenhum provedor de identidade externo ou criação de conta por autoatendimento é usado.",
-    "1195": "Organização"
+    "0999": "Ordenar fila"
   }
 }
