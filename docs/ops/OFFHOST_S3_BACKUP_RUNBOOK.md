@@ -20,13 +20,18 @@ If off-host configuration is absent, the existing local backup path remains avai
 
 The adapter does not create production buckets. This is intentional: the bucket must be provisioned with Object Lock enabled before use. The backup identity must not have bucket-administration, object-delete, or governance-bypass permissions.
 
-## Current integration boundary: PostgreSQL-only versus paired bundle
+## Current integration boundary: standalone PostgreSQL and paired database+attachments bundle
 
-The automated integration currently wired into `backend/scripts/backup-postgres-encrypted.js` uploads the standalone encrypted PostgreSQL dump only. It does **not** include the self-hosted files/attachments volume and must not be represented as a complete OpsCore disaster-recovery copy.
+There are two distinct backup entry points and they must not be conflated:
 
-The adapter's schema allowlist also accepts `opscore.self-hosted-backup-bundle.v1` so the same verified S3 transport can carry the paired database-plus-files artifact produced by `backend/scripts/self-hosted-backup-bundle.js`. This schema capability is not itself an integration: the paired bundle producer currently exists on the separate Draft PR #581 branch and is not yet on `main`. No production path automatically pipes that paired artifact to this adapter today.
+1. `backend/scripts/backup-postgres-encrypted.js` uploads the standalone encrypted PostgreSQL archive.
+2. `backend/scripts/self-hosted-offhost-backup.js pack` builds the authenticated `opscore.self-hosted-backup-bundle.v1` artifact from the PostgreSQL dump and the active attachments generation, then calls `uploadEncryptedBackup(bundleFile, { schemaVersion: BUNDLE_SCHEMA })` when off-host upload is configured. It publishes the local artifact only after remote metadata/retention checks and full byte-for-byte readback succeed. The matching `download` command uses the paired schema and verifies the remote artifact before the restore pipeline starts.
 
-After the paired bundle work is independently reviewed and merged, a separate change must connect the bundle output to `uploadEncryptedBackup` using the exact paired schema, then prove full remote readback and a complete isolated restore of both PostgreSQL and attachment generations. Until that happens, the external-backup feature is qualified only for the standalone PostgreSQL encrypted artifact; the full OpsCore off-host recovery P0 remains open.
+The paired path is also exposed through the buyer maintenance command `./install.sh --backup` and remote restore path documented in `docs/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md`. Its local protocol is exercised by the paired-offhost acceptance workflow. This is implementation and local S3 protocol evidence; it is not a real cloud-provider paired-bundle qualification.
+
+**Current external-provider status:** the latest recorded live paired-B2 probe failed before upload at the provider versioning read with HTTP 403 `InvalidAccessKeyId` (workflow run `48971596528`). No paired bundle was written by that run. Do not infer successful remote upload, Object Lock, or remote restore from the local protocol test or the older standalone PostgreSQL B2 archive.
+
+The remaining acceptance is to restore valid owner-controlled credentials for the designated test bucket, authorize exactly one paired-bundle write through the manual workflow gate, and verify provider versioning/Object Lock metadata, full object readback, decrypt, PostgreSQL restore and attachment restore in a disposable target. The test must not use customer or Production data.
 
 ## Required bucket and identity preparation
 

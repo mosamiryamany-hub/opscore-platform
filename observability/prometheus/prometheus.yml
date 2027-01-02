@@ -37,7 +37,7 @@ scrape_configs:
       credentials_file: secrets/metrics-token
     static_configs:
       - targets:
-          - backend:8080
+          - ${OPSC_RUNTIME_METRICS_TARGET}
 
   - job_name: node
     static_configs:
