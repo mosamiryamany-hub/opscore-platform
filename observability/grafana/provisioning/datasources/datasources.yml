@@ -9,7 +9,9 @@ datasources:
     isDefault: true
     jsonData:
       timeInterval: 30s
-      httpMethod: POST
+      httpMethod: GET
+      prometheusType: Prometheus
+      prometheusVersion: "2.55.0"
   - name: OpsCore PostgreSQL
     uid: opscore-postgres
     type: postgres

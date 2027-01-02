@@ -71,6 +71,31 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const health = await waitForGrafana();
   log('grafana healthy, version ' + health.version);
+
+  // Prometheus must accept queries before datasource health is judged.
+  // Grafana reports HTTP_400 for opscore-prometheus when the backend is still
+  // loading rules or has not finished the first scrape cycle.
+  const prometheusBase = String(process.env.OPSC_PROMETHEUS_URL || 'http://127.0.0.1:9090').replace(/\/$/, '');
+  let prometheusReady = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      const ready = await fetch(prometheusBase + '/-/ready');
+      const query = await fetch(prometheusBase + '/api/v1/query?query=' + encodeURIComponent('up'));
+      if (ready.ok && query.ok) {
+        const body = await query.json();
+        if (body && body.status === 'success') {
+          prometheusReady = true;
+          break;
+        }
+      }
+    } catch (error) {
+      // still starting
+    }
+    await new Promise(function (resolve) { setTimeout(resolve, 3000); });
+  }
+  if (!prometheusReady) throw new Error('PROMETHEUS_NOT_READY');
+  log('prometheus ready for queries');
+
   const postgresSchemaContract = assertCanonicalOutboxSchema();
 
   const searchResponse = await fetch(GRAFANA + '/api/search?type=dash-db', { headers: { Authorization: authHeader() } });
