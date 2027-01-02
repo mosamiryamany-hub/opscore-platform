@@ -133,13 +133,31 @@ test('replay and discard refuse to act without an operator', () => {
   assert.equal(m.replay('cmp4', 'd@example.test', 'ops@example.test'), 'not_quarantined');
 });
 
-test('replay refuses a record whose dead-letter row is no longer quarantined', () => {
-  const start = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter');
-  const end = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter');
-  const body = sql.slice(start, end);
-  assert.ok(start > -1 && end > start);
-  assert.ok(body.includes("AND d.status = 'quarantined'"));
+test('replay requires the dead-letter row to still be quarantined', () => {
+  const body = sql.slice(
+    sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter'),
+    sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter')
+  );
+  assert.ok(body.includes("v_dlq_status IS DISTINCT FROM 'quarantined'"));
   assert.ok(body.includes("AND status = 'quarantined'"));
+});
+
+test('replay and discard lock rows before deciding, and verify affected rows', () => {
+  const replay = sql.slice(
+    sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter'),
+    sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter')
+  );
+  const discard = sql.slice(
+    sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter'),
+    sql.indexOf('DO $verify$')
+  );
+  // queue row locked before the dead-letter row, matching mark_failed's lock order
+  assert.ok(replay.indexOf('newsletter_send_queue') < replay.indexOf('newsletter_dead_letter'));
+  assert.ok(replay.includes('FOR UPDATE'));
+  assert.ok(replay.includes('GET DIAGNOSTICS v_queue_rows = ROW_COUNT'));
+  assert.ok(replay.includes('NEWSLETTER_REPLAY_DLQ_RACE'));
+  assert.ok(discard.includes('FOR UPDATE'));
+  assert.ok(discard.includes('GET DIAGNOSTICS v_rows = ROW_COUNT'));
 });
 
 test('a discarded message can never be replayed or resent', () => {
