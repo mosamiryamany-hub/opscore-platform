@@ -2,4 +2,8 @@
 .sc-invite-result{margin-top:16px;padding:14px;border-radius:12px;background:rgba(8,145,178,.1);overflow-wrap:anywhere}.sc-invite-result a{color:#7dd3fc;text-decoration:underline}.sc-feature-list{display:grid;gap:12px;padding-inline-start:20px;color:#cbd5e1;line-height:1.5}
 .sc-sales-order{display:grid;gap:10px}.sc-order-transition{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;align-items:end;gap:10px;margin-top:8px}.sc-order-transition label{display:grid;gap:6px;color:#cbd5e1;font-size:.8rem}.sc-order-transition select,.sc-shipment-fields input{min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid rgba(148,163,184,.25);background:#080e20;color:#f8fafc}.sc-shipment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sc-sales-order .sc-note{margin:0}@media(max-width:780px){.sc-order-transition{grid-template-columns:1fr}.sc-shipment-fields{grid-template-columns:1fr}}
 
-html[dir="rtl"] .sc-table-wrap th,html[dir="rtl"] .sc-table-wrap td{text-align:right}
+/* Keep wide warehouse tables inside their own scroll region on narrow screens. */
+.sc-grid,.sc-card,.sc-table-wrap{min-width:0;max-width:100%}.sc-table-wrap{width:100%;overflow-x:auto}
+
+/* Keep dense warehouse tables inside the mobile viewport; cells may wrap on narrow screens. */
+@media(max-width:560px){.sc-table-wrap table{table-layout:fixed;width:100%;min-width:0}.sc-table-wrap th,.sc-table-wrap td{white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:8px 6px;font-size:.76rem}}

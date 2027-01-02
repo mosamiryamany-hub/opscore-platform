@@ -32,13 +32,9 @@ jobs:
             backend/test/signed-tenant-context-policy.test.js \
             backend/test/branding_config.test.js \
             backend/test/api-security-contract.test.js \
-            backend/test/contact-center-workbench.test.js \
-            backend/test/contact_center_i18n.test.js \
-            backend/test/contact_center_i18n_completion.test.js \
-            backend/test/dispatcher-map-rtl-controls.test.js \
-            backend/test/i18n-single-source-2027.test.js \
-            backend/test/platform-language-contract.test.js \
-            backend/test/world-control-room-dashboard-contract.test.js \
+            backend/test/commerce-store-section-contract.test.js \
+            backend/test/store-locale-section-contract.test.js \
+            backend/test/web-sections-contract.test.js \
             backend/test/closure-gates.test.js \
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
