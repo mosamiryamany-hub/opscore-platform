@@ -82,10 +82,11 @@
     // Apply the tab state directly. A synthetic click re-enters page-level click
     // handlers and can trigger unrelated focus management while the key event is
     // still being dispatched. Keyboard activation must not depend on that path.
-    tab.classList.add('active');
+    for (var a = 0; a < tabs.length; a++) tabs[a].classList.toggle('active', tabs[a] === tab);
     var panelId = tab.getAttribute('aria-controls');
     if (panelId) {
-      var panels = list.querySelectorAll('[role="tabpanel"]');
+      // Tab panels are siblings of the tablist, not descendants of it.
+      var panels = document.querySelectorAll('[role="tabpanel"]');
       for (var p = 0; p < panels.length; p++) {
         panels[p].hidden = panels[p].id !== panelId;
       }
