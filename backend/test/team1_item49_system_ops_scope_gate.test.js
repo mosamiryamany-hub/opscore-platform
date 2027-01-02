@@ -183,6 +183,8 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/technicians/tracking-sessions/{id}/stop',
     // PR map basemap: public street-style opt-in config for static CDN hosts
     'GET /api/v1/map/basemap-config',
+    // PR #1341: authenticated/read-scoped same-origin MapTiler geocoding proxy. It sanitizes a caller query, invokes only the configured external geocoder, and does not read/write tenant records; intentionally outside the 68-route signed database-operation manifest.
+    'GET /api/v1/map/geocode',
     'POST /api/v1/auth/otp/request',
     'POST /api/v1/auth/otp/verify',
     'GET /api/v1/auth/otp/config'

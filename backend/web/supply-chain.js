@@ -84,17 +84,9 @@
   if(moveFocus)button.focus();
  }
  for(const button of tabButtons){
+  // Keyboard navigation is owned by surface-state.js (capture phase) so focus and
+  // aria-selected stay synchronized for Arrow/Home/End. Keep click for pointer use.
   button.addEventListener('click',()=>activateTab(button));
-  button.addEventListener('keydown',event=>{
-   const index=tabButtons.indexOf(button);
-   let next=null;
-   const rtl=document.documentElement.dir==='rtl';
-   if(event.key==='ArrowRight')next=tabButtons[(index+(rtl?-1:1)+tabButtons.length)%tabButtons.length];
-   else if(event.key==='ArrowLeft')next=tabButtons[(index+(rtl?1:-1)+tabButtons.length)%tabButtons.length];
-   else if(event.key==='Home')next=tabButtons[0];
-   else if(event.key==='End')next=tabButtons[tabButtons.length-1];
-   if(next){event.preventDefault();activateTab(next,true);}
-  });
  }
  activateTab(tabButtons.find(tab=>tab.getAttribute('aria-selected')==='true')||tabButtons[0]);
 

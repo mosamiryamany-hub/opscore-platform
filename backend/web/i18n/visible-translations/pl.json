@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "pl",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "Google Translate clients5 (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "هندسة GeoJSON (Polygon lub MultiPolygon)",
     "1192": "واجهات API موصولة",
     "1193": "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.",
+    "1194": "Nowe konta i dostęp wymagają zatwierdzenia właściciela OpsCore. Poproś właściciela OpsCore o zaproszenie; nie używa się zewnętrznego dostawcy tożsamości ani samodzielnej rejestracji kont.",
+    "1195": "Organizacja",
     "0001": "--:--:-- UTC",
     "0002": "— żadna licencja nie zostanie udzielona, ​​dopóki posiadacz praw nie sporządzi pisemnego odniesienia do Harmonogramu licencji",
     "0003": "— rusztowanie zastępcze, a nie porada prawna, niepublikowane warunki handlowe.",
@@ -1200,8 +1202,6 @@
     "0996": "Powiadomienia SMS",
     "0997": "Świeżość migawki",
     "0998": "Historia migawki",
-    "0999": "Sortuj kolejkę",
-    "1194": "Nowe konta i dostęp wymagają zatwierdzenia właściciela OpsCore. Poproś właściciela OpsCore o zaproszenie; nie używa się zewnętrznego dostawcy tożsamości ani samodzielnej rejestracji kont.",
-    "1195": "Organizacja"
+    "0999": "Sortuj kolejkę"
   }
 }
