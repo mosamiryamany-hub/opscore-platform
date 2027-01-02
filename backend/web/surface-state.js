@@ -79,7 +79,11 @@
       tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
       tabs[i].tabIndex = selected ? 0 : -1;
     }
+    // Reuse the page click path for panel visibility, then restore focus on the tab.
+    // Without the second focus(), some pages move focus to the revealed tabpanel
+    // (tabindex=0), leaving activeElement empty for Home/End audit checks.
     if (tab.getAttribute('aria-controls')) tab.click();
+    tab.focus();
   }
   if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') return;
   document.addEventListener('keydown', function (event) {
