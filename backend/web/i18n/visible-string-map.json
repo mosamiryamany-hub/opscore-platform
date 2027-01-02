@@ -1197,6 +1197,9 @@
     "واجهات API موصولة": "visible.1192",
     "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.": "visible.1193",
     "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.": "visible.1194",
-    "Organization": "visible.1195"
+    "Organization": "visible.1195",
+    "Place search": "visible.1196",
+    "Search places via the platform geocoder (MapTiler on the server). The API key never loads in the browser.": "visible.1197",
+    "Query": "visible.1198"
   }
 }
