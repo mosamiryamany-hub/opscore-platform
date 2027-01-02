@@ -28,10 +28,10 @@ The baseline lockfile still contains vulnerable `ws` resolutions: `7.5.14`, `7.5
 - Changed files: `mobile/scripts/dependency-upgrade-gate.js`; `mobile/scripts/dependency-upgrade-gate.test.js`; PR branch also contains the lockfile remediation.
 - Regression contract: exactly three `ws` lockfile copies must resolve to `7.5.16` ×2 and `8.23.4` ×1; any extra, missing or downgraded copy fails the dependency gate.
 - Actual latest-head result: Vercel workflow run 53233149062 (#8322) completed the `mobile-dependency-audit` job successfully. Its completed steps include mobile audit unit tests, full-tree and production-tree npm audit, sync/auth offline safety verification, and exact-commit audit evidence upload.
-- Android candidate validation: run 53233148991 (#1006), still in progress at this snapshot; dependency audit passed and native build step was in progress. Commercial release job was skipped.
-- iOS unsigned archive validation: run 53233148946 (#826), still in progress at this snapshot; dependency installation was in progress, so no latest-head archive result is claimed.
+- Android candidate validation: run 53233148991 (#1006), **success**. It produced an ephemeral-test-signed APK/AAB CI artifact (artifact ID 18439334177; SHA-256 `961081f18a4038e372c181480a9b1e46627851d1a83ce84d7e4b97d55d62bca8`). This is not commercial signing or physical-device proof. Commercial release job was skipped.
+- iOS unsigned archive validation: run 53233148946 (#826), still in progress at latest check; Xcode 26.4.1, locked dependency install, native gates, CocoaPods and Swift scope checks passed; unsigned archive build was in progress.
 - Commands exercised by the workflow: `npm ci`, mobile dependency gate/unit tests, full and production-tree `npm audit`, mobile verification and platform candidate-validation.
-- Status: **PARTIAL** — dependency audit gate passed; final Android/iOS latest-head outcomes remain pending.
+- Status: **PARTIAL** — dependency audit and Android candidate passed; iOS unsigned archive pending.
 
 ## Workstream 2 — authentication policy review
 
@@ -41,9 +41,9 @@ The baseline lockfile still contains vulnerable `ws` resolutions: `7.5.14`, `7.5
 - Changed files: `backend/docs/EMAIL_OTP_LOGIN.md`; `backend/test/security.test.js`.
 - Confirmed source behavior on baseline: `backend/src/security.js` implements `authProviderGate()` as unconditional `'local'`; its comments explicitly state legacy `AUTH_MODE` values cannot re-enable OIDC, social login or OTP.
 - Change: remove a contradictory retired OTP-secret fallback instruction and add a regression test for `local`, `email_otp`, `oidc`, `hybrid`, unexpected and unset `AUTH_MODE` values.
-- Latest-head OpsCore CI run 53233224886 (#8880) was in progress; the backend release regression suite had not completed at this snapshot.
-- Command: `cd backend && npm run test:node` (full backend Node test suite); exact-head CI result remains authoritative.
-- Status: **PARTIAL** — source behavior confirmed and regression test committed; exact-head test result pending. No OIDC activation or policy change.
+- Latest-head OpsCore CI run 53233224886 (#8880): **success**. Backend `security.test.js`: 14 passed, 0 failed; full backend regression suite: 426 files passed, 2,220 tests passed, 0 failed.
+- Command: `cd backend && npm run test:node` (full backend Node test suite).
+- Status: **PASS for source policy and regression acceptance**. No OIDC activation or policy change; no production login smoke test is claimed.
 
 ## Workstream 3 — real Chromium PWA acceptance
 
@@ -53,9 +53,11 @@ The baseline lockfile still contains vulnerable `ws` resolutions: `7.5.14`, `7.5
 - Changed file: `backend/scripts/pwa-map-browser-audit.js`.
 - Existing real-browser checks cover root-scope Service Worker registration, offline public-shell availability, network-only private API behavior, and absence of `/api/*` entries in Cache Storage.
 - Added an actual Chromium update cycle: temporarily change the served app Service Worker cache version in the disposable CI checkout, call `registration.update()`, wait for the new worker's install/activate path and new cache, verify old cache cleanup, and restore the checked-out source in `finally`.
-- Workflow: OpsCore PWA and Dispatcher Map Browser Acceptance run 53233272322 (#701), queued at this snapshot.
+- First PWA run 53233272322 (#701) executed real Chromium and failed one of 34 checks (1 failure, 0 axe violations); artifact 18439208437 was uploaded. The failed assertion checked old-cache deletion before activation cleanup completed.
+- Corrected test waits for the new worker to become the active `activated` worker before checking old-cache deletion.
+- Latest head: `c360b58dfeb2a0495e3a547797ef72e06238b958`; retest run 53234737107 (#702) is queued.
 - Command: `node backend/scripts/pwa-map-browser-audit.js` after workflow dependency installation and local static server startup.
-- Status: **PARTIAL** — test change committed; no Chromium result yet.
+- Status: **PENDING RETEST**; not closed.
 
 ## Workstream 4 — concurrent signed tenant sessions and RLS
 
@@ -63,10 +65,11 @@ The baseline lockfile still contains vulnerable `ws` resolutions: `7.5.14`, `7.5
 - Branch: `test/signed-tenant-concurrent-sessions-20270102`
 - Latest commit: `031a21169a3529a78d05f304b9474a6278c1425f`
 - Changed file: `backend/scripts/signed-tenant-context-postgres-gate.js`.
-- Added 12 concurrent paired batches (24 real HTTP requests) using distinct seeded Tenant A and Tenant B session tokens. Every response must return only the caller's tenant row and must not expose the foreign tenant row. Existing Signed Tenant Context, HMAC, raw-GUC forgery, RLS and cleanup checks remain.
-- Exact-head OpsCore CI run 53233320168 (#8882) had started its `digital-twin-postgres-18-postgis-acceptance / isolated-postgres-rls-and-http-acceptance` job; it was still initializing the disposable PostgreSQL service at this snapshot.
+- Added one paired `Promise.all` batch (two real HTTP requests sent simultaneously) using distinct seeded Tenant A and Tenant B session tokens. Every response must return only the caller's tenant row and must not expose the foreign tenant row. This preserves the original request volume while testing simultaneous sessions; existing Signed Tenant Context, HMAC, raw-GUC forgery, RLS and cleanup checks remain.
+- First run 53233320168 (#8882) failed later at attachment listing because Tenant B received 429 `FIREWALL_RATE_LIMITED` after the earlier 24-request expansion. The test was reduced to one concurrent pair to avoid contaminating subsequent acceptance checks.
+- Latest head: `13a89054433e98da36fede78a0db3483c3f1495a`; exact-head OpsCore CI run 53234742100 (#8887), Vercel run 53234742110 (#8330), and S3-S5 acceptance run 53234742315 (#3356) are pending/running.
 - Workflow command: `node scripts/signed-tenant-context-postgres-gate.js` in the isolated PostgreSQL 18 acceptance job.
-- Status: **PARTIAL** — concurrent test committed; no exact-head database result yet. Even a passing disposable-DB run is not Production certification.
+- Status: **PENDING RETEST**. Even a passing disposable-DB run is not Production certification.
 
 ## Workstream 5 — evidence/source provenance
 
