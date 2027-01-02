@@ -130,3 +130,48 @@ This section supersedes the earlier interim status where subsequent exact-head r
 - PWA: **PENDING RETEST** after synchronization correction.
 - Tenant isolation: **PENDING RETEST** after request-volume correction.
 - Evidence: this follow-up records both failed runs and root-cause corrections; final evidence rebinding still requires completed latest-head workflows.
+
+
+## Follow-up execution results — 2027-01-02 02:30 UTC
+
+This section supersedes pending statements in the earlier interim sections and the 02:18 UTC follow-up above.
+
+### Mobile — iOS unsigned archive completed
+
+- PR #1352 exact head: `e3da5a503cc6411bd51ca15db92ff487a982fa99`.
+- iOS workflow run 53233148946 (#826), job 164850685825: **success**; Xcode emitted `** ARCHIVE SUCCEEDED **`.
+- Artifact ID 18440511295, 30,671,544 bytes; uploaded SHA-256 digest `045a8b03c9b737922f2632c2cc8be1103dcd5a0680f1c4b540af8b9c5bf1b4cd`.
+- The archive metadata explicitly states `UNSIGNED_BUILD_VALIDATION_ONLY` and `NOT_SIGNED_NO_OWNER_CERTIFICATE`. This is not App Store/TestFlight distribution, owner-signed release, or physical-device proof.
+- Combined with mobile audit run 53233149062 and Android candidate run 53233148991, CI mobile build validation is **PASS** within those boundaries. Physical Android/iOS installation and commercial signing remain unverified.
+
+### PWA — exact-head Chromium retest passed
+
+- PR #1359 exact head: `c360b58dfeb2a0495e3a547797ef72e06238b958`.
+- PWA Browser Acceptance run 53234737107 (#702), job 164855904559: **success**.
+- Real Chromium report emitted `"failed": 0`; artifact ID 18440142343 (1,295,200 bytes), digest `366f9826dd94506f8cba5af0ec63df3a95520e17171ed964a8ec7adec87b95a9`.
+- This closes the PWA browser acceptance test on this exact head. It does not certify a deployed production domain or every browser/device.
+
+### Signed tenant / PostgreSQL / PostGIS — exact-head isolated acceptance passed
+
+- PR #1360 exact head: `13a89054433e98da36fede78a0db3483c3f1495a`.
+- OpsCore CI run 53234742100 (#8887), job 164855920351: **success**.
+- Vercel source/deploy-bound run 53234742110 (#8330), job 164855921710: **success**; source verification, Cosign PR signature acceptance and deploy-bound isolated PostgreSQL acceptance passed. The `deploy` job was skipped.
+- S3-S5 acceptance run 53234742315 (#3356), job 164855921112: **success** for real PostgreSQL 18 + PostGIS + pgvector migration/RLS/restore acceptance.
+- Both primary isolated HTTP acceptance logs report `CALLER_BOUND_TENANT_MATRIX=PASS routes=453` and `CALLER_BOUND_LOGICAL_RESTORE=PASS tables=191`. The route matrix includes cross-tenant work-order/customer read, update, delete and restore denial, evidence chunk write denial, notification isolation, and preservation of Tenant A records after Tenant B probes.
+- Important explicit boundary in the same logs: `PRODUCTION_TENANT_AND_NEON_PITR_CERTIFICATION=false`. Production Neon PITR and formal production tenant-isolation certification were not performed; preview and PITR jobs were skipped. This is an isolated PostgreSQL/HTTP acceptance PASS, not production certification.
+- S3-S5 local Compose acceptance also passed: clean install/health, backup/restore, preserved attachment, authenticated customer/work-order readback, and recovery after disposable DNS/network/DB/ENOSPC fault injections. Its artifact evidence is CI-only and the disposable resources were cleaned up.
+
+### Authentication and evidence provenance
+
+- Authentication remains PASS on PR #1358 head `c4ed082e0c7dd812fe1ef6174e37d374e3a70f96`, run 53233224886 (#8880): 14/14 security tests and 2,220/2,220 backend tests.
+- This evidence document is updated on its own documentation branch. It does not alter `main`, Production, credentials, or runtime behavior.
+
+### Closeout classification
+
+- Authentication source-policy regression: **PASS**.
+- Mobile dependency audit + Android candidate + iOS unsigned archive: **PASS within CI build-validation scope**; signing and physical-device acceptance remain **UNVERIFIED**.
+- PWA real-Chromium browser acceptance: **PASS**.
+- Signed tenant concurrent sessions + 453-route matrix + isolated PostgreSQL/PostGIS acceptance: **PASS in disposable CI environments**; Production tenant/PITR certification remains **OPEN / NOT CERTIFIED**.
+- Self-hosted Compose restore/fault-recovery acceptance: **PASS in disposable CI environment**; production RPO/RTO and live customer environment remain **UNVERIFIED**.
+
+No merge, production deployment, production database mutation, OIDC activation, owner signing, or physical-device test was performed. Do not mark the entire product or release CLOSED from these CI results alone.
