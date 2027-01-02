@@ -83,7 +83,7 @@ test('shared warehouse tab controller supports arrow navigation and Home/End key
   assert.match(controller, /event\.key === 'End'/);
   assert.match(controller, /event\.preventDefault\(\)/);
   assert.match(controller, /setAttribute\('aria-selected', selected \? 'true' : 'false'\)/);
-  assert.match(controller, /tab\.tabIndex = selected \? 0 : -1/);
+  assert.match(controller, /tabs\[i\]\.tabIndex = selected \? 0 : -1/);
   assert.match(controller, /tabs\[a\]\.classList\.toggle\('active', tabs\[a\] === tab\)/);
   assert.match(controller, /document\.querySelectorAll\('\[role="tabpanel"\]'\)/);\n  assert.match(controller, /panels\[p\]\.hidden = panels\[p\]\.id !== panelId/);
   assert.match(controller, /tab\.focus\(\)/);
