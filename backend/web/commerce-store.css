@@ -212,3 +212,6 @@ body.cs-drawer-open { overflow: hidden; }
   .cs-search { grid-column: 1 / -1; order: 3; }
   .cs-order { grid-template-columns: 1fr auto; }
 }
+
+[dir="rtl"] th,[dir="rtl"] td,[dir="rtl"] .cp-table th,[dir="rtl"] .cp-table td{text-align:start}
+[dir="rtl"] .cp-order,[dir="rtl"] .cp-row{text-align:start}

@@ -34,6 +34,10 @@
     Array.prototype.forEach.call(nodes, setter);
   }
   function applyLocale(code) {
+    /* Single-source guard: when the platform i18n loader is present it owns every
+       DOM text node mapped in visible-string-map.json. Rewriting the same nodes from
+       this dictionary produced two different translations for one string. */
+    if (window.OpsCoreI18n && window.OpsCoreI18n.supported) return;
     var loc = pick(code || currentLocale());
     var row = DICT[loc] || DICT.en;
     each('[data-store-i18n]', function (node) {

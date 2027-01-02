@@ -54,3 +54,6 @@ body.wc { margin:0; background:var(--wc-bg); color:var(--wc-ink); font:15px/1.5 
 .hub-spacer td { height:0; }
 .hub-table-wrap { will-change:scroll-position; }
 .hub-meta { margin:8px 0 0; font-size:12px; color:var(--wc-muted); font-variant-numeric:tabular-nums; min-height:16px; }
+
+[dir="rtl"] th,[dir="rtl"] td,[dir="rtl"] .cp-table th,[dir="rtl"] .cp-table td{text-align:start}
+[dir="rtl"] .cp-order,[dir="rtl"] .cp-row{text-align:start}
