@@ -1,8 +1,7 @@
 'use strict';
 
-// Structural validation of the log pipeline (Section 11 item 176).
-// The redaction stages are the security control: if one disappears the gate fails,
-// because unredacted container logs would start flowing to Loki.
+// Structural validation of the log pipeline and the host exposure boundary.
+// Redaction and loopback-only published ports are fail-closed release contracts.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,6 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const LOKI = path.join(ROOT, 'loki', 'loki-config.yml');
 const PROMTAIL = path.join(ROOT, 'promtail', 'promtail-config.yml');
 const DATASOURCES = path.join(ROOT, 'grafana', 'provisioning', 'datasources', 'datasources.yml');
+const COMPOSE = path.join(ROOT, 'docker-compose.observability.yml');
 
 const REDACTIONS = [
   { label: 'bearer token', marker: 'REDACTED_BEARER' },
@@ -25,7 +25,7 @@ function fail(message) {
 }
 
 function main() {
-  for (const file of [LOKI, PROMTAIL, DATASOURCES]) {
+  for (const file of [LOKI, PROMTAIL, DATASOURCES, COMPOSE]) {
     if (!fs.existsSync(file)) {
       fail('missing ' + path.relative(ROOT, file));
       return;
@@ -48,7 +48,18 @@ function main() {
   if (datasources.indexOf('uid: opscore-loki') === -1) fail('grafana has no opscore-loki datasource');
   if (!/type:\s*loki/.test(datasources)) fail('the opscore-loki datasource is not of type loki');
 
-  if (!process.exitCode) process.stdout.write('log pipeline validation: loki + promtail + datasource valid (' + REDACTIONS.length + ' redactions)\n');
+  const compose = fs.readFileSync(COMPOSE, 'utf8');
+  const publishedPorts = compose.split(/\r?\n/).filter(line => /^\s*-\s*"/.test(line) && /:\d+:\d+"\s*$/.test(line));
+  if (publishedPorts.length < 8) fail('expected all eight observability host ports to be published explicitly');
+  for (const line of publishedPorts) {
+    if (!line.includes('${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:')) {
+      fail('observability host port is not loopback-bound by default: ' + line.trim());
+    }
+  }
+
+  if (!process.exitCode) process.stdout.write('log pipeline validation: loki + promtail + datasource valid (' + REDACTIONS.length + ' redactions); ' + publishedPorts.length + ' host ports loopback-bound by default\n');
 }
 
 if (require.main === module) main();
+
+module.exports = { main };
