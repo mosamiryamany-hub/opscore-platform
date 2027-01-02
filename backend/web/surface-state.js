@@ -79,10 +79,17 @@
       tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
       tabs[i].tabIndex = selected ? 0 : -1;
     }
-    // Reuse the page click path for panel visibility, then restore focus on the tab.
-    // Without the second focus(), some pages move focus to the revealed tabpanel
-    // (tabindex=0), leaving activeElement empty for Home/End audit checks.
-    if (tab.getAttribute('aria-controls')) tab.click();
+    // Apply the tab state directly. A synthetic click re-enters page-level click
+    // handlers and can trigger unrelated focus management while the key event is
+    // still being dispatched. Keyboard activation must not depend on that path.
+    tab.classList.add('active');
+    var panelId = tab.getAttribute('aria-controls');
+    if (panelId) {
+      var panels = list.querySelectorAll('[role="tabpanel"]');
+      for (var p = 0; p < panels.length; p++) {
+        panels[p].hidden = panels[p].id !== panelId;
+      }
+    }
     tab.focus();
   }
   if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') return;
