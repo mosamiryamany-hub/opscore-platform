@@ -51,7 +51,7 @@ function main() {
   const compose = fs.readFileSync(COMPOSE, 'utf8');
   if (!compose.includes('--config.expand-env')) fail('Prometheus must expand environment-backed targets and labels');
   const prometheus = fs.readFileSync(path.join(ROOT, 'prometheus', 'prometheus.yml'), 'utf8');
-  if (!/OPSC_RUNTIME_METRICS_TARGET/.test(compose) || !/\$\{OPSC_RUNTIME_METRICS_TARGET:-backend:8080\}/.test(prometheus)) {
+  if (!/OPSC_RUNTIME_METRICS_TARGET/.test(compose) || !/\$\{OPSC_RUNTIME_METRICS_TARGET\}/.test(prometheus)) {
     fail('direct runtime scrape target must be explicitly configurable');
   }
   const publishedPorts = compose.split(/\r?\n/).filter(line => /^\s*-\s*"/.test(line) && /:\d+:\d+"\s*$/.test(line));
