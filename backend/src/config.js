@@ -13,7 +13,7 @@ function oneOf(name, fallback, allowed) {
   if (!allowed.includes(value)) throw new Error(`INVALID_CONFIG_${name}`);
   return value;
 }
-const port = positiveInt('PORT', 3000, { max: 65535 });
+const port = positiveInt('PORT', 3000, { min: 0, max: 65535 });
 const publicOriginInput = String(env('PUBLIC_ORIGIN', `http://127.0.0.1:${port}`)).trim();
 let publicOrigin;
 try {
