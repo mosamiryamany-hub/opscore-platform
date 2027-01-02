@@ -63,36 +63,43 @@
   return { STATES, setState, escapeHtml: esc };
 });
 
-/* P0-HOME-FIX: complete the WAI-ARIA tablist keyboard pattern (Home key).
-   Before this, pressing Home on a warehouse tab left focused:"" selected:null
-   because no handler claimed the key. Capture phase + stopPropagation keep
-   the generic arrow-key handler from racing it. */
+/* Complete the WAI-ARIA tablist keyboard pattern for warehouse operations.
+   Capture phase guarantees keyboard focus and selection remain synchronized even
+   when the page's legacy tab handler competes with browser default behavior. */
 (function () {
-  function selectTab(tab) {
+  function activateTab(tab) {
     if (!tab) return;
     var list = tab.closest('[role="tablist"]');
     if (!list) return;
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    if (!tabs.includes(tab)) return;
     tab.focus();
-    tab.setAttribute('aria-selected', 'true');
-    tab.tabIndex = 0;
-    var tabs = list.querySelectorAll('[role="tab"]');
     for (var i = 0; i < tabs.length; i++) {
-      if (tabs[i] !== tab) { tabs[i].setAttribute('aria-selected', 'false'); tabs[i].tabIndex = -1; }
+      var selected = tabs[i] === tab;
+      tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
+      tabs[i].tabIndex = selected ? 0 : -1;
     }
-    var panelId = tab.getAttribute('aria-controls');
-    if (panelId) tab.click(); /* reuse the app's own activation path */
+    if (tab.getAttribute('aria-controls')) tab.click();
   }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Home') return;
-    var target = e.target;
-    if (!target || !target.closest) return;
-    var tab = target.closest('[role="tab"]');
-    if (!tab) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    var list = tab.closest('[role="tablist"]');
+  document.addEventListener('keydown', function (event) {
+    var current = event.target && event.target.closest
+      ? event.target.closest('[role="tab"]')
+      : null;
+    if (!current) return;
+    var list = current.closest('[role="tablist"]');
     if (!list) return;
-    var first = list.querySelector('[role="tab"]');
-    selectTab(first);
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    var index = tabs.indexOf(current);
+    if (index < 0 || !tabs.length) return;
+    var next = null;
+    var rtl = document.documentElement.dir === 'rtl';
+    if (event.key === 'ArrowRight') next = tabs[(index + (rtl ? -1 : 1) + tabs.length) % tabs.length];
+    else if (event.key === 'ArrowLeft') next = tabs[(index + (rtl ? 1 : -1) + tabs.length) % tabs.length];
+    else if (event.key === 'Home') next = tabs[0];
+    else if (event.key === 'End') next = tabs[tabs.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    activateTab(next);
   }, true);
 })();
