@@ -14,3 +14,9 @@ test('warehouse hero stays within narrow mobile viewports without clipping conte
   assert.match(css, /\.sc-hero>div:first-child\s*\{[^}]*max-width:\s*100%/);
   assert.match(css, /\.sc-hero h1,\.sc-hero p\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
+
+test('warehouse hero stacks at tablet widths and stretches instead of shrink-to-fit', () => {
+  assert.match(css, /\.sc-hero\{align-items:start;flex-direction:column\}/);
+  assert.match(css, /\.sc-hero\{align-items:stretch\}/);
+  assert.match(css, /\.sc-hero>div:first-child\{width:100%;min-width:0;max-width:100%\}/);
+});
