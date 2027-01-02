@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Install backend dependencies required by database identity preflight
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
       - name: Run unit tests with coverage for New Code
         run: |
           mkdir -p coverage
