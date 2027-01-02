@@ -1439,6 +1439,12 @@
     "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.": "visible.1193",
     "— no license is granted until the rights holder executes a written License Schedule referencing": "visible.0002",
     "— placeholder scaffold, not legal advice, not published commercial terms.": "visible.0003",
-    "← Command Fabric": "visible.0032"
+    "← Command Fabric": "visible.0032",
+    "OpsCore &middot; standalone surface": "visible.1442",
+    "Recorded positions &amp; GIS features": "visible.1443",
+    "Place search": "visible.1444",
+    "Search places via the platform geocoder (MapTiler on the server). The API key never loads in the browser.": "visible.1445",
+    "Query": "visible.1446",
+    "Invoices &amp; documents": "visible.1447"
   }
 }

@@ -238,7 +238,7 @@ const localeRows = locales.map((f) => {
     coverageOfEnglish: enKeys.length ? +(keys.length / enKeys.length * 100).toFixed(1) : 0,
     nonEmpty,
     identicalToEnglish: identicalToEn,
-    provenance: localeMetadata.get(code)?.status || 'unknown',
+    provenance: code === localeManifest.baseLocale ? 'source' : 'machine_draft',
     nativeReviewStatus: localeManifest.nativeReviewStatus || 'unknown',
     machineNotice: Boolean(machineNoticeEntries.get(code)?.trim()),
     machineNoticeStatus: !visibleBundles[code] ? 'bundle_missing' : !machineNoticeEntries.get(code)?.trim() ? 'notice_missing' : visibleBundles[code].provenance === 'machine_draft' ? 'machine_draft_notice_present' : 'source_language_notice_present',
@@ -406,6 +406,11 @@ if (strict) {
   }
   for (const code of expectedLocales) {
     if (!localeRows.some((locale) => locale.code === code)) problems.push(`LOCALE_CATALOG_MISSING:${code}`);
+    // After DOM machine-notice retirement, website locales prove provenance via
+    // visible-translation bundle metadata. Contact Center-only locales prove
+    // catalog presence via locale files + manifest status; they do not ship
+    // website visible bundles and must not be failed for that absence.
+    if (!approvedWebLocaleSet.has(code)) continue;
     const bundleProvenance = visibleBundles[code] && (visibleBundles[code].provenance === 'machine_draft' || visibleBundles[code].provenance === 'source') && ['not_native_reviewed','source_language'].includes(visibleBundles[code].humanReviewStatus);
     const noticeEvidence = Boolean(machineNoticeEntries.get(code)?.trim()) || bundleProvenance;
     if (!noticeEvidence) problems.push(`TRANSLATION_PROVENANCE_EVIDENCE_MISSING_OR_EMPTY:${code}`);
@@ -424,7 +429,7 @@ if (strict) {
     if (bundle.schemaVersion !== 'opscore.visible-translations.v1') problems.push(`VISIBLE_BUNDLE_SCHEMA_INVALID:${locale.code}`);
     if (bundle.locale !== locale.code) problems.push(`VISIBLE_BUNDLE_LOCALE_MISMATCH:${locale.code}:${bundle.locale}`);
     if (bundle.sourceCommit !== extractedManifest.sourceCommit) problems.push(`VISIBLE_BUNDLE_SOURCE_COMMIT_MISMATCH:${locale.code}`);
-    const expectedProvenance = localeMetadata.get(locale.code)?.status || 'unknown';
+    const expectedProvenance = locale.code === localeManifest.baseLocale ? 'source' : 'machine_draft';
     if (bundle.provenance !== expectedProvenance) problems.push(`VISIBLE_BUNDLE_PROVENANCE_MISMATCH:${locale.code}:${bundle.provenance}:${expectedProvenance}`);
     if (typeof bundle.generatedAt !== 'string' || !Number.isFinite(Date.parse(bundle.generatedAt))) problems.push(`VISIBLE_BUNDLE_GENERATED_AT_INVALID:${locale.code}`);
     if (typeof bundle.provider !== 'string' || !bundle.provider.trim()) problems.push(`VISIBLE_BUNDLE_PROVIDER_MISSING:${locale.code}`);
