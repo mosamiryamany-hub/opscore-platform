@@ -76,15 +76,18 @@ test('warehouse tabs implement roving tabindex, one selected tab, and focusable 
 });
 
 test('warehouse tab controller supports arrow navigation and Home/End keys', () => {
+  // Keyboard navigation is owned by surface-state.js (document capture phase).
+  // supply-chain.js keeps click activation and panel state for pointer users.
+  const keyboard = fs.readFileSync(path.join(root, 'web', 'surface-state.js'), 'utf8');
+  assert.match(keyboard, /event\.key === 'ArrowRight'/);
+  assert.match(keyboard, /event\.key === 'ArrowLeft'/);
+  assert.match(keyboard, /event\.key === 'Home'/);
+  assert.match(keyboard, /event\.key === 'End'/);
+  assert.match(keyboard, /tab\.focus\(\)/);
+  assert.match(keyboard, /document\.documentElement\.dir === 'rtl'/);
+  assert.match(keyboard, /stopImmediatePropagation/);
   const controller = fs.readFileSync(path.join(root, 'web', 'supply-chain.js'), 'utf8');
-  assert.match(controller, /event\.key==='ArrowRight'/);
-  assert.match(controller, /event\.key==='ArrowLeft'/);
-  assert.match(controller, /event\.key==='Home'/);
-  assert.match(controller, /event\.key==='End'/);
   assert.match(controller, /setAttribute\('aria-selected',String\(selected\)\)/);
   assert.match(controller, /tab\.tabIndex=selected\?0:-1/);
-  assert.match(controller, /button\.focus\(\)/);
-  assert.match(controller, /const rtl=document\.documentElement\.dir==='rtl'/);
-  assert.match(controller, /index\+\(rtl\?-1:1\)/);
-  assert.match(controller, /index\+\(rtl\?1:-1\)/);
+  assert.match(controller, /button\.addEventListener\('click'/);
 });

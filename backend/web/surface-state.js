@@ -64,8 +64,8 @@
 });
 
 /* Complete the WAI-ARIA tablist keyboard pattern for warehouse operations.
-   Capture phase guarantees keyboard focus and selection remain synchronized even
-   when the page's legacy tab handler competes with browser default behavior. */
+   Capture phase owns Arrow/Home/End. Panel visibility is toggled here without
+   synthetic click() so focus cannot be stolen by tabindex=0 tabpanels. */
 (function () {
   function activateTab(tab) {
     if (!tab) return;
@@ -73,16 +73,17 @@
     if (!list) return;
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     if (!tabs.includes(tab)) return;
-    tab.focus();
     for (var i = 0; i < tabs.length; i++) {
       var selected = tabs[i] === tab;
       tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
       tabs[i].tabIndex = selected ? 0 : -1;
+      if (tabs[i].classList) tabs[i].classList.toggle('active', selected);
+      var panelId = tabs[i].getAttribute('aria-controls');
+      if (!panelId) continue;
+      var panel = document.getElementById(panelId);
+      if (!panel) continue;
+      panel.hidden = !selected;
     }
-    // Reuse the page click path for panel visibility, then restore focus on the tab.
-    // Without the second focus(), some pages move focus to the revealed tabpanel
-    // (tabindex=0), leaving activeElement empty for Home/End audit checks.
-    if (tab.getAttribute('aria-controls')) tab.click();
     tab.focus();
   }
   if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') return;
