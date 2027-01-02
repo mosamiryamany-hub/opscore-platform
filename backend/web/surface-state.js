@@ -65,8 +65,8 @@
 
 
 /* Complete the WAI-ARIA tablist keyboard pattern for warehouse operations.
-   Capture phase guarantees keyboard focus and selection remain synchronized even
-   when the page's legacy tab handler competes with browser default behavior. */
+   The controller is safe to import under Node and updates sibling tabpanels directly;
+   it never synthesizes a click or delegates keyboard state to pointer handlers. */
 (function () {
   function activateTab(tab) {
     if (!tab) return;
@@ -74,16 +74,20 @@
     if (!list) return;
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     if (!tabs.includes(tab)) return;
-    tab.focus();
     for (var i = 0; i < tabs.length; i++) {
       var selected = tabs[i] === tab;
       tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
       tabs[i].tabIndex = selected ? 0 : -1;
+      tabs[i].classList.toggle('active', selected);
     }
-    // Reuse the page click path for panel visibility, then restore focus on the tab.
-    // Without the second focus(), some pages move focus to the revealed tabpanel
-    // (tabindex=0), leaving activeElement empty for Home/End audit checks.
-    if (tab.getAttribute('aria-controls')) tab.click();
+    var panelId = tab.getAttribute('aria-controls');
+    if (panelId) {
+      var panelScope = list.parentElement || list;
+      var panels = panelScope.querySelectorAll('[role="tabpanel"]');
+      for (var p = 0; p < panels.length; p++) {
+        panels[p].hidden = panels[p].id !== panelId;
+      }
+    }
     tab.focus();
   }
   if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') return;
