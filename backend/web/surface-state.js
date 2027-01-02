@@ -62,3 +62,37 @@
 
   return { STATES, setState, escapeHtml: esc };
 });
+
+/* P0-HOME-FIX: complete the WAI-ARIA tablist keyboard pattern (Home key).
+   Before this, pressing Home on a warehouse tab left focused:"" selected:null
+   because no handler claimed the key. Capture phase + stopPropagation keep
+   the generic arrow-key handler from racing it. */
+(function () {
+  function selectTab(tab) {
+    if (!tab) return;
+    var list = tab.closest('[role="tablist"]');
+    if (!list) return;
+    tab.focus();
+    tab.setAttribute('aria-selected', 'true');
+    tab.tabIndex = 0;
+    var tabs = list.querySelectorAll('[role="tab"]');
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i] !== tab) { tabs[i].setAttribute('aria-selected', 'false'); tabs[i].tabIndex = -1; }
+    }
+    var panelId = tab.getAttribute('aria-controls');
+    if (panelId) tab.click(); /* reuse the app's own activation path */
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Home') return;
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var tab = target.closest('[role="tab"]');
+    if (!tab) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var list = tab.closest('[role="tablist"]');
+    if (!list) return;
+    var first = list.querySelector('[role="tab"]');
+    selectTab(first);
+  }, true);
+})();
