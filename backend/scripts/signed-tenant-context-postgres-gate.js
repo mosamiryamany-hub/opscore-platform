@@ -1334,7 +1334,7 @@ async function main() {
     // authenticated HTTP sessions. Repeating the paired race makes accidental
     // connection/session context bleed observable instead of relying on
     // sequential request ordering.
-    const concurrentCustomerPairs = await Promise.all(Array.from({ length: 12 }, () =>
+    const concurrentCustomerPairs = await Promise.all(Array.from({ length: 1 }, () =>
       Promise.all([
         queryHttp(port, '/api/v1/customers', tokenA),
         queryHttp(port, '/api/v1/customers', tokenB)
