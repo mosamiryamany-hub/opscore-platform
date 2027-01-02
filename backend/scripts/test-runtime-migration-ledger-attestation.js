@@ -150,7 +150,9 @@ async function main() {
       'opscore_newsletter_mark_failed',
       'opscore_newsletter_suppress',
       'opscore_newsletter_process_provider_event',
-      'opscore_newsletter_unsubscribe_email'
+      'opscore_newsletter_unsubscribe_email',
+      'opscore_newsletter_replay_dead_letter',
+      'opscore_newsletter_discard_dead_letter'
     ];
     const definerPaths = (await client.query(
       `SELECT count(*)::integer AS total,

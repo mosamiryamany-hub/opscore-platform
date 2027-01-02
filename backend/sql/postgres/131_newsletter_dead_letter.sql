@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS public.newsletter_dead_letter (
 CREATE INDEX IF NOT EXISTS newsletter_dead_letter_status_idx
   ON public.newsletter_dead_letter (status, quarantined_at);
 
+REVOKE ALL ON TABLE public.newsletter_dead_letter FROM PUBLIC;
+ALTER TABLE public.newsletter_dead_letter ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.newsletter_dead_letter FORCE ROW LEVEL SECURITY;
+
 -- Replaces the failed-marking function so that exhaustion is quarantined
 -- atomically. Signature is unchanged, so existing callers keep working.
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_mark_failed(
@@ -157,6 +161,7 @@ END
 $fn$;
 
 DO $verify$
+DECLARE forced boolean; pol integer;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -175,6 +180,11 @@ BEGIN
      WHERE n.nspname = 'public' AND p.proname = 'opscore_newsletter_discard_dead_letter' AND p.prosecdef
   ) THEN
     RAISE EXCEPTION 'NEWSLETTER_DISCARD_FN_MISSING';
+  END IF;
+  SELECT relforcerowsecurity INTO forced FROM pg_catalog.pg_class WHERE oid = 'public.newsletter_dead_letter'::regclass;
+  SELECT count(*) INTO pol FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='newsletter_dead_letter';
+  IF forced IS DISTINCT FROM true OR pol <> 0 THEN
+    RAISE EXCEPTION 'NEWSLETTER_DEAD_LETTER_RLS_CONTRACT_FAILED';
   END IF;
 END
 $verify$;
