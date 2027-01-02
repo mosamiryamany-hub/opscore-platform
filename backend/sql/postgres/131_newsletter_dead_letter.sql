@@ -131,6 +131,11 @@ BEGIN
 END
 $fn$;
 
+REVOKE ALL ON FUNCTION public.opscore_newsletter_replay_dead_letter(text,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.opscore_newsletter_discard_dead_letter(text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_replay_dead_letter(text,text,text) TO opscore_runtime;
+GRANT EXECUTE ON FUNCTION public.opscore_newsletter_discard_dead_letter(text,text,text) TO opscore_runtime;
+
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter(
   p_campaign text, p_email text, p_operator text
 ) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
