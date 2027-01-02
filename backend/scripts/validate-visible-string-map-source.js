@@ -123,7 +123,7 @@ const sourceCorpus = sourceFiles.map(file => fs.readFileSync(file, 'utf8')).join
 const decodedSourceCorpus = decodeHtmlEntities(sourceCorpus);
 const sourceEntries = Object.entries(visibleMap.strings);
 const referencedVisibleKeys = new Set(
-  [...sourceCorpus.matchAll(/\\bvisible\\.\\d+\\b/g)].map(match => match[0])
+  [...sourceCorpus.matchAll(/\bvisible\.\d+\b/g)].map(match => match[0])
 );
 const orphanedSourceEntries = [];
 for (const [sourceText, key] of sourceEntries) {
