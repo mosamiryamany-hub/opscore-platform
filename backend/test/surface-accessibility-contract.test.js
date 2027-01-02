@@ -75,16 +75,20 @@ test('warehouse tabs implement roving tabindex, one selected tab, and focusable 
   for (const panel of panels.filter(panel => panel !== visiblePanels[0])) assert.match(panel, /\shidden(?:\s|>)/);
 });
 
-test('warehouse tab controller supports arrow navigation and Home/End keys', () => {
-  const controller = fs.readFileSync(path.join(root, 'web', 'supply-chain.js'), 'utf8');
-  assert.match(controller, /event\.key==='ArrowRight'/);
-  assert.match(controller, /event\.key==='ArrowLeft'/);
-  assert.match(controller, /event\.key==='Home'/);
-  assert.match(controller, /event\.key==='End'/);
-  assert.match(controller, /setAttribute\('aria-selected',String\(selected\)\)/);
-  assert.match(controller, /tab\.tabIndex=selected\?0:-1/);
-  assert.match(controller, /button\.focus\(\)/);
-  assert.match(controller, /const rtl=document\.documentElement\.dir==='rtl'/);
-  assert.match(controller, /index\+\(rtl\?-1:1\)/);
-  assert.match(controller, /index\+\(rtl\?1:-1\)/);
+test('shared warehouse tab controller supports ArrowLeft, ArrowRight, Home and End without synthetic clicks', () => {
+  const controller = read('surface-state.js');
+  assert.match(controller, /event\.key === 'ArrowRight'/);
+  assert.match(controller, /event\.key === 'ArrowLeft'/);
+  assert.match(controller, /event\.key === 'Home'/);
+  assert.match(controller, /event\.key === 'End'/);
+  assert.match(controller, /event\.preventDefault\(\)/);
+  assert.match(controller, /setAttribute\('aria-selected', selected \? 'true' : 'false'\)/);
+  assert.match(controller, /tab\.tabIndex = selected \? 0 : -1/);
+  assert.match(controller, /tabs\[i\]\.classList\.toggle\('active', selected\)/);
+  assert.match(controller, /var panelScope = list\.parentElement \|\| list/);
+  assert.match(controller, /panels\[p\]\.hidden = panels\[p\]\.id !== panelId/);
+  assert.match(controller, /tab\.focus\(\)/);
+  assert.match(controller, /document\.documentElement\.dir === 'rtl'/);
+  assert.match(controller, /typeof document === 'undefined'/);
+  assert.doesNotMatch(controller, /tab\.click\(\)/, 'keyboard activation must not re-enter synthetic click handlers');
 });
