@@ -45,10 +45,13 @@ test('replay requires an operator and resets the attempt budget', () => {
   assert.match(sql, /RETURN 'not_quarantined';/);
 });
 
-test('replay never touches a send that is not exhausted', () => {
-  const replayBody = sql.split('opscore_newsletter_replay_dead_letter')[2] || '';
-  assert.ok(replayBody.includes("status = 'failed'"));
-  assert.ok(!replayBody.includes("status = 'queued'\n   WHERE campaign_id = p_campaign AND email = p_email;"));
+test('replay only requeues exhausted rows', () => {
+  const start = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter');
+  const end = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter');
+  const body = sql.slice(start, end);
+  assert.ok(start > -1 && end > start);
+  assert.ok(body.includes("AND status = 'failed'"));
+  assert.ok(!body.includes("AND status = 'queued'"));
 });
 
 // In-memory model of the documented state machine, to prove the semantics the
