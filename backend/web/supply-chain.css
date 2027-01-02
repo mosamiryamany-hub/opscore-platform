@@ -7,3 +7,7 @@
 
 /* Keep dense warehouse tables inside the mobile viewport; cells may wrap on narrow screens. */
 @media(max-width:560px){.sc-table-wrap table{table-layout:fixed;width:100%;min-width:0}.sc-table-wrap th,.sc-table-wrap td{white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:8px 6px;font-size:.76rem}}
+
+/* Keep the stacked hero within the mobile viewport and preserve RTL table alignment. */
+@media(max-width:900px){.sc-hero{align-items:stretch}.sc-hero>div:first-child{width:100%;min-width:0;max-width:100%}.sc-hero h1,.sc-hero p{max-width:100%;overflow-wrap:anywhere}}
+[dir="rtl"] .sc-table-wrap th,[dir="rtl"] .sc-table-wrap td{text-align:start}
