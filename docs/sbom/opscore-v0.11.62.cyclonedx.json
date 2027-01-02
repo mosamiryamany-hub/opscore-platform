@@ -18942,17 +18942,17 @@
       "version": "7.0.0"
     },
     {
-      "bom-ref": "pkg:npm/ws@7.5.14",
+      "bom-ref": "pkg:npm/ws@7.5.16",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-7.5.16.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
+          "content": "f026d74ed41262b020f139ee48543a64344dfe135de61833148681e4cfaa8a7b5490c41d0c9674b5f28550fec9e19329bf840a852a21cebf8326fc4e271ef93d"
         }
       ],
       "licenses": [
@@ -18973,58 +18973,22 @@
           "value": "node_modules/ws"
         }
       ],
-      "purl": "pkg:npm/ws@7.5.14",
+      "purl": "pkg:npm/ws@7.5.16",
       "type": "library",
-      "version": "7.5.14"
+      "version": "7.5.16"
     },
     {
-      "bom-ref": "pkg:npm/ws@7.5.15",
+      "bom-ref": "pkg:npm/ws@8.23.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-7.5.15.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0499eaa49b97f7e25ce2f5905e8a8a4fbae3af993991ce8f7c58ed73c31e32064645a10155c3303a95ea8792487d29e6dbb3c39659711e083252f07c09230cd6"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT"
-          }
-        }
-      ],
-      "name": "ws",
-      "properties": [
-        {
-          "name": "opscore:source-lockfile",
-          "value": "mobile/package-lock.json"
-        },
-        {
-          "name": "opscore:lock-path",
-          "value": "node_modules/@expo/cli/node_modules/@react-native/dev-middleware/node_modules/ws"
-        }
-      ],
-      "purl": "pkg:npm/ws@7.5.15",
-      "type": "library",
-      "version": "7.5.15"
-    },
-    {
-      "bom-ref": "pkg:npm/ws@8.23.2",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "93c65cec7b2aa513876caa501ca2ebc219b10a3b508e29d068cd3ef4a4e632fc25fa42af2ca4b70d95af25870155c7356d15f4968f53d33815c2699c950f55ee"
+          "content": "7c2bc15bde74b023d0771b7d867c4cbc135f12ea155feca85f8ec07c557596b3641f65156b9d5e93d338e0c6cd62a27cc8be9a901dc935dcd26068de0efdc333"
         }
       ],
       "licenses": [
@@ -19045,9 +19009,9 @@
           "value": "node_modules/@expo/cli/node_modules/ws"
         }
       ],
-      "purl": "pkg:npm/ws@8.23.2",
+      "purl": "pkg:npm/ws@8.23.4",
       "type": "library",
-      "version": "8.23.2"
+      "version": "8.23.4"
     },
     {
       "bom-ref": "pkg:npm/xcode@4.0.0",
@@ -19929,7 +19893,7 @@
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/toqr@0.1.1",
         "pkg:npm/wrap-ansi@7.0.0",
-        "pkg:npm/ws@7.5.14"
+        "pkg:npm/ws@7.5.16"
       ],
       "ref": "pkg:npm/%40expo/cli@58.1.25"
     },
@@ -20314,7 +20278,7 @@
         "pkg:npm/nullthrows@1.1.1",
         "pkg:npm/open@8.4.2",
         "pkg:npm/serve-static@1.16.3",
-        "pkg:npm/ws@7.5.14"
+        "pkg:npm/ws@7.5.16"
       ],
       "ref": "pkg:npm/%40react-native/dev-middleware@0.88.1"
     },
@@ -20329,7 +20293,7 @@
         "pkg:npm/nullthrows@1.1.1",
         "pkg:npm/open@8.4.2",
         "pkg:npm/serve-static@1.16.3",
-        "pkg:npm/ws@7.5.14"
+        "pkg:npm/ws@7.5.16"
       ],
       "ref": "pkg:npm/%40react-native/dev-middleware@0.88.2"
     },
@@ -21332,7 +21296,7 @@
         "pkg:npm/serialize-error@2.1.0",
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/throat@5.0.0",
-        "pkg:npm/ws@7.5.14",
+        "pkg:npm/ws@7.5.16",
         "pkg:npm/yargs@17.7.3"
       ],
       "ref": "pkg:npm/metro@0.87.1"
@@ -21377,7 +21341,7 @@
         "pkg:npm/serialize-error@2.1.0",
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/throat@5.0.0",
-        "pkg:npm/ws@7.5.14",
+        "pkg:npm/ws@7.5.16",
         "pkg:npm/yargs@17.7.3"
       ],
       "ref": "pkg:npm/metro@0.88.2"
@@ -21593,7 +21557,7 @@
     {
       "dependsOn": [
         "pkg:npm/shell-quote@1.12.0",
-        "pkg:npm/ws@7.5.14"
+        "pkg:npm/ws@7.5.16"
       ],
       "ref": "pkg:npm/react-devtools-core@6.1.5"
     },
@@ -21645,7 +21609,7 @@
         "pkg:npm/stacktrace-parser@0.1.11",
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/whatwg-fetch@3.6.20",
-        "pkg:npm/ws@7.5.14",
+        "pkg:npm/ws@7.5.16",
         "pkg:npm/yargs@17.7.3"
       ],
       "ref": "pkg:npm/react-native@0.88.1"
@@ -21914,7 +21878,7 @@
         "value": "0.1.18"
       }
     ],
-    "timestamp": "2026-12-30T09:03:49.000Z",
+    "timestamp": "2027-01-02T09:07:42.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21923,7 +21887,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:f1ac6f93-2e08-472e-8ebb-7c1d2da73c84",
+  "serialNumber": "urn:uuid:8e0428d8-9cd9-406d-8c28-700edeb982fb",
   "specVersion": "1.6",
   "version": 1
 }

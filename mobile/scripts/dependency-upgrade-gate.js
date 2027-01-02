@@ -15,6 +15,14 @@ const everyVersionIs = (name, expected) => {
 };
 const major = value => Number(String(value || '').split('.')[0]);
 const minor = value => Number(String(value || '').split('.')[1]);
+const wsPatched = version => {
+  const [majorVersion, minorVersion, patchVersion] = String(version || '').split('.').map(Number);
+  return majorVersion > 8 ||
+    (majorVersion === 8 && (minorVersion > 23 || (minorVersion === 23 && patchVersion >= 4))) ||
+    (majorVersion === 7 && (minorVersion > 5 || (minorVersion === 5 && patchVersion >= 16))) ||
+    (majorVersion === 6 && (minorVersion > 2 || (minorVersion === 2 && patchVersion >= 9))) ||
+    (majorVersion === 5 && (minorVersion > 2 || (minorVersion === 2 && patchVersion >= 10)));
+};
 const appConfig = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 const checks = [
   ['legacy newArchEnabled flag removed for SDK 58 schema', !Object.prototype.hasOwnProperty.call(appConfig.expo || {}, 'newArchEnabled')],
@@ -31,7 +39,8 @@ const checks = [
   ['node-forge patched version pinned', (pkg.overrides?.['node-forge'] || '').replace(/^\^/, '') === '1.6.0' && everyVersionIs('node-forge', '1.6.0')],
   ['plist binary parser patched version pinned', pkg.overrides?.plist === '5.1.2' && everyVersionIs('plist', '5.1.2')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')]
+  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')],
+  ['all ws dependency copies patched for current advisories', allVersions('ws').length > 0 && allVersions('ws').every(wsPatched)]
 ];
 const result = {
   schemaVersion: 'opscore.mobile-dependency-gate.v3',
