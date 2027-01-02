@@ -64,8 +64,8 @@
 });
 
 /* Complete the WAI-ARIA tablist keyboard pattern for warehouse operations.
-   Capture phase owns Arrow/Home/End. Panel visibility is toggled here without
-   synthetic click() so focus cannot be stolen by tabindex=0 tabpanels. */
+   The controller is safe to import under Node and updates sibling tabpanels directly;
+   it never synthesizes a click or delegates keyboard state to pointer handlers. */
 (function () {
   function activateTab(tab) {
     if (!tab) return;
@@ -77,12 +77,15 @@
       var selected = tabs[i] === tab;
       tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
       tabs[i].tabIndex = selected ? 0 : -1;
-      if (tabs[i].classList) tabs[i].classList.toggle('active', selected);
-      var panelId = tabs[i].getAttribute('aria-controls');
-      if (!panelId) continue;
-      var panel = document.getElementById(panelId);
-      if (!panel) continue;
-      panel.hidden = !selected;
+      tabs[i].classList.toggle('active', selected);
+    }
+    var panelId = tab.getAttribute('aria-controls');
+    if (panelId) {
+      var panelScope = list.parentElement || list;
+      var panels = panelScope.querySelectorAll('[role="tabpanel"]');
+      for (var p = 0; p < panels.length; p++) {
+        panels[p].hidden = panels[p].id !== panelId;
+      }
     }
     tab.focus();
   }
