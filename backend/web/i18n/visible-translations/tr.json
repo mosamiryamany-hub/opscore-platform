@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "tr",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "GeoJSON (Polygon veya MultiPolygon) desteği",
     "1192": "ve API Uygulamaları",
     "1193": "OSRM'nin Kurulumu ve Kurulumu; Bu, şu an için çok önemli.",
+    "1194": "Yeni hesaplar ve erişim, OpsCore sahibinin onayına tabidir. OpsCore sahibinden davet isteyin; harici kimlik sağlayıcı veya kendi kendine hesap oluşturma kullanılmaz.",
+    "1195": "Kuruluş",
     "0001": "--:--:--UTC",
     "0002": "— hak sahibi yazılı bir Lisans Çizelgesi referansı verene kadar hiçbir lisans verilmez",
     "0003": "— yer tutucu iskele, hukuki tavsiye değil, yayınlanmamış ticari şartlar.",
@@ -1200,8 +1202,6 @@
     "0996": "SMS bildirimleri",
     "0997": "Anlık görüntü tazeliği",
     "0998": "Anlık görüntü geçmişi",
-    "0999": "Sırayı sırala",
-    "1194": "Yeni hesaplar ve erişim, OpsCore sahibinin onayına tabidir. OpsCore sahibinden davet isteyin; harici kimlik sağlayıcı veya kendi kendine hesap oluşturma kullanılmaz.",
-    "1195": "Kuruluş"
+    "0999": "Sırayı sırala"
   }
 }

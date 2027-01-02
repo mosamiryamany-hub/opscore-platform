@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "yue",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "GeoJSON 幾何(多邊形或多重多邊形)",
     "1192": "連接到嘅API",
     "1193": "OSRM 服務需要一個已托管及配置嘅實例;並無聲稱會處理實時流量。",
+    "1194": "新帳戶同存取權限仍需 OpsCore 擁有者批准。請向 OpsCore 擁有者索取邀請；唔會使用外部身份供應商或者自助開戶。",
+    "1195": "組織",
     "0001": "--:--:-- UTC",
     "0002": "— 權利持有人未簽署一份引用的書面授權安排前,任何牌照均不會獲批",
     "0003": "— 佔位腳手架,並非法律意見,亦非已發表嘅商業條款。",
@@ -1200,8 +1202,6 @@
     "0996": "短訊通知",
     "0997": "快照新鮮度",
     "0998": "快照歷史",
-    "0999": "排序隊列",
-    "1194": "新帳戶同存取權限仍需 OpsCore 擁有者批准。請向 OpsCore 擁有者索取邀請；唔會使用外部身份供應商或者自助開戶。",
-    "1195": "組織"
+    "0999": "排序隊列"
   }
 }

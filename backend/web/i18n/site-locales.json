@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "opscore.site-locales.v1",
+  "baseLocale": "en",
+  "generatedBy": "docs/i18n/LANGUAGE_SINGLE_SOURCE_2027-01-01.md",
+  "rule": "The website language switcher MUST render exactly this list. Contact Center keeps its own extended list and never leaks into this list.",
+  "pages": {
+    "scope": "all /web/*.html except contact-center*.html which uses its own extended selector"
+  },
+  "locales": [
+    {
+      "code": "en",
+      "nativeName": "English",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "ar",
+      "nativeName": "العربية",
+      "dir": "rtl",
+      "webSelectable": true
+    },
+    {
+      "code": "pt",
+      "nativeName": "Português",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "yue",
+      "nativeName": "粵語",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "zh",
+      "nativeName": "简体中文",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "zu",
+      "nativeName": "isiZulu",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "fr",
+      "nativeName": "Français",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "de",
+      "nativeName": "Deutsch",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "it",
+      "nativeName": "Italiano",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "hi",
+      "nativeName": "हिन्दी",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "ru",
+      "nativeName": "Русский",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "ja",
+      "nativeName": "日本語",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "tr",
+      "nativeName": "Türkçe",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "ko",
+      "nativeName": "한국어",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "id",
+      "nativeName": "Bahasa Indonesia",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "nl",
+      "nativeName": "Nederlands",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "pl",
+      "nativeName": "Polski",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "bn",
+      "nativeName": "বাংলা",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "ur",
+      "nativeName": "اردو",
+      "dir": "rtl",
+      "webSelectable": true
+    },
+    {
+      "code": "vi",
+      "nativeName": "Tiếng Việt",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "th",
+      "nativeName": "ไทย",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "uk",
+      "nativeName": "Українська",
+      "dir": "ltr",
+      "webSelectable": true
+    },
+    {
+      "code": "el",
+      "nativeName": "Ελληνικά",
+      "dir": "ltr",
+      "webSelectable": true
+    }
+  ],
+  "contactCenter": {
+    "separate": true,
+    "count": 100,
+    "servesSiteList": false,
+    "source": "backend/web/i18n/locales/manifest.json"
+  }
+}

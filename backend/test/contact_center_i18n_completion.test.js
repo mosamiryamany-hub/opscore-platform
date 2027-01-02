@@ -28,6 +28,26 @@ const source = flatten(read('en.json'));
 for (const key of Object.keys(source)) if (key.startsWith('surfaces.')) delete source[key];
 const sourceKeys = Object.keys(source).sort();
 
+test('Contact Center keeps 100 conversation languages while public API omits translation provenance', () => {
+  const catalogue = require('../src/contact-center-languages');
+  const summary = catalogue.summary();
+  assert.equal(summary.sourceRows, 100);
+  assert.equal(summary.uniqueLanguageCodes, 100);
+  assert.equal(catalogue.languages.length, 100);
+  assert.equal(summary.translationProvenance, undefined);
+  assert.equal(summary.nativeReviewStatus, undefined);
+  assert.equal(summary.note, undefined);
+
+  const ui = fs.readFileSync(path.join(webRoot, 'contact-center.js'), 'utf8');
+  assert.match(ui, /state\.languages=Array\.isArray\(languageData\.languages\)/);
+  assert.match(ui, /languageSelect'\)\.replaceChildren\(\.\.\.unique\.map/);
+  assert.match(ui, /languageCode:\$\('languageSelect'\)\.value/);
+
+  const releaseRegister = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
+  assert.equal(releaseRegister.translationProvenance, 'machine_assisted_draft');
+  assert.equal(releaseRegister.nativeReviewStatus, 'not_native_reviewed');
+});
+
 test('all 100 locales carry the full source key set with non-empty values and no raw English leakage in Arabic', () => {
   assert.equal(localeFiles.length, 100);
   assert.equal(sourceKeys.length, 89, 'source key count must be 89 after the completion pass');
@@ -50,6 +70,7 @@ test('all 100 locales carry the full source key set with non-empty values and no
 
 test('no user-visible English copy remains hardcoded in contact-center.html', () => {
   const html = fs.readFileSync(path.join(webRoot, 'contact-center.html'), 'utf8');
+  assert.doesNotMatch(html, /data-i18n-legacy-provenance|data-i18n-machine-notice|machine-notice/i);
   const brandAllowList = ['OPSCORE FIELD', 'OpsCore FIELD ·'];
   const findings = [];
   for (const match of html.matchAll(/>([^<>]*[A-Za-z]{3}[^<>]*)</g)) {
@@ -59,7 +80,7 @@ test('no user-visible English copy remains hardcoded in contact-center.html', ()
     const openTag = html.slice(openTagStart, match.index + 1);
     // <option> content is replaced at runtime by the locale loader from manifest.json.
     if (/<option\b/.test(openTag)) continue;
-    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key|-machine-notice)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
+    if (!/data-i18n(-placeholder|-aria-label|-title|-dynamic-key)?=/.test(openTag)) findings.push(`${text.slice(0, 60)}`);
   }
   assert.deepEqual(findings, [], `unkeyed English copy in contact-center.html: ${findings.join(' | ')}`);
 });

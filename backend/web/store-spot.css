@@ -1,0 +1,27 @@
+/* OpsCore homepage — standalone Commerce Store section. Same-origin, no web font. */
+.store-spot {
+  max-width: 1180px; margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(14px, 4vw, 32px);
+}
+.store-spot__card {
+  display: grid; gap: 10px; align-content: start;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 18px; border: 1px solid rgba(120, 160, 255, .28);
+  background: linear-gradient(150deg, rgba(79, 140, 255, .16), rgba(37, 208, 166, .07) 60%, transparent);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .32);
+}
+.store-spot__kicker {
+  margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .72;
+}
+.store-spot h2 { margin: 0; font-size: clamp(24px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -.01em; }
+.store-spot__lead { margin: 0; max-width: 66ch; opacity: .82; }
+.store-spot__go {
+  justify-self: start; margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-radius: 999px; font-weight: 700; text-decoration: none;
+  background: linear-gradient(140deg, #4f8cff, #25d0a6); color: #04101f;
+}
+.store-spot__go:hover, .store-spot__go:focus-visible { filter: brightness(1.08); }
+.store-spot__go::after { content: "\2192"; font-size: 15px; }
+html[dir="rtl"] .store-spot__go::after { content: "\2190"; }
+html[dir="rtl"] .store-spot__card { text-align: start; }
+@media (prefers-reduced-motion: reduce) { .store-spot__go { transition: none; } }
