@@ -86,6 +86,7 @@
  for(const button of tabButtons){
   button.addEventListener('click',()=>activateTab(button));
   // Keyboard navigation is handled by the shared capture-phase surface-state controller.
+  // Pointer activation remains local to this page.
  }
  activateTab(tabButtons.find(tab=>tab.getAttribute('aria-selected')==='true')||tabButtons[0]);
 
