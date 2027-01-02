@@ -110,11 +110,25 @@ async function waitForArabicLocale(page) {
         if (!standaloneRuntimeAvailable) report.failures.push({ file, kind: 'commerce-store-localization-runtime-missing' });
       }
 
+      if (file === 'supply-chain.html') {
+        // Wait for the initial unauthenticated /api/v1/me bootstrap to finish before
+        // exposing the workspace. Otherwise establish() can hide appPanel after the
+        // audit forces it visible, making keyboard focus checks race nondeterministically.
+        await page.waitForFunction(() => document.getElementById('loginMessage')?.textContent.trim().length > 0,
+          null, { timeout: 5000 });
+      }
       if (file === 'supply-chain.html' || file === 'order-fulfillment.html') {
         await page.evaluate(() => {
-          document.getElementById('loginPanel').hidden = true;
-          document.getElementById('appPanel').hidden = false;
+          const loginPanel = document.getElementById('loginPanel');
+          const appPanel = document.getElementById('appPanel');
+          if (!loginPanel || !appPanel) throw new Error('WAREHOUSE_WORKSPACE_PANEL_MISSING');
+          loginPanel.hidden = true;
+          appPanel.hidden = false;
         });
+        await page.waitForFunction(() => {
+          const panel = document.getElementById('appPanel');
+          return panel && !panel.hidden && document.getElementById('inventory-tab')?.getClientRects().length > 0;
+        }, null, { timeout: 5000 });
       }
       if (file === 'supply-chain.html') {
         await page.locator('#inventory-tab').focus();
