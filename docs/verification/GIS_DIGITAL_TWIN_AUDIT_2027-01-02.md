@@ -33,3 +33,9 @@ Base MapTiler work: PR #1341 (`fix/maptiler-full-streets-style-20270101` @ `f24f
 | Digital Twin BIM/3D/SCADA live sensors | **NOT CLAIMED** — UI states owner-hosted 3D tiles only |
 
 `productionCertification` remains false until the PostGIS concurrency gate and browser isolation reports are attached to the same SHA.
+
+## Accessibility follow-up (2027-01-02)
+
+- Root cause of browser-a11y failure: axe label-content-name-mismatch on dispatcher-map buttons where aria-label did not contain the visible button text.
+- Fix: removed redundant aria-label from text buttons; retained aria-label only on the icon-only direction toggle.
+- Live Tenant A/B isolation and GiST latency remain Unresolved in this branch.

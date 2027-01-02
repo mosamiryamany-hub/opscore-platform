@@ -24,7 +24,7 @@
     <a class="btn btn--sm btn--ghost" href="/control-plane.html">Control Plane</a>
     <a class="btn btn--sm btn--ghost" href="/control-rooms.html">Control Rooms</a>
     <button class="btn btn--sm btn--ghost" type="button" data-dir-toggle aria-label="Switch page language direction">ع</button>
-    <button class="btn btn--sm" id="refreshMap" type="button" aria-label="Refresh map data">Refresh recorded check-ins</button>
+    <button class="btn btn--sm" id="refreshMap" type="button">Refresh recorded check-ins</button>
   </header>
   <main id="main">
     <section class="hero dispatcher-hero">
@@ -49,7 +49,7 @@
         <section class="route-controls" aria-labelledby="placeSearchTitle">
           <div><strong id="placeSearchTitle">Place search</strong><p>Search places via the platform geocoder (MapTiler on the server). The API key never loads in the browser.</p></div>
           <label>Query<input id="placeSearch" type="search" maxlength="120" placeholder="City, street, or landmark" autocomplete="off"></label>
-          <button id="placeSearchBtn" type="button" aria-label="Search places">Search</button>
+          <button id="placeSearchBtn" type="button">Search</button>
           <ul id="placeSearchResults" role="listbox" aria-label="Place search results"></ul>
           <p id="placeSearchStatus" role="status" aria-live="polite"></p>
         </section>
@@ -57,12 +57,12 @@
           <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>
           <label>Origin<select id="routeOrigin"><option value="">Select a recorded position</option></select></label>
           <label>Destination<select id="routeDestination"><option value="">Select a recorded position</option></select></label>
-          <button id="calculateRoute" type="button" disabled aria-label="Calculate road route between selected positions">Calculate road route</button>
+          <button id="calculateRoute" type="button" disabled>Calculate road route</button>
           <p id="routeStatus" role="status" aria-live="polite">Waiting for two authorized recorded positions and an OSRM provider.</p>
         </section>
                 <section class="route-controls" aria-labelledby="world3dTitle">
           <div><strong id="world3dTitle">3D World View</strong><p>CesiumJS loads locally. The viewer reads only an owner-hosted 3D Tiles dataset through the authenticated same-origin gateway; no Cesium ion token or remote scene is used. Public OSM-derived 3D context is attributed to © OpenStreetMap contributors under ODbL.</p></div>
-          <button id="open3DWorld" type="button" aria-label="Open three dimensional world view">Open 3D World View</button>
+          <button id="open3DWorld" type="button">Open 3D World View</button>
           <div id="cesiumPanel" class="cesium-panel" hidden>
             <div id="cesiumContainer" class="cesium-container" role="region" aria-label="Three dimensional geospatial view"></div>
             <p id="cesiumStatus" role="status" aria-live="polite">Waiting for owner-hosted 3D Tiles at /world/3d-tiles/tileset.json.</p>
