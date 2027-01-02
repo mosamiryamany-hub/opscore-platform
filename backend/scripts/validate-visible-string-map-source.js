@@ -122,9 +122,14 @@ const htmlFiles = collectHtmlFiles(webRoot);
 const sourceCorpus = sourceFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
 const decodedSourceCorpus = decodeHtmlEntities(sourceCorpus);
 const sourceEntries = Object.entries(visibleMap.strings);
+const referencedVisibleKeys = new Set(
+  [...sourceCorpus.matchAll(/\\bvisible\\.\\d+\\b/g)].map(match => match[0])
+);
 const orphanedSourceEntries = [];
 for (const [sourceText, key] of sourceEntries) {
-  if (!htmlVariants(sourceText).some(variant => sourceCorpus.includes(variant)) && !decodedSourceCorpus.includes(sourceText)) {
+  if (!referencedVisibleKeys.has(key) &&
+      !htmlVariants(sourceText).some(variant => sourceCorpus.includes(variant)) &&
+      !decodedSourceCorpus.includes(sourceText)) {
     orphanedSourceEntries.push({ key, sourceText: sourceText.slice(0, 160) });
   }
 }
