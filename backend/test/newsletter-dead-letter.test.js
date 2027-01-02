@@ -76,10 +76,10 @@ function makeModel() {
     replay(c, e, operator) {
       if (!operator) throw new Error('NEWSLETTER_REPLAY_OPERATOR_REQUIRED');
       const row = queue.get(key(c, e));
-      if (!row || row.status !== 'failed') return 'not_quarantined';
-      row.status = 'queued'; row.attempts = 0; row.last_error = null;
       const d = dl.get(key(c, e));
-      if (d) { d.status = 'replayed'; d.replayed_by = operator; }
+      if (!row || row.status !== 'failed' || !d || d.status !== 'quarantined') return 'not_quarantined';
+      row.status = 'queued'; row.attempts = 0; row.last_error = null;
+      d.status = 'replayed'; d.replayed_by = operator;
       return 'replayed';
     },
     discard(c, e, operator) {
@@ -131,6 +131,25 @@ test('replay and discard refuse to act without an operator', () => {
   assert.throws(() => m.discard('cmp4', 'd@example.test', ''), /OPERATOR_REQUIRED/);
   assert.equal(m.discard('cmp4', 'd@example.test', 'ops@example.test'), 'discarded');
   assert.equal(m.replay('cmp4', 'd@example.test', 'ops@example.test'), 'not_quarantined');
+});
+
+test('replay refuses a record whose dead-letter row is no longer quarantined', () => {
+  const start = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter');
+  const end = sql.indexOf('CREATE OR REPLACE FUNCTION public.opscore_newsletter_discard_dead_letter');
+  const body = sql.slice(start, end);
+  assert.ok(start > -1 && end > start);
+  assert.ok(body.includes("AND d.status = 'quarantined'"));
+  assert.ok(body.includes("AND status = 'quarantined'"));
+});
+
+test('a discarded message can never be replayed or resent', () => {
+  const m = makeModel();
+  m.queue.set('cmp6|f@example.test', { status: 'queued', attempts: 0, last_error: null });
+  m.markFailed('cmp6', 'f@example.test', true, 'provider_400');
+  assert.equal(m.discard('cmp6', 'f@example.test', 'ops@example.test'), 'discarded');
+  assert.equal(m.replay('cmp6', 'f@example.test', 'ops@example.test'), 'not_quarantined');
+  assert.equal(m.queue.get('cmp6|f@example.test').status, 'failed');
+  assert.equal(m.dl.get('cmp6|f@example.test').status, 'discarded');
 });
 
 test('a quarantined send is never resent without an explicit replay', () => {
