@@ -29,8 +29,9 @@ test('visible source-map audit recognizes active keys and decodes HTML entities'
     }
   }));
   fs.writeFileSync(path.join(webDir, 'index.html'),
-    '<!doctype html><html><body><h1 data-i18n="visible.0001">Translated heading</h1>' +
-    '<p>OpsCore &middot; standalone surface</p></body></html>');
+    '<!doctype html><html><body><h1 data-i18n="visible.0001"></h1></body></html>');
+  fs.writeFileSync(path.join(webDir, 'dynamic-copy.js'),
+    'const label = "OpsCore &middot; standalone surface";');
 
   const run = spawnSync(process.execPath, [path.join(scriptDir, 'validate-visible-string-map-source.js')], {
     cwd: root,
