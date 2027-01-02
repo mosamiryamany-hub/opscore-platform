@@ -1,0 +1,63 @@
+{
+  "auditDate": "2027-01-02",
+  "repo": "mosamiryamany-hub/opscore-platform",
+  "mainSha": "935de9564607edb07559d6491aa67bcf07193eef",
+  "mainHeadCommit": "test(auth): pin current local-only authentication policy (#1358)",
+  "pr1343": {
+    "state": "open", "merged": false, "head": "83648b4bc7a40838b38782d3fdb55d6faf5906b2",
+    "base": "main", "mergeable": true, "mergeable_state": "behind",
+    "changed_files": 66, "additions": 162020, "deletions": 29534,
+    "title": "feat(web): three standalone sections — Customer Portal, Warehouse Console, Storefront"
+  },
+  "duplicationCheck": {
+    "method": "per-file blob sha comparison PR1343 head vs i18n/team3-unified-inventory-20270102 (fd366609)",
+    "filesCompared": 66, "identical": 29, "differing": 37, "absent": 0,
+    "conclusion": "PR1343 content is already carried by the team3 logical-merge chain; 37 files were superseded by #1354/#1355/#1356 fixes"
+  },
+  "surfacesOnMain": {
+    "portal.html": "EXISTS", "supply-chain.html": "EXISTS", "contact-center.html": "EXISTS",
+    "customer-portal.html": "MISSING", "warehouse-console.html": "MISSING",
+    "storefront.html": "MISSING", "commerce-store.html": "MISSING",
+    "hub-kit.js": "MISSING", "store-locale.js": "MISSING"
+  },
+  "testsRunOnMain": {
+    "team3_white_label_demo_contract": {"tests": 6, "pass": 6, "fail": 0},
+    "surface-i18n-parity": {"tests": 11, "pass": 11, "fail": 0},
+    "surface-states": {"tests": 8, "pass": 8, "fail": 0},
+    "surface-state-wiring": {"tests": 11, "pass": 11, "fail": 0},
+    "surface-accessibility-contract": {"tests": 16, "pass": 16, "fail": 0},
+    "three-surface-integration-contract": {"tests": 7, "pass": 7, "fail": 0},
+    "three-surface-separation": {"tests": 8, "pass": 8, "fail": 0},
+    "scripts/test/backup-freshness-gate": {"tests": 16, "pass": 16, "fail": 0}
+  },
+  "testsAbsentOnMain": ["web-sections-contract", "commerce-store-section-contract", "store-locale-section-contract", "i18n-single-source-2027"],
+  "testsAbsentReason": "these files exist only on PR1343 head and on i18n/team3-unified-inventory-20270102, not on main",
+  "composeParsed": {
+    "backend/docker-compose.self-hosted.yml": {"services": 6, "names": ["db","migrate","app","webhook-worker","backup-tools","caddy"]},
+    "backend/docker-compose.postgres.yml": {"services": 1, "names": ["db"]},
+    "observability/docker-compose.observability.yml": {"services": 9, "names": ["collector","prometheus","alertmanager","grafana","loki","promtail","node-exporter","postgres-exporter","blackbox-exporter"]},
+    "dockerDaemon": "UNAVAILABLE in sandbox - parser only, no runtime proof"
+  },
+  "observability": {
+    "staticAssets": ["observability/prometheus/rules/alerts-runtime.yml","alerts-operations.yml","alerts-platform.yml","sli-recording.yml","observability/grafana/dashboards/ops-runtime.json","security-business.json","observability/scripts/verify-alert-delivery.js","validate-dashboards.js","validate-log-pipeline.js","observability/ci/verify-grafana-render.js","run-load-evidence.js"],
+    "code": "backend/src/observability.js (prometheusMetrics, buildOtlpMetricsPayload, exportOtlp, redactSensitive)",
+    "thirdPartySdk": "none (0 hits for prom-client/opentelemetry/sentry in backend/src)",
+    "runtimeVerification": "NONE THIS TURN"
+  },
+  "objectStorage": {
+    "scripts": ["backend/scripts/offhost-backup-s3.js","backend/scripts/self-hosted-offhost-backup.js","backend/scripts/offhost-s3-local-protocol-acceptance.js","backend/scripts/run-recovery-drill.js","backend/scripts/backup-postgres-encrypted.js","backend/scripts/restore.js","backend/scripts/postgres-logical-restore-drill.js"],
+    "tests": ["backend/test/offhost_download_sha256_production.test.js","backend/test/self-hosted-offhost-backup.test.js","backend/test/offhost_backup_integrity_negative.test.js","backend/test/scheduled-postgres-backup-workflow.test.js"],
+    "b2CredentialsInShell": "NONE", "liveObjectStorageRun": "NOT EXECUTED"
+  },
+  "whiteLabel": {
+    "code": ["backend/src/branding-config.js"],
+    "webSurfaces": 0, "dbBrandingTable": "NOT FOUND in backend/db",
+    "verdict": "server-side config only; no tenant-facing white-label UI proven"
+  },
+  "blockers": {
+    "realTestEnvironment": "no OPSC_*/PG*/DATABASE_URL in sandbox; local 127.0.0.1:54329 rejects all known superuser roles",
+    "docker": "no daemon",
+    "b2": "no credentials in this shell",
+    "buyerDemoSeed": "seed-demo.js has organizationId but no 2-org/15-tech/50-work-order generator found"
+  }
+}
