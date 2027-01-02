@@ -1314,8 +1314,6 @@ async function main() {
     // Exercise a normal authenticated Store route outside the work-order allowlist.
     // The PostgreSQL worker tampers legacy tenant/user/access-mode GUCs after the
     // HMAC assertion is bound, but before each statement executes.
-    const signedCustomersA = await queryHttp(port, '/api/v1/customers', tokenA);
-    const signedCustomersB = await queryHttp(port, '/api/v1/customers', tokenB);
     const assertSessionAutobindCustomers = (label, response, expectedId, foreignId, expectedTenant) => {
       const rows = response.body;
       if (response.status !== 200
@@ -1332,10 +1330,28 @@ async function main() {
         }));
       }
     };
-    assertSessionAutobindCustomers('tenantA', signedCustomersA, synthetic.customerIds[0], synthetic.customerIds[1], tenantA);
-    assertSessionAutobindCustomers('tenantB', signedCustomersB, synthetic.customerIds[1], synthetic.customerIds[0], tenantB);
+    // Send Tenant A and Tenant B requests concurrently over distinct real
+    // authenticated HTTP sessions. Repeating the paired race makes accidental
+    // connection/session context bleed observable instead of relying on
+    // sequential request ordering.
+    const concurrentCustomerPairs = await Promise.all(Array.from({ length: 12 }, () =>
+      Promise.all([
+        queryHttp(port, '/api/v1/customers', tokenA),
+        queryHttp(port, '/api/v1/customers', tokenB)
+      ])
+    ));
+    for (const [index, [responseA, responseB]] of concurrentCustomerPairs.entries()) {
+      assertSessionAutobindCustomers('tenantA.concurrent.' + index, responseA,
+        synthetic.customerIds[0], synthetic.customerIds[1], tenantA);
+      assertSessionAutobindCustomers('tenantB.concurrent.' + index, responseB,
+        synthetic.customerIds[1], synthetic.customerIds[0], tenantB);
+    }
+    const signedCustomersA = concurrentCustomerPairs[0][0];
+    const signedCustomersB = concurrentCustomerPairs[0][1];
     signedSessionAutobindHttpProof.customersTenantA = 'PASS';
     signedSessionAutobindHttpProof.customersTenantB = 'PASS';
+    signedSessionAutobindHttpProof.concurrentPairs = concurrentCustomerPairs.length;
+    signedSessionAutobindHttpProof.concurrentRequests = concurrentCustomerPairs.length * 2;
     signedSessionAutobindHttpProof.rawGucTamperingIgnored = 'PASS';
 
 
