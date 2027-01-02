@@ -69,6 +69,11 @@ function resolveMapUpstreamTarget(reqUrl, apiKey = '') {
       if (!validGlyphPath(rest)) return null;
       return 'https://api.maptiler.com/fonts/' + encodePath(rest) + '?key=' + encodeURIComponent(key);
     }
+    if (pathname.startsWith('sprite/general')) {
+      const suffix = pathname.slice('sprite/general'.length);
+      if (!validSpriteSuffix(suffix)) return null;
+      return 'https://api.maptiler.com/sprites/general/sprite' + suffix + '?key=' + encodeURIComponent(key);
+    }
     if (pathname.startsWith('sprite/sprite')) {
       const suffix = pathname.slice('sprite/sprite'.length);
       if (!validSpriteSuffix(suffix)) return null;

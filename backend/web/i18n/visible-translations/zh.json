@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "zh",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "GeoJSON 几何（Polygon 或 MultiPolygon）",
     "1192": "已连接的API接口",
     "1193": "OSRM 服务需要托管并经过配置；不保证有实时流量。",
+    "1194": "新账户与访问权限仍需 OpsCore 所有者批准。请向 OpsCore 所有者索取邀请；不使用外部身份提供商或自助创建账户。",
+    "1195": "组织",
     "0001": "--:--:-- UTC",
     "0002": "— 在权利人签署一份提及本协议的书面《许可附表》之前，不授予任何许可",
     "0003": "— 占位符框架，不构成法律建议，亦非已公布的商业条款。",
@@ -1200,8 +1202,6 @@
     "0996": "短信通知",
     "0997": "快照的新鲜度",
     "0998": "快照历史记录",
-    "0999": "对队列进行排序",
-    "1194": "新账户与访问权限仍需 OpsCore 所有者批准。请向 OpsCore 所有者索取邀请；不使用外部身份提供商或自助创建账户。",
-    "1195": "组织"
+    "0999": "对队列进行排序"
   }
 }

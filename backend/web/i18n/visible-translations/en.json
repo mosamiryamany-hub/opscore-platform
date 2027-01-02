@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "en",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "source",
   "provider": "source",
   "humanReviewStatus": "source_language",
@@ -201,6 +201,8 @@
     "1191": "هندسة GeoJSON (Polygon أو MultiPolygon)",
     "1192": "واجهات API موصولة",
     "1193": "يتطلب خدمة OSRM مستضافة ومهيأة؛ لا يوجد ادعاء بحركة مرور حية.",
+    "1194": "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.",
+    "1195": "Organization",
     "0001": "--:--:-- UTC",
     "0002": "— no license is granted until the rights holder executes a written License Schedule referencing",
     "0003": "— placeholder scaffold, not legal advice, not published commercial terms.",
@@ -1029,7 +1031,7 @@
     "0826": "Recorded asset events",
     "0827": "Recorded asset events and 30-day failures.",
     "0828": "Recorded events",
-    "0829": "Recorded positions &amp; GIS features",
+    "0829": "Recorded positions & GIS features",
     "0830": "Records / signals",
     "0831": "Records returned",
     "0832": "Recovery bundle",
@@ -1199,9 +1201,7 @@
     "0996": "SMS notifications",
     "0997": "Snapshot freshness",
     "0998": "Snapshot history",
-    "0999": "Sort queue",
-    "1194": "New accounts and access remain subject to OpsCore owner approval. Ask the OpsCore owner for an invitation; no external identity provider or self-service account creation is used.",
-    "1195": "Organization"
+    "0999": "Sort queue"
   },
   "totalKeys": 1195
 }

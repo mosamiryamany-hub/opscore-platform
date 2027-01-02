@@ -23,7 +23,7 @@
     <span class="spacer"></span>
     <a class="btn btn--sm btn--ghost" href="/control-plane.html">Control Plane</a>
     <a class="btn btn--sm btn--ghost" href="/control-rooms.html">Control Rooms</a>
-    <button class="btn btn--sm btn--ghost" type="button" data-dir-toggle aria-label="Switch page language direction">ع</button>
+    <button class="btn btn--sm btn--ghost" type="button" data-dir-toggle aria-label="Switch page language direction">⇄</button>
     <button class="btn btn--sm" id="refreshMap" type="button">Refresh recorded check-ins</button>
   </header>
   <main id="main">
@@ -46,6 +46,13 @@
         <!-- Sensitive worker and vehicle coordinates stay on same-origin services. External map assets remain disabled by policy (ADR-006). -->
         <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="local" data-tileset-url="/api/v1/dispatcher-map/v2?tile=tileset.json" role="region" aria-label="Map of authorized technician check-ins and fresh fleet telemetry"></div>
         <p class="map-attribution" id="mapAttribution" hidden>OpsCore local GIS · no external map provider</p>
+        <section class="route-controls" aria-labelledby="placeSearchTitle">
+          <div><strong id="placeSearchTitle">Place search</strong><p>Search places via the platform geocoder (MapTiler on the server). The API key never loads in the browser.</p></div>
+          <label>Query<input id="placeSearch" type="search" maxlength="120" placeholder="City, street, or landmark" autocomplete="off"></label>
+          <button id="placeSearchBtn" type="button">Search</button>
+          <ul id="placeSearchResults" role="listbox" aria-label="Place search results"></ul>
+          <p id="placeSearchStatus" role="status" aria-live="polite"></p>
+        </section>
         <section class="route-controls" aria-labelledby="routeControlsTitle">
           <div><strong id="routeControlsTitle">Road routing</strong><p>Choose two recorded technician positions. Road distance and travel-time estimate require an owner-operated OSRM service; no public demo or straight-line fallback is used.</p></div>
           <label>Origin<select id="routeOrigin"><option value="">Select a recorded position</option></select></label>

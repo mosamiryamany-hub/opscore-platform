@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="en" dir="auto">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b18"><title>OpsCore · Customer Access Administration</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/design-tokens.css"><link rel="stylesheet" href="/supply-chain.css">  <link rel="stylesheet" href="/platform-language.css">
+<style>
+/* Keep the customer sign-in form within narrow RTL viewports. */
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+body{margin:0}
+.sc-top,.sc-top>*{min-width:0;max-width:100%;box-sizing:border-box}
+.sc-shell{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.sc-login,.sc-login form,.sc-login label,.sc-login input,.sc-login button{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.sc-login form{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.sc-login label{width:auto;min-width:0;overflow-wrap:anywhere;word-break:normal}
+.sc-login{margin-inline:auto}
+/* Prevent intrinsic grid children and long status text from expanding the RTL login panel. */
+.sc-login form>*{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.sc-login form label>*{min-width:0;max-width:100%}
+.sc-login form input{display:block;width:100%;min-width:0;max-width:100%}
+</style>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="sc-top"><div class="brand"><span class="mark" data-branding-logo></span><span><b data-branding-platform>OpsCore</b><small>Customer Access Administration</small></span></div><span class="spacer"></span><a class="btn btn--sm" href="/portal.html">Customer Portal</a><a class="btn btn--sm" href="/supply-chain.html">Warehouse Operations</a><span id="identity" class="sc-identity">Authentication required</span></header>

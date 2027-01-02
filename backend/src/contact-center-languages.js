@@ -148,10 +148,7 @@ function summary() {
     uniqueLanguageCodes: unique.length,
     duplicateRows: [],
     rtlLanguageCodes: [...RTL_CODES],
-    qualifiedForProduction: 0,
-    translationProvenance: 'machine_assisted_draft',
-    nativeReviewStatus: 'not_native_reviewed',
-    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. Every language is a machine-assisted draft and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported.'
+    qualifiedForProduction: 0
   };
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "fr",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "DeepL (placeholders restored)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "Géométrie GeoJSON (Polygone ou MultiPolygone)",
     "1192": "Interfaces API connectées",
     "1193": "Le service OSRM nécessite un hébergement et une configuration ; il n'y a pas de trafic réel.",
+    "1194": "Les nouveaux comptes et accès restent soumis à l'approbation du propriétaire OpsCore. Demandez une invitation au propriétaire OpsCore ; aucun fournisseur d'identité externe ni création de compte en libre-service n'est utilisé.",
+    "1195": "Organisation",
     "0001": "--:--:-- UTC",
     "0002": "— aucune licence n'est accordée tant que le titulaire des droits n'a pas signé un avenant de licence écrit faisant référence à",
     "0003": "— structure provisoire, ne constitue pas un avis juridique ni des conditions commerciales publiées.",
@@ -1200,8 +1202,6 @@
     "0996": "Notifications par SMS",
     "0997": "Actualité des instantanés",
     "0998": "Historique des instantanés",
-    "0999": "Trier la file d'attente",
-    "1194": "Les nouveaux comptes et accès restent soumis à l'approbation du propriétaire OpsCore. Demandez une invitation au propriétaire OpsCore ; aucun fournisseur d'identité externe ni création de compte en libre-service n'est utilisé.",
-    "1195": "Organisation"
+    "0999": "Trier la file d'attente"
   }
 }

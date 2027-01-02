@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.visible-translations.v1",
   "locale": "id",
-  "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+  "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
   "provenance": "machine_draft",
   "provider": "Google Translate gtx (machine draft; not native reviewed)",
   "humanReviewStatus": "not_native_reviewed",
@@ -202,6 +202,8 @@
     "1191": "Bagaimana GeoJSON (Poligon atau MultiPoligon)",
     "1192": "Ini adalah API yang digunakan",
     "1193": "Layanan OSRM لا يوجد ادعاء بحركة مرور حية.",
+    "1194": "Akun dan akses baru tetap memerlukan persetujuan pemilik OpsCore. Minta undangan kepada pemilik OpsCore; tidak ada penyedia identitas eksternal atau pembuatan akun mandiri yang digunakan.",
+    "1195": "Organisasi",
     "0001": "--:--:-- UTC",
     "0002": "— tidak ada lisensi yang diberikan sampai pemegang hak melaksanakan referensi Jadwal Lisensi tertulis",
     "0003": "— perancah placeholder, bukan nasihat hukum, bukan istilah komersial yang dipublikasikan.",
@@ -1200,8 +1202,6 @@
     "0996": "Notifikasi SMS",
     "0997": "Kesegaran potret",
     "0998": "Riwayat cuplikan",
-    "0999": "Urutkan antrian",
-    "1194": "Akun dan akses baru tetap memerlukan persetujuan pemilik OpsCore. Minta undangan kepada pemilik OpsCore; tidak ada penyedia identitas eksternal atau pembuatan akun mandiri yang digunakan.",
-    "1195": "Organisasi"
+    "0999": "Urutkan antrian"
   }
 }

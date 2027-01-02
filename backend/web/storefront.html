@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0f0a">
+  <meta name="description" content="OpsCore Storefront — browse the live catalog, build a cart and submit a purchase request that the warehouse fulfils.">
+  <title data-i18n="visible.1432">OpsCore Storefront</title>
+  <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/design-tokens.css">
+  <link rel="stylesheet" href="/storefront.css">
+  <script src="/i18n/i18n-loader.js"></script>
+</head>
+<body class="sf" data-opscore-surface="storefront">
+  <a class="hub-skip" href="#sfMain">Skip to content</a>
+  <header class="sf-top">
+    <div class="sf-brand"><span class="sf-mark" aria-hidden="true"></span><span><b>OpsCore</b><small data-i18n="visible.1433">Storefront</small></span></div>
+    <p class="sf-search"><label for="sfQuery" data-i18n="visible.1434">Search the catalog</label><input id="sfQuery" type="search" placeholder="SKU, name or category" autocomplete="off"></p>
+    <nav class="sf-nav" aria-label="Storefront navigation">
+      <a class="sf-link" href="/customer-portal.html" data-i18n="visible.1435">My portal</a>
+      <a class="sf-link" href="/">Home</a>
+    </nav>
+  </header>
+  <main id="sfMain" class="sf-main">
+    <noscript><p role="alert">OpsCore needs JavaScript for live data. Enable it to use this surface.</p></noscript>
+    <section class="sf-hero">
+      <p class="sf-eyebrow" data-i18n="visible.1436">LIVE CATALOG</p>
+      <h1 data-i18n="visible.1437">Order from the warehouse that actually holds the stock</h1>
+      <p class="sf-lead" data-i18n="visible.1202">Prices and availability come from the same inventory the warehouse team works in. A submitted request becomes a real order you can follow in the customer portal.</p>
+    </section>
+    <div class="sf-layout">
+      <section class="sf-panel" aria-labelledby="sfCatalogTitle">
+        <div class="sf-panel-head"><h2 id="sfCatalogTitle" data-i18n="visible.1398">Catalog</h2><span id="sfCount" class="sf-count">—</span></div>
+        <div id="sfCatalog" aria-live="polite"></div>
+      </section>
+      <aside class="sf-panel sf-cart" aria-labelledby="sfCartTitle">
+        <div class="sf-panel-head"><h2 id="sfCartTitle" data-i18n="visible.1439">Your request</h2><span id="sfCartCount" class="sf-count">0</span></div>
+        <ul id="sfCartLines" class="sf-cart-lines"></ul>
+        <p id="sfCartTotal" class="sf-total" data-i18n="visible.1407">Total: —</p>
+        <label class="sf-notes" for="sfNotes" data-i18n="visible.1440">Notes for the warehouse (optional)
+          <textarea id="sfNotes" rows="3" maxlength="500"></textarea>
+        </label>
+        <button id="sfSubmit" type="button" class="sf-btn sf-btn--primary" disabled>Submit purchase request</button>
+        <p id="sfCartMsg" class="hub-toast" role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+    <section class="sf-panel" aria-labelledby="sfOrdersTitle">
+      <div class="sf-panel-head"><h2 id="sfOrdersTitle" data-i18n="visible.1441">Your submitted requests</h2><button id="sfRefreshOrders" type="button" class="sf-btn sf-btn--ghost">Refresh</button></div>
+      <div id="sfOrders" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/hub-kit.js"></script>
+  <script src="/storefront.js"></script>
+</body>
+</html>

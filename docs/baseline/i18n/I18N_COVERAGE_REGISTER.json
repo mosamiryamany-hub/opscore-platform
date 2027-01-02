@@ -1,21 +1,36 @@
 {
-  "generatedAt": "2026-12-26T18:49:28.720Z",
+  "generatedAt": "2027-01-02T08:20:58.747Z",
   "totals": {
-    "pages": 27,
-    "wiredPages": 27,
+    "pages": 31,
+    "wiredPages": 31,
     "unwiredPages": 0,
-    "hardcodedStrings": 1590,
-    "keyedStrings": 335,
+    "hardcodedStrings": 1870,
+    "keyedStrings": 398,
     "locales": 100,
     "localesParsed": 100,
     "englishCatalogKeys": 499,
     "machineNoticeLocales": 22,
-    "sourceNoticeLocales": 1,
-    "localesMissingMachineNotice": 77,
+    "sourceNoticeLocales": 0,
+    "localesMissingMachineNotice": 78,
     "sourceLocales": 1,
-    "machineDraftLocales": 99
+    "machineDraftLocales": 99,
+    "sourceFallbackKeys": 249,
+    "sourceFallbackAliases": 64
   },
   "pages": [
+    {
+      "page": "commerce-store.html",
+      "wired": true,
+      "loader": true,
+      "switcher": false,
+      "keyedStrings": 25,
+      "hardcodedStrings": 33,
+      "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
+      "sampleMissing": [],
+      "rtlAware": true
+    },
     {
       "page": "contact-center-room.html",
       "wired": true,
@@ -74,7 +89,7 @@
       "loader": false,
       "switcher": true,
       "keyedStrings": 0,
-      "hardcodedStrings": 90,
+      "hardcodedStrings": 91,
       "keysMissingFromEn": 0,
       "localLanguageCopy": "none",
       "localCopyMissing": [],
@@ -93,6 +108,19 @@
       "localCopyMissing": [],
       "sampleMissing": [],
       "rtlAware": false
+    },
+    {
+      "page": "customer-portal.html",
+      "wired": true,
+      "loader": true,
+      "switcher": false,
+      "keyedStrings": 12,
+      "hardcodedStrings": 20,
+      "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
+      "sampleMissing": [],
+      "rtlAware": true
     },
     {
       "page": "customer-support.html",
@@ -139,7 +167,7 @@
       "loader": false,
       "switcher": true,
       "keyedStrings": 0,
-      "hardcodedStrings": 54,
+      "hardcodedStrings": 58,
       "keysMissingFromEn": 0,
       "localLanguageCopy": "none",
       "localCopyMissing": [],
@@ -164,8 +192,8 @@
       "wired": true,
       "loader": true,
       "switcher": true,
-      "keyedStrings": 0,
-      "hardcodedStrings": 82,
+      "keyedStrings": 2,
+      "hardcodedStrings": 86,
       "keysMissingFromEn": 0,
       "localLanguageCopy": "none",
       "localCopyMissing": [],
@@ -277,6 +305,19 @@
       "rtlAware": true
     },
     {
+      "page": "storefront.html",
+      "wired": true,
+      "loader": true,
+      "switcher": false,
+      "keyedStrings": 12,
+      "hardcodedStrings": 18,
+      "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
+      "sampleMissing": [],
+      "rtlAware": true
+    },
+    {
       "page": "supply-chain.html",
       "wired": true,
       "loader": true,
@@ -342,6 +383,19 @@
       "rtlAware": false
     },
     {
+      "page": "warehouse-console.html",
+      "wired": true,
+      "loader": true,
+      "switcher": false,
+      "keyedStrings": 12,
+      "hardcodedStrings": 26,
+      "keysMissingFromEn": 0,
+      "localLanguageCopy": "none",
+      "localCopyMissing": [],
+      "sampleMissing": [],
+      "rtlAware": true
+    },
+    {
       "page": "workflow-command-room.html",
       "wired": true,
       "loader": false,
@@ -360,7 +414,7 @@
       "loader": false,
       "switcher": true,
       "keyedStrings": 0,
-      "hardcodedStrings": 42,
+      "hardcodedStrings": 216,
       "keysMissingFromEn": 0,
       "localLanguageCopy": "none",
       "localCopyMissing": [],
@@ -467,8 +521,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -571,8 +625,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1085,9 +1139,9 @@
       "nonEmpty": 499,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -1189,8 +1243,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1293,8 +1347,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1397,8 +1451,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1501,8 +1555,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1605,8 +1659,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1709,8 +1763,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1813,8 +1867,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -1917,9 +1971,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -2021,8 +2075,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -2125,8 +2179,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -2229,8 +2283,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -2333,9 +2387,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -2437,8 +2491,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -2541,9 +2595,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -3055,9 +3109,9 @@
       "nonEmpty": 499,
       "identicalToEnglish": 499,
       "provenance": "source",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "source_language_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -3159,8 +3213,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3263,8 +3317,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3367,8 +3421,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3471,8 +3525,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3575,8 +3629,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3679,9 +3733,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -3783,8 +3837,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3887,8 +3941,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -3991,8 +4045,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -4095,9 +4149,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -4199,8 +4253,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -4303,8 +4357,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -4407,9 +4461,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -4511,8 +4565,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -4615,8 +4669,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -4719,9 +4773,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -4823,9 +4877,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -4927,8 +4981,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5031,8 +5085,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5135,8 +5189,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5239,8 +5293,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5343,9 +5397,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -5447,8 +5501,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5551,8 +5605,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5655,8 +5709,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5759,8 +5813,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5863,8 +5917,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -5967,8 +6021,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6071,8 +6125,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6175,8 +6229,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6279,8 +6333,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6383,8 +6437,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6487,8 +6541,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6591,8 +6645,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6695,8 +6749,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -6799,9 +6853,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -6903,8 +6957,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7007,8 +7061,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7111,8 +7165,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7215,8 +7269,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7319,8 +7373,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7423,8 +7477,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7527,9 +7581,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -7631,8 +7685,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7735,9 +7789,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -7839,8 +7893,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -7943,8 +7997,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8047,8 +8101,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8151,9 +8205,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -8255,8 +8309,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8359,8 +8413,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8463,8 +8517,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8567,8 +8621,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8671,8 +8725,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8775,8 +8829,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8879,8 +8933,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -8983,8 +9037,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9087,8 +9141,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9191,8 +9245,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9295,8 +9349,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9399,8 +9453,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9503,8 +9557,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9607,8 +9661,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9711,9 +9765,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -9815,8 +9869,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -9919,8 +9973,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10023,8 +10077,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10127,8 +10181,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10231,8 +10285,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10335,8 +10389,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10439,9 +10493,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -10543,8 +10597,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10647,9 +10701,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -10751,9 +10805,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -10855,8 +10909,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -10959,9 +11013,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -11063,8 +11117,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -11167,8 +11221,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -11271,8 +11325,8 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
       "machineNoticeStatus": "bundle_missing",
       "visibleBundleParsed": false,
       "visibleBundleKeys": 0
@@ -11375,9 +11429,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -11479,9 +11533,9 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     },
@@ -11583,21 +11637,527 @@
       "nonEmpty": 89,
       "identicalToEnglish": 0,
       "provenance": "machine_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "machineNotice": true,
-      "machineNoticeStatus": "machine_draft_notice_present",
+      "nativeReviewStatus": "unknown",
+      "machineNotice": false,
+      "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
       "visibleBundleKeys": 1195
     }
   ],
   "visibleCoverage": {
-    "sourceCommit": "cd3f2e25ded4a3ba79b06d3c593363683978fc6e",
+    "sourceCommit": "680211279ab45cc4ac16d78d24fb1d246711354c",
     "totals": {
-      "pageCount": 27,
+      "pageCount": 31,
       "uniqueStrings": 1195,
-      "sourceEntries": 1196
+      "sourceEntries": 1195
     },
     "pages": [
+      {
+        "page": "commerce-store.html",
+        "uniqueVisibleStrings": 0,
+        "locales": {
+          "af": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "am": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ar": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "as": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ay": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "az": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "be": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ber": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "cs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "da": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "de": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "dv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "el": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "en": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "et": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ff": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fj": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ha": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "id": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "is": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "it": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ja": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ka": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "km": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ko": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ks": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ktu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ku": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ln": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ne": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "no": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ny": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "om": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "or": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ps": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "qu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ro": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ru": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rw": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sat": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "si": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "so": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sq": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ss": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "st": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ta": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "th": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ti": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "to": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ts": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "uk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ur": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ve": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "vi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "wo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "xh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yue": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          }
+        }
+      },
       {
         "page": "contact-center-room.html",
         "uniqueVisibleStrings": 0,
@@ -14130,6 +14690,512 @@
       },
       {
         "page": "customer-admin.html",
+        "uniqueVisibleStrings": 0,
+        "locales": {
+          "af": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "am": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ar": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "as": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ay": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "az": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "be": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ber": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "cs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "da": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "de": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "dv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "el": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "en": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "et": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ff": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fj": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ha": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "id": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "is": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "it": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ja": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ka": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "km": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ko": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ks": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ktu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ku": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ln": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ne": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "no": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ny": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "om": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "or": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ps": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "qu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ro": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ru": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rw": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sat": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "si": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "so": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sq": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ss": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "st": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ta": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "th": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ti": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "to": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ts": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "uk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ur": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ve": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "vi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "wo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "xh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yue": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          }
+        }
+      },
+      {
+        "page": "customer-portal.html",
         "uniqueVisibleStrings": 0,
         "locales": {
           "af": {
@@ -21719,6 +22785,512 @@
         }
       },
       {
+        "page": "storefront.html",
+        "uniqueVisibleStrings": 0,
+        "locales": {
+          "af": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "am": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ar": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "as": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ay": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "az": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "be": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ber": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "cs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "da": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "de": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "dv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "el": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "en": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "et": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ff": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fj": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ha": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "id": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "is": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "it": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ja": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ka": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "km": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ko": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ks": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ktu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ku": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ln": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ne": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "no": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ny": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "om": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "or": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ps": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "qu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ro": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ru": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rw": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sat": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "si": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "so": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sq": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ss": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "st": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ta": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "th": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ti": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "to": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ts": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "uk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ur": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ve": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "vi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "wo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "xh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yue": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          }
+        }
+      },
+      {
         "page": "supply-chain.html",
         "uniqueVisibleStrings": 0,
         "locales": {
@@ -24249,6 +25821,512 @@
         }
       },
       {
+        "page": "warehouse-console.html",
+        "uniqueVisibleStrings": 0,
+        "locales": {
+          "af": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "am": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ar": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "as": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ay": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "az": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "be": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ber": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "bs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "cs": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "da": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "de": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "dv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "el": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "en": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "et": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ff": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fj": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "fr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "gu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ha": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "hu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "id": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "is": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "it": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ja": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ka": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "km": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "kn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ko": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ks": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ktu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ku": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ln": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "lv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "mr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ne": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "no": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "nr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ny": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "om": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "or": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pa": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ps": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "pt": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "qu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ro": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ru": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "rw": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sat": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "si": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sm": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "so": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sq": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ss": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "st": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "sv": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ta": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tg": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "th": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ti": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tig": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tl": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tn": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "to": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "tr": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ts": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "uk": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ur": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "ve": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "vi": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "wo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "xh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yo": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "yue": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zh": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          },
+          "zu": {
+            "translated": 0,
+            "total": 0,
+            "percent": 100
+          }
+        }
+      },
+      {
         "page": "workflow-command-room.html",
         "uniqueVisibleStrings": 0,
         "locales": {
@@ -25963,6 +28041,326 @@
         "bundlePresent": true
       }
     ],
-    "pageLocaleEntries": 0
+    "pageLocaleEntries": 0,
+    "sourceFallbacks": {
+      "count": 249,
+      "keys": [
+        "visible.1196",
+        "visible.1197",
+        "visible.1198",
+        "visible.1199",
+        "visible.1200",
+        "visible.1201",
+        "visible.1202",
+        "visible.1203",
+        "visible.1204",
+        "visible.1205",
+        "visible.1206",
+        "visible.1207",
+        "visible.1208",
+        "visible.1209",
+        "visible.1210",
+        "visible.1211",
+        "visible.1212",
+        "visible.1213",
+        "visible.1214",
+        "visible.1215",
+        "visible.1216",
+        "visible.1217",
+        "visible.1218",
+        "visible.1219",
+        "visible.1220",
+        "visible.1221",
+        "visible.1222",
+        "visible.1223",
+        "visible.1224",
+        "visible.1225",
+        "visible.1226",
+        "visible.1227",
+        "visible.1228",
+        "visible.1229",
+        "visible.1230",
+        "visible.1231",
+        "visible.1232",
+        "visible.1233",
+        "visible.1234",
+        "visible.1235",
+        "visible.1236",
+        "visible.1237",
+        "visible.1238",
+        "visible.1239",
+        "visible.1240",
+        "visible.1241",
+        "visible.1242",
+        "visible.1243",
+        "visible.1244",
+        "visible.1245",
+        "visible.1246",
+        "visible.1247",
+        "visible.1248",
+        "visible.1249",
+        "visible.1250",
+        "visible.1251",
+        "visible.1252",
+        "visible.1253",
+        "visible.1254",
+        "visible.1255",
+        "visible.1256",
+        "visible.1257",
+        "visible.1258",
+        "visible.1259",
+        "visible.1260",
+        "visible.1261",
+        "visible.1262",
+        "visible.1263",
+        "visible.1264",
+        "visible.1265",
+        "visible.1266",
+        "visible.1267",
+        "visible.1268",
+        "visible.1269",
+        "visible.1270",
+        "visible.1271",
+        "visible.1272",
+        "visible.1273",
+        "visible.1274",
+        "visible.1275",
+        "visible.1276",
+        "visible.1277",
+        "visible.1278",
+        "visible.1279",
+        "visible.1280",
+        "visible.1281",
+        "visible.1282",
+        "visible.1283",
+        "visible.1284",
+        "visible.1285",
+        "visible.1286",
+        "visible.1287",
+        "visible.1288",
+        "visible.1289",
+        "visible.1290",
+        "visible.1291",
+        "visible.1292",
+        "visible.1293",
+        "visible.1294",
+        "visible.1295",
+        "visible.1296",
+        "visible.1297",
+        "visible.1298",
+        "visible.1299",
+        "visible.1300",
+        "visible.1301",
+        "visible.1302",
+        "visible.1303",
+        "visible.1304",
+        "visible.1305",
+        "visible.1306",
+        "visible.1307",
+        "visible.1308",
+        "visible.1309",
+        "visible.1310",
+        "visible.1311",
+        "visible.1312",
+        "visible.1313",
+        "visible.1314",
+        "visible.1315",
+        "visible.1316",
+        "visible.1317",
+        "visible.1318",
+        "visible.1319",
+        "visible.1320",
+        "visible.1321",
+        "visible.1322",
+        "visible.1323",
+        "visible.1324",
+        "visible.1325",
+        "visible.1326",
+        "visible.1327",
+        "visible.1328",
+        "visible.1329",
+        "visible.1330",
+        "visible.1331",
+        "visible.1332",
+        "visible.1333",
+        "visible.1334",
+        "visible.1335",
+        "visible.1336",
+        "visible.1337",
+        "visible.1338",
+        "visible.1339",
+        "visible.1340",
+        "visible.1341",
+        "visible.1342",
+        "visible.1343",
+        "visible.1344",
+        "visible.1345",
+        "visible.1346",
+        "visible.1347",
+        "visible.1348",
+        "visible.1349",
+        "visible.1350",
+        "visible.1351",
+        "visible.1352",
+        "visible.1353",
+        "visible.1354",
+        "visible.1355",
+        "visible.1356",
+        "visible.1357",
+        "visible.1358",
+        "visible.1359",
+        "visible.1360",
+        "visible.1361",
+        "visible.1362",
+        "visible.1363",
+        "visible.1364",
+        "visible.1365",
+        "visible.1366",
+        "visible.1367",
+        "visible.1368",
+        "visible.1369",
+        "visible.1370",
+        "visible.1371",
+        "visible.1372",
+        "visible.1373",
+        "visible.1374",
+        "visible.1375",
+        "visible.1376",
+        "visible.1380",
+        "visible.1381",
+        "visible.1382",
+        "visible.1383",
+        "visible.1384",
+        "visible.1385",
+        "visible.1386",
+        "visible.1387",
+        "visible.1388",
+        "visible.1389",
+        "visible.1390",
+        "visible.1391",
+        "visible.1392",
+        "visible.1393",
+        "visible.1394",
+        "visible.1395",
+        "visible.1396",
+        "visible.1397",
+        "visible.1398",
+        "visible.1399",
+        "visible.1400",
+        "visible.1401",
+        "visible.1402",
+        "visible.1403",
+        "visible.1404",
+        "visible.1405",
+        "visible.1406",
+        "visible.1407",
+        "visible.1408",
+        "visible.1409",
+        "visible.1410",
+        "visible.1411",
+        "visible.1412",
+        "visible.1413",
+        "visible.1414",
+        "visible.1415",
+        "visible.1416",
+        "visible.1417",
+        "visible.1418",
+        "visible.1419",
+        "visible.1420",
+        "visible.1421",
+        "visible.1422",
+        "visible.1423",
+        "visible.1424",
+        "visible.1425",
+        "visible.1426",
+        "visible.1427",
+        "visible.1428",
+        "visible.1429",
+        "visible.1430",
+        "visible.1431",
+        "visible.1432",
+        "visible.1433",
+        "visible.1434",
+        "visible.1435",
+        "visible.1436",
+        "visible.1437",
+        "visible.1438",
+        "visible.1439",
+        "visible.1440",
+        "visible.1441",
+        "visible.1442",
+        "visible.1443",
+        "visible.1444",
+        "visible.1445",
+        "visible.1446",
+        "visible.1447"
+      ],
+      "aliases": {
+        "visible.1201": "visible.1380",
+        "visible.1202": "visible.1381",
+        "visible.1301": "visible.1382",
+        "visible.fix0001": "visible.1383",
+        "visible.fix0002": "visible.1384",
+        "visible.fix0003": "visible.1385",
+        "visible.fix0004": "visible.1386",
+        "visible.fix0005": "visible.1387",
+        "visible.fix0006": "visible.1388",
+        "visible.fix0007": "visible.1389",
+        "visible.fix0008": "visible.1390",
+        "visible.fix0009": "visible.1391",
+        "visible.fix0010": "visible.1392",
+        "visible.fix0011": "visible.1393",
+        "visible.fix0012": "visible.1394",
+        "visible.fix0013": "visible.1395",
+        "visible.fix0014": "visible.1396",
+        "visible.fix0015": "visible.1397",
+        "visible.fix0016": "visible.1398",
+        "visible.fix0017": "visible.1399",
+        "visible.fix0018": "visible.1400",
+        "visible.fix0019": "visible.1401",
+        "visible.fix0020": "visible.1402",
+        "visible.fix0021": "visible.1403",
+        "visible.fix0022": "visible.1404",
+        "visible.fix0023": "visible.1405",
+        "visible.fix0024": "visible.1406",
+        "visible.fix0025": "visible.1407",
+        "visible.fix0026": "visible.1408",
+        "visible.fix0027": "visible.1409",
+        "visible.fix0028": "visible.1410",
+        "visible.fix0029": "visible.1411",
+        "visible.fix0030": "visible.1412",
+        "visible.fix0031": "visible.1413",
+        "visible.fix0032": "visible.1414",
+        "visible.fix0033": "visible.1415",
+        "visible.fix0034": "visible.1416",
+        "visible.fix0035": "visible.1417",
+        "visible.fix0036": "visible.1418",
+        "visible.fix0037": "visible.1419",
+        "visible.fix0038": "visible.1420",
+        "visible.fix0039": "visible.1421",
+        "visible.fix0040": "visible.1422",
+        "visible.fix0041": "visible.1302",
+        "visible.fix0042": "visible.1423",
+        "visible.fix0043": "visible.1424",
+        "visible.fix0044": "visible.1357",
+        "visible.fix0045": "visible.1425",
+        "visible.fix0046": "visible.1426",
+        "visible.fix0047": "visible.1427",
+        "visible.fix0048": "visible.1428",
+        "visible.fix0049": "visible.1429",
+        "visible.fix0050": "visible.1430",
+        "visible.fix0051": "visible.1431",
+        "visible.fix0052": "visible.1432",
+        "visible.fix0053": "visible.1433",
+        "visible.fix0054": "visible.1434",
+        "visible.fix0055": "visible.1435",
+        "visible.fix0056": "visible.1436",
+        "visible.fix0057": "visible.1437",
+        "visible.fix0058": "visible.1438",
+        "visible.fix0059": "visible.1439",
+        "visible.fix0060": "visible.1440",
+        "visible.fix0061": "visible.1441"
+      }
+    }
   }
 }

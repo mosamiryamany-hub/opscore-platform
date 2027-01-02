@@ -1,8 +1,8 @@
 {
   "schemaVersion": "opscore.i18n-forensic-audit.v1",
-  "generatedAt": "2026-12-26T18:49:29.409Z",
+  "generatedAt": "2027-01-02T02:14:20.035Z",
   "release": "0.11.62",
-  "auditScope": "locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring",
+  "auditScope": "locale file integrity, structural completeness, registry alignment, and runtime-safe provenance-copy removal",
   "explicitNonClaims": [
     "No native-speaker linguistic approval is asserted.",
     "No ASR/TTS or live provider quality is asserted.",
@@ -52,13 +52,15 @@
       }
     },
     {
-      "id": "04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION",
-      "title": "Machine-translation notice is wired into the contact-center runtime safely",
+      "id": "04_RUNTIME_PROVENANCE_COPY_REMOVAL_AND_SAFE_INTEGRATION",
+      "title": "Customer-facing provenance copy is absent while Contact Center localization remains wired",
       "status": "PASS",
       "detail": {
-        "localizedNoticeSelector": true,
+        "legacyNoticeTargetShipped": false,
+        "legacyProvenanceCleanupAvailable": true,
+        "provenanceAttributeRemoved": true,
+        "customerFacingProvenanceCopy": false,
         "scriptOrder": "loader-before-contact-center",
-        "textContentRendering": true,
         "unsafeInnerHtmlAssignment": false,
         "testFilesPresent": 2
       }

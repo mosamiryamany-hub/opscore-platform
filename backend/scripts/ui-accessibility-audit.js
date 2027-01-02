@@ -25,10 +25,25 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
   fs.mkdirSync(outputDir, { recursive: true });
   try {
     for (const file of pages) {
-      const page = await browser.newPage({ viewport: viewports[0] });
+      const context = await browser.newContext({ viewport: viewports[0], serviceWorkers: 'block' });
+      const page = await context.newPage();
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(String(error)));
-      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'networkidle', timeout: 30000 });
+      await page.route('**/*', route => {
+        const requestUrl = new URL(route.request().url());
+        if (requestUrl.origin !== new URL(baseURL).origin) return route.abort();
+        // Static visual/accessibility harness only: provide an inert, empty API response.
+        // Backend integration and tenant-data proofs run in their separate live-Postgres jobs.
+        if (requestUrl.pathname.startsWith('/api/')) {
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: true, data: [], items: [], results: [] })
+          });
+        }
+        return route.continue();
+      });
+      const response = await page.goto(new URL(file, baseURL + '/').toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
       if (!response || !response.ok()) report.failures.push({ file, kind: 'http', status: response && response.status() });
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -69,7 +84,7 @@ const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'cus
       report.axe.push({ file, ...axe });
       for (const violation of axe.violations.filter(v => ['critical', 'serious'].includes(v.impact))) report.failures.push({ file, kind: 'axe-' + violation.impact, violation: violation.id, nodes: violation.nodes });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
-      await page.close();
+      await context.close();
     }
   } finally { await browser.close(); }
   const out = path.join(outputDir, 'report.json');
