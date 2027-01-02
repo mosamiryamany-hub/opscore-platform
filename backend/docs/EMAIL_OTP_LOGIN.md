@@ -20,7 +20,7 @@
 | `OPSC_NOTIFY_EMAIL_API_KEY` | provider API key |
 | `OPSC_NOTIFY_EMAIL_FROM` | verified sender |
 
-Fallback: if `OPSC_EMAIL_OTP_SECRET` is unset, `OIDC_STATE_SECRET` (≥32) may be used.
+The historical OTP secret fallback below is not active and must not be configured for login. Notification credentials are separate from authentication.
 
 ## Routes
 
