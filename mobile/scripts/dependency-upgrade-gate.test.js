@@ -19,5 +19,6 @@ test('mobile dependency gate validates the current SDK 58 / React Native lockfil
   assert.deepEqual(report.current.plist, ['5.1.2']);
   assert.deepEqual(report.current.glob, []);
   assert.deepEqual(report.current.minimatch, ['11.0.10']);
+  assert.deepEqual(report.current.ws, ['7.5.16', '7.5.16', '8.23.4']);
   assert.ok(report.checks.every(check => check.status === 'PASS'));
 });

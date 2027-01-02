@@ -1,5 +1,5 @@
 {
-  "components": 540,
+  "components": 539,
   "dependenciesWithEdges": 282,
   "format": "CycloneDX 1.6",
   "note": "Generated from committed npm package-lock.json files. This is an inventory/provenance input, not a vulnerability verdict.",
@@ -10,5 +10,5 @@
     "mobile/package-lock.json"
   ],
   "status": "PASS",
-  "timestamp": "2026-12-30T09:03:49.000Z"
+  "timestamp": "2027-01-02T02:49:39.000Z"
 }
