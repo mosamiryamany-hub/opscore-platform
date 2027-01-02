@@ -148,7 +148,22 @@ async function waitForArabicLocale(page) {
         await page.keyboard.press('Home');
         const homeKey = await page.evaluate(() => ({ focused: document.activeElement?.id, selected: document.activeElement?.getAttribute('aria-selected') }));
         if (homeKey.focused !== 'inventory-tab' || homeKey.selected !== 'true') report.failures.push({ file, kind: 'warehouse-tab-home', result: homeKey });
-        report.pages.push({ file, viewport: 'keyboard-tabs', rightArrow, endKey, homeKey });
+        await page.evaluate(() => {
+          document.documentElement.dir = 'rtl';
+          document.getElementById('inventory-tab').focus();
+        });
+        await page.keyboard.press('ArrowRight');
+        const rtlRight = await page.evaluate(() => ({
+          focused: document.activeElement?.id,
+          selected: document.activeElement?.getAttribute('aria-selected'),
+          panelHidden: document.getElementById('tab-cycle-counts')?.hidden,
+          previousPanelHidden: document.getElementById('tab-inventory')?.hidden
+        }));
+        if (rtlRight.focused !== 'cycle-counts-tab' || rtlRight.selected !== 'true' || rtlRight.panelHidden || !rtlRight.previousPanelHidden) {
+          report.failures.push({ file, kind: 'warehouse-tab-rtl-arrow-right', result: rtlRight });
+        }
+        await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+        report.pages.push({ file, viewport: 'keyboard-tabs', rightArrow, endKey, homeKey, rtlRight });
       }
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
