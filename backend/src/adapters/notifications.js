@@ -10,7 +10,10 @@
  *
  * Supported channel keys: email | sms | whatsapp
  * Provider keys (env, optional overrides in DB config JSON):
- *   OPSC_NOTIFY_EMAIL_PROVIDER=resend|sendgrid|mailgun|none
+ *   OPSC_NOTIFY_EMAIL_PROVIDER=gmail|resend|sendgrid|mailgun|none
+ *   OPSC_NOTIFY_GMAIL_CLIENT_ID=...
+ *   OPSC_NOTIFY_GMAIL_CLIENT_SECRET=...
+ *   OPSC_NOTIFY_GMAIL_REFRESH_TOKEN=...
  *   OPSC_NOTIFY_EMAIL_API_KEY=...
  *   OPSC_NOTIFY_EMAIL_FROM=...
  *   OPSC_NOTIFY_SMS_PROVIDER=twilio|none
@@ -74,6 +77,106 @@ function postJson(urlString, headers, body, timeoutMs = 10000) {
   });
 }
 
+function postForm(urlString, form, timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    let u;
+    try { u = new URL(urlString); } catch {
+      return reject(Object.assign(new Error('NOTIFY_URL_INVALID'), { code: 'NOTIFY_URL_INVALID' }));
+    }
+    if (u.protocol !== 'https:') {
+      return reject(Object.assign(new Error('NOTIFY_HTTPS_REQUIRED'), { code: 'NOTIFY_HTTPS_REQUIRED' }));
+    }
+    const body = new URLSearchParams(form).toString();
+    const req = https.request({
+      protocol: u.protocol, hostname: u.hostname, port: u.port || 443,
+      path: u.pathname + u.search, method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(body) },
+      timeout: timeoutMs
+    }, res => {
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => resolve({ statusCode: res.statusCode || 0, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('timeout', () => { req.destroy(); reject(Object.assign(new Error('NOTIFY_TIMEOUT'), { code: 'NOTIFY_TIMEOUT' })); });
+    req.on('error', error => reject(Object.assign(error, { code: error.code || 'NOTIFY_NETWORK_ERROR' })));
+    req.write(body);
+    req.end();
+  });
+}
+
+function encodeMimeHeader(value) {
+  return '=?UTF-8?B?' + Buffer.from(String(value || ''), 'utf8').toString('base64') + '?=';
+}
+
+function encodeBase64Url(value) {
+  return Buffer.from(value, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function sendGmailEmail({ to, subject, text }, cfg = {}) {
+  const clientId = cfg.clientId || env('OPSC_NOTIFY_GMAIL_CLIENT_ID');
+  const clientSecret = cfg.clientSecret || env('OPSC_NOTIFY_GMAIL_CLIENT_SECRET');
+  const refreshToken = cfg.refreshToken || env('OPSC_NOTIFY_GMAIL_REFRESH_TOKEN');
+  const from = cfg.from || env('OPSC_NOTIFY_EMAIL_FROM');
+  const recipient = String(to || '').trim();
+  if (!clientId || !clientSecret || !refreshToken || !from) {
+    const err = new Error('EMAIL_PROVIDER_CREDENTIALS_MISSING');
+    err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
+    throw err;
+  }
+  const sender = String(from || '').trim();
+  const addressPattern = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
+  if (!addressPattern.test(recipient) || !addressPattern.test(sender) ||
+      /[\r\n]/.test(recipient) || /[\r\n]/.test(sender)) {
+    const err = new Error('EMAIL_ADDRESS_INVALID');
+    err.code = 'EMAIL_ADDRESS_INVALID';
+    throw err;
+  }
+  const rawSubject = String(subject || '(no subject)');
+  if (/[\r\n]/.test(rawSubject)) {
+    const err = new Error('EMAIL_ADDRESS_INVALID');
+    err.code = 'EMAIL_ADDRESS_INVALID';
+    throw err;
+  }
+  const safeSubject = rawSubject.slice(0, 998);
+
+  const tokenResponse = await postForm('https://oauth2.googleapis.com/token', {
+    client_id: clientId, client_secret: clientSecret,
+    refresh_token: refreshToken, grant_type: 'refresh_token'
+  });
+  let tokenPayload;
+  try { tokenPayload = JSON.parse(tokenResponse.body || '{}'); } catch { tokenPayload = {}; }
+  if (tokenResponse.statusCode < 200 || tokenResponse.statusCode >= 300 || !tokenPayload.access_token) {
+    const err = new Error('GMAIL_OAUTH_TOKEN_REJECTED');
+    err.code = 'GMAIL_OAUTH_TOKEN_REJECTED';
+    err.details = { statusCode: tokenResponse.statusCode, providerError: String(tokenPayload.error || '').slice(0, 80) };
+    throw err;
+  }
+  const bodyBase64 = Buffer.from(String(text || ''), 'utf8').toString('base64');
+  const bodyLines = bodyBase64.match(/.{1,76}/g) || [''];
+  const mime = [
+    'From: ' + sender, 'To: ' + recipient,
+    'Subject: ' + encodeMimeHeader(safeSubject),
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64', '',
+    bodyLines.join('\r\n')
+  ].join('\r\n');
+  const sendResponse = await postJson(
+    'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+    { authorization: 'Bearer ' + tokenPayload.access_token },
+    { raw: encodeBase64Url(mime) }
+  );
+  if (sendResponse.statusCode >= 200 && sendResponse.statusCode < 300) {
+    let payload = {};
+    try { payload = JSON.parse(sendResponse.body || '{}'); } catch {}
+    return { provider: 'gmail', status: 'accepted', statusCode: sendResponse.statusCode, messageId: payload.id || null };
+  }
+  const err = new Error('GMAIL_SEND_REJECTED:' + sendResponse.statusCode);
+  err.code = 'GMAIL_SEND_REJECTED';
+  err.details = { statusCode: sendResponse.statusCode };
+  throw err;
+}
+
 function postFormBasic(urlString, username, password, form, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     let u;
@@ -128,6 +231,7 @@ async function sendEmail({ to, subject, text, html }, cfg = {}) {
   }
   const apiKey = cfg.apiKey || env('OPSC_NOTIFY_EMAIL_API_KEY') || (provider === 'resend' ? env('RESEND_API_KEY') : '');
   const from = cfg.from || env('OPSC_NOTIFY_EMAIL_FROM');
+  if (provider === 'gmail') return sendGmailEmail({ to, subject, text, html }, cfg);
   if (!apiKey || !from) {
     const err = new Error('EMAIL_PROVIDER_CREDENTIALS_MISSING');
     err.code = 'EMAIL_PROVIDER_CREDENTIALS_MISSING';
@@ -278,8 +382,15 @@ function providerStatus(source = process.env) {
   const emailApiKey = read('OPSC_NOTIFY_EMAIL_API_KEY', emailProvider === 'resend' ? read('RESEND_API_KEY') : '');
   const emailFrom = read('OPSC_NOTIFY_EMAIL_FROM');
   const mailgunDomain = read('OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN');
-  const emailSupported = ['resend', 'sendgrid', 'mailgun'].includes(emailProvider);
-  const emailCredentials = Boolean(emailApiKey && emailFrom && (emailProvider !== 'mailgun' || mailgunDomain));
+  const emailSupported = ['resend', 'sendgrid', 'mailgun', 'gmail'].includes(emailProvider);
+  const gmailCredentials = Boolean(
+    read('OPSC_NOTIFY_GMAIL_CLIENT_ID') &&
+    read('OPSC_NOTIFY_GMAIL_CLIENT_SECRET') &&
+    read('OPSC_NOTIFY_GMAIL_REFRESH_TOKEN') &&
+    emailFrom
+  );
+  const emailCredentials = emailProvider === 'gmail' ? gmailCredentials :
+    Boolean(emailApiKey && emailFrom && (emailProvider !== 'mailgun' || mailgunDomain));
 
   const smsProvider = read('OPSC_NOTIFY_SMS_PROVIDER', 'none').toLowerCase();
   const smsConfigured = smsProvider === 'twilio' &&
