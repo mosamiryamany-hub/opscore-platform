@@ -70,6 +70,8 @@ END
 $fn$;
 
 -- Operator replay: requeue a quarantined send with a fresh attempt budget.
+-- Guard: only a record still in 'quarantined' may be replayed, so a discarded
+-- message can never be put back on the wire (the discard contract holds).
 CREATE OR REPLACE FUNCTION public.opscore_newsletter_replay_dead_letter(
   p_campaign text, p_email text, p_operator text
 ) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
@@ -83,7 +85,7 @@ BEGIN
     RAISE EXCEPTION 'NEWSLETTER_REPLAY_OPERATOR_REQUIRED';
   END IF;
 
-  UPDATE public.newsletter_send_queue
+  UPDATE public.newsletter_send_queue q
      SET status = 'queued',
          attempts = 0,
          last_error = NULL,
@@ -91,7 +93,14 @@ BEGIN
          locked_at = NULL,
          locked_by = NULL,
          lease_token = NULL
-   WHERE campaign_id = p_campaign AND email = p_email AND status = 'failed';
+   WHERE q.campaign_id = p_campaign AND q.email = p_email AND q.status = 'failed'
+     AND EXISTS (
+       SELECT 1
+         FROM public.newsletter_dead_letter d
+        WHERE d.campaign_id = p_campaign
+          AND d.email = p_email
+          AND d.status = 'quarantined'
+     );
   GET DIAGNOSTICS v_updated = ROW_COUNT;
   IF v_updated = 0 THEN
     RETURN 'not_quarantined';
@@ -99,7 +108,7 @@ BEGIN
 
   UPDATE public.newsletter_dead_letter
      SET status = 'replayed', replayed_at = now(), replayed_by = btrim(p_operator)
-   WHERE campaign_id = p_campaign AND email = p_email;
+   WHERE campaign_id = p_campaign AND email = p_email AND status = 'quarantined';
 
   RETURN 'replayed';
 END
