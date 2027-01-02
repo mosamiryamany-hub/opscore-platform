@@ -2,10 +2,10 @@ OPSCORE — THIRD-PARTY LICENCES BUNDLE
 ========================================================================
 
 Source SBOM: docs/sbom/opscore-v0.11.62.cyclonedx.json
-SBOM digest (sha256): 745dd9b4a3af4f294213967a62447bdee2f2d8a21b6237adca046e714484c216
-Components in SBOM: 534
-Third-party texts bundled: 474
-Third-party components whose published package ships no licence file (metadata-dispositioned): 58
+SBOM digest (sha256): 29f2c5f6dbcea31757c85393d50beec3c6a85dec1e366ff193bcee4795818405
+Components in SBOM: 539
+Third-party texts bundled: 475
+Third-party components whose published package ships no licence file (metadata-dispositioned): 62
 First-party packages (no licence granted): 2
 
 This bundle ships the original licence text of every third-party component in the
@@ -207,8 +207,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/helper-create-class-features-plugin@7.29.17
-PURL: pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17
+COMPONENT: @babel/helper-create-class-features-plugin@7.29.18
+PURL: pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/helper-create-class-features-plugin/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -335,8 +335,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/helper-member-expression-to-functions@7.29.17
-PURL: pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17
+COMPONENT: @babel/helper-member-expression-to-functions@7.29.18
+PURL: pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/helper-member-expression-to-functions/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -687,8 +687,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/helper-wrap-function@7.29.17
-PURL: pkg:npm/%40babel/helper-wrap-function@7.29.17
+COMPONENT: @babel/helper-wrap-function@7.29.18
+PURL: pkg:npm/%40babel/helper-wrap-function@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/helper-wrap-function/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -752,8 +752,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/parser@7.29.17
-PURL: pkg:npm/%40babel/parser@7.29.17
+COMPONENT: @babel/parser@7.29.19
+PURL: pkg:npm/%40babel/parser@7.29.19
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/parser/LICENSE
 TEXT SHA256: 5937a76954e9322bac4f3ada3634b2d01cdf22bd05c630f7ec672c5487a8182f
@@ -1101,8 +1101,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/plugin-transform-async-generator-functions@7.29.17
-PURL: pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17
+COMPONENT: @babel/plugin-transform-async-generator-functions@7.29.18
+PURL: pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/plugin-transform-async-generator-functions/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -1165,8 +1165,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/plugin-transform-block-scoping@7.29.17
-PURL: pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17
+COMPONENT: @babel/plugin-transform-block-scoping@7.29.18
+PURL: pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/plugin-transform-block-scoping/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -1261,8 +1261,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/plugin-transform-classes@7.29.17
-PURL: pkg:npm/%40babel/plugin-transform-classes@7.29.17
+COMPONENT: @babel/plugin-transform-classes@7.29.19
+PURL: pkg:npm/%40babel/plugin-transform-classes@7.29.19
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/plugin-transform-classes/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -1869,8 +1869,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/plugin-transform-runtime@7.29.17
-PURL: pkg:npm/%40babel/plugin-transform-runtime@7.29.17
+COMPONENT: @babel/plugin-transform-runtime@7.29.18
+PURL: pkg:npm/%40babel/plugin-transform-runtime@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/plugin-transform-runtime/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -1901,8 +1901,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/plugin-transform-typescript@7.29.17
-PURL: pkg:npm/%40babel/plugin-transform-typescript@7.29.17
+COMPONENT: @babel/plugin-transform-typescript@7.29.19
+PURL: pkg:npm/%40babel/plugin-transform-typescript@7.29.19
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/plugin-transform-typescript/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -2061,8 +2061,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/traverse@7.29.17
-PURL: pkg:npm/%40babel/traverse@7.29.17
+COMPONENT: @babel/traverse@7.29.18
+PURL: pkg:npm/%40babel/traverse@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/traverse/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -2093,8 +2093,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @babel/types@7.29.17
-PURL: pkg:npm/%40babel/types@7.29.17
+COMPONENT: @babel/types@7.29.18
+PURL: pkg:npm/%40babel/types@7.29.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@babel/types/LICENSE
 TEXT SHA256: 8f08c824b2bb54eda2b6ee6053d2eeed46877b3b7b2ef3f60fc2b9fa580f54b2
@@ -2125,10 +2125,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/cli@58.1.23
-PURL: pkg:npm/%40expo/cli@58.1.23
+COMPONENT: @expo/cli@58.1.25
+PURL: pkg:npm/%40expo/cli@58.1.25
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/@expo/cli/LICENSE, mobile/node_modules/expo/node_modules/@expo/cli/LICENSE-third-party
+LICENCE FILE(S): mobile/node_modules/@expo/cli/LICENSE, mobile/node_modules/@expo/cli/LICENSE-third-party
 TEXT SHA256: 39307faf5ea9a31bf9ce28d2201e89d096397bd4089871c91298909ceeb44752
 ------------------------------------------------------------------------
 
@@ -2613,8 +2613,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/log-box@58.0.15
-PURL: pkg:npm/%40expo/log-box@58.0.15
+COMPONENT: @expo/log-box@58.0.16
+PURL: pkg:npm/%40expo/log-box@58.0.16
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@expo/log-box/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -2644,8 +2644,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/metro-config@58.0.25
-PURL: pkg:npm/%40expo/metro-config@58.0.25
+COMPONENT: @expo/metro-config@58.0.27
+PURL: pkg:npm/%40expo/metro-config@58.0.27
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@expo/metro-config/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -2675,8 +2675,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/metro-file-map@58.0.8
-PURL: pkg:npm/%40expo/metro-file-map@58.0.8
+COMPONENT: @expo/metro-file-map@58.0.10
+PURL: pkg:npm/%40expo/metro-file-map@58.0.10
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@expo/metro-file-map/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -2706,8 +2706,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/metro@58.1.0
-PURL: pkg:npm/%40expo/metro@58.1.0
+COMPONENT: @expo/metro@58.1.1
+PURL: pkg:npm/%40expo/metro@58.1.1
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@expo/metro/LICENSE
 TEXT SHA256: 7077ac1bb3799b84e83b068f8a8303586dce8269657a44bcc02886006e548122
@@ -3048,10 +3048,10 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/router-server@58.0.25
-PURL: pkg:npm/%40expo/router-server@58.0.25
+COMPONENT: @expo/router-server@58.0.27
+PURL: pkg:npm/%40expo/router-server@58.0.27
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/router-server/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
 ------------------------------------------------------------------------
 
@@ -3203,10 +3203,10 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @expo/ws-tunnel@2.1.1
-PURL: pkg:npm/%40expo/ws-tunnel@2.1.1
+COMPONENT: @expo/ws-tunnel@2.1.2
+PURL: pkg:npm/%40expo/ws-tunnel@2.1.2
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/@expo/ws-tunnel/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/cli/node_modules/@expo/ws-tunnel/LICENSE
 TEXT SHA256: 27b393e63ff147905e31a3f1c8ae1ad25f53f65baa612f5a0c5f000b0eac68d8
 ------------------------------------------------------------------------
 
@@ -3266,8 +3266,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @isaacs/nonrecursive-glob-match@1.1.0
-PURL: pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0
+COMPONENT: @isaacs/nonrecursive-glob-match@1.1.14
+PURL: pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14
 LICENCE EXPRESSION: BlueOak-1.0.0
 LICENCE FILE(S): mobile/node_modules/@isaacs/nonrecursive-glob-match/LICENSE.md
 TEXT SHA256: 1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67
@@ -4146,6 +4146,44 @@ TEXT SHA256: fb0f4ab4a5dab3cee8cb66c28c87b763dac482915b12524be3c63cd87f1feac8
 
 
 ------------------------------------------------------------------------
+COMPONENT: @react-native/debugger-frontend@0.88.2
+PURL: pkg:npm/%40react-native/debugger-frontend@0.88.2
+LICENCE EXPRESSION: BSD-3-Clause
+LICENCE FILE(S): https://registry.npmjs.org/@react-native/debugger-frontend/-/debugger-frontend-0.88.2.tgz#package/dist/third-party/LICENSE
+TEXT SHA256: fb0f4ab4a5dab3cee8cb66c28c87b763dac482915b12524be3c63cd87f1feac8
+------------------------------------------------------------------------
+
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+// Copyright 2014 The Chromium Authors. All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc., Meta Platforms, Inc., nor the
+// names of its contributors may be used to endorse or promote products
+// derived from this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+------------------------------------------------------------------------
 COMPONENT: @sinclair/typebox@0.27.12
 PURL: pkg:npm/%40sinclair/typebox@0.27.12
 LICENCE EXPRESSION: MIT
@@ -4390,8 +4428,8 @@ MIT License
 
 
 ------------------------------------------------------------------------
-COMPONENT: @types/babel__generator@7.27.0
-PURL: pkg:npm/%40types/babel__generator@7.27.0
+COMPONENT: @types/babel__generator@7.27.1
+PURL: pkg:npm/%40types/babel__generator@7.27.1
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/@types/babel__generator/LICENSE
 TEXT SHA256: ff82c90f84945c60601e96b43246009b9bc589f3ebe1cd8a0fd39a3520d8c310
@@ -4917,10 +4955,10 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: accepts@1.3.8
-PURL: pkg:npm/accepts@1.3.8
+COMPONENT: accepts@1.3.9
+PURL: pkg:npm/accepts@1.3.9
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/accepts/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/cli/node_modules/accepts/LICENSE
 TEXT SHA256: a3fb4c94aaf6d3f8f8c8302b56cb6680cc8da3f34618bda29f70491cacb36fb3
 ------------------------------------------------------------------------
 
@@ -5762,8 +5800,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: babel-preset-expo@58.0.28
-PURL: pkg:npm/babel-preset-expo@58.0.28
+COMPONENT: babel-preset-expo@58.0.30
+PURL: pkg:npm/babel-preset-expo@58.0.30
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/babel-preset-expo/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -6161,8 +6199,8 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: brace-expansion@5.1.2
-PURL: pkg:npm/brace-expansion@5.1.2
+COMPONENT: brace-expansion@5.1.6
+PURL: pkg:npm/brace-expansion@5.1.6
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/brace-expansion/LICENSE
 TEXT SHA256: f36e2da26df2488bf0d0ecf2f54a4ba02e2372cdd27ee07974da85a0975e29c3
@@ -8208,8 +8246,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo-camera@58.0.14
-PURL: pkg:npm/expo-camera@58.0.14
+COMPONENT: expo-camera@58.0.15
+PURL: pkg:npm/expo-camera@58.0.15
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo-camera/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -8270,8 +8308,39 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo-file-system@58.0.16
-PURL: pkg:npm/expo-file-system@58.0.16
+COMPONENT: expo-crypto@58.0.9
+PURL: pkg:npm/expo-crypto@58.0.9
+LICENCE EXPRESSION: MIT
+LICENCE FILE(S): mobile/node_modules/expo-crypto/LICENSE
+TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------
+COMPONENT: expo-file-system@58.0.18
+PURL: pkg:npm/expo-file-system@58.0.18
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo-file-system/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -8549,8 +8618,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo-modules-core@58.2.1
-PURL: pkg:npm/expo-modules-core@58.2.1
+COMPONENT: expo-modules-core@58.2.2
+PURL: pkg:npm/expo-modules-core@58.2.2
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo-modules-core/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -8673,8 +8742,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo-secure-store@58.0.3
-PURL: pkg:npm/expo-secure-store@58.0.3
+COMPONENT: expo-secure-store@58.0.4
+PURL: pkg:npm/expo-secure-store@58.0.4
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo-secure-store/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -8735,8 +8804,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo-sqlite@58.0.18
-PURL: pkg:npm/expo-sqlite@58.0.18
+COMPONENT: expo-sqlite@58.0.19
+PURL: pkg:npm/expo-sqlite@58.0.19
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo-sqlite/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -8766,8 +8835,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: expo@58.1.1
-PURL: pkg:npm/expo@58.1.1
+COMPONENT: expo@58.1.3
+PURL: pkg:npm/expo@58.1.3
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/expo/LICENSE
 TEXT SHA256: 371567d5d8999eeffba61ddbcb60ffbe4f25c3f165f1772e2c66befd0251bffa
@@ -9118,8 +9187,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: fetch-nodeshim@0.4.11
-PURL: pkg:npm/fetch-nodeshim@0.4.11
+COMPONENT: fetch-nodeshim@0.4.12
+PURL: pkg:npm/fetch-nodeshim@0.4.12
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/fetch-nodeshim/LICENSE.md
 TEXT SHA256: 8b6d861f432c2d0b8815aa1fd98e0b8cb97c1e5e596434e1f1ee84d37b2b9e20
@@ -10040,8 +10109,8 @@ THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: js-yaml@4.3.2
-PURL: pkg:npm/js-yaml@4.3.2
+COMPONENT: js-yaml@4.3.3
+PURL: pkg:npm/js-yaml@4.3.3
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/js-yaml/LICENSE
 TEXT SHA256: bd470a9114ffb0c125553667203e65dce3ed50a339a3f5c43de24e225c040b7a
@@ -15206,7 +15275,7 @@ THE SOFTWARE.
 COMPONENT: mime-db@1.52.0
 PURL: pkg:npm/mime-db@1.52.0
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/mime-db/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/cli/node_modules/mime-db/LICENSE
 TEXT SHA256: 9116bd6246349c54782f0ad09542daa5f9749e10625fb2bb9801c4bf6e2fcf1e
 ------------------------------------------------------------------------
 
@@ -15272,7 +15341,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 COMPONENT: mime-types@2.1.35
 PURL: pkg:npm/mime-types@2.1.35
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/mime-types/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/cli/node_modules/mime-types/LICENSE
 TEXT SHA256: a3fb4c94aaf6d3f8f8c8302b56cb6680cc8da3f34618bda29f70491cacb36fb3
 ------------------------------------------------------------------------
 
@@ -15385,8 +15454,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: minimatch@11.0.10
-PURL: pkg:npm/minimatch@11.0.10
+COMPONENT: minimatch@11.0.31
+PURL: pkg:npm/minimatch@11.0.31
 LICENCE EXPRESSION: BlueOak-1.0.0
 LICENCE FILE(S): mobile/node_modules/minimatch/LICENSE.md
 TEXT SHA256: aa4c6585f201d6525bf712407f54c84fd7d607f1c129a25294b0969fbfba6863
@@ -15540,8 +15609,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: multitars@1.0.3
-PURL: pkg:npm/multitars@1.0.3
+COMPONENT: multitars@1.0.6
+PURL: pkg:npm/multitars@1.0.6
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/multitars/LICENSE.md
 TEXT SHA256: a10bd8de0fc5e9c00e4a6743ffdfd616a64eaeb352bb6a9a34f595350d70b36d
@@ -15602,42 +15671,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: negotiator@0.6.3
-PURL: pkg:npm/negotiator@0.6.3
-LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/negotiator/LICENSE
-TEXT SHA256: 8a160f8ccc7b896ce9c171d5ab1df6ce4fe612e56c3b052f2cefcce793942fe9
-------------------------------------------------------------------------
-
-(The MIT License)
-
-Copyright (c) 2012-2014 Federico Romero
-Copyright (c) 2012-2014 Isaac Z. Schlueter
-Copyright (c) 2014-2015 Douglas Christopher Wilson
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-------------------------------------------------------------------------
-COMPONENT: negotiator@0.6.4
-PURL: pkg:npm/negotiator@0.6.4
+COMPONENT: negotiator@0.6.5
+PURL: pkg:npm/negotiator@0.6.5
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/compression/node_modules/negotiator/LICENSE
 TEXT SHA256: 8a160f8ccc7b896ce9c171d5ab1df6ce4fe612e56c3b052f2cefcce793942fe9
@@ -15735,8 +15770,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: node-forge@1.4.4
-PURL: pkg:npm/node-forge@1.4.4
+COMPONENT: node-forge@1.6.0
+PURL: pkg:npm/node-forge@1.6.0
 LICENCE EXPRESSION: (BSD-3-Clause OR GPL-2.0)
 LICENCE FILE(S): mobile/node_modules/node-forge/LICENSE
 TEXT SHA256: ef57d67a087b458f666914c25ba9b8959305390e2eb3de579857e40b2e395674
@@ -16777,8 +16812,8 @@ THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: plist@3.1.1
-PURL: pkg:npm/plist@3.1.1
+COMPONENT: plist@5.1.2
+PURL: pkg:npm/plist@5.1.2
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/plist/LICENSE
 TEXT SHA256: ce3cd057e952f7fbf5caf961aed60f0dc33a395a72be6c4b5fea31c5d985402a
@@ -16873,8 +16908,8 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: postcss@8.5.34
-PURL: pkg:npm/postcss@8.5.34
+COMPONENT: postcss@8.5.35
+PURL: pkg:npm/postcss@8.5.35
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/postcss/LICENSE
 TEXT SHA256: a2764f26c5041bac476cf304efb9f7f2c9474c66409d1c187625885988bbfee0
@@ -19140,8 +19175,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: ua-parser-js@1.0.41
-PURL: pkg:npm/ua-parser-js@1.0.41
+COMPONENT: ua-parser-js@1.0.42
+PURL: pkg:npm/ua-parser-js@1.0.42
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/ua-parser-js/license.md
 TEXT SHA256: eae1996089608373ae093d7c3fd7bb571a2a610fabaf87efb49d2a0a9bd89e3a
@@ -19676,8 +19711,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: ws@7.5.14
-PURL: pkg:npm/ws@7.5.14
+COMPONENT: ws@7.5.16
+PURL: pkg:npm/ws@7.5.16
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/ws/LICENSE
 TEXT SHA256: e7c353e4b5d5e4fbc0e98983342d293ef3e0a974b136ad34b6ed7f7da18aabce
@@ -19707,10 +19742,10 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: ws@8.23.1
-PURL: pkg:npm/ws@8.23.1
+COMPONENT: ws@8.23.4
+PURL: pkg:npm/ws@8.23.4
 LICENCE EXPRESSION: MIT
-LICENCE FILE(S): mobile/node_modules/expo/node_modules/ws/LICENSE
+LICENCE FILE(S): mobile/node_modules/@expo/cli/node_modules/ws/LICENSE
 TEXT SHA256: 7adebaeee45b60d995843745060fe5486b76eb6c9e8fc7bca6fbc67b8680d96d
 ------------------------------------------------------------------------
 
@@ -20217,8 +20252,16 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: @react-native/babel-plugin-codegen@0.88.1
-PURL: pkg:npm/%40react-native/babel-plugin-codegen@0.88.1
+COMPONENT: @react-native/asset-utils@0.88.2
+PURL: pkg:npm/%40react-native/asset-utils@0.88.2
+LICENCE EXPRESSION: MIT
+UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
+DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+COMPONENT: @react-native/babel-plugin-codegen@0.88.2
+PURL: pkg:npm/%40react-native/babel-plugin-codegen@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20227,6 +20270,14 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 COMPONENT: @react-native/codegen@0.88.1
 PURL: pkg:npm/%40react-native/codegen@0.88.1
+LICENCE EXPRESSION: MIT
+UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
+DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+COMPONENT: @react-native/codegen@0.88.2
+PURL: pkg:npm/%40react-native/codegen@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20249,8 +20300,24 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
+COMPONENT: @react-native/debugger-shell@0.88.2
+PURL: pkg:npm/%40react-native/debugger-shell@0.88.2
+LICENCE EXPRESSION: MIT
+UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
+DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
 COMPONENT: @react-native/dev-middleware@0.88.1
 PURL: pkg:npm/%40react-native/dev-middleware@0.88.1
+LICENCE EXPRESSION: MIT
+UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
+DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
+------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+COMPONENT: @react-native/dev-middleware@0.88.2
+PURL: pkg:npm/%40react-native/dev-middleware@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20265,8 +20332,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: @react-native/js-polyfills@0.88.1
-PURL: pkg:npm/%40react-native/js-polyfills@0.88.1
+COMPONENT: @react-native/js-polyfills@0.88.2
+PURL: pkg:npm/%40react-native/js-polyfills@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/react-native.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20401,8 +20468,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-babel-transformer@0.88.1
-PURL: pkg:npm/metro-babel-transformer@0.88.1
+COMPONENT: metro-babel-transformer@0.88.2
+PURL: pkg:npm/metro-babel-transformer@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20417,8 +20484,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-cache-key@0.88.1
-PURL: pkg:npm/metro-cache-key@0.88.1
+COMPONENT: metro-cache-key@0.88.2
+PURL: pkg:npm/metro-cache-key@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20433,8 +20500,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-cache@0.88.1
-PURL: pkg:npm/metro-cache@0.88.1
+COMPONENT: metro-cache@0.88.2
+PURL: pkg:npm/metro-cache@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20449,8 +20516,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-config@0.88.1
-PURL: pkg:npm/metro-config@0.88.1
+COMPONENT: metro-config@0.88.2
+PURL: pkg:npm/metro-config@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20465,8 +20532,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-core@0.88.1
-PURL: pkg:npm/metro-core@0.88.1
+COMPONENT: metro-core@0.88.2
+PURL: pkg:npm/metro-core@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20481,8 +20548,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-file-map@0.88.1
-PURL: pkg:npm/metro-file-map@0.88.1
+COMPONENT: metro-file-map@0.88.2
+PURL: pkg:npm/metro-file-map@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20497,8 +20564,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-minify-terser@0.88.1
-PURL: pkg:npm/metro-minify-terser@0.88.1
+COMPONENT: metro-minify-terser@0.88.2
+PURL: pkg:npm/metro-minify-terser@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20513,8 +20580,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-resolver@0.88.1
-PURL: pkg:npm/metro-resolver@0.88.1
+COMPONENT: metro-resolver@0.88.2
+PURL: pkg:npm/metro-resolver@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20529,8 +20596,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-runtime@0.88.1
-PURL: pkg:npm/metro-runtime@0.88.1
+COMPONENT: metro-runtime@0.88.2
+PURL: pkg:npm/metro-runtime@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20545,8 +20612,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-source-map@0.88.1
-PURL: pkg:npm/metro-source-map@0.88.1
+COMPONENT: metro-source-map@0.88.2
+PURL: pkg:npm/metro-source-map@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20561,8 +20628,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-symbolicate@0.88.1
-PURL: pkg:npm/metro-symbolicate@0.88.1
+COMPONENT: metro-symbolicate@0.88.2
+PURL: pkg:npm/metro-symbolicate@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20577,8 +20644,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-transform-plugins@0.88.1
-PURL: pkg:npm/metro-transform-plugins@0.88.1
+COMPONENT: metro-transform-plugins@0.88.2
+PURL: pkg:npm/metro-transform-plugins@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20593,8 +20660,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro-transform-worker@0.88.1
-PURL: pkg:npm/metro-transform-worker@0.88.1
+COMPONENT: metro-transform-worker@0.88.2
+PURL: pkg:npm/metro-transform-worker@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20609,8 +20676,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: metro@0.88.1
-PURL: pkg:npm/metro@0.88.1
+COMPONENT: metro@0.88.2
+PURL: pkg:npm/metro@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20625,8 +20692,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: ob1@0.88.1
-PURL: pkg:npm/ob1@0.88.1
+COMPONENT: ob1@0.88.2
+PURL: pkg:npm/ob1@0.88.2
 LICENCE EXPRESSION: MIT
 UPSTREAM REPOSITORY: git+https://github.com/react/metro.git
 DISPOSITION: the published package ships no licence file; the obligation is recorded from its own package metadata.
@@ -20673,8 +20740,8 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
-COMPONENT: opscore-mobile@0.1.17 (first-party)
-PURL: pkg:npm/opscore-mobile@0.1.17
+COMPONENT: opscore-mobile@0.1.18 (first-party)
+PURL: pkg:npm/opscore-mobile@0.1.18
 LICENCE EXPRESSION: UNLICENSED
 DISPOSITION: first-party package, no licence granted.
 No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt.

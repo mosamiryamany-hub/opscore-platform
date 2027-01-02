@@ -588,3 +588,58 @@ jobs:
       - name: Security dependency audit
         working-directory: backend
         run: npm audit --omit=dev --audit-level=high
+
+  mobile-security-sbom-refresh:
+    name: mobile-security-sbom-refresh
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.ref == 'fix/mobile-ws-security-sbom-verified-20270102' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the exact candidate branch with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.4'
+      - name: Install the exact locked backend and mobile trees
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix mobile
+      - name: Regenerate and commit deterministic CycloneDX SBOM
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          node scripts/generate-sbom.js
+          git add docs/sbom/opscore-v0.11.62.cyclonedx.json docs/sbom/SBOM_GENERATION_RESULT.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(sbom): regenerate inventory for patched mobile dependency tree"
+            git push origin "HEAD:${PR_HEAD_REF}"
+          fi
+      - name: Regenerate and commit licence provenance and attribution bundle
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          node scripts/generate-third-party-license-inventory.js
+          node scripts/generate-third-party-licenses.js
+          git add docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json docs/commercial/THIRD_PARTY_LICENSES.txt docs/commercial/THIRD_PARTY_LICENSES_INDEX.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(licenses): refresh dependency provenance and attribution bundle"
+            git push origin "HEAD:${PR_HEAD_REF}"
+          fi
+      - name: Verify reproducible inventory and licence evidence
+        run: |
+          node scripts/sbom-release-gate.js
+          node scripts/generate-third-party-licenses.js --verify

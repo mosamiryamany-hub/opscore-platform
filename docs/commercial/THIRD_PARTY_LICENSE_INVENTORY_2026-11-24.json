@@ -1,21 +1,21 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2027-01-02",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "623b09551be113fe51b3f5ea462e41ff56689f47",
+    "commit": "dfbf8ecf0cab17110360ec6a0cfede5bc3dae30b",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "16da757af038131a183054f1c2b73754490d66f7",
-    "committedSbomBlobSha": "16da757af038131a183054f1c2b73754490d66f7",
-    "workingTreeBlobSha": "16da757af038131a183054f1c2b73754490d66f7",
+    "gitBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
+    "committedSbomBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
+    "workingTreeBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 540,
-    "sbomCommit": "41dc139899bff5544cb9358841b09738c92063b1"
+    "components": 539,
+    "sbomCommit": "4fa55e65945543adc24c5b3b9a95c0842d6bab81"
   },
   "totals": {
-    "components": 540,
+    "components": 539,
     "distinctLicenseExpressions": 15,
     "licenseExpressionCounts": {
       "(BSD-3-Clause OR GPL-2.0)": 1,
@@ -28,7 +28,7 @@
       "BSD-3-Clause": 6,
       "CC-BY-4.0": 1,
       "ISC": 28,
-      "MIT": 471,
+      "MIT": 470,
       "MPL-2.0": 12,
       "Python-2.0": 1,
       "Unlicense": 2,
@@ -50,7 +50,7 @@
   "releaseRestrictions": {
     "commercialClearance": "NOT ESTABLISHED.",
     "externalLegalReview": "NOT PERFORMED.",
-    "licenseGrant": "NO LICENSE GRANT BY DEFAULT \u2014 ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
+    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
     "prohibitedInference": "This inventory does not grant use, modification, distribution, resale, sublicensing, hosting, or commercial exploitation rights.",
     "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE."
   },
@@ -1383,8 +1383,8 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "version": "1.1.14",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
       "licenses": [
         {
           "id": null,
@@ -2657,8 +2657,8 @@
     },
     {
       "name": "brace-expansion",
-      "version": "5.1.2",
-      "purl": "pkg:npm/brace-expansion@5.1.2",
+      "version": "5.1.6",
+      "purl": "pkg:npm/brace-expansion@5.1.6",
       "licenses": [
         {
           "id": null,
@@ -5036,8 +5036,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.10",
-      "purl": "pkg:npm/minimatch@11.0.10",
+      "version": "11.0.31",
+      "purl": "pkg:npm/minimatch@11.0.31",
       "licenses": [
         {
           "id": null,
@@ -6661,8 +6661,8 @@
     },
     {
       "name": "ua-parser-js",
-      "version": "1.0.41",
-      "purl": "pkg:npm/ua-parser-js@1.0.41",
+      "version": "1.0.42",
+      "purl": "pkg:npm/ua-parser-js@1.0.42",
       "licenses": [
         {
           "id": null,
@@ -6908,8 +6908,8 @@
     },
     {
       "name": "ws",
-      "version": "7.5.14",
-      "purl": "pkg:npm/ws@7.5.14",
+      "version": "7.5.16",
+      "purl": "pkg:npm/ws@7.5.16",
       "licenses": [
         {
           "id": null,
@@ -6921,21 +6921,8 @@
     },
     {
       "name": "ws",
-      "version": "7.5.15",
-      "purl": "pkg:npm/ws@7.5.15",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
-      "name": "ws",
-      "version": "8.23.2",
-      "purl": "pkg:npm/ws@8.23.2",
+      "version": "8.23.4",
+      "purl": "pkg:npm/ws@8.23.4",
       "licenses": [
         {
           "id": null,
