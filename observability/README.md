@@ -37,6 +37,8 @@ reverse proxy or SSH/VPN tunnel for operator access. Do not expose these ports d
 the public Internet. An operator may set `OPSC_OBSERVABILITY_BIND_ADDRESS` to a private
 interface only after applying network ACLs, TLS and authentication at the perimeter.
 
+For the optional direct Prometheus scrape, set `OPSC_RUNTIME_METRICS_TARGET` to the runtime's reachable private service target. The default `backend:8080` is only a compatibility default; the OpsCore self-hosted Compose service is named `app` and listens on port `3000`, so set `OPSC_RUNTIME_METRICS_TARGET=app:3000` when both projects share a private Docker network. Separate Compose projects do not share service DNS automatically.
+
 Point the runtime at the collector's authenticated OTLP/HTTP endpoint:
 
 ```sh
