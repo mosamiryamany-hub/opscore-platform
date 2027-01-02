@@ -35,7 +35,7 @@ A direct read of the current remediation branch found 23 files under `backend/we
 ## 4. Browser acceptance evidence
 
 Chromium/Playwright run recorded in `I18N_BROWSER_ACCEPTANCE_2027-01-01.json`:
-- 22 non-Contact-Center pages × 23 locales = 506 combinations.
+- 26 non-Contact-Center pages × 23 locales = 598 combinations (was 22×23=506 on main; +4 product surfaces).
 - 506/506 recorded pass at the DOM-contract level.
 - Language selector mounted with 23 options on 22/22 pages.
 - Locale persisted across reload on 22/22 pages.
@@ -68,7 +68,7 @@ The initial run claiming 506 failures and a missing selector on 20 pages is supe
 
 ## 6. Pages and scope
 
-The repository inventory lists 24 HTML surfaces: 22 standard website pages and 2 Contact Center pages. The 22-page Playwright report excludes Contact Center by design. Dedicated standalone error/empty-state pages and per-customer white-label pages are not present in the audited repository inventory and are therefore not certified.
+The repository inventory lists 28 root HTML surfaces: 26 standard website pages and 2 Contact Center pages. The Playwright report excludes Contact Center by design (see SITE_PAGE_INVENTORY_2027-01-02.md). Dedicated standalone error/empty-state pages and per-customer white-label pages are not present in the audited repository inventory and are therefore not certified.
 
 ## 7. Remediation branch changes (not yet runtime-accepted)
 

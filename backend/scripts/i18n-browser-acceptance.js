@@ -28,6 +28,15 @@ const htmlPages = fs.readdirSync(webRoot, { withFileTypes: true })
   .filter(name => !/^contact-center(?:-room)?\.html$/i.test(name))
   .sort();
 const screenshotPages = new Set(['index.html', 'control-room.html', 'world-control-room.html', 'digital-twin-room.html']);
+// Product site surface = all root HTML except Contact Center (separate 100-locale scope).
+// Inventory grew from 22 (main) to 26 with commerce-store, customer-portal, storefront, warehouse-console.
+const EXPECTED_SITE_HTML_PAGES = 26;
+const EXTRA_SITE_PAGES_SINCE_MAIN_22 = Object.freeze([
+  'commerce-store.html',
+  'customer-portal.html',
+  'storefront.html',
+  'warehouse-console.html'
+]);
 
 function ensure(condition, message) {
   if (!condition) throw new Error(message);
@@ -54,7 +63,10 @@ function normalize(value) {
   };
 
   try {
-    ensure(htmlPages.length === 22, 'EXPECTED_22_SITE_HTML_PAGES_FOUND_' + htmlPages.length);
+    ensure(htmlPages.length === EXPECTED_SITE_HTML_PAGES, 'EXPECTED_' + EXPECTED_SITE_HTML_PAGES + '_SITE_HTML_PAGES_FOUND_' + htmlPages.length);
+    for (const name of EXTRA_SITE_PAGES_SINCE_MAIN_22) {
+      ensure(htmlPages.includes(name), 'EXPECTED_EXTRA_SITE_PAGE_MISSING_' + name);
+    }
     ensure(locales.length === 23, 'EXPECTED_23_SITE_LOCALES_FOUND_' + locales.length);
     ensure(locales.some(item => item.code === 'en'), 'ENGLISH_LOCALE_MISSING');
     ensure(locales.some(item => item.code === 'ar' && item.dir === 'rtl'), 'ARABIC_RTL_LOCALE_MISSING');
@@ -499,7 +511,7 @@ function normalize(value) {
     report: output
   };
   console.log(JSON.stringify(summary, null, 2));
-  if (report.failures.length || report.combinations !== 22 * 23) {
+  if (report.failures.length || report.combinations !== EXPECTED_SITE_HTML_PAGES * 23) {
     console.error(JSON.stringify(report.failures, null, 2));
     process.exitCode = 1;
   }
