@@ -35,6 +35,8 @@ jobs:
             backend/test/commerce-store-section-contract.test.js \
             backend/test/store-locale-section-contract.test.js \
             backend/test/web-sections-contract.test.js \
+            backend/test/map-basemap-full-streets-style.test.js \
+            backend/test/map-geocode.test.js \
             backend/test/closure-gates.test.js \
             backend/test/ci-release-hardening.test.js \
             backend/test/backup_dir_contract.test.js \
