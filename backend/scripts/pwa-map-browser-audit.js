@@ -66,6 +66,73 @@ const check = (name, ok, details = null) => {
     });
     check('PWA service worker is registered for root scope', registration.registered === true && registration.scope === new URL('/', baseURL).toString(), registration);
 
+    // Exercise a genuine update of the app's registered worker in Chromium.
+    // The CI workspace is disposable: temporarily change only the cache version
+    // in the served worker, force the browser update algorithm, and restore the
+    // checked-out source in finally. The app's own install/activate handlers run.
+    const serviceWorkerPath = path.resolve(__dirname, '../web/sw.js');
+    const originalServiceWorker = fs.readFileSync(serviceWorkerPath, 'utf8');
+    const oldCacheName = "opscore-static-v2";
+    const updateCacheName = "opscore-static-v2-update-proof";
+    const versionLine = "const CACHE_NAME = '" + oldCacheName + "';";
+    let updateAttempted = false;
+    try {
+      if (!originalServiceWorker.includes(versionLine)) {
+        throw new Error('EXPECTED_SERVICE_WORKER_CACHE_VERSION_NOT_FOUND');
+      }
+      fs.writeFileSync(serviceWorkerPath, originalServiceWorker.replace(versionLine,
+        "const CACHE_NAME = '" + updateCacheName + "';"));
+      updateAttempted = true;
+      const updateCheck = await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration('/');
+        if (!reg || !reg.active) throw new Error('ACTIVE_SERVICE_WORKER_REQUIRED_BEFORE_UPDATE');
+        const previousActive = reg.active;
+        const scope = reg.scope;
+        const activated = new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('UPDATED_SERVICE_WORKER_ACTIVATION_TIMEOUT')), 15000);
+          const onUpdateFound = () => {
+            const candidate = reg.installing;
+            if (!candidate) return;
+            const onStateChange = () => {
+              if (candidate.state === 'activated' && reg.active === candidate) {
+                clearTimeout(timeout);
+                candidate.removeEventListener('statechange', onStateChange);
+                resolve({ previousActiveReplaced: previousActive !== candidate, state: candidate.state });
+              } else if (candidate.state === 'redundant') {
+                clearTimeout(timeout);
+                candidate.removeEventListener('statechange', onStateChange);
+                reject(new Error('UPDATED_SERVICE_WORKER_BECAME_REDUNDANT'));
+              }
+            };
+            candidate.addEventListener('statechange', onStateChange);
+            onStateChange();
+          };
+          reg.addEventListener('updatefound', onUpdateFound, { once: true });
+        });
+        await reg.update();
+        const activation = await activated;
+        return { scope, updateViaCache: reg.updateViaCache, ...activation };
+      });
+      await page.waitForFunction(async expected => (await caches.keys()).includes(expected), updateCacheName, { timeout: 15000 });
+      // Cache creation occurs during install, before activate cleanup. Wait for
+      // the actual replacement worker to activate before asserting old-cache deletion.
+      await page.waitForFunction(async ({ oldName, newName }) => {
+        const reg = await navigator.serviceWorker.getRegistration('/');
+        const keys = await caches.keys();
+        return Boolean(reg?.active && reg.active.state === 'activated' && !reg.installing && !reg.waiting
+          && keys.includes(newName) && !keys.includes(oldName));
+      }, { oldName: oldCacheName, newName: updateCacheName }, { timeout: 15000 });
+      const updateCacheKeys = await page.evaluate(async () => caches.keys());
+      check('Chromium installs and activates a changed app service worker', updateAttempted && updateCacheKeys.includes(updateCacheName) && updateCheck.previousActiveReplaced, {
+        ...updateCheck, cacheKeys: updateCacheKeys
+      });
+      check('updated worker activation removes the previous app cache', !updateCacheKeys.includes(oldCacheName), updateCacheKeys);
+    } catch (error) {
+      check('Chromium installs and activates a changed app service worker', false, String(error));
+    } finally {
+      fs.writeFileSync(serviceWorkerPath, originalServiceWorker);
+    }
+
     const publicShellCache = await page.evaluate(async () => {
       const keys = await caches.keys();
       const requests = [];
