@@ -54,7 +54,9 @@ These are disposable CI host results. They are not a customer-host drill or Prod
 ## Branch changes
 
 - `observability/docker-compose.observability.yml`: every host-published service port now uses `OPSC_OBSERVABILITY_BIND_ADDRESS`, defaulting to `127.0.0.1`.
-- `observability/scripts/validate-log-pipeline.js`: now fails if any of the eight published ports is not loopback-bound by default, in addition to checking Loki, Promtail, datasource and redaction contracts.
+- `observability/scripts/validate-log-pipeline.js`: now fails if any of the eight published ports is not loopback-bound by default, if Prometheus environment expansion is disabled, or if the direct runtime scrape target is not configurable; it also checks Loki, Promtail, datasource and redaction contracts.
+- `observability/prometheus/prometheus.yml` and the Compose service: enabled Prometheus `--config.expand-env` (required for the existing `${OPSC_PUBLIC_BASE_URL}` / environment-backed target expressions) and made the direct runtime metrics target configurable. The self-hosted app is `app:3000`, not the old hard-coded `backend:8080`; separate Compose projects still need an explicitly shared private network.
+- `docs/OFFHOST_S3_BACKUP_RUNBOOK.md` and its `docs/ops/` mirror: removed obsolete claims that the paired bundle was not integrated; documented the current `self-hosted-offhost-backup.js` → `uploadEncryptedBackup` path and retained the real-provider qualification blocker.
 - `observability/README.md`: now documents Loki/Promtail, metrics, tracing, alerting, retention, loopback access, Docker socket implications and the boundary between the separate app and observability Compose projects.
 
 ## Verification status for this branch
