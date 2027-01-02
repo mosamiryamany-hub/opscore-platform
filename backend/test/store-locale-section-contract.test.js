@@ -39,7 +39,9 @@ test('the homepage carries the store as its own standalone section, linked to th
   const html = read('index.html');
   assert.match(html, /data-store-section="commerce-store"/);
   assert.ok(html.includes('href="/commerce-store.html"'), 'homepage must link the standalone store');
-  assert.match(html, /<h2 id="storeSpotTitle" data-store-i18n="title">/);
+  assert.match(html, /<h2 id="storeSpotTitle"(?=[^>]*data-store-i18n="title")(?=[^>]*data-i18n="visible\\.0198")[^>]*>/);
+  assert.equal([...html.matchAll(/data-i18n="visible\\.0198"/g)].length, 3, "all repeated Commerce Store labels must use the shared visible translation key");
+  assert.equal([...html.matchAll(/data-i18n="visible\\.0645"/g)].length, 2, "all repeated Open store labels must use the shared visible translation key");
   assert.match(html, /data-store-i18n="lead"/);
   assert.match(html, /data-store-i18n="go"/);
   assert.ok(html.includes('/store-spot.css'), 'section stylesheet');
