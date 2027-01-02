@@ -57,7 +57,12 @@ body.sf { margin:0; background:var(--sf-bg); color:var(--sf-ink); font:16px/1.55
 .sf-notes textarea { width:100%; margin-top:6px; padding:8px 10px; border-radius:8px; border:1px solid var(--sf-line); font:inherit; }
 .hub-table-wrap { overflow:auto; max-width:100%; border:1px solid var(--sf-line); border-radius:12px; }
 .hub-table-wrap table { border-collapse:collapse; width:100%; font-size:14px; }
-.hub-table-wrap th { text-align:left; background:#f1f4ea; padding:10px 12px; text-transform:capitalize; white-space:nowrap; }
+.hub-table-wrap th { text-align:start; background:#f1f4ea; padding:10px 12px; text-transform:capitalize; white-space:nowrap; }
+.hub-table-wrap td { text-align:start; }
+html[dir="rtl"] .hub-table-wrap th,
+html[dir="rtl"] .hub-table-wrap td,
+[dir="rtl"] .hub-table-wrap th,
+[dir="rtl"] .hub-table-wrap td { text-align:right; }
 .hub-table-wrap td { padding:10px 12px; border-top:1px solid var(--sf-line); }
 .hub-state { margin:0; padding:14px 16px; border-radius:10px; font-size:14px; }
 .hub-state--loading { background:#eef4e6; color:#3c5030; }

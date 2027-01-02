@@ -39,7 +39,12 @@ body.wc { margin:0; background:var(--wc-bg); color:var(--wc-ink); font:15px/1.5 
 .wc-hero h1 { margin:6px 0; font-size:24px; }
 .hub-table-wrap { overflow:auto; max-width:100%; border:1px solid var(--wc-line); border-radius:12px; background:var(--wc-panel); }
 .hub-table-wrap table { border-collapse:collapse; width:100%; font-size:13.5px; }
-.hub-table-wrap th { text-align:left; background:#13203c; color:#cfe0ff; padding:10px 12px; text-transform:capitalize; white-space:nowrap; position:sticky; top:0; }
+.hub-table-wrap th { text-align:start; background:#13203c; color:#cfe0ff; padding:10px 12px; text-transform:capitalize; white-space:nowrap; position:sticky; top:0; }
+.hub-table-wrap td { text-align:start; }
+html[dir="rtl"] .hub-table-wrap th,
+html[dir="rtl"] .hub-table-wrap td,
+[dir="rtl"] .hub-table-wrap th,
+[dir="rtl"] .hub-table-wrap td { text-align:right; }
 .hub-table-wrap td { padding:9px 12px; border-top:1px solid var(--wc-line); }
 .hub-table-wrap tbody tr:nth-child(even) { background:#0c1528; }
 .hub-state { margin:0; padding:14px 16px; border-radius:10px; font-size:14px; }
