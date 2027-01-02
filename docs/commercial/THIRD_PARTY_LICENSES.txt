@@ -2,7 +2,7 @@ OPSCORE — THIRD-PARTY LICENCES BUNDLE
 ========================================================================
 
 Source SBOM: docs/sbom/opscore-v0.11.62.cyclonedx.json
-SBOM digest (sha256): 50816a699dcdf7dad621c17e75ee7b4a0ab233f3e30e400bdf1c068db3c307b4
+SBOM digest (sha256): 29f2c5f6dbcea31757c85393d50beec3c6a85dec1e366ff193bcee4795818405
 Components in SBOM: 539
 Third-party texts bundled: 475
 Third-party components whose published package ships no licence file (metadata-dispositioned): 62
@@ -3266,8 +3266,8 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: @isaacs/nonrecursive-glob-match@1.1.0
-PURL: pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0
+COMPONENT: @isaacs/nonrecursive-glob-match@1.1.14
+PURL: pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14
 LICENCE EXPRESSION: BlueOak-1.0.0
 LICENCE FILE(S): mobile/node_modules/@isaacs/nonrecursive-glob-match/LICENSE.md
 TEXT SHA256: 1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67
@@ -6199,8 +6199,8 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ------------------------------------------------------------------------
-COMPONENT: brace-expansion@5.1.2
-PURL: pkg:npm/brace-expansion@5.1.2
+COMPONENT: brace-expansion@5.1.6
+PURL: pkg:npm/brace-expansion@5.1.6
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/brace-expansion/LICENSE
 TEXT SHA256: f36e2da26df2488bf0d0ecf2f54a4ba02e2372cdd27ee07974da85a0975e29c3
@@ -15454,8 +15454,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: minimatch@11.0.10
-PURL: pkg:npm/minimatch@11.0.10
+COMPONENT: minimatch@11.0.31
+PURL: pkg:npm/minimatch@11.0.31
 LICENCE EXPRESSION: BlueOak-1.0.0
 LICENCE FILE(S): mobile/node_modules/minimatch/LICENSE.md
 TEXT SHA256: aa4c6585f201d6525bf712407f54c84fd7d607f1c129a25294b0969fbfba6863
@@ -19175,8 +19175,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ------------------------------------------------------------------------
-COMPONENT: ua-parser-js@1.0.41
-PURL: pkg:npm/ua-parser-js@1.0.41
+COMPONENT: ua-parser-js@1.0.42
+PURL: pkg:npm/ua-parser-js@1.0.42
 LICENCE EXPRESSION: MIT
 LICENCE FILE(S): mobile/node_modules/ua-parser-js/license.md
 TEXT SHA256: eae1996089608373ae093d7c3fd7bb571a2a610fabaf87efb49d2a0a9bd89e3a

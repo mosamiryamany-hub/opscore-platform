@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.third-party-licences-index.v1",
-  "generatedAt": "2027-01-02T09:16:34.615Z",
+  "generatedAt": "2027-01-02T09:42:02.950Z",
   "source": {
     "sbom": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "sbomSha256": "50816a699dcdf7dad621c17e75ee7b4a0ab233f3e30e400bdf1c068db3c307b4",
+    "sbomSha256": "29f2c5f6dbcea31757c85393d50beec3c6a85dec1e366ff193bcee4795818405",
     "backendVersion": "0.11.62"
   },
   "totals": {
@@ -16,8 +16,8 @@
   "status": "ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE",
   "bundle": {
     "path": "docs/commercial/THIRD_PARTY_LICENSES.txt",
-    "sha256": "48680d13ca8a6edfd9d408e74933ef655534f6a8b9b619cf15491393911b7262",
-    "bytes": 1005796
+    "sha256": "9a5e8776ccf70b78e636bf1245fdc13608c10be5b70c6da89ff1dfb42e10377d",
+    "bytes": 1005798
   },
   "components": [
     {
@@ -1250,8 +1250,8 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "version": "1.1.14",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
       "licenseExpression": "BlueOak-1.0.0",
       "sourceLockfile": "mobile/package-lock.json",
       "licenseFiles": [
@@ -2218,8 +2218,8 @@
     },
     {
       "name": "brace-expansion",
-      "version": "5.1.2",
-      "purl": "pkg:npm/brace-expansion@5.1.2",
+      "version": "5.1.6",
+      "purl": "pkg:npm/brace-expansion@5.1.6",
       "licenseExpression": "MIT",
       "sourceLockfile": "mobile/package-lock.json",
       "licenseFiles": [
@@ -3979,8 +3979,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.10",
-      "purl": "pkg:npm/minimatch@11.0.10",
+      "version": "11.0.31",
+      "purl": "pkg:npm/minimatch@11.0.31",
       "licenseExpression": "BlueOak-1.0.0",
       "sourceLockfile": "mobile/package-lock.json",
       "licenseFiles": [
@@ -5371,8 +5371,8 @@
     },
     {
       "name": "ua-parser-js",
-      "version": "1.0.41",
-      "purl": "pkg:npm/ua-parser-js@1.0.41",
+      "version": "1.0.42",
+      "purl": "pkg:npm/ua-parser-js@1.0.42",
       "licenseExpression": "MIT",
       "sourceLockfile": "mobile/package-lock.json",
       "licenseFiles": [

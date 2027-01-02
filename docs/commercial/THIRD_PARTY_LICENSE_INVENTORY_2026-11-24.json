@@ -3,16 +3,16 @@
   "generatedAt": "2027-01-02",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "24385b5b42a066344d1e2b5ef38672e70b0f7c7a",
+    "commit": "dfbf8ecf0cab17110360ec6a0cfede5bc3dae30b",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "b7520b52216c5d40783027ec9b343854ca006660",
-    "committedSbomBlobSha": "b7520b52216c5d40783027ec9b343854ca006660",
-    "workingTreeBlobSha": "b7520b52216c5d40783027ec9b343854ca006660",
+    "gitBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
+    "committedSbomBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
+    "workingTreeBlobSha": "05f63bf01a25a0b05184cf44770c4a4c3fc1b6ce",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 539,
-    "sbomCommit": "9d16eb2ef3a356eac22d67ae746e92bff77e9d69"
+    "sbomCommit": "4fa55e65945543adc24c5b3b9a95c0842d6bab81"
   },
   "totals": {
     "components": 539,
@@ -1383,8 +1383,8 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "version": "1.1.14",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
       "licenses": [
         {
           "id": null,
@@ -2657,8 +2657,8 @@
     },
     {
       "name": "brace-expansion",
-      "version": "5.1.2",
-      "purl": "pkg:npm/brace-expansion@5.1.2",
+      "version": "5.1.6",
+      "purl": "pkg:npm/brace-expansion@5.1.6",
       "licenses": [
         {
           "id": null,
@@ -5036,8 +5036,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.10",
-      "purl": "pkg:npm/minimatch@11.0.10",
+      "version": "11.0.31",
+      "purl": "pkg:npm/minimatch@11.0.31",
       "licenses": [
         {
           "id": null,
@@ -6661,8 +6661,8 @@
     },
     {
       "name": "ua-parser-js",
-      "version": "1.0.41",
-      "purl": "pkg:npm/ua-parser-js@1.0.41",
+      "version": "1.0.42",
+      "purl": "pkg:npm/ua-parser-js@1.0.42",
       "licenses": [
         {
           "id": null,
