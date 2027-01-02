@@ -79,3 +79,51 @@ The baseline lockfile still contains vulnerable `ws` resolutions: `7.5.14`, `7.5
 ## Final status
 
 No workstream is marked CLOSED in this snapshot. Pending evidence: Android and iOS latest-head candidate outcomes; authentication exact-head regression suite; Chromium PWA registration/update/offline/cache report; concurrent Tenant A/B PostgreSQL HTTP/RLS gate; and final evidence rebinding to the resulting exact SHAs and workflow runs.
+
+
+## Follow-up execution and root-cause corrections — 2027-01-02 02:18 UTC
+
+This section supersedes the earlier interim status where subsequent exact-head runs have completed or code was corrected.
+
+### Authentication exact-head result
+
+- PR #1358 head `c4ed082e0c7dd812fe1ef6174e37d374e3a70f96`.
+- OpsCore CI run 53233224886 (#8880): **success**.
+- Backend `security.test.js`: 14 passed, 0 failed.
+- Full backend regression summary in the same job: 426 files passed, 0 failed; 2,220 tests passed, 0 failed.
+- The regression test for legacy `AUTH_MODE` values is included in `security.test.js`.
+- Status: **PASS for current local-only policy source/test acceptance**. This is not OIDC enablement or a production login smoke test.
+
+### Mobile latest-head result
+
+- PR #1352 head `e3da5a503cc6411bd51ca15db92ff487a982fa99`.
+- Dependency audit run 53233149062 (#8322): success.
+- Android candidate validation run 53233148991 (#1006): **success**; commercial-release job skipped.
+- Android CI artifact: ID 18439334177, 167,610,959 bytes; digest `sha256:961081f18a4038e372c181480a9b1e46627851d1a83ce84d7e4b97d55d62bca8`. This is a CI artifact, not physical-device installation evidence or commercially signed release proof.
+- iOS unsigned archive run 53233148946 (#826) remained in progress at this snapshot, building the unsigned device archive.
+- Status: **PARTIAL** — Android candidate passed; iOS result pending; no physical device test.
+
+### PWA first-run failure and correction
+
+- Initial PWA run 53233272322 (#701) failed one of 34 checks: old cache still existed at the instant the new cache was observed. The logs showed both old and new cache keys; this was a test synchronization defect because cache creation happens during install before activate cleanup completes.
+- Corrected the browser audit to listen for `updatefound`, wait for the new worker to reach `activated` and become `registration.active`, then assert the old cache is deleted. This tests the actual lifecycle instead of assuming install-cache creation means activation completed.
+- Latest PR #1359 head: `c360b58dfeb2a0495e3a547797ef72e06238b958`.
+- New PWA run 53234737107 (#702) was queued at this snapshot.
+- Status: **PENDING RETEST**.
+
+### Tenant isolation first-run failure and correction
+
+- Initial concurrent test run 53233320168 (#8882) failed later in the same acceptance gate at the attachment-list check: Tenant A returned 200, Tenant B returned 429 `FIREWALL_RATE_LIMITED`.
+- The first version had added 24 extra authenticated HTTP requests before later checks, exceeding the disposable test server's firewall request budget. This was a test-load interaction, not evidence of cross-tenant data disclosure.
+- Corrected the test to send exactly one paired concurrent batch (two real authenticated HTTP requests, one per distinct signed tenant session). This preserves the prior sequential test's request count while making the requests concurrent and checking both tenant-specific customer rows.
+- Latest PR #1360 head: `13a89054433e98da36fede78a0db3483c3f1495a`.
+- New exact-head workflows were queued: OpsCore CI run 53234742100 (#8887), Vercel source/deploy-bound run 53234742110 (#8330), and S3-S5 PostgreSQL acceptance run 53234742315 (#3356).
+- Status: **PENDING RETEST**. No tenant isolation pass is claimed from the failed first run.
+
+### Current closeout status
+
+- Authentication: **PASS** for exact-head backend regression suite.
+- Mobile: **PARTIAL** (dependency audit and Android candidate pass; iOS unsigned archive pending).
+- PWA: **PENDING RETEST** after synchronization correction.
+- Tenant isolation: **PENDING RETEST** after request-volume correction.
+- Evidence: this follow-up records both failed runs and root-cause corrections; final evidence rebinding still requires completed latest-head workflows.
