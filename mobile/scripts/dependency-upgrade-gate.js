@@ -13,6 +13,8 @@ const everyVersionIs = (name, expected) => {
   const versions = allVersions(name);
   return versions.length > 0 && versions.every(version => version === expected);
 };
+const wsVersions = allVersions('ws').sort();
+const wsPatched = wsVersions.length === 3 && wsVersions.filter(v => v === '7.5.16').length === 2 && wsVersions.filter(v => v === '8.23.4').length === 1;
 const major = value => Number(String(value || '').split('.')[0]);
 const minor = value => Number(String(value || '').split('.')[1]);
 const appConfig = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
@@ -31,7 +33,8 @@ const checks = [
   ['node-forge patched version pinned', (pkg.overrides?.['node-forge'] || '').replace(/^\^/, '') === '1.6.0' && everyVersionIs('node-forge', '1.6.0')],
   ['plist binary parser patched version pinned', pkg.overrides?.plist === '5.1.2' && everyVersionIs('plist', '5.1.2')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')]
+  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')],
+  ['ws security advisories patched at every lockfile location (7.5.16 x2, 8.23.4 x1)', wsPatched]
 ];
 const result = {
   schemaVersion: 'opscore.mobile-dependency-gate.v3',
@@ -50,7 +53,8 @@ const result = {
     nodeForge: allVersions('node-forge'),
     plist: allVersions('plist'),
     glob: allVersions('glob'),
-    minimatch: allVersions('minimatch')
+    minimatch: allVersions('minimatch'),
+    ws: wsVersions
   },
   checks: checks.map(([name, ok]) => ({ name, status: ok ? 'PASS' : 'FAIL' })),
   truthBoundary: 'Dependency alignment only; signed native binaries and physical-device validation are separate acceptance gates.'
