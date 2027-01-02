@@ -18,7 +18,7 @@ services:
       - ./collector:/app:ro
       - collector-state:/var/lib/opscore-collector
     ports:
-      - "9464:9464"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9464:9464"
 
   prometheus:
     image: prom/prometheus:v2.55.1
@@ -43,7 +43,7 @@ services:
       - ./secrets:/etc/prometheus/secrets:ro
       - prometheus-data:/prometheus
     ports:
-      - "9090:9090"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9090:9090"
 
   alertmanager:
     image: prom/alertmanager:v0.27.0
@@ -61,7 +61,7 @@ services:
       - ./alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/alertmanager.yml.tmpl:ro
       - alertmanager-data:/alertmanager
     ports:
-      - "9093:9093"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9093:9093"
 
   grafana:
     image: grafana/grafana:11.3.0
@@ -82,7 +82,7 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:3000:3000"
 
   # Log aggregation (Section 11 item 176): Promtail redacts before shipping, Loki keeps
   # the same 30-day window as the metrics SLO.
@@ -94,7 +94,7 @@ services:
       - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
       - loki-data:/loki
     ports:
-      - "3100:3100"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:3100:3100"
 
   promtail:
     image: grafana/promtail:3.2.1
@@ -118,7 +118,7 @@ services:
       - /:/host:ro,rslave
       - textfile-metrics:/var/lib/node-exporter/textfile:ro
     ports:
-      - "9100:9100"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9100:9100"
 
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.16.0
@@ -128,7 +128,7 @@ services:
       DATA_SOURCE_USER: ${OPSC_EXPORTER_POSTGRES_USER}
       DATA_SOURCE_PASS: ${OPSC_EXPORTER_POSTGRES_PASSWORD}
     ports:
-      - "9187:9187"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9187:9187"
 
   blackbox-exporter:
     image: prom/blackbox-exporter:v0.25.0
@@ -136,7 +136,7 @@ services:
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     ports:
-      - "9115:9115"
+      - "${OPSC_OBSERVABILITY_BIND_ADDRESS:-127.0.0.1}:9115:9115"
 
 volumes:
   loki-data:
