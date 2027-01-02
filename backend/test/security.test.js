@@ -144,3 +144,19 @@ test('login performs password work even when the account is unknown',()=>{
 });
 
 test('webhook SSRF guard blocks TEST-NET-1 address space',()=>{ assert.throws(()=>validateWebhookUrl('https://192.0.2.1/hook'),/WEBHOOK_TARGET_FORBIDDEN/); });
+
+
+test('interactive auth provider gate ignores legacy AUTH_MODE values and stays local', () => {
+  const { authProviderGate } = require('../src/security');
+  const original = process.env.AUTH_MODE;
+  try {
+    for (const mode of ['local', 'email_otp', 'oidc', 'hybrid', 'OIDC', 'unexpected', '']) {
+      if (mode === '') delete process.env.AUTH_MODE;
+      else process.env.AUTH_MODE = mode;
+      assert.equal(authProviderGate(), 'local', 'AUTH_MODE=' + mode + ' must not re-enable a retired provider');
+    }
+  } finally {
+    if (original === undefined) delete process.env.AUTH_MODE;
+    else process.env.AUTH_MODE = original;
+  }
+});
