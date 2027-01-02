@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.third-party-licences-index.v1",
-  "generatedAt": "2027-01-02T09:16:34.615Z",
+  "generatedAt": "2027-01-02T09:27:32.404Z",
   "source": {
     "sbom": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
     "sbomSha256": "50816a699dcdf7dad621c17e75ee7b4a0ab233f3e30e400bdf1c068db3c307b4",
