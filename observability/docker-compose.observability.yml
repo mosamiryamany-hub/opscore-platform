@@ -28,6 +28,7 @@ services:
       - alertmanager
     command:
       - --config.file=/etc/prometheus/prometheus.yml
+      - --config.expand-env
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=30d
       - --storage.tsdb.retention.size=20GB
