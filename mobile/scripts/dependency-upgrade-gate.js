@@ -39,7 +39,10 @@ const checks = [
   ['node-forge patched version pinned', (pkg.overrides?.['node-forge'] || '').replace(/^\^/, '') === '1.6.0' && everyVersionIs('node-forge', '1.6.0')],
   ['plist binary parser patched version pinned', pkg.overrides?.plist === '5.1.2' && everyVersionIs('plist', '5.1.2')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.10' && everyVersionIs('minimatch', '11.0.10')],
+  ['minimatch patched line pinned everywhere', pkg.overrides?.minimatch === '11.0.31' && everyVersionIs('minimatch', '11.0.31')],
+  ['nonrecursive glob matcher patched line pinned everywhere', pkg.overrides?.['@isaacs/nonrecursive-glob-match'] === '1.1.14' && everyVersionIs('@isaacs/nonrecursive-glob-match', '1.1.14')],
+  ['ua-parser-js patched line pinned everywhere', pkg.overrides?.['ua-parser-js'] === '1.0.42' && everyVersionIs('ua-parser-js', '1.0.42')],
+  ['brace expansion dependency line pinned', everyVersionIs('brace-expansion', '5.1.6')],
   ['all ws dependency copies patched for current advisories', allVersions('ws').length > 0 && allVersions('ws').every(wsPatched)]
 ];
 const result = {
@@ -59,7 +62,10 @@ const result = {
     nodeForge: allVersions('node-forge'),
     plist: allVersions('plist'),
     glob: allVersions('glob'),
-    minimatch: allVersions('minimatch')
+    minimatch: allVersions('minimatch'),
+    nonrecursiveGlobMatch: allVersions('@isaacs/nonrecursive-glob-match'),
+    uaParserJs: allVersions('ua-parser-js'),
+    braceExpansion: allVersions('brace-expansion')
   },
   checks: checks.map(([name, ok]) => ({ name, status: ok ? 'PASS' : 'FAIL' })),
   truthBoundary: 'Dependency alignment only; signed native binaries and physical-device validation are separate acceptance gates.'
