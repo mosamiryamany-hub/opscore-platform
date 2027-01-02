@@ -51,6 +51,8 @@ const EXPECTED_SEARCH_PATH = {
   'public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_suppress(text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_newsletter_unsubscribe_email(text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_replay_dead_letter(text,text,text)': 'pg_catalog, public, pg_temp',
+  'public.opscore_newsletter_discard_dead_letter(text,text,text)': 'pg_catalog, public, pg_temp',
 };
 
 const ALLOWLIST = {
@@ -86,6 +88,8 @@ const ALLOWLIST = {
   'public.opscore_newsletter_mark_failed(text,text,text,boolean,text,text,text)': ['opscore_runtime'],
   'public.opscore_newsletter_suppress(text,text)': ['opscore_runtime'],
   'public.opscore_newsletter_unsubscribe_email(text)': ['opscore_runtime'],
+  'public.opscore_newsletter_replay_dead_letter(text,text,text)': ['opscore_runtime'],
+  'public.opscore_newsletter_discard_dead_letter(text,text,text)': ['opscore_runtime'],
 };
 
 test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY DEFINER function', async t => {
@@ -150,7 +154,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
     assert.ok(spatial.config.includes('row_security=off'), 'spatial viewport must pin row_security=off');
 
     const newsletterFunctions = catalog.rows.filter(row => row.signature.startsWith('opscore_newsletter_'));
-    assert.equal(newsletterFunctions.length, 10, 'all ten newsletter SECURITY DEFINER helpers must be inventoried');
+    assert.equal(newsletterFunctions.length, 12, 'all twelve newsletter SECURITY DEFINER helpers must be inventoried');
     for (const row of newsletterFunctions) {
       assert.ok(row.config.includes('row_security=off'),
         `${row.schema_name}.${row.signature} must pin row_security=off`);
