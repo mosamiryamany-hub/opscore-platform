@@ -5315,7 +5315,11 @@ server.on('clientError', (err, socket) => {
   if (!socket.writable) return;
   socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
 });
-server.listen(config.port, config.host, () => info('server_started', { message: `OpsCore Starter: http://${ config.host }:${ config.port }`, url: `http://${ config.host }:${ config.port }` }));
+server.listen(config.port, config.host, () => {
+    const address = server.address();
+    const port = address && typeof address === 'object' ? address.port : config.port;
+    info('server_started', { message: `OpsCore Starter: http://${ config.host }:${ port }`, url: `http://${ config.host }:${ port }` });
+  });
 let shuttingDown = false;
 function gracefulShutdown(signal) {
   if (shuttingDown) return;

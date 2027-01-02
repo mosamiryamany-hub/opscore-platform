@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const net = require('node:net');
 
 async function waitForServer(child) {
   return new Promise((resolve,reject)=>{
@@ -23,14 +24,24 @@ async function waitForServer(child) {
   });
 }
 function cookieFrom(header) { return String(header||'').split(';')[0]; }
+async function reservePort() {
+  return new Promise((resolve,reject)=>{
+    const server=net.createServer();
+    server.once('error',reject);
+    server.listen(0,'127.0.0.1',()=>{
+      const address=server.address();
+      server.close(error=>error?reject(error):resolve(address.port));
+    });
+  });
+}
 
 test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifecycle work end-to-end',async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-supply-http-'));
   const db=path.join(dir,'supply.sqlite');
-  const port=32000+Math.floor(Math.random()*10000);
+  const port=await reservePort();
   const child=spawn(process.execPath,['src/server.js'],{
     cwd:path.resolve(__dirname,'..'),
-    env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',SQLITE_PATH:db,OPSC_REPOSITORY_PATH:path.join(dir,'files')},
+    env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',PUBLIC_ORIGIN:`http://127.0.0.1:${port}`,SQLITE_PATH:db,OPSC_REPOSITORY_PATH:path.join(dir,'files')},
     stdio:['ignore','pipe','pipe']
   });
   let base='';
