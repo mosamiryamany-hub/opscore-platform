@@ -87,6 +87,23 @@ function visibleStrings(html) {
   return out;
 }
 
+function decodeHtmlEntities(value) {
+  const named = {
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+    middot: '·', hellip: '…', mdash: '—', ndash: '–',
+    lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
+    copy: '©', reg: '®'
+  };
+  return String(value || '').replace(/&(#(?:x[0-9a-f]+|[0-9]+)|[a-z][a-z0-9]+);/gi, (entity, token) => {
+    if (token[0] === '#') {
+      const hex = token[1].toLowerCase() === 'x';
+      const code = Number.parseInt(token.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+    }
+    return Object.prototype.hasOwnProperty.call(named, token.toLowerCase()) ? named[token.toLowerCase()] : entity;
+  });
+}
+
 function htmlVariants(value) {
   return [
     value,
@@ -103,10 +120,11 @@ if (visibleMap.schemaVersion !== 'opscore.visible-string-map.v1' ||
 const sourceFiles = collectSourceFiles(webRoot);
 const htmlFiles = collectHtmlFiles(webRoot);
 const sourceCorpus = sourceFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
+const decodedSourceCorpus = decodeHtmlEntities(sourceCorpus);
 const sourceEntries = Object.entries(visibleMap.strings);
 const orphanedSourceEntries = [];
 for (const [sourceText, key] of sourceEntries) {
-  if (!htmlVariants(sourceText).some(variant => sourceCorpus.includes(variant))) {
+  if (!htmlVariants(sourceText).some(variant => sourceCorpus.includes(variant)) && !decodedSourceCorpus.includes(sourceText)) {
     orphanedSourceEntries.push({ key, sourceText: sourceText.slice(0, 160) });
   }
 }
@@ -144,8 +162,9 @@ const report = {
   mappedCurrentVisibleStrings: currentVisibleStrings.size - unmappedCurrentVisibleStrings.length,
   unmappedCurrentVisibleStrings,
   orphanedSourceMapEntries: orphanedSourceEntries.length,
+  orphanedEntries: orphanedSourceEntries,
   orphanedSample: orphanedSourceEntries.slice(0, 30),
-  status: unmappedCurrentVisibleStrings.length ? 'FAIL' : sourceCommitIsAncestor === false ? 'PASS_SOURCE_COVERAGE_BUT_SOURCE_SHA_STALE' : 'PASS_WITH_ORPHAN_REVIEW'
+  status: unmappedCurrentVisibleStrings.length ? 'FAIL' : sourceCommitIsAncestor === false ? 'PASS_SOURCE_COVERAGE_BUT_SOURCE_SHA_STALE' : orphanedSourceEntries.length ? 'PASS_WITH_ORPHAN_REVIEW' : 'PASS'
 };
 
 fs.mkdirSync(artifactDir, { recursive: true });
