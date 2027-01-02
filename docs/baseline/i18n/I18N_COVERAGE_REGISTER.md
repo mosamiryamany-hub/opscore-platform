@@ -1,6 +1,6 @@
 # i18n Coverage Register
 
-Generated: 2027-01-02T02:03:48.728Z
+Generated: 2027-01-02T02:14:38.397Z
 
 This register is evidence, not a claim. A page counts as translated only when its visible
 strings are keyed and every locale resolves those keys; a locale selector alone proves nothing.
@@ -12,7 +12,7 @@ strings are keyed and every locale resolves those keys; a locale selector alone 
 | pages | 31 |
 | wiredPages | 31 |
 | unwiredPages | 0 |
-| hardcodedStrings | 1866 |
+| hardcodedStrings | 1870 |
 | keyedStrings | 398 |
 | locales | 100 |
 | localesParsed | 100 |
@@ -41,9 +41,9 @@ strings are keyed and every locale resolves those keys; a locale selector alone 
 | decision-simulation-room.html | yes | 10 | 65 | 0 | no |
 | portal.html | yes | 62 | 63 | 0 | yes |
 | digital-twin-room.html | yes | 0 | 60 | 0 | no |
+| dispatcher-map.html | yes | 0 | 58 | 0 | no |
 | control-plane.html | yes | 0 | 55 | 0 | no |
 | workflow-command-room.html | yes | 13 | 55 | 0 | no |
-| dispatcher-map.html | yes | 0 | 54 | 0 | no |
 | order-fulfillment.html | yes | 45 | 47 | 0 | yes |
 | customer-admin.html | yes | 0 | 35 | 0 | no |
 | customer-support.html | yes | 0 | 34 | 0 | no |

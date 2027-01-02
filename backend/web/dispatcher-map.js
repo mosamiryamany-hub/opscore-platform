@@ -947,8 +947,56 @@ $('showOperationalLayer')?.addEventListener('change', event => {
 });
 $('refreshMap').addEventListener('click', refresh);
 $('showTechnicianTrails')?.addEventListener('change', refreshTechnicianTrails);
-$('calculateRoute')?.addEventListener('click', calculateRoadRoute);
+$('placeSearchBtn')?.addEventListener('click', () => { runPlaceSearch(); });
+  $('placeSearch')?.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); runPlaceSearch(); } });
+  $('calculateRoute')?.addEventListener('click', calculateRoadRoute);
 $('showH3Grid')?.addEventListener('change', refreshH3Overlay);
 $('h3Resolution')?.addEventListener('change', refreshH3Overlay);
 $('open3DWorld')?.addEventListener('click', open3DWorldView);
 refresh();
+
+
+async function runPlaceSearch() {
+  const input = $('placeSearch');
+  const status = $('placeSearchStatus');
+  const list = $('placeSearchResults');
+  const q = String(input?.value || '').trim();
+  if (list) list.innerHTML = '';
+  if (!q) {
+    if (status) status.textContent = 'Enter a place name to search.';
+    return;
+  }
+  if (status) status.textContent = 'Searching…';
+  try {
+    const data = await request('/api/v1/map/geocode?q=' + encodeURIComponent(q));
+    const features = Array.isArray(data?.features) ? data.features : [];
+    if (!features.length) {
+      if (status) status.textContent = 'No places found.';
+      return;
+    }
+    if (status) status.textContent = features.length + ' place(s) found.';
+    for (const feature of features) {
+      const name = feature.properties?.placeName || 'Place';
+      const coords = feature.geometry?.coordinates;
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = name;
+      btn.addEventListener('click', () => {
+        if (!state.map || !Array.isArray(coords) || coords.length < 2) return;
+        state.map.flyTo({ center: coords, zoom: Math.max(state.map.getZoom(), 12) });
+      });
+      li.append(btn);
+      list?.append(li);
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent = error.status === 401
+        ? 'Sign in to search places.'
+        : error.status === 503
+          ? 'Place search is not configured on this deployment.'
+          : 'Place search failed (' + (error.message || 'request failed') + ').';
+    }
+  }
+}
+

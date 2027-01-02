@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-02T02:03:48.728Z",
+  "generatedAt": "2027-01-02T02:14:38.397Z",
   "totals": {
     "pages": 31,
     "wiredPages": 31,
     "unwiredPages": 0,
-    "hardcodedStrings": 1866,
+    "hardcodedStrings": 1870,
     "keyedStrings": 398,
     "locales": 100,
     "localesParsed": 100,
@@ -167,7 +167,7 @@
       "loader": false,
       "switcher": true,
       "keyedStrings": 0,
-      "hardcodedStrings": 54,
+      "hardcodedStrings": 58,
       "keysMissingFromEn": 0,
       "localLanguageCopy": "none",
       "localCopyMissing": [],
@@ -3113,7 +3113,7 @@
       "machineNotice": false,
       "machineNoticeStatus": "notice_missing",
       "visibleBundleParsed": true,
-      "visibleBundleKeys": 1195
+      "visibleBundleKeys": 1438
     },
     {
       "code": "et",
